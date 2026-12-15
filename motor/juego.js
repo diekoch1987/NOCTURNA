@@ -1,3 +1,4 @@
+import {crearPatrullas} from './patrullas.js'
 import {crearCamara,crearMirada,cargarPosturas} from './camara.js'
 import {construir} from '../escenarios/interiores.js'
 import {links} from '../escenarios/accesos.js'
@@ -749,7 +750,7 @@ function mapUpdate(){
  if(radar.classList.contains('large')){ctx.font='1.18px monospace';ctx.textAlign='center';ctx.fillStyle='#ffe3c6';for(let [X,Z,n] of landmarks)ctx.fillText(n,X,Z,9)}
  for(let q of links.filter(e=>e.a===here())){ctx.fillStyle='#90ffb7';ctx.fillRect(q.x-.53,q.z-.53,1.06,1.06)}
  if(level===2){ctx.fillStyle='#aaffca';ctx.fillRect(-11.38,-6.8,5,.4)}
- radioMap();ctx.translate(p.x,p.z);ctx.rotate(-angulo());ctx.fillStyle='#76f8ff';ctx.beginPath();ctx.moveTo(0,-2.9);ctx.lineTo(1.7,1.5);ctx.lineTo(0,.85);ctx.lineTo(-1.7,1.5);ctx.fill()
+ patrullas.map(ctx);radioMap();ctx.translate(p.x,p.z);ctx.rotate(-angulo());ctx.fillStyle='#76f8ff';ctx.beginPath();ctx.moveTo(0,-2.9);ctx.lineTo(1.7,1.5);ctx.lineTo(0,.85);ctx.lineTo(-1.7,1.5);ctx.fill()
 }
 function blocked(l,r,b,t,H){
  if(perspectiva.active){
@@ -1552,7 +1553,18 @@ $('paintCar').onclick=()=>{let c=fleet[inspecting];c.tint=(c.tint+1)%paints.leng
 $('lampsCar').onclick=()=>{let l=fleet[inspecting].control.lamps;l.value=1-l.value;fleetLabel()}
 addEventListener('keydown',e=>{if(inspecting<0)return;e.stopImmediatePropagation();if(e.key==='Escape')leaveFleet();else if(e.key==='ArrowRight'||e.key==='ArrowLeft')inspectCar(inspecting+(e.key==='ArrowRight'?1:-1))},true)
 
+$('mensaje').textContent='Patrullas de Constitución…'
+const patrullas=await crearPatrullas(S,quality,floorFX,(pos,player)=>{
+ const steps=Math.ceil(Math.hypot(player.x-pos.x,player.z-pos.z)/.12)
+ for(let i=1;i<steps;i++){
+  const x=T.MathUtils.lerp(pos.x,player.x,i/steps),z=T.MathUtils.lerp(pos.z,player.z,i/steps)
+  if(inside(x,z)||lots.some(b=>x>b.l&&x<b.r&&z>b.b&&z<b.t))return true
+  if(fleet.some(c=>near(x,z,c.root.position.x,c.root.position.z,c.w,c.d)))return true
+ }
+ return false
+})
 function draw(t){requestAnimationFrame(draw);let dt=Math.min(.28,(t-time)/1000);if(dt<.023)return;time=t;ctl.update();animate(dt);step(Math.min(.12,dt))
+ patrullas.update(dt,t,p,!level&&!indoors&&!closeup&&inspecting<0&&!changing&&reading===null,exposure)
  for(let i=1;i<drops.length;i+=6){drops[i]=(drops[i]+16-dt*10)%16;drops[i+3]=drops[i]+.32}
  g.attributes.position.needsUpdate=true;
  if(!indoors&&!closeup&&(!sun.userData.last||t-sun.userData.last>88)){

@@ -68,3 +68,4 @@ body.dentro nav #third{display:block!important}
 @media(max-width:390px){#turn{display:none}nav button{padding:10px 4px}#hint{font-size:11px;width:60%;text-align:center;top:58%}}
 body.cubierta #hint{top:12%;font-size:11px;text-align:center;max-width:45%}
 @media(max-width:650px){body.cubierta #hint{top:19%;max-width:80%;width:auto;white-space:nowrap}}
+#aviso{position:fixed;top:23%;left:50%;transform:translateX(-50%);z-index:9;pointer-events:none;background:#240c1bf0;border:1px solid #ff486d;color:#fff3e8;font:bold 16px system-ui;padding:10px 19px;white-space:nowrap;border-radius:5px}

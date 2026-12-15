@@ -1,3 +1,4 @@
+export const umbral={value:0}
 export const intensidad={value:1},lluvia={value:.4}
 let inked=new Set()
 export function ink(m,hero=false){
@@ -5,9 +6,10 @@ export function ink(m,hero=false){
  inked.add(m)
  m.customProgramCacheKey=()=>hero?'heroInk':'barrioInk'
  m.onBeforeCompile=s=>{
- s.uniforms.uInk=intensidad;s.uniforms.uRain=lluvia
+ s.uniforms.umbral=umbral;s.uniforms.uInk=intensidad;s.uniforms.uRain=lluvia
  s.vertexShader='varying vec3 vBarrio;\n'+s.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\nvBarrio=(modelMatrix*vec4(transformed,1.)).xyz;')
- s.fragmentShader='uniform float uInk,uRain; varying vec3 vBarrio;\n'+s.fragmentShader.replace('#include <opaque_fragment>',`
+ s.fragmentShader='uniform float umbral,uInk,uRain; varying vec3 vBarrio;\n'+s.fragmentShader.replace('#include <opaque_fragment>',`
+ if(!isOrthographic && umbral>0. && vViewPosition.z<umbral && length(vViewPosition.xy)<1.12 && fract(dot(floor(gl_FragCoord.xy),vec2(.5,.25)))<.75)discard;
  vec3 albedo=diffuseColor.rgb;
  vec3 N=normalize(normal);
  vec3 illumination=(reflectedLight.directDiffuse+reflectedLight.indirectDiffuse)/max(albedo,vec3(.012));

@@ -63,3 +63,8 @@ body.autoView>*:not(canvas):not(#visor):not(header),body.autoView #map{display:n
 #inicio button:hover{border-color:white}
 #inicio button:disabled{opacity:.44}
 #inicio #mensaje{color:#e0d3ee;letter-spacing:0;margin:22px 0 0}
+body.dentro nav #third{display:block!important}
+@media(max-width:710px){nav{gap:2px}nav button{padding:10px 5px;font-size:11px}#road{display:none}}
+@media(max-width:390px){#turn{display:none}nav button{padding:10px 4px}#hint{font-size:11px;width:60%;text-align:center;top:58%}}
+body.cubierta #hint{top:12%;font-size:11px;text-align:center;max-width:45%}
+@media(max-width:650px){body.cubierta #hint{top:19%;max-width:80%;width:auto;white-space:nowrap}}

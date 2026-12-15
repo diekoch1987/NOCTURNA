@@ -1,7 +1,7 @@
 # NOCTURNA
 GAME
 
-## Distrito 06 · Constitución
+## Distrito 07 · Constitución
 
 [Jugar en el navegador](https://diekoch1987.github.io/NOCTURNA/)
 
@@ -23,3 +23,9 @@ El sitio se publica desde la raíz de la rama main. Para probar una copia local,
 - recursos/ contiene los modelos GLB y los niveles de detalle. El personaje se comparte entre calidades.
 - vendor/ contiene Three.js y sus complementos bajo la licencia MIT incluida.
 - sw.js conserva los recursos descargados en el navegador. Al cambiar un modelo o una dependencia, actualizá la URL correspondiente o la versión de caché. El navegador puede liberar el almacenamiento local.
+
+## Cámara y cobertura · Distrito 07
+
+La vista inicial es isométrica. Usá **3ª persona** o V para alternar. Arrastrá para girar la cámara y pulsá Seguir o F para centrarla detrás de Nocturna. El visor de autos y el retrato conservan sus cámaras propias.
+
+En cobertura la cámara se acerca automáticamente. Nocturna se agacha junto a los autos bajos y se mantiene de pie junto a las fachadas y el furgón. Para espiar mantené el movimiento lateral hacia afuera en un extremo libre. Soltá para volver a esconderte. Q, Salir o un toque fuera del tramo permiten abandonar la cobertura y retomar la vista elegida. La mecánica es visual y todavía no hay detección por enemigos.

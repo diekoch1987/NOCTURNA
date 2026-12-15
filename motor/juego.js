@@ -1,7 +1,8 @@
+import {crearCamara,crearMirada,cargarPosturas} from './camara.js'
 import {construir} from '../escenarios/interiores.js'
 import {links} from '../escenarios/accesos.js'
 import {loadFleet,catalog,vehicleNames,carFinish,placements} from './vehiculos.js'
-import {ink,intensidad as inkAmount,lluvia as rainAmt} from './tinta.js'
+import {umbral,ink,intensidad as inkAmount,lluvia as rainAmt} from './tinta.js'
 const quality=document.body.dataset.quality
 import * as THREE from 'three'
 import {OrbitControls} from 'orbit'
@@ -270,7 +271,7 @@ sign('CONSTITUCIÓN',0,6.47,2.2,7,.88,'#b8cee1','#182139',0,.55)
 for(let j=0;j<1;j++)sign('ORDEN Y SANGRE',6,6-j*1.1,2.26,4.5,.95,'#ff1849','#200919')
 light(3,3,-9,0xec1643,31,9,6)
 section('Alumbrado')
-for(let [x,z] of [[-5.33,4],[4,-2],[6,-8]]){
+for(let [x,z] of [[-6.86,4],[4,-2],[6,-8]]){
  cyl(iron,x,2,z,.066,4);cyl(iron,x,.65,z,.162,1)
  cyl(amber,x,4,z,.19,.5);cyl(iron,x,4.31,z,.31,.14)
  light(x,3.85,z,0xff8650,10,5,2.6)
@@ -323,10 +324,10 @@ function cable(x,y,z,X,Y,Z,s){
  part(new T.TubeGeometry(v,18,.017,4,false).toNonIndexed(),black,0,0,0,1,1,1)
 }
 for(let j=0;j<4;j++){
- cable(-13,6+j*.14,3,-5.33,4.67,4,1.6+j*.26)
+ cable(-13,6+j*.14,3,-6.86,4.67,4,1.6+j*.26)
  cable(4,4.69,-2,5.8,6,-9.3,1+j*.37)
 }
-for(let [x,z] of [[-5.33,4],[4,-2]]){
+for(let [x,z] of [[-6.86,4],[4,-2]]){
  cyl(iron,x,4.54,z,.042,.82)
  for(let j=0;j<5;j++)cyl(iron,x,4.34+j*.071,z,.153,.035)
  for(let i of [-1,1])box(iron,x+i*.18,3.99,z,.027,.56,.027)
@@ -529,6 +530,7 @@ setTimeout(()=>$('info').hidden=true,5500)
 // Mallas locales, un lote por articulación
 const add=(o,x,y,z,g=S)=>{g.add(o);o.position.set(x,y,z);return o}
 const asset=await new GLTFLoader().loadAsync('./recursos/personajes/nocturna.glb')
+await cargarPosturas(asset)
 function actor(x,z){
  const g=add(new T.Group(),x,0,z),root=asset.scene
  g.add(root);root.scale.setScalar(1.78*1.13)
@@ -557,13 +559,13 @@ function actor(x,z){
   else if(hip)for(let j=1;j<hip.values.length;j+=3)hip.values[j]+=(lengths.base-min)/root.scale.x
   a.stop()
  }
- lengths.sigilo=.984*root.scale.x;lengths.lateral=.48*root.scale.x;actions.wait.play();mix.update(0)
+ lengths.lateralBaja=.48*root.scale.x;lengths.sigilo=.984*root.scale.x;lengths.lateral=.48*root.scale.x;actions.wait.play();mix.update(0)
  return {x,z,g,mix,actions,lengths,state:'wait',shadow:floorFX(S,x,z,0,1.47,1.23)}
 }
 function pose(o,dt){
  let delta=Math.atan2(Math.sin(o.a-o.g.rotation.y),Math.cos(o.a-o.g.rotation.y))
  o.g.rotation.y+=delta*(1-Math.exp(-dt*14))
- let state=closeup?$('clips').value:cover?(o.dist<.0001?'pared':'lateral'):sneak?(o.dist<.0001?'agachada':'sigilo'):o.dist<.0001?'wait':o.up?'run_upstairs':fast()?'run':'walk'
+ let state=closeup?$('clips').value:cover?((o.dist<.0001?'pared':'lateral')+(cover.low?'Baja':'')):sneak?(o.dist<.0001?'agachada':'sigilo'):o.dist<.0001?'wait':o.up?'run_upstairs':fast()?'run':'walk'
  let a=o.actions[state]
  if(state!==o.state){
    if(!a.isRunning())a.reset().setEffectiveWeight(0).play()
@@ -576,9 +578,9 @@ function pose(o,dt){
    action.setEffectiveWeight(w)
    action.timeScale=1
    if(!closeup&&name===state&&o.lengths[name]&&name!=='wait'&&dt>0)action.timeScale=clamp(o.dist/dt*action.getClip().duration/o.lengths[name],.25,2.4)
- if(!closeup&&name==='lateral')action.timeScale*=-side
+ if(!closeup&&name.startsWith('lateral'))action.timeScale*=-side
  }
- o.mix.update(dt)
+ mirada.restaurar();o.mix.update(dt);mirada.inclinar(cover,peek)
 
 }
 let sprint=false
@@ -605,7 +607,7 @@ const near=(x,z,X,Z,w,d)=>Math.abs(x-X)<w&&Math.abs(z-Z)<d
 const inside=(x,z)=>x>-7&&x<2&&z>-8&&z<2&&x+z<2.07
 const barriers=[
 [3.31,-6.8,1.54,1.52],
-[-6.13,3.41,.53,.46],[3.98,-3.76,.46,.46],[-9.7,3,.57,.5],[3.96,1.2,.48,.42],[3.94,2.91,.45,.46],[-5.33,4,.33,.3],[4,-2,.31,.31],[6,-8,.3,.3]]
+[-6.13,3.41,.53,.46],[3.98,-3.76,.46,.46],[-9.7,3,.57,.5],[3.96,1.2,.48,.42],[3.94,2.91,.45,.46],[-6.86,4,.33,.3],[4,-2,.31,.31],[6,-8,.3,.3]]
 // La fachada y la sala comparten modelos, pero cada pantalla tiene su propia escena.
 for(let x of [-.9,1,2.5])barriers.push([x,4.11,.2,.2])
 const lots=[],landmarks=[],dots=[],routes=[];
@@ -747,9 +749,18 @@ function mapUpdate(){
  if(radar.classList.contains('large')){ctx.font='1.18px monospace';ctx.textAlign='center';ctx.fillStyle='#ffe3c6';for(let [X,Z,n] of landmarks)ctx.fillText(n,X,Z,9)}
  for(let q of links.filter(e=>e.a===here())){ctx.fillStyle='#90ffb7';ctx.fillRect(q.x-.53,q.z-.53,1.06,1.06)}
  if(level===2){ctx.fillStyle='#aaffca';ctx.fillRect(-11.38,-6.8,5,.4)}
- radioMap();ctx.translate(p.x,p.z);ctx.rotate(-ctl.getAzimuthalAngle());ctx.fillStyle='#76f8ff';ctx.beginPath();ctx.moveTo(0,-2.9);ctx.lineTo(1.7,1.5);ctx.lineTo(0,.85);ctx.lineTo(-1.7,1.5);ctx.fill()
+ radioMap();ctx.translate(p.x,p.z);ctx.rotate(-angulo());ctx.fillStyle='#76f8ff';ctx.beginPath();ctx.moveTo(0,-2.9);ctx.lineTo(1.7,1.5);ctx.lineTo(0,.85);ctx.lineTo(-1.7,1.5);ctx.fill()
 }
 function blocked(l,r,b,t,H){
+ if(perspectiva.active){
+  const pos=perspectiva.lens.position
+  const count=Math.ceil(Math.hypot(pos.x-p.x,pos.z-p.z)/.1)
+  for(let i=1;i<=count;i++){
+   const X=T.MathUtils.lerp(p.x,pos.x,i/count),Z=T.MathUtils.lerp(p.z,pos.z,i/count)
+   if(X>l&&X<r&&Z>b&&Z<t)return true
+  }
+  return false
+ }
  for(let d=.25;d<H;d+=.23){let X=p.x+d*(cam.position.x-ctl.target.x)/28,Z=p.z+d*(cam.position.z-ctl.target.z)/28
  if(X>=l&&X<=r&&Z>=b&&Z<=t)return true}
  return false
@@ -763,7 +774,7 @@ function district(){
  if(oc)for(let m of cut)m.visible=false
  for(let n of ['Fondo','Mesas','Mostrador','Bar','Acceso'])world.getObjectByName(n).visible=!oc
  station.visible=!blocked(-29,-5,-53,-48,9/slope)
- world.getObjectByName('Horizonte').visible=slope>1.6
+ world.getObjectByName('Horizonte').visible=perspectiva.active||slope>1.6
  mapUpdate()
 }
 
@@ -782,7 +793,7 @@ function stair(x,z){return place==='pizza'&&x>5.56&&z< -1.9}
 function heightAt(x,z){return .43+(stair(x,z)?Math.min(2.18,(-1.9-z)*.61):0)}
 function locate(){
  if(!indoors)return
- let f=spaces[place],a=ctl.getAzimuthalAngle()
+ let f=spaces[place],a=angulo()
  f.shell.visible=Math.cos(a)>-.22&&Math.sin(a)>-.48
  f.lamps.forEach(([l,n],i)=>l.intensity=n*(.76+.24*$('power').value/100)*(i?1:1+Math.sin(streetTime*11)*.045))
  for(let [m,rate] of f.spin)m.rotation.y=streetTime*rate
@@ -870,10 +881,21 @@ function move(dx,dz){
 }
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v))
 const walls=[]
-let cover=null,goal=null,side=1
-function faceWall(axis,wall,dir,lo,hi,offset=.48){
+let cover=null,goal=null,side=1,third=false,peek=0
+const mirada=crearMirada(asset.scene),perspectiva=crearCamara(cam,ctl)
+const vista=()=>perspectiva.active&&!closeup&&inspecting<0?perspectiva.lens:cam
+const angulo=()=>cover?cover.yaw:ctl.getAzimuthalAngle()
+function modoTercera(on){
+ third=on
+ $('third').classList.toggle('active',on)
+ $('third').setAttribute('aria-pressed',String(on))
+ if(!cover)focusPlayer()
+}
+$('third').onclick=()=>modoTercera(!third)
+
+function faceWall(axis,wall,dir,lo,hi,offset=.48,height=3){
  let along=axis==='x'?'z':'x'
- walls.push({axis,along,wall,dir,lo,hi,at:wall+dir*offset,yaw:axis==='x'?dir*pi/2:dir>0?0:pi})
+ walls.push({axis,along,wall,dir,lo,hi,height,low:height<1.72,at:wall+dir*offset,yaw:axis==='x'?dir*pi/2:dir>0?0:pi})
 }
 for(let {l,r,b,t} of lots){
  faceWall('x',l,-1,b+.35,t-.35);faceWall('x',r,1,b+.35,t-.35)
@@ -891,7 +913,7 @@ function available(){
 }
 function detach(){
  if(!cover)return
- const w=cover;cover=null;goal=null
+ document.body.classList.remove('cubierta');const w=cover;cover=null;peek=0;ctl.enabled=true;goal=null
  for(let i=0;i<6;i++){
  let n=p[w.axis]+.055*w.dir
  if(walkable(w.axis==='x'?n:p.x,w.axis==='z'?n:p.z))p[w.axis]=n;else break
@@ -900,7 +922,7 @@ function detach(){
 function latch(){
  if(cover)return detach()
  let w=available();if(!w)return
- cover=w;goal=null;sprint=false;$('sprint').classList.remove('active')
+ document.body.classList.add('cubierta');cover=w;peek=0;ctl.enabled=false;goal=null;sprint=false;$('sprint').classList.remove('active')
  p[w.axis]=w.at;p.a=w.yaw;follow=true
 }
 $('wall').onclick=latch
@@ -911,7 +933,7 @@ R.domElement.addEventListener('pointerup',e=>{
  if(!cover||!touch||Math.hypot(e.clientX-touch[0],e.clientY-touch[1])>9)return
  touch=null
  let w=cover,ray=new T.Raycaster()
- ray.setFromCamera({x:e.clientX*2/innerWidth-1,y:1-e.clientY*2/innerHeight},cam)
+ ray.setFromCamera({x:e.clientX*2/innerWidth-1,y:1-e.clientY*2/innerHeight},vista())
  let at=ray.ray.at((w.wall-ray.ray.origin[w.axis])/ray.ray.direction[w.axis],new T.Vector3())
  const hit=ray.intersectObjects(world.children.filter(m=>m.visible),true)[0]
  if(!hit||Math.abs(hit.point[w.axis]-w.wall)>.38||at.y<.13||at.y>3.24||at[w.along]<w.lo||at[w.along]>w.hi)detach()
@@ -921,7 +943,7 @@ R.domElement.addEventListener('pointerup',e=>{
 function slide(dt,dx,dz){
  let w=cover,u=w.along,amount=u==='x'?dx:dz
  if(Math.hypot(dx,dz)>.1)goal=null
- let len=dt*1.07,dist=goal===null?len*clamp(amount,-1,1):clamp(goal-p[u],-len,len)
+ let len=dt*(w.low?.81:1.07),dist=goal===null?len*clamp(amount,-1,1):clamp(goal-p[u],-len,len)
  let start=p[u]
  for(let i=0;i<5;i++){
  let q=clamp(p[u]+dist/5,w.lo,w.hi)
@@ -931,13 +953,15 @@ function slide(dt,dx,dz){
  if(goal!==null&&Math.abs(goal-p[u])<.01)goal=null
  p.dist=Math.abs(p[u]-start)
  if(p.dist>.0001){side=Math.sign((p[u]-start)*w.dir*(u==='x'?1:-1));follow=true}
+ const edge=amount>.22&&p[u]>=w.hi-.003?1:amount<-.22&&p[u]<=w.lo+.003?-1:0
+ peek=T.MathUtils.lerp(peek,edge,1-Math.exp(-dt*(edge?8:14)))
  p.a=w.yaw
 }
 
 function step(dt){if(inspecting>=0)return;p.dist=0;p.up=false;
  const key=(a,b)=>+(keys[a]||keys[b]||0)
  let h=joy[0]+key('KeyD','ArrowRight')-key('KeyA','ArrowLeft'),v=joy[1]+key('KeyS','ArrowDown')-key('KeyW','ArrowUp')
- let angle=ctl.getAzimuthalAngle(),dx=h*Math.cos(angle)+v*Math.sin(angle),dz=v*Math.cos(angle)-h*Math.sin(angle)
+ let angle=angulo(),dx=h*Math.cos(angle)+v*Math.sin(angle),dz=v*Math.cos(angle)-h*Math.sin(angle)
  if(cover)slide(dt,dx,dz);else if(!changing&&Math.hypot(dx,dz)>.1){
  if(closeup)focusPlayer()
  follow=true
@@ -978,6 +1002,7 @@ function step(dt){if(inspecting>=0)return;p.dist=0;p.up=false;
  }
  area=indoors?spaces[place].title:level===2?(x< -7?'PASARELA':'TERRAZA'):level===1?'ESCALERA':rear?'CALLEJÓN':'BRASIL'
  if(!indoors&&!level&&area==='BRASIL')area=z<-37?'AV. CASEROS':x<-37?'LIMA':z>2?'BRASIL':x>2?'HORNOS':Math.hypot(x+17.5,z+17.5)<7?'PLAZA SUR':'PASAJE'
+ perspectiva.actualizar(p,cover,peek,!!(cover||third)&&!closeup,dt)
  district()
  if(weather)weather.position.set(x,0,z)
  let lightLevel=indoors?0:dots.reduce((v,[X,Z])=>v+Math.max(0,1-Math.hypot(X-x,Z-z)/3)*.6,0)*$('power').value/100
@@ -989,22 +1014,27 @@ function step(dt){if(inspecting>=0)return;p.dist=0;p.up=false;
  exposure=clamp(.19*hemi.intensity+lightLevel*$('power').value/95*(level?.2:1),0,1)
  if(indoors)exposure=clamp(.12+spaces[place].lamps.reduce((n,[l])=>n+Math.max(0,1-Math.hypot(l.position.x-x,l.position.z-z)/l.distance)*l.intensity/32,0),0,1)
  exposure*=cover?.22:sneak?.59:1
- $('status').textContent=(cover?'COBERTURA':sneak?'SIGILO':area)+'  /  '+(exposure<.19?'SOMBRA':exposure<.52?'PENUMBRA':'LUZ')
+ $('status').textContent=(cover?(Math.abs(peek)>.1?'ESPIANDO':cover.low?'COBERTURA BAJA':'COBERTURA'):sneak?'SIGILO':area)+'  /  '+(exposure<.19?'SOMBRA':exposure<.52?'PENUMBRA':'LUZ')
  $('meter').style.width=exposure*100+'%'
- $('hint').textContent=indoors?'':level===1&&z< -2.94?'Pasá hacia la terraza →':level===2&&x< -5.94&&z< -2.78&&z> -3.94?'← Bajá por la escalera':level===2&&z< -4?'← Radio Sur · Pasarela':x< -6.85&&x> -9&&z>3.48?'Subí por la escalera':''
+ $('hint').textContent=cover?(Math.abs(peek)>.1?'Soltá para volver':'← Deslizate · Mantené al borde para espiar →'):indoors?'':level===1&&z< -2.94?'Pasá hacia la terraza →':level===2&&x< -5.94&&z< -2.78&&z> -3.94?'← Bajá por la escalera':level===2&&z< -4?'← Radio Sur · Pasarela':x< -6.85&&x> -9&&z>3.48?'Subí por la escalera':''
 }
 function toggle(){detach();sprint=false;$('sprint').classList.remove('active');sneak=!sneak;$('quiet').classList.toggle('active',sneak);$('quiet').textContent=sneak?'Caminar':'Sigilo'}
 $('quiet').onclick=toggle
 function focusPlayer(){
  if(closeup){p.mix.stopAllAction();p.state='wait';p.actions.wait.reset().setEffectiveWeight(1).play();p.mix.update(0);(indoors?room:S).add(p.g);document.body.classList.remove('portrait')}
  closeup=false;$('closeup').textContent='Retrato';follow=true
+ if(third&&!cover){
+ view(p.x,p.g.position.y+1.13,p.z,p.a+pi,16,innerWidth<600?1.82:1.39)
+ return
+ }
  if(indoors){view(p.x*.85,heightAt(p.x,p.z)+1.08,p.z*.77,.19,30,innerWidth<620?1.32:1.02);return}
  view(p.x,level?4.55:1.61,p.z,.68,19.6,innerWidth<600?1.82:1.39)
 }
 $('focus').onclick=focusPlayer
+for(let id of ['turn','home','road','roof'])$(id).addEventListener('click',()=>{detach();third=false;$('third').classList.remove('active');$('third').setAttribute('aria-pressed','false')},true)
 for(let id of ['turn','home','road','roof'])$(id).addEventListener('click',()=>{follow=false;closeup=false;$('closeup').textContent='Retrato'})
 $('access').onclick=()=>transfer(true)
-onkeydown=e=>{if(e.code==='KeyR'&&!e.repeat)transfer(true);if(!e.repeat&&e.code==='KeyQ')latch();if(e.code==='Escape')detach();keys[e.code]=true;if(!e.repeat&&e.code==='KeyE')transfer();if(!e.repeat&&e.code==='KeyC')toggle();if(e.code==='KeyF')focusPlayer()}
+onkeydown=e=>{if(e.code==='KeyV'&&!e.repeat&&!closeup&&!changing)modoTercera(!third);if(e.code==='KeyR'&&!e.repeat)transfer(true);if(!e.repeat&&e.code==='KeyQ')latch();if(e.code==='Escape')detach();keys[e.code]=true;if(!e.repeat&&e.code==='KeyE')transfer();if(!e.repeat&&e.code==='KeyC')toggle();if(e.code==='KeyF')focusPlayer()}
 onkeyup=e=>delete keys[e.code]
 function release(){joy=[0,0];$('nub').style.transform='none'}
 window.onblur=()=>{Object.keys(keys).forEach(k=>keys[k]=false);release()}
@@ -1014,7 +1044,7 @@ stick.onpointermove=e=>{if(!stick.hasPointerCapture(e.pointerId))return
  joy=[x/f,y/f];$('nub').style.transform='translate('+joy[0]*29+'px,'+joy[1]*29+'px)'
 }
 stick.onlostpointercapture=release
-ctl.addEventListener('start',()=>{follow=false})
+ctl.addEventListener('start',()=>{follow=third&&!closeup&&inspecting<0})
 focusPlayer()
 view(1.13,2.14,2.12,.68,19.6,innerWidth<600?1.82:1.18);follow=false
 // Usar pointerup en pantallas táctiles aunque el navegador suprima click tras un arrastre.
@@ -1474,8 +1504,8 @@ for(let [id,x,z,rot,tint] of placements){
  if(z<10){
  barriers.push([x,z,w+.08,d+.08])
  for(let dir of [-1,1]){
- if(sideways)faceWall('z',z+dir*d,dir,x-w+.31,x+w-.31,.39)
- else faceWall('x',x+dir*w,dir,z-d+.31,z+d-.31,.39)
+ if(sideways)faceWall('z',z+dir*d,dir,x-w+.31,x+w-.31,.35,height)
+ else faceWall('x',x+dir*w,dir,z-d+.31,z+d-.31,.32,height)
  }}
  let shadow=floorFX(S,x,z,0,sideways?6.5:3.7,sideways?3.7:6.5,.023)
  let pools=[]
@@ -1493,7 +1523,7 @@ function fleetUpdate(){
  let distance=Math.hypot(x-ctl.target.x,z-ctl.target.z),screenSize=cam.zoom*innerWidth/(cam.right-cam.left)*4
  let lod=distance<8?0:screenSize<98?2:distance>16||screenSize<210?1:0
  mesh.geometry=shapes[lod];mesh.castShadow=lod===0
- c.control.cutCar.value=+(follow&&blocked(x-w,x+w,z-d,z+d,(height-.48)*28/Math.max(1,cam.position.y-ctl.target.y)))
+ c.control.cutCar.value=+((follow||perspectiva.active)&&blocked(x-w,x+w,z-d,z+d,(height-.48)*28/Math.max(1,cam.position.y-ctl.target.y)))
  for(let a of c.pools)a.visible=root.visible&&!!c.control.lamps.value
  }
 }
@@ -1503,6 +1533,7 @@ function fleetLabel(){
  $('lampsCar').classList.toggle('active',!!c.control.lamps.value)
 }
 function inspectCar(i){
+ if(cover)detach()
  if(indoors||closeup||changing)return
  $('panel').hidden=true;follow=false;inspecting=(i+8)%8
  document.body.classList.add('autoView');$('visor').hidden=false
@@ -1527,6 +1558,7 @@ function draw(t){requestAnimationFrame(draw);let dt=Math.min(.28,(t-time)/1000);
  if(!indoors&&!closeup&&(!sun.userData.last||t-sun.userData.last>88)){
  sun.userData.last=t;sun.target.position.set(p.x,0,p.z);sun.position.set(p.x-7,14,p.z+7);R.shadowMap.needsUpdate=true
  }
- atmosphere(streetTime);R.render(inspecting>=0?salon:closeup?studio:indoors?room:S,cam)
+ umbral.value=vista()===cam?0:perspectiva.lens.position.distanceTo(p.g.position.clone().add(new T.Vector3(0,1.1,0)))-.84;
+ atmosphere(streetTime);R.render(inspecting>=0?salon:closeup?studio:indoors?room:S,vista())
 }
 $('loading').remove();step(0);draw(0)

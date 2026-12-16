@@ -1658,7 +1658,35 @@ function resetCast(){
  attack=null;target=1;flinches.fill(-10);persons.forEach((a,i)=>{a.visible=bases[i].visible=true;a.position.copy(origins[i])})
 }
 resetCast()
+const portraits=[]
+function portrait(slot){
+ if(portraits[slot])return portraits[slot]
+ const actor=persons[slot+1],focus=actor.position.clone()
+ focus.y+=slot?1.58:1.5
+ const cam=new T.OrthographicCamera(-.99,.99,.56,-.56,.05,6)
+ cam.layers.set(29)
+ cam.position.copy(focus).add(new T.Vector3(Math.sin(actor.rotation.y)*2,0,Math.cos(actor.rotation.y)*2))
+ cam.lookAt(focus)
+ const bg=S.background, nodes=[]
+ S.traverse(o=>{if(o.isLight){nodes.push(o);o.layers.enable(29)}})
+ actor.traverse(o=>{nodes.push(o);o.layers.enable(29)})
+ const c=document.createElement('canvas');c.width=780;c.height=440
+ try{
+  S.background=new T.Color(0x110d1c)
+  R.render(S,cam)
+  c.getContext('2d').drawImage(R.domElement,0,0,780,440)
+ }finally{
+  for(const o of nodes)o.layers.disable(29)
+  S.background=bg;R.render(S,lens)
+ }
+ return portraits[slot]=c
+}
 combate({
+ portrait,
+ intro(amount){
+  $('battle').classList.toggle('entering',amount>0)
+  R.domElement.style.filter=amount?'blur('+(amount*6.5).toFixed(2)+'px)':''
+ },
  bind(fn){advance=fn},
  reset:resetCast,
  sync(hero,enemies,i){target=i+1;rivals.forEach((g,k)=>g.body.visible=g.shade.visible=!!(enemies[k]?.hp>0));labRing.visible=!!(enemies[i]?.hp>0)},
@@ -1673,7 +1701,7 @@ function drawLab(t){
  if(!$('paused').hidden)return
  advance(elapsed)
  // Mantener el pulso de la interfaz independiente del presupuesto 3D.
- if(lastRender&&(!$('challenge').hidden||$('timing-container').classList.contains('visible')||!$('callout').hidden))return
+ if(lastRender&&($('challenge').classList.contains('playing')&&!$('challenge').hidden||$('timing-container').classList.contains('visible')||!$('callout').hidden))return
  if(t-lastRender<32)return
  const dt=Math.min(.1,(t-lastRender)/1000);lastRender=t
  visualClock+=dt

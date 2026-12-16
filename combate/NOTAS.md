@@ -1,0 +1,37 @@
+# NOCTURNA · Laboratorio de combate 3D 05
+
+Abrí la ruta /NOCTURNA/combate/ en horizontal. La apertura reproduce los 112 cuadros originales con letras vectoriales reconstruidas a partir de la referencia.
+
+## Interfaz de Absorber
+
+La línea punteada anticipa el nivel del próximo toque. El amarillo marca la zona óptima. El naranja avisa que otro toque inmediato derramaría el vial. La reserva de sangre de Nocturna se muestra bajo el retrato.
+
+## Ajuste de Absorber
+
+El reloj da cinco segundos después de la entrada. Cada toque agrega de 9,5 a 13 puntos. El drenaje sube de 10 a 21 puntos por segundo según el nivel. El aviso de riesgo indica que otro toque inmediato provocaría un derrame. Cuenta el nivel al vencer el tiempo.
+
+## Recorrido sugerido
+
+1. Elegí un rival, ventaja enemiga y Práctica · Triple. La franja metálica va del 58 al 91 %. Tocá Bloquear una vez por pulso o usá espacio. Los tres aciertos activan la devolución. Los dos primeros pueden costar vida incluso al acertar. Defender es una acción de turno separada que también recupera 10 de postura.
+2. Pausá y elegí Salir al laboratorio. Elegí dos enemigos, sigilo e IA adaptativa. La apertura de sigilo da 15 de sangre además del ataque inicial. Seleccioná una ficha y usá Marca hemática. Si sigue activa en el próximo turno probá Tajo carmesí en ese rival. La marca también admite Absorber. Si un rival muere marcado, puede contagiar al otro.
+3. Katana propone dos trazos. Seguí cada línea desde cualquiera de sus extremos. En Shuriken tocá cada círculo al coincidir los aros. En Absorber pulsá repetidamente y terminá entre 75 y 100. Menos de 75 o un desborde penaliza con 14 de vida, sin bajar de 1.
+4. La pausa explica la postura. Al llegar a cero se pierde el próximo turno. El modo de práctica fuerza patrones para comparar tiempos. Para evaluar dificultad usá IA adaptativa.
+
+5. Para el dial elegí un solo rival, Ventaja enemiga y Práctica · Niebla. Arrastrá desde el centro del círculo y buscá el sector que se ilumina. Mantené la dirección algo más de medio segundo. Soltá y repetí en el nuevo círculo hasta completar los tres.
+6. Para probar ataques desde el primer turno elegí Bloqueo perfecto como iniciativa. En Tajo carmesí seguí los nodos de la runa empezando por el marcado.
+
+## Qué proviene de 2.3.0
+
+Se conservaron rules.js y lab-config.js, la lógica de las acciones y defensa activa de 20, las aperturas y turnos de 19, la postura de 18 y la generación de curvas y runa de 09. El adaptador en legado.js conecta el estado a la pantalla 3D. El tiempo de defensa toma 60 cuadros por segundo de referencia. Se recuperaron el dibujo y la lógica del dial, trazos, precisión, vial y ráfaga, con los gestos originales adaptados a eventos de puntero. Se reutilizaron los estilos metálicos, con tamaño adaptable y zona alineada al intervalo válido, los efectos de relámpago, los anuncios con brillo y el movimiento de la ilustración de devolución. La simulación usa pasos de 60 Hz y limita los saltos grandes del reloj.
+
+## Adaptaciones
+
+El fondo 3D queda quieto durante las pruebas de precisión. La versión descargable usa los modelos livianos. A falta de los sprites completos se usan retratos 3D para los rivales y efectos dibujados para el impacto del corte y los destellos. Las ilustraciones de Nocturna son temporales. El menú de acciones y las fichas siguen siendo del laboratorio. La prueba en Chromium con tiempo y entradas simulados no mide la latencia de un celular.
+
+## Decisiones pendientes
+
+- ¿El primer encuentro al ser vista empieza con iniciativa neutra o con ventaja enemiga? ¿La aproximación en sigilo permite elegir iniciar el encuentro? Distrito 11 sigue con su aviso original.
+- ¿Diferenciamos la IA y las estadísticas de los dos rivales? Comparten los perfiles originales del laboratorio. En normal cada uno tiene 77 de vida.
+- ¿Se distingue bien el sector al arrastrar en el teléfono? ¿Cómo se siente la velocidad del tercer pulso en tu teléfono?
+- ¿Qué acciones merecen una ilustración propia? Se usa temporalmente el perfil de Nocturna para la apertura, los poderes de sangre y la devolución. Faltan arte final, sonidos y animaciones específicas de cada acción. Las reacciones son provisionales.
+- ¿Qué recursos deben persistir al volver a la calle y qué pasa en una derrota? Cada prueba reinicia los recursos.

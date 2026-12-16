@@ -1489,38 +1489,46 @@ const shurikenMinigame = {
   waitTimer: 0,
   feedbackTimer: 0,
   feedbackType: '',
-  enemyShake: 0,
-  enemyFlash: 0,
-  hitFlashAlpha: 0,
   stuckShurikens: [],
   impactWaves: [],
   onComplete: null
 };
 
-const policeBodyZones = [
-  { minX: 430, maxX: 550, minY: 95,  maxY: 185 },
-  { minX: 335, maxX: 545, minY: 225, maxY: 365 },
-  { minX: 255, maxX: 345, minY: 195, maxY: 310 },
-  { minX: 550, maxX: 675, minY: 205, maxY: 325 }
-];
-
-function pickRandomPoliceBodyPoint(prevX, prevY) {
-  for (let attempt = 0; attempt < 15; attempt++) {
-    const zone = policeBodyZones[Math.floor(Math.random() * policeBodyZones.length)];
-    const px = rollRange(zone.minX, zone.maxX);
-    const py = rollRange(zone.minY, zone.maxY);
-    if (prevX === undefined || Math.hypot(px - prevX, py - prevY) >= 85) {
-      return { x: px, y: py };
+// Sample the exact raster used on stage. Each candidate must contain the
+// entire inner ring, including its outline, on opaque pixels.
+const guards = new Map()
+function guardFor(slot) {
+  if (guards.has(slot)) return guards.get(slot)
+  const image = document.createElement('canvas')
+  image.width = image.height = 480
+  const g = image.getContext('2d')
+  g.drawImage(stage.sprites[3 + slot],0,0,480,480)
+  const pixels = g.getImageData(0,0,480,480).data
+  const points = []
+  const margin = shurikenMinigame.innerRadius + 4
+  for (let y=76; y<=400; y+=8) {
+    candidate: for (let x=margin; x<480-margin; x+=8) {
+      for (let v=y-margin; v<=y+margin; v++) {
+        for (let u=x-margin; u<=x+margin; u++) {
+          if (pixels[4*(v*480+u)+3]<235) continue candidate
+        }
+      }
+      points.push({x:310+x,y})
     }
   }
-  return { x: 435, y: 280 };
+  guards.set(slot,{image,points})
+  return guards.get(slot)
 }
 
 function setupNextShurikenTarget() {
-  const prev = shurikenMinigame.round > 0
-    ? { x: shurikenMinigame.targetX, y: shurikenMinigame.targetY }
-    : undefined;
-  const pt = pickRandomPoliceBodyPoint(prev ? prev.x : undefined, prev ? prev.y : undefined);
+  const {guard,history} = shurikenMinigame
+  let pool = guard.points
+  for (const gap of [112,80,48]) {
+    const spaced = pool.filter(p=>history.every(q=>Math.hypot(p.x-q.x,p.y-q.y)>=gap))
+    if (spaced.length) { pool=spaced; break }
+  }
+  const pt = pool[Math.floor(Math.random()*pool.length)]
+  history.push(pt)
   shurikenMinigame.targetX = pt.x;
   shurikenMinigame.targetY = pt.y;
   shurikenMinigame.startOuterRadius = 215;
@@ -1535,13 +1543,14 @@ function assignPortrait(asset,actor){
  asset.loaded=!!asset.source
 }
 function startShurikenPrecisionMinigame(callback) {
-  assignPortrait(shurikenTargetAsset,getActiveTargetEnemy())
+  const actor = getActiveTargetEnemy()
+  shurikenMinigame.guard = guardFor(actor.slot)
+  shurikenMinigame.name = actor.name
+  shurikenMinigame.history = []
   shurikenMinigame.active = true;
   shurikenMinigame.introTimer = shurikenMinigame.introDuration;
   shurikenMinigame.round = 0;
   shurikenMinigame.hits = [false, false, false, false, false];
-  shurikenMinigame.enemyShake = 0;
-  shurikenMinigame.enemyFlash = 0;
   shurikenMinigame.stuckShurikens = [];
   shurikenMinigame.impactWaves = [];
   shurikenMinigame.onComplete = callback;
@@ -1929,9 +1938,6 @@ function resolveShurikenTap(px, py) {
     shurikenMinigame.hits[shurikenMinigame.round] = true;
     shurikenMinigame.feedbackType = 'HIT';
     shurikenMinigame.feedbackTimer = 11;
-    shurikenMinigame.enemyShake = 20;
-    shurikenMinigame.enemyFlash = 14;
-    shurikenMinigame.hitFlashAlpha = 0.42;
     triggerHaptic(38);
 
     shurikenMinigame.stuckShurikens.push({
@@ -1945,7 +1951,7 @@ function resolveShurikenTap(px, py) {
       y: shurikenMinigame.targetY,
       r: 14,
       alpha: 1.0,
-      color: '#00f0ff',
+      color: red,
       speed: 6.2
     });
     shurikenMinigame.impactWaves.push({
@@ -1953,11 +1959,11 @@ function resolveShurikenTap(px, py) {
       y: shurikenMinigame.targetY,
       r: 8,
       alpha: 0.95,
-      color: '#ffea00',
+      color: paper,
       speed: 4.4
     });
 
-    for (let k = 0; k < 32; k++) {
+    for (let k = 0; k < (reduceFX.matches ? 0 : 32); k++) {
       const ang = (Math.PI * 2 / 32) * k + Math.random() * 0.25;
       const spd = 2.4 + Math.random() * 5.8;
       atmosphere.sparks.push({
@@ -1966,7 +1972,7 @@ function resolveShurikenTap(px, py) {
         vx: Math.cos(ang) * spd,
         vy: Math.sin(ang) * spd - 0.8,
         life: 18 + Math.floor(Math.random() * 14),
-        color: k % 3 === 0 ? '#00f0ff' : (k % 3 === 1 ? '#ffea00' : '#ffffff')
+        color: k % 3 === 0 ? red : (k % 3 === 1 ? paper : '#ffffff')
       });
     }
   } else {
@@ -2384,138 +2390,37 @@ function updateAndDrawTraceMinigame() {
 }
 
 // --- MINIJUEGO DE PRECISIÓN DE SHURIKEN (3 CÍRCULOS SOBRE EL ENEMIGO) ---
+function drawStarMark(x,y,angle) {
+  ctx.save()
+  ctx.translate(x,y)
+  ctx.rotate(angle)
+  ctx.beginPath()
+  for(let i=0;i<4;i++){
+    ctx.lineTo(0,-20)
+    ctx.lineTo(7,-5)
+    ctx.rotate(Math.PI/2)
+  }
+  ctx.closePath()
+  ctx.strokeStyle=ink
+  ctx.lineWidth=4
+  ctx.stroke()
+  ctx.fillStyle=paper
+  ctx.fill()
+  ctx.fillStyle=red
+  ctx.fillRect(-3,-3,6,6)
+  ctx.restore()
+}
+
 function updateAndDrawShurikenMinigame() {
-  if (!shurikenMinigame.active) return;
-
-  let introProg = 1;
-  if (shurikenMinigame.introTimer > 0) {
-    shurikenMinigame.introTimer--;
-    introProg = 1 - (shurikenMinigame.introTimer / shurikenMinigame.introDuration);
-  }
-  const easeOut = 1 - Math.pow(1 - introProg, 3);
-
-  ctx.save();
-  ctx.fillStyle = 'rgba(6, 8, 16, ' + (0.36 * introProg) + ')';
-  ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-  ctx.globalAlpha = introProg;
-  ctx.textAlign = 'center';
-  ctx.font = 'bold 17px Georgia, serif';
-  ctx.fillStyle = '#00f0ff';
-  ctx.fillText('🪃 LANZAMIENTO DE PRECISIÓN (' + (shurikenMinigame.round + 1) + ' / 5) 🪃', canvas.width / 2, 34);
-
-  for (let r = 0; r < 5; r++) {
-    const ix = canvas.width / 2 - 80 + r * 40;
-    const iy = 54;
-    ctx.beginPath(); ctx.arc(ix, iy, 8, 0, Math.PI * 2);
-    if (r < shurikenMinigame.round) {
-      ctx.fillStyle = shurikenMinigame.hits[r] ? '#00f0ff' : '#ff2a6d';
-      ctx.fill();
-    } else if (r === shurikenMinigame.round) {
-      ctx.fillStyle = '#ffea00'; ctx.fill();
-    } else {
-      ctx.strokeStyle = 'rgba(255, 255, 255, 0.45)'; ctx.lineWidth = 2; ctx.stroke();
-    }
-  }
-
-  const shakeX = shurikenMinigame.enemyShake > 0 ? (Math.random() - 0.5) * 16 : 0;
-  const shakeY = shurikenMinigame.enemyShake > 0 ? (Math.random() - 0.5) * 12 : 0;
-  if (shurikenMinigame.enemyShake > 0) shurikenMinigame.enemyShake--;
-  if (shurikenMinigame.enemyFlash > 0) shurikenMinigame.enemyFlash--;
-
-  const slideX = 280 * (1 - easeOut);
-  const imgScale = 0.88 + 0.12 * easeOut;
-
-  ctx.save();
-  ctx.translate(canvas.width / 2 + slideX + shakeX, canvas.height / 2 + shakeY);
-  ctx.scale(imgScale, imgScale);
-  ctx.translate(-canvas.width / 2, -canvas.height / 2);
-
-  if (shurikenTargetAsset.loaded) {
-    if (shurikenMinigame.enemyFlash > 0) {
-      ctx.filter = 'brightness(2.2) saturate(1.8)';
-    }
-    ctx.drawImage(shurikenTargetAsset.source, 35, 16, 780, 440);
-    ctx.filter = 'none';
-  }
-
-  for (let s = 0; s < shurikenMinigame.stuckShurikens.length; s++) {
-    const sk = shurikenMinigame.stuckShurikens[s];
-    ctx.save();
-    ctx.translate(sk.x, sk.y);
-    ctx.rotate(sk.angle);
-    ctx.strokeStyle = '#ffffff'; ctx.shadowColor = '#00f0ff'; ctx.shadowBlur = 12; ctx.lineWidth = 2.5;
-    for (let b = 0; b < 4; b++) {
-      ctx.rotate(Math.PI / 2);
-      ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(13, -4.5); ctx.lineTo(18, 0); ctx.lineTo(13, 4.5); ctx.closePath(); ctx.stroke();
-    }
-    ctx.restore();
-  }
-
-  for (let w = shurikenMinigame.impactWaves.length - 1; w >= 0; w--) {
-    const iw = shurikenMinigame.impactWaves[w];
-    ctx.save();
-    ctx.strokeStyle = iw.color || '#00f0ff';
-    ctx.globalAlpha = Math.max(0, iw.alpha);
-    ctx.lineWidth = 4;
-    ctx.beginPath(); ctx.arc(iw.x, iw.y, iw.r, 0, Math.PI * 2); ctx.stroke();
-    ctx.restore();
-    iw.r += (iw.speed || 5.5); iw.alpha -= 0.055;
-    if (iw.alpha <= 0) shurikenMinigame.impactWaves.splice(w, 1);
-  }
-
-  if (shurikenMinigame.hitFlashAlpha > 0) {
-    ctx.fillStyle = 'rgba(0, 240, 255, ' + shurikenMinigame.hitFlashAlpha + ')';
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
-    shurikenMinigame.hitFlashAlpha *= 0.78;
-    if (shurikenMinigame.hitFlashAlpha < 0.01) shurikenMinigame.hitFlashAlpha = 0;
-  }
-
-  if (shurikenMinigame.introTimer <= 4) {
-    const tx = shurikenMinigame.targetX;
-    const ty = shurikenMinigame.targetY;
-    const inR = shurikenMinigame.innerRadius;
-
-    if (shurikenMinigame.feedbackTimer > 0) {
-      shurikenMinigame.feedbackTimer--;
-      const popScale = shurikenMinigame.feedbackType === 'HIT'
-        ? (1 + (shurikenMinigame.feedbackTimer / 20) * 0.45)
-        : 1.0;
-      ctx.save();
-      ctx.translate(tx, ty - 34);
-      ctx.scale(popScale, popScale);
-      ctx.font = '900 24px Georgia, serif';
-      ctx.fillStyle = '#000';
-      ctx.fillText(shurikenMinigame.feedbackType === 'HIT' ? '⚡ ¡IMPACTO! ⚡' : '¡FALLO!', 2, 2);
-      ctx.fillStyle = shurikenMinigame.feedbackType === 'HIT' ? '#00f0ff' : '#ff2a6d';
-      ctx.fillText(shurikenMinigame.feedbackType === 'HIT' ? '⚡ ¡IMPACTO! ⚡' : '¡FALLO!', 0, 0);
-      ctx.restore();
-
-      if (shurikenMinigame.feedbackTimer <= 0) {
-        shurikenMinigame.round++;
-        if (shurikenMinigame.round >= shurikenMinigame.maxRounds) {
-          shurikenMinigame.active = false;
-          const results = shurikenMinigame.hits.slice();
-          const cb = shurikenMinigame.onComplete;
-          shurikenMinigame.onComplete = null;
-          if (cb) cb(results);
-        } else {
-          setupNextShurikenTarget();
-        }
-      }
-    } else {
-      ctx.fillStyle = 'rgba(0, 240, 255, 0.28)';
-      ctx.beginPath(); ctx.arc(tx, ty, inR, 0, Math.PI * 2); ctx.fill();
-
-      ctx.strokeStyle = '#00f0ff';
-      ctx.shadowColor = '#00f0ff'; ctx.shadowBlur = 14;
-      ctx.lineWidth = 3.5;
-      ctx.beginPath(); ctx.arc(tx, ty, inR, 0, Math.PI * 2); ctx.stroke();
-      ctx.shadowBlur = 0;
-
-      ctx.fillStyle = '#ffffff';
-      ctx.beginPath(); ctx.arc(tx, ty, 5.5, 0, Math.PI * 2); ctx.fill();
-
+  const s=shurikenMinigame
+  if(!s.active) return
+  if(s.introTimer>0) s.introTimer--
+  const motion=!reduceFX.matches
+  const slide=motion ? Math.pow(Math.max(0,s.introTimer-4)/8,3) : 0
+  const feedback=s.feedbackTimer>0
+  const hit=feedback && s.feedbackType==='HIT'
+  const {targetX:tx,targetY:ty,innerRadius:inR}=s
+  if(s.introTimer<=4 && !feedback){
       if (shurikenMinigame.waitTimer > 0) {
         shurikenMinigame.waitTimer--;
       } else {
@@ -2525,39 +2430,94 @@ function updateAndDrawShurikenMinigame() {
         shurikenMinigame.outerRadius -= dynamicStep;
       }
 
-      const outR = Math.max(8, shurikenMinigame.outerRadius);
-      const isSweetMoment = Math.abs(outR - inR) <= 52;
-
-      if (isSweetMoment) {
-        ctx.fillStyle = 'rgba(0, 255, 136, 0.28)';
-        ctx.beginPath(); ctx.arc(tx, ty, inR + 6, 0, Math.PI * 2); ctx.fill();
-
-        ctx.font = '900 15px Courier New, monospace';
-        ctx.fillStyle = '#000';
-        ctx.fillText('¡AHORA!', tx + 1.5, ty - inR - 12);
-        ctx.fillStyle = '#00ff88';
-        ctx.fillText('¡AHORA!', tx, ty - inR - 14);
-      }
-
-      ctx.strokeStyle = isSweetMoment ? '#00ff88' : '#ff2a6d';
-      ctx.shadowColor = isSweetMoment ? '#00ff88' : '#ff2a6d';
-      ctx.shadowBlur = isSweetMoment ? 26 : 10;
-      ctx.lineWidth = isSweetMoment ? 6.5 : 3.5;
-      ctx.beginPath(); ctx.arc(tx, ty, outR, 0, Math.PI * 2); ctx.stroke();
-      ctx.shadowBlur = 0;
-
-      if (shurikenMinigame.outerRadius <= 10) {
-        shurikenMinigame.hits[shurikenMinigame.round] = false;
-        shurikenMinigame.feedbackType = 'MISS';
-        shurikenMinigame.feedbackTimer = 9;
-      }
-    }
   }
+  const ready=Math.abs(s.outerRadius-inR)<=54
+  ctx.save()
+  ctx.fillStyle='rgba(15,7,19,.42)'
+  ctx.fillRect(0,0,850,480)
+  ctx.save()
+  const recoil=motion && hit ? Math.sin((11-s.feedbackTimer)*.68)*s.feedbackTimer : 0
+  ctx.translate(310*slide+recoil,-recoil*.38)
+  ctx.save()
+  if(motion && hit && s.feedbackTimer>=9) ctx.filter='brightness(1.6)'
+  ctx.drawImage(s.guard.image,310,0)
+  ctx.restore()
+  for(const mark of s.stuckShurikens){
+    const spin=motion && hit && mark===s.stuckShurikens.at(-1) ? Math.max(0,s.feedbackTimer-6) : 0
+    drawStarMark(mark.x,mark.y,mark.angle+spin*.6)
+  }
+  for(const wave of s.impactWaves){
+    if(motion){
+      ctx.globalAlpha=wave.alpha
+      ctx.strokeStyle=wave.color
+      ctx.lineWidth=4*wave.alpha
+      ctx.beginPath()
+      ctx.arc(wave.x,wave.y,wave.r,0,Math.PI*2)
+      ctx.stroke()
+    }
+    wave.r+=wave.speed
+    wave.alpha-=.08
+  }
+  s.impactWaves=s.impactWaves.filter(w=>w.alpha>0)
+  ctx.restore()
+  if(!feedback && s.introTimer<=4){
+    ctx.save()
+    ctx.translate(tx,ty)
+    const accent=ready ? paper : red
+    for(const r of [inR,Math.max(8,s.outerRadius)]){
+      ctx.beginPath()
+      ctx.arc(0,0,r,0,2*Math.PI)
+      if(r===inR){
+        ctx.fillStyle=ready ? '#f21c46bf' : '#100c1788'
+        ctx.fill()
+      }
+      ctx.strokeStyle=ink
+      ctx.lineWidth=8
+      ctx.stroke()
+      ctx.strokeStyle=r===inR ? paper : accent
+      ctx.lineWidth=4
+      ctx.stroke()
+    }
+    drawStarMark(0,0,motion ? s.outerRadius*.015 : 0)
+    if(ready){
+      ribbon(-45,-69,90,29,red,8)
+      lettering('¡TOCÁ!',0,-54,20,paper,74)
+    }
+    ctx.restore()
+  }
+  ctx.translate(25-310*slide,112)
+  ctx.rotate(-.055)
+  ribbon(12,-24,164,34,red)
+  lettering(s.name,94,-7,19,paper,132)
+  ribbon(0,8,260,74,ink)
+  lettering('SHURIKEN',128,46,55,paper,221)
+  for(let i=0;i<s.maxRounds;i++){
+    const current=i===s.round
+    const done=i<s.round || (current && feedback)
+    const x=9+i*46
+    ribbon(x,92,43,34,done ? (s.hits[i]?paper:ink) : current?red:'#312839',8)
+    lettering(done ? (s.hits[i]?'＋':'×') : String(i+1),x+21,110,21,done?red:paper,30)
+  }
+  const cue=feedback ? (hit?'¡IMPACTO!':'FALLO') : ready?'¡AHORA!':'ESPERÁ'
+  ribbon(0,146,204,49,hit||ready&&!feedback ? red:ink)
+  lettering(cue,102,171,32,paper,174)
+  ribbon(-7,195,260,34,paper)
+  lettering('TOCÁ AL CERRARSE EL ARO',123,212,18,ink,228)
+  ctx.restore()
 
-  ctx.restore();
-  ctx.restore();
+  if(feedback && --s.feedbackTimer===0){
+    if(++s.round<s.maxRounds) setupNextShurikenTarget()
+    else {
+      s.active=false
+      const cb=s.onComplete
+      s.onComplete=null
+      cb?.(s.hits.slice())
+    }
+  } else if(!feedback && s.outerRadius<=10){
+    s.feedbackType='MISS'
+    s.feedbackTimer=9
+  }
 }
-
 
 // --- MINIJUEGO CINEMÁTICO DE BALACERA (ENEMIGO DISPARANDO EN PRIMER PLANO + BARRA DE BLOQUEO GRANDE) ---
 const balaceraMinigame = {

@@ -1743,7 +1743,7 @@ function portrait(slot){
 const sceneLayer=R.domElement
 sceneLayer.classList.add('combat-scene')
 const subtle=matchMedia('(prefers-reduced-motion: reduce)')
-const sprites=await Promise.all(['art0','art1','art2'].map(async id=>{const img=$(id);await img.decode();return img}))
+const sprites=await Promise.all(['art0','art1','art2','guard0','guard1'].map(async id=>{const img=$(id);await img.decode();return img}))
 const rotuloOriginal=$('rotuloOriginal')
 try{await rotuloOriginal.decode()}catch(e){console.warn('Rótulo de respaldo',e)}
 combate({

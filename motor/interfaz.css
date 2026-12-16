@@ -50,7 +50,7 @@ header{background:linear-gradient(90deg,#070414ba,transparent);padding:7px 12px;
 #visor{position:fixed;z-index:12;left:50%;bottom:4%;transform:translateX(-50%);text-align:center;background:#100d19ed;border:1px solid #856775;padding:7px;border-radius:8px;white-space:nowrap;color:#ffeed2}
 #brand{display:block;font: bold 13px monospace;letter-spacing:1px;padding:4px 0 10px}
 #visor button{padding:10px 13px}#visor button:active,#visor button.active{background:#93334a}
-body.autoView>*:not(canvas):not(#visor):not(header),body.autoView #map{display:none!important}
+body.autoView>*:not(nocturna-pantalla):not(canvas):not(#visor):not(header),body.autoView #map{display:none!important}
 @media(max-width:585px){nav{gap:2px}nav button{padding:10px 5px;font-size:11px}#road{display:none}#visor button{padding:10px}}
 #loading{background:radial-gradient(ellipse at 50% 80%,#331632,transparent 60%),linear-gradient(145deg,#090c1a,#160911);text-align:center;overflow:auto}
 #inicio{padding:24px 0;color:#f5e9e1;width:min(88vw,400px)}

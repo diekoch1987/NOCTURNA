@@ -1,3 +1,4 @@
+import {movimientos,montarSed} from '../../motor/movimientos.js'
 import {crearPatrullas} from './patrullas.js'
 import {crearCamara,crearMirada,cargarPosturas} from './camara.js'
 import {construir} from '../../escenarios/interiores.js'
@@ -347,7 +348,7 @@ for(let j=-14;j<=4;j++){
  box(edge,j,.152,4.48,.962,.14,.145);box(edge,4.48,.152,j,.145,.14,.962)
  if(j%3===0){box(amber,j,.23,4.48,.18,.015,.063);box(azul,4.48,.23,j,.07,.016,.15)}
 }
-for(let [x,z] of [[-6.13,3.41],[3.98,-3.76],[-9.7,3],[3.96,1.2]]){
+for(let [x,z] of [[-6.13,3.41],[3.98,-3.76],[-9.7,3]]){
  cyl(green,x,.66,z,.327,1);cyl(iron,x,1.16,z,.372,.136);cyl(black,x,1.235,z,.236,.025)
  for(let j=0;j<11;j++)box(iron,x+.326*Math.cos(j*.571),.63,z+.326*Math.sin(j*.571),.032,.8,.032)
  cyl(edge,x,.968,z,.337,.086)
@@ -419,7 +420,6 @@ let rebel=tex((c,W,H)=>{
 },512,240)
 box(mat('Resistencia',0xffffff,.84,0,rebel,.25),-5.7,1.12,2.113,1.24,.62,.031,0,0,-.12)
 
-cyl(iron,3.94,.512,2.91,.25,.69);cyl(azul,3.94,.881,2.91,.263,.055)
 section()
 const bus=world.getObjectByName('Linea_60')
 // Vapor de las bocas de tormenta y textura de luz rasante
@@ -541,6 +541,7 @@ setTimeout(()=>$('info').hidden=true,5500)
 const add=(o,x,y,z,g=S)=>{g.add(o);o.position.set(x,y,z);return o}
 const asset=await new GLTFLoader().loadAsync('../recursos/personajes/'+quality+'/nocturna.glb')
 await cargarPosturas(asset)
+asset.animations.push(...await movimientos(asset.scene,"nocturna"))
 // Accesorio rígido en el espacio del personaje. La pelvis guía la posición
 // y el giro horizontal sin trasladar a la pieza las torsiones de las piernas.
 const pelvis=asset.scene.getObjectByName('mixamorigHips')
@@ -563,6 +564,7 @@ const sedModels=await Promise.all(['sedenfundanda','sed'].map(async name=>{
  return scene
 }))
 sedRoot.scale.setScalar(.575)
+const sedInHand=montarSed(asset.scene,sedModels[1])
 const hipAxis=new T.Vector3()
 function sedPose(){
  const bare=closeup&&$('sedView').getAttribute('aria-pressed')==='true'
@@ -1634,7 +1636,6 @@ for(const scene of [S,studio,salon,...Object.values(spaces).map(f=>f.scene)]){
 import {combate} from './legado.js'
 document.body.classList.add('lab')
 ctl.enabled=false
-$('loading').remove()
 window.onkeyup=null
 R.shadowMap.enabled=false
 const lens=new T.PerspectiveCamera(40,innerWidth/innerHeight,.05,49)
@@ -1645,13 +1646,69 @@ origins[0].y=.035
 const bases=[p.shadow,...rivals.map(g=>g.shade)]
 let target=1,hitFade=0,attack=null,visualClock=0,advance,previous=performance.now(),lastRender=0
 const flinches=[-10,-10,-10]
-const labRing=new T.Mesh(new T.RingGeometry(.54,.57,42),new T.MeshBasicMaterial({color:0xffb653,side:T.DoubleSide}))
+const labRing=new T.Mesh(new T.RingGeometry(.49,.54,64),new T.MeshBasicMaterial({color:0xff103c,side:T.DoubleSide}))
 labRing.rotation.x=-pi/2;S.add(labRing)
+let marked=null,markedAt=0,inspectedSlot=null,subject=0,inspectZoom=0
+const halo=new T.Sprite(new T.SpriteMaterial({map:tex(c=>{
+ const glow=c.createRadialGradient(256,256,0,256,256,256)
+ glow.addColorStop(0,'#ff082bbb')
+ glow.addColorStop(.53,'#ff002f99')
+ glow.addColorStop(1,'#ff002f00')
+ c.fillStyle=glow;c.fillRect(0,0,512,512)
+},512),blending:T.AdditiveBlending,depthWrite:false}))
+halo.visible=labRing.visible=false
+S.add(halo)
+function frameCast(dt){
+ inspectZoom=T.MathUtils.clamp(inspectZoom+(inspectedSlot===null?-1:1)*(subtle.matches?1:dt/.55),0,1)
+ const mix=inspectZoom*inspectZoom*(3-2*inspectZoom)
+ const center=look.clone()
+ center.x+=target===2?.24:0
+ center.y+=.04*Math.sin(visualClock*.65)-.36
+ if(mix){
+  const focus=origins[subject].clone()
+  focus.y+=1.19
+  const dir=origins[subject?0:target].clone().sub(origins[subject]).setY(0).normalize()
+  const vertical=lens.aspect<1
+  const eye=focus.clone().addScaledVector(dir,vertical?3.9:2.55)
+  eye.y+=.25
+  if(vertical)focus.y-=.77
+  else focus.addScaledVector(new T.Vector3(dir.z,0,-dir.x),.39*lens.aspect)
+  lens.position.lerp(eye,mix)
+  center.lerp(focus,mix)
+ }
+ lens.lookAt(center)
+ lens.updateProjectionMatrix()
+ lens.updateMatrixWorld()
+ const showing=marked!==null&&!mix
+ labRing.visible=halo.visible=showing
+ if(showing){
+  const age=visualClock-markedAt
+  const pulse=subtle.matches?0:Math.sin(age*5)*.045+.25*Math.exp(-age*7)
+  labRing.scale.setScalar(1+pulse)
+  halo.scale.set(1.8+pulse,2.85+pulse,1)
+  halo.position.copy(origins[marked+1]).add(new T.Vector3(0,.98,0)).addScaledVector(lens.getWorldDirection(new T.Vector3()),.36)
+ }
+ for(const btn of $('targets').children){
+  const slot=Number(btn.dataset.i)
+  const base=origins[slot+1]
+  const top=base.clone().add(new T.Vector3(0,1.92,0)).project(lens)
+  const foot=base.clone().project(lens)
+  const h=(top.y-foot.y)*innerHeight/2
+  const w=Math.min(innerWidth*.16,h*.41)
+  const x=(top.x+1)*innerWidth/2
+  const y=(1-top.y)*innerHeight/2
+  Object.assign(btn.style,{left:x-w/2+'px',top:y+'px',width:w+'px',height:h+'px'})
+  const bar=btn.firstElementChild
+  const bw=Math.max(52,Math.min(innerWidth*.1,135))
+  const edge=slot<0?x-w*.4-bw:x+w*.4
+  bar.style.left=Math.max(6,Math.min(innerWidth-bw-6,edge))-x+w/2+'px'
+ }
+}
 playerRing.visible=false;bus.visible=false;moving.visible=false
 holo.visible=false;cyanPool.visible=false;rings.forEach(m=>m.visible=false)
 for(const car of fleet){car.root.visible=false;car.shadow.visible=false;car.pools.forEach(m=>m.visible=false)}
 rivals.forEach((guard,i)=>{
- const look=guard.actions.look_around
+ const look=i?guard.actions.look_around:guard.actions.e8
  look.reset().setLoop(T.LoopRepeat,Infinity).setEffectiveWeight(1).setEffectiveTimeScale(i ? .92 : 1.12).play()
  look.time=look.getClip().duration*(i ? .53 : .12)
  guard.icon.visible=false
@@ -1694,12 +1751,14 @@ function combatPose(dt,jump,u){
  arms.forEach(([upper,lower,hand,middle],i)=>{
   const side=i?1:-1
   const armed=drawn&&!i
-  const weight=armed?1:.94*(1-jump*.80)
+  const weight=(armed?1:.94)*(1-motionWeight[0])
   pointBone(upper,lower,side*.32,-.88,.36+brace*.18+swing*(armed?1.75:0),weight)
   pointBone(lower,hand,-side*(armed ? .12 : .44),armed ? .37-swing*.73:.76+brace*.38+breath*.065,.72+i*.16,weight)
   pointBone(hand,middle,-side*.16,armed ? .24-swing*.55:.62,.79,weight)
  })
- if(!drawn)return
+ sedInHand.visible=drawn&&motionWeight[0]>.1
+ swordPivot.visible=drawn&&!sedInHand.visible
+ if(!drawn||sedInHand.visible)return
  const [, ,hand,middle]=arms[0]
  p.g.worldToLocal(hand.getWorldPosition(palm))
  p.g.worldToLocal(middle.getWorldPosition(knuckle))
@@ -1712,7 +1771,41 @@ for(const {group} of lots)group.visible=false
 for(const [front] of frentes)front.visible=false
 for(const name of ['Horizonte','Vereda de enfrente'])world.getObjectByName(name).visible=false
 const edgeLight=add(new T.PointLight(0xff2e57,8,7),2.4,2.7,3.4,S)
+// El reloj visual se detiene junto al escenario durante los minijuegos.
+p.actions.wait.stop()
+p.actions.f0.play()
+const castActions=[p.actions,...rivals.map(g=>g.actions)]
+const motionWeight=[0,0,0],motions=[null,null,null]
+function perform(i,key,duration,final=false){
+ if(motions[i]?.final)return
+ motions[i]?.action.stop()
+ const action=castActions[i][key]
+ action.reset().setLoop(T.LoopOnce,1).setEffectiveTimeScale(0).setEffectiveWeight(0).play()
+ motions[i]={action,start:visualClock,duration,final}
+}
+function blendCast(){
+ castActions.forEach((actions,i)=>{
+  const base=i===2?actions.look_around:i?actions.e8:actions.f0
+  const m=motions[i]
+  let w=0
+  if(m){
+   const t=Math.min(1,(visualClock-m.start)/m.duration)
+   w=Math.min(1,t*6,m.final?1:(1-t)*5)
+   m.action.time=t*m.action.getClip().duration
+   m.action.setEffectiveWeight(w)
+   if(t===1){
+    if(!m.final){m.action.stop();motions[i]=null}
+    else if(i)rivals[i-1].body.visible=rivals[i-1].shade.visible=false
+   }
+  }
+  motionWeight[i]=w
+  base.setEffectiveWeight(1-w)
+ })
+}
 function resetCast(){
+ motions.forEach(m=>m?.action.stop())
+ motions.fill(null)
+ motionWeight.fill(0)
  equipKatana(false);defending=false;brace=0
  attack=null;target=1;flinches.fill(-10);persons.forEach((a,i)=>{a.visible=bases[i].visible=true;a.position.copy(origins[i])})
 }
@@ -1743,11 +1836,17 @@ function portrait(slot){
 const sceneLayer=R.domElement
 sceneLayer.classList.add('combat-scene')
 const subtle=matchMedia('(prefers-reduced-motion: reduce)')
+const banners=await Promise.all(['4','1','3','2'].map(async id=>{
+ const image=new Image()
+ image.src='banners/'+id+'.webp'
+ await image.decode()
+ return image
+}))
 const sprites=await Promise.all(['art0','art1','art2','guard0','guard1'].map(async id=>{const img=$(id);await img.decode();return img}))
 const rotuloOriginal=$('rotuloOriginal')
 try{await rotuloOriginal.decode()}catch(e){console.warn('Rótulo de respaldo',e)}
 combate({
- sprites,rotuloOriginal,
+ sprites,rotuloOriginal,banners,
  portrait,
  intro(amount){
   $('battle').classList.toggle('entering',amount>0)
@@ -1758,12 +1857,25 @@ combate({
  },
  bind(fn){advance=fn},
  reset:resetCast,
+ inspect(i){inspectedSlot=i;if(i!==null)subject=i},
+ mark(i){if(i!==marked)markedAt=visualClock;marked=i},
  equipKatana,
- guard(value){defending=value},
- sync(hero,enemies,i){target=i+1;rivals.forEach((g,k)=>g.body.visible=g.shade.visible=!!(enemies[k]?.hp>0));labRing.visible=!!(enemies[i]?.hp>0)},
+ guard(value){defending=value;if(value)perform(0,'m0',.62)},
+ sync(hero,enemies,i){
+  target=i+1
+  if(hero.hp<=0)perform(0,'m4',1.6,true)
+  rivals.forEach((g,k)=>{
+   if(!enemies[k])g.body.visible=g.shade.visible=false
+   else if(enemies[k].hp<=0)perform(k+1,k?'m4':'m5',1.25,true)
+  })
+ },
  flash(){hitFade=1},
  hurt(a){flinches[a.slot+1]=visualClock},
- lunge(a,b,duration){attack={from:a.slot+1,to:b.slot+1,t:visualClock,duration:duration/1000}}
+ lunge(a,b,duration,dir){
+  const from=a.slot+1
+  if(!from&&drawn)perform(0,dir==='DOWN'?'m13':'m14',duration/1000)
+  else perform(from,'m0',duration/1000)
+  attack={from:a.slot+1,to:b.slot+1,t:visualClock,duration:duration/1000}}
 })
 const look=new T.Vector3(2.61,1.28,3.13)
 function drawLab(t){
@@ -1780,8 +1892,7 @@ function drawLab(t){
  const u=attack?(visualClock-attack.t)/attack.duration:1
  if(u>=1)attack=null
  const jump=attack?Math.sin(pi*u)**2:0
- p.actions.run.play().setEffectiveWeight(attack?.from===0?jump:0)
- p.actions.wait.setEffectiveWeight(1-p.actions.run.getEffectiveWeight())
+ blendCast()
  for(const [bone,base] of savedPose)bone.quaternion.copy(base)
  p.mix.update(dt);sedPose()
  for(const guard of rivals)guard.mixer.update(dt)
@@ -1797,16 +1908,17 @@ function drawLab(t){
   bases[i].position.copy(m.position);bases[i].position.y+=.022
  })
  combatPose(dt,jump,u);redrawPose=false
- labRing.position.copy(origins[target]);labRing.position.y=.195
- labRing.scale.setScalar(1+.05*Math.sin(visualClock*4))
+ labRing.position.copy(origins[target]);labRing.position.y=.205
+
  aura.position.copy(p.g.position).add(new T.Vector3(.55,1.7,.4))
  hitFade=Math.max(0,hitFade-dt*4);edgeLight.intensity=6+hitFade*(subtle.matches?8:35)
  const aspect=innerWidth/innerHeight
- const dist=aspect<1?5/aspect:4.86
+ const dist=Math.max(5.15,6.65/aspect)
  lens.aspect=aspect;lens.fov=44+Math.max(0,1.4-aspect)*8-jump*4
  lens.position.set(2.7+dist*.73+Math.sin(visualClock*.42)*.14,2.02+.12*jump,3.2+dist*.69)
- lens.lookAt(look.x+(target===2 ? .24:0),look.y+.06*Math.sin(visualClock*.65),look.z)
- lens.updateProjectionMatrix()
+ frameCast(dt)
+ steam.forEach(sprite=>{sprite.visible=false})
  R.render(S,lens)
 }
+$('loading').remove()
 requestAnimationFrame(drawLab)

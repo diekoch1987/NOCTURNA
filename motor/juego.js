@@ -1,3 +1,4 @@
+import {movimientos,montarSed} from './movimientos.js'
 import {crearPatrullas} from './patrullas.js'
 import {crearCamara,crearMirada,cargarPosturas} from './camara.js'
 import {construir} from '../escenarios/interiores.js'
@@ -541,6 +542,7 @@ setTimeout(()=>$('info').hidden=true,5500)
 const add=(o,x,y,z,g=S)=>{g.add(o);o.position.set(x,y,z);return o}
 const asset=await new GLTFLoader().loadAsync('./recursos/personajes/'+quality+'/nocturna.glb')
 await cargarPosturas(asset)
+asset.animations.push(...await movimientos(asset.scene,"nocturna"))
 // Accesorio rígido en el espacio del personaje. La pelvis guía la posición
 // y el giro horizontal sin trasladar a la pieza las torsiones de las piernas.
 const pelvis=asset.scene.getObjectByName('mixamorigHips')
@@ -563,8 +565,13 @@ const sedModels=await Promise.all(['sedenfundanda','sed'].map(async name=>{
  return scene
 }))
 sedRoot.scale.setScalar(.575)
+const sedInHand=montarSed(asset.scene,sedModels[1])
 const hipAxis=new T.Vector3()
 function sedPose(){
+ const key=closeup?$('clips').value:''
+ const phase=closeup&&p.actions[key]?p.actions[key].time/p.actions[key].getClip().duration:0
+ sedInHand.visible=['m9','m13','m14'].includes(key)||key==='m11'&&phase<.65||key==='m21'&&phase>.32
+ sedRoot.visible=!sedInHand.visible
  const bare=closeup&&$('sedView').getAttribute('aria-pressed')==='true'
  sedModels[0].visible=!bare
  sedModels[1].visible=bare
@@ -610,13 +617,23 @@ function actor(x,z){
   else if(hip)for(let j=1;j<hip.values.length;j+=3)hip.values[j]+=(lengths.base-min)/root.scale.x
   a.stop()
  }
+ Object.assign(lengths,{f9:1.62,f8:2.64,f3:2.41,f6:2.41,f2:1.82,f5:1.82,m2:1.34,m3:1.24})
  lengths.lateralBaja=.48*root.scale.x;lengths.sigilo=.984*root.scale.x;lengths.lateral=.48*root.scale.x;actions.wait.play();mix.update(0)
  return {x,z,g,mix,actions,lengths,state:'wait',shadow:floorFX(S,x,z,0,1.47,1.23)}
 }
 function pose(o,dt){
  let delta=Math.atan2(Math.sin(o.a-o.g.rotation.y),Math.cos(o.a-o.g.rotation.y))
  o.g.rotation.y+=delta*(1-Math.exp(-dt*14))
- let state=closeup?$('clips').value:cover?((o.dist<.0001?'pared':'lateral')+(cover.low?'Baja':'')):sneak?(o.dist<.0001?'agachada':'sigilo'):o.dist<.0001?'wait':o.up?'run_upstairs':fast()?'run':'walk'
+ const still=o.dist<.0001
+ let state=still?'f0':o.up?'run_upstairs':fast()?'f8':'f9'
+ if(!still&&o.strafe&&!o.up)state=o.strafe<0?(fast()?'f3':'f2'):(fast()?'f6':'f5')
+ if(sneak)state=still?'m6':'sigilo'
+ if(cover)state=still?(cover.low?'paredBaja':'pared'):cover.low?(side>0?'m2':'m3'):(side>0?'f2':'f5')
+ if(o.transition){
+  if(!still||closeup||o.transition.left<=0)o.transition=null
+  else {state=o.transition.name;o.transition.left-=dt}
+ }
+ if(closeup)state=$('clips').value.includes('/')?'f0':$('clips').value
  let a=o.actions[state]
  if(state!==o.state){
    if(!a.isRunning())a.reset().setEffectiveWeight(0).play()
@@ -946,8 +963,42 @@ const pedestal=add(new T.Mesh(new T.CylinderGeometry(.81,.89,.096,48),iron),0,-.
 const outline=add(new T.Mesh(new T.TorusGeometry(.792,.006,6,64),new T.MeshBasicMaterial({color:0xff345c})),0,0,0,studio)
 outline.rotation.x=pi/2
 $('clips').onchange=()=>{if(closeup)view(p.x,p.g.position.y+1.025,p.z,p.a+.46,4.5,Math.min(cam.top*.69,cam.right*.88))}
-function portraitMode(){
+// En Retrato se reutilizan los modelos, sin crear copias de las mallas.
+let preview=null
+function releasePreview(){
+ if(!preview)return
+ const {guard,position,yaw,icon}=preview
+ guard.mixer.stopAllAction()
+ guard.motion=null
+ guard.body.position.copy(position)
+ guard.body.rotation.y=yaw
+ guard.icon.visible=icon
+ S.add(guard.body)
+ p.g.visible=true
+ $('sedView').hidden=false
+ preview=null
+}
+function portraitMode(dt){
  if(!closeup)return
+ const value=$('clips').value
+ $('sedView').hidden=value.includes('/')||['m9','m11','m13','m14','m21'].includes(value)
+ if(preview&&preview.value!==value)releasePreview()
+ if(value.includes('/')&&!preview){
+  const [id,key]=value.split('/')
+  const guard=patrullas.guards[Number(id)]
+  preview={guard,value,position:guard.body.position.clone(),yaw:guard.body.rotation.y,icon:guard.icon.visible}
+  guard.mixer.stopAllAction()
+  guard.actions[key].reset().stopFading().setLoop(T.LoopRepeat,Infinity).setEffectiveWeight(1).setEffectiveTimeScale(1).play()
+  studio.add(guard.body)
+  guard.icon.visible=false
+  p.g.visible=false
+  $('sedView').hidden=true
+ }
+ if(preview){
+  preview.guard.body.position.copy(p.g.position)
+  preview.guard.body.rotation.y=p.a
+  preview.guard.mixer.update(dt)
+ }
  let v=p.g.position
  if($('clips').value==='climb'){cam.zoom=Math.min(cam.zoom,cam.top*.34);cam.updateProjectionMatrix();cam.position.y+=v.y+2.1-ctl.target.y;ctl.target.y=v.y+2.1}
  pedestal.position.set(v.x,v.y-.046,v.z);outline.position.set(v.x,v.y+.003,v.z)
@@ -1012,6 +1063,7 @@ function available(){
 }
 function detach(){
  if(!cover)return
+ p.transition=null
  document.body.classList.remove('cubierta');const w=cover;cover=null;peek=0;ctl.enabled=true;goal=null
  for(let i=0;i<6;i++){
  let n=p[w.axis]+.055*w.dir
@@ -1023,6 +1075,7 @@ function latch(){
  let w=available();if(!w)return
  document.body.classList.add('cubierta');cover=w;peek=0;ctl.enabled=false;goal=null;sprint=false;$('sprint').classList.remove('active')
  p[w.axis]=w.at;p.a=w.yaw;follow=true
+ if(!w.low)p.transition={name:'m15',left:1.04}
 }
 $('wall').onclick=latch
 let touch=null
@@ -1057,7 +1110,7 @@ function slide(dt,dx,dz){
  p.a=w.yaw
 }
 
-function step(dt){if(inspecting>=0)return;p.dist=0;p.up=false;
+function step(dt){if(inspecting>=0)return;p.dist=0;p.up=false;p.strafe=0;
  const key=(a,b)=>+(keys[a]||keys[b]||0)
  let h=joy[0]+key('KeyD','ArrowRight')-key('KeyA','ArrowLeft'),v=joy[1]+key('KeyS','ArrowDown')-key('KeyW','ArrowUp')
  let angle=angulo(),dx=h*Math.cos(angle)+v*Math.sin(angle),dz=v*Math.cos(angle)-h*Math.sin(angle)
@@ -1065,7 +1118,8 @@ function step(dt){if(inspecting>=0)return;p.dist=0;p.up=false;
  if(closeup)focusPlayer()
  follow=true
  let dist=dt*(sneak?.94:fast()?4.85:2.12)/Math.max(1,Math.hypot(dx,dz)),n=Math.ceil(dt*55)||1
- p.a=Math.atan2(dx,dz)
+ if(third&&!sneak&&Math.abs(h)>Math.abs(v)*2)p.strafe=Math.sign(h)
+ p.a=p.strafe?angle+pi:Math.atan2(dx,dz)
  let X=p.x,Z=p.z
  for(let j=0;j<n;j++)move(dx*dist/n,dz*dist/n)
  p.dist=Math.hypot(p.x-X,p.z-Z);p.up=(level===1||indoors&&stair(p.x,p.z))&&p.z<Z-.001
@@ -1075,7 +1129,7 @@ function step(dt){if(inspecting>=0)return;p.dist=0;p.up=false;
  if(!level&&x>0&&z>0&&Math.abs(x-z)<1.44)y=Math.max(y,.16+.27*clamp((3.45-x-z)/1.38,0,1))
  if(indoors)y=heightAt(x,z)
  p.g.position.set(x,y,z);p.shadow.position.set(x,y+.021,z);playerRing.position.set(x,y+.028,z)
- pose(p,dt,streetTime);portraitMode();aura.position.set(x+.37,y+2.18,z+.61)
+ pose(p,dt,streetTime);portraitMode(dt);aura.position.set(x+.37,y+2.18,z+.61)
  let rear=z< -7.65&&x<2.36&&x>-7.25&&!level
  let hide=false
  for(let obj of cut)obj.visible=!hide
@@ -1120,6 +1174,8 @@ function step(dt){if(inspecting>=0)return;p.dist=0;p.up=false;
 function toggle(){detach();sprint=false;$('sprint').classList.remove('active');sneak=!sneak;$('quiet').classList.toggle('active',sneak);$('quiet').textContent=sneak?'Caminar':'Sigilo'}
 $('quiet').onclick=toggle
 function focusPlayer(){
+ releasePreview()
+ p.transition=null
  if(closeup){p.mix.stopAllAction();p.state='wait';p.actions.wait.reset().setEffectiveWeight(1).play();p.mix.update(0);(indoors?room:S).add(p.g);document.body.classList.remove('portrait')}
  closeup=false;$('closeup').textContent='Retrato';follow=true
  if(third&&!cover){
@@ -1689,13 +1745,24 @@ const patrullas=await crearPatrullas(S,quality,floorFX,(pos,player)=>{
  }
  return false
 })
+for(const [label,actions,prefix] of [
+ ['Nocturna',p.actions,''],['Mafioso',patrullas.guards[0].actions,'0/'],['Cobrador',patrullas.guards[1].actions,'1/']
+]){
+ const group=document.createElement('optgroup')
+ group.label=label
+ for(const [key,a] of Object.entries(actions)){
+  const title=a.getClip().label
+  if(title)group.append(new Option(label+' · '+title,prefix+key))
+ }
+ $('clips').append(group)
+}
 for(const guard of patrullas.guards)entintarPersonaje(guard.body,'patrulla')
 // Incluir también los materiales creados al cargar los vehículos y el salón.
 for(const scene of [S,studio,salon,...Object.values(spaces).map(f=>f.scene)]){
  scene.traverse(o=>{if(o.material)ink(o.material)})
 }
 function draw(t){requestAnimationFrame(draw);let dt=Math.min(.28,(t-time)/1000);if(dt<.023)return;time=t;ctl.update();animate(dt);step(Math.min(.12,dt))
- patrullas.update(dt,t,p,!level&&!indoors&&!closeup&&inspecting<0&&!changing&&reading===null,exposure)
+ if(!closeup)patrullas.update(dt,t,p,!level&&!indoors&&!closeup&&inspecting<0&&!changing&&reading===null,exposure)
  for(let i=1;i<drops.length;i+=6){drops[i]=(drops[i]+16-dt*10)%16;drops[i+3]=drops[i]+.32}
  g.attributes.position.needsUpdate=true;
  if(!indoors&&!closeup&&(!sun.userData.last||t-sun.userData.last>88)){

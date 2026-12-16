@@ -1,3 +1,4 @@
+import {movimientos} from './movimientos.js'
 import * as T from 'three'
 import {GLTFLoader} from 'loader'
 
@@ -51,13 +52,14 @@ function badge(mark,color){
  const tex=new T.CanvasTexture(c);tex.colorSpace=T.SRGBColorSpace
  return new T.SpriteMaterial({map:tex,depthWrite:false})
 }
-function prepare(models,i,scene,floorFX){
+async function prepare(models,i,scene,floorFX){
  const route=routes[i],root=models[i].scene,body=new T.Group()
  const mixer=new T.AnimationMixer(root),actions={}
  for(const clip of models[0].animations){
   if(['walk','look_around','fold_arms'].includes(clip.name))
    actions[clip.name]=mixer.clipAction(adapt(models[0].scene,root,clip))
  }
+ for(const clip of await movimientos(root,'BAD'+(i+1)))actions[clip.name]=mixer.clipAction(clip)
  const h=i?2.04:1.95
  root.scale.setScalar(h/.98)
  root.traverse(o=>{
@@ -75,7 +77,8 @@ function prepare(models,i,scene,floorFX){
   pause:0,turns:i,state:'patrulla',alertUntil:0,suspicion:0}
 }
 function patrol(g,dt){
- const {a,b,speed}=g.route
+ const {a,b}=g.route
+ const speed=g.state==='alerta'?g.route.speed*2.1:g.route.speed
  if(g.pause>0){
   g.pause-=dt
   if(g.pause<=0)g.dir*=-1
@@ -92,11 +95,15 @@ function patrol(g,dt){
  const angle=g.heading+(g.dir<0?Math.PI:0)
  g.yaw+=Math.atan2(Math.sin(angle-g.yaw),Math.cos(angle-g.yaw))*(1-Math.exp(-dt*8))
  g.body.rotation.y=g.yaw
- const next=g.pause>0?(g.turns%2?'look_around':'fold_arms'):'walk'
+ // La patrulla acelera al detectar a Nocturna y frena al llegar.
+ const next=g.pause>0 ? (g.motion==='e18'||(g.motion==='e17'&&g.actions.e17.isRunning())?'e17':
+  g.state==='alerta'?'e8':['look_around','e7','fold_arms','e11'][g.turns%4]) :
+  g.state==='alerta'?'e18':'e21'
  if(next!==g.motion){
    if(g.motion)g.actions[g.motion].fadeOut(.25)
    const action=g.actions[next].reset().fadeIn(.25).play()
-   if(next==='walk')action.timeScale=speed*action.getClip().duration/3.1
+   if(next==='e17'){action.setLoop(T.LoopOnce,1);action.clampWhenFinished=true}
+   if(next==='e21'||next==='e18')action.timeScale=speed*action.getClip().duration/(next==='e21'?1.85:3.32)
    g.motion=next
  }
  g.mixer.update(dt)
@@ -119,7 +126,7 @@ export function detectar(g,seen,now){
 export async function crearPatrullas(scene,quality,floorFX,blocked){
  const loader=new GLTFLoader()
  const models=await Promise.all([1,2].map(i=>loader.loadAsync('./recursos/personajes/'+quality+'/BAD'+i+'.glb')))
- const guards=models.map((_,i)=>prepare(models,i,scene,floorFX))
+ const guards=await Promise.all(models.map((_,i)=>prepare(models,i,scene,floorFX)))
  const notice=document.querySelector('#aviso')
  let hideAt=0
  return {guards,update(dt,now,p,active,exposure){

@@ -273,7 +273,7 @@ function updateAndDrawBloodMeltIntro() {
 
   const drawW = 834;
   const drawH = Math.round(drawW * (bloodMeltIntro.offCanvas.height / bloodMeltIntro.offCanvas.width));
-  const startX = (canvas.width - drawW) / 2;
+  const startX = (850 - drawW) / 2;
   const baseY = Math.round((canvas.height - drawH) / 2) - 6;
 
   // Gotas sutiles cayendo solo durante la permanencia antes del zoom in
@@ -300,9 +300,9 @@ function updateAndDrawBloodMeltIntro() {
   if (textAlpha > 0.008) {
     ctx.save();
     ctx.globalAlpha = textAlpha;
-    ctx.translate(canvas.width / 2 + impactShakeX, baseY + drawH / 2 + impactShakeY);
+    ctx.translate(425 + impactShakeX, baseY + drawH / 2 + impactShakeY);
     ctx.scale(zoomScale, zoomScale);
-    ctx.translate(-canvas.width / 2, -(baseY + drawH / 2));
+    ctx.translate(-425, -(baseY + drawH / 2));
 
     ctx.fillStyle = bloodMeltIntro.exactColor;
     for (let i = bloodMeltIntro.drops.length - 1; i >= 0; i--) {
@@ -387,23 +387,28 @@ function drawFullScreenParryCutin() {
 
   ctx.save();
   ctx.fillStyle = 'rgba(5, 4, 10, ' + (0.42 * alpha) + ')';
-  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  fillStage();
 
   ctx.strokeStyle = 'rgba(255, 234, 0, ' + (0.18 * alpha) + ')';
   ctx.lineWidth = 2;
   for (let l = 0; l < 7; l++) {
     const ly = 70 + l * 58;
-    const lx = ((performance.now() * 1.4 + l * 130) % (canvas.width + 300)) - 200;
+    const lx = ((performance.now() * 1.4 + l * 130) % (canvas.width + 300)) - 200 - gutter;
     ctx.beginPath(); ctx.moveTo(lx, ly); ctx.lineTo(lx + 180, ly); ctx.stroke();
   }
 
   ctx.globalAlpha = Math.max(0, Math.min(1, alpha));
-  ctx.translate(canvas.width / 2 + offsetX, canvas.height / 2);
+  ctx.translate(425 + offsetX, canvas.height / 2);
   ctx.scale(scaleX, scaleY);
-  ctx.translate(-canvas.width / 2, -canvas.height / 2);
+  ctx.translate(-425, -canvas.height / 2);
 
   if(typeof Path2D!=="undefined"){
 
+  ctx.save()
+  const cover=canvas.width/850
+  ctx.translate(425,224)
+  ctx.scale(cover,cover)
+  ctx.translate(-425,-224)
   ctx.fillStyle='#bc0835'
   ctx.fill(new Path2D('M0 160L850 22V342L0 462Z'))
   ctx.fillStyle='#170917'
@@ -426,7 +431,8 @@ function drawFullScreenParryCutin() {
   ctx.fillStyle='#fffde2'
   ctx.fill(new Path2D('M-150 0L-9 -4L0 -96L7 -4L150 0L7 4L0 96L-8 4Z'))
   ctx.restore()
-  ctx.transform(1,-.07,-.18,1,0,0)
+  ctx.restore()
+  ctx.transform(1,-.07,-.18,1,-gutter,0)
   ctx.fillStyle='#ed123c'
   ctx.fillRect(110,392,262,56)
   ctx.fillStyle='#fff5df'
@@ -461,25 +467,24 @@ function lettering(text,x,y,size,color,width,align='center'){
 function drawFloatingShimmerBanner(b,centerY){
  const t=reduceFX.matches ? .5 : (clock-b.start)/b.time
  const enter=Math.max(0,1-t/.24),exit=Math.max(0,(t-.76)/.24)
- const rival=b.title.includes('ENEMIG')||b.category==='ACCIÓN RIVAL'
+ const rival=b.title.includes('ENEMIG')||b.category==='ACCIÓN RIVAL'||b.category==='IMPACTO'||b.sub?.startsWith('PIERDES ')
+ const blood=b.category==='SANGRE'
+ const image=stage.banners[blood?2:rival?1:0]
  const direction=rival?-1:1
- const size=b.category==='INICIATIVA'?76:56
+ const slide=direction*(exit*exit-enter*enter)*(860+gutter)
+ const pop=reduceFX.matches?1:1+.055*Math.sin(Math.min(1,t/.48)*Math.PI)
  ctx.save()
- ctx.font=size+'px Anton, sans-serif'
- const w=Math.min(736,Math.max(370,ctx.measureText(b.title).width+104))
- ctx.translate(425+direction*(exit*exit-enter*enter)*860,centerY-12)
- ctx.rotate(-.054*direction)
- const pop=1+.055*Math.sin(Math.min(1,t/.48)*Math.PI)
+ ctx.translate(425+slide,centerY-12)
  ctx.scale(pop,pop)
- ribbon(-w/2-36,-23,w+87,62,red,72)
- ribbon(-w/2-25,30,w+28,15,paper,31)
- ribbon(-w/2,-52,w,105,rival?paper:ink,36)
- for(let j=0;j<3;j++)ribbon(w/2-24+j*14,-51,43,104,red,35)
- ribbon(-w/2+17,-74,176,31,red)
- lettering(b.category,-w/2+103,-58,18,paper,144)
- ctx.transform(1,0,-.13,1,0,0)
- lettering(b.title,3,5,size,red,w-80)
- lettering(b.title,0,1,size,rival?ink:paper,w-80)
+ ctx.drawImage(image,-390,-130,780,260)
+ ctx.save()
+ ctx.translate(38,1)
+ ctx.rotate(-.064)
+ ctx.transform(1,0,-.11,1,0,0)
+ const size=b.category==='INICIATIVA'?57:49
+ lettering(b.title,2,2,size,red,445)
+ lettering(b.title,0,0,size,ink,445)
+ ctx.restore()
  if(b.sub){
   ribbon(-233,48,466,38,red)
   lettering(b.sub,0,68,23,paper,414)
@@ -492,7 +497,7 @@ const spawnNocturnaBloodFx=()=>{},triggerCombatImpactBulletTime=()=>stage.flash(
 const triggerVampireActionAnim=()=>stage.lunge(player,getActiveTargetEnemy(),380)
 function animateMelee(a,b,special,dir,impact,end){
  const attacker=a==='PLAYER'?player:a
- stage.lunge(attacker,b||player,850)
+ stage.lunge(attacker,b||player,850,dir)
  setTimeout(()=>{stage.flash()
  const x=b?b.combatX+28:194,y=b?b.combatY-58:285
  combatVis.effects.push({type:b?'FX_SLASH':'BATON_SHOCK',x,y,isCrimson:special,slashDir:dir,timer:32,maxTimer:32})
@@ -504,7 +509,7 @@ function animateSingleShurikenThrow(target,cb){stage.flash();setTimeout(cb,115)}
 function getActiveTargetEnemy(){return combatSession.activeTarget()}
 function spawnBodyDamageText(who,isPlayer,num,kind,label){
  const el=document.createElement('div');el.className='number '+kind
- el.textContent=num+' '+(kind==='STUN'?'POSTURA':kind==='BLOOD'?'SANGRE':'')+' '+label
+ el.textContent=num+' '+(kind==='STUN'?'POSTURA':kind==='BLOOD'?'🩸':'')+' '+label
  el.style.left=(who===player?23:who.slot===0?51:75)+'%'
  el.style.top=(kind==='STUN'?46:kind==='BLOOD'?57:36)+'%'
  $('floats').append(el);setTimeout(()=>el.remove(),1100)
@@ -525,14 +530,39 @@ function deck(key=''){
 for(const group of groups)$(group+'Menu').onclick=()=>{if(enabled&&!paused)deck(group)}
 $('returnMenu').onclick=()=>deck()
 function setPlayerMenuEnabled(v){deck();enabled=v;$('commands').hidden=!v;updateCombatUI()}
-function card(a){
- const row=(label,n,max,color)=>'<div class="stat"><span>'+label+'</span><i style="--tone:'+color+';--size:'+Math.max(0,n/max*100)+'%"></i>'+Math.max(0,n)+'</div>'
- return '<b>'+a.name+'</b> '+(a.hp<=0?'FUERA':a.stunnedTurns?'ATURDIDA/O':a.hemorrhageTurns?'MARCA ×'+a.hemorrhageTurns:a.grenadeDebuffTurns?'VULNERABLE ×'+a.grenadeDebuffTurns:a.defending?'GUARDIA':'')+row('VIDA',a.hp,a.maxHp,'#fb3557')+row('POST.',a.stun,30,'#ffcb64')+row('SANG.',a.blood,100,'#bf77ff')
+let picked=null
+function bars(a,full=false){
+ return [['Salud',a.hp,a.maxHp,'#56ed95'],['Postura',a.stun,a.maxStun,'#ffdc40'],['Sangre',a.blood,a.maxBlood,'#ff2144']].map(([label,n,max,color])=>{
+  const value=Math.max(0,n)
+  return (full?'<div class="measure">'+label+'<span>'+value+' / '+max+'</span></div>':'')+
+   '<i style="--tone:'+color+';--level:'+Math.min(100,value/max*100)+'%"></i>'
+ }).join('')
 }
+function inspectActor(a){
+ const profile=[
+  ['Independiente','Alterna entre técnicas de sangre y ataques con SED.'],
+  ['Banda de la Corona','Patrulla las calles de Constitución. Se reconoce por sus gafas ámbar.'],
+  ['Banda de la Corona','Se ocupa de los cobros del barrio. Lleva la corona bordada en el pasamontañas.']
+ ][a.slot+1]
+ const status=[a.stunnedTurns&&'Aturdimiento',a.hemorrhageTurns&&'Marca hemática',a.grenadeDebuffTurns&&'Vulnerable',a.defending&&'En guardia'].filter(Boolean).join(' · ')||'En pie'
+ $('details').innerHTML='<h2>'+a.name+'</h2><small>AFILIACIÓN / '+profile[0]+'</small>'+bars(a,true)+
+  '<p><b>ESTADO</b> '+status+'</p><p><b>DEBILIDAD</b> Sin identificar</p><p>'+profile[1]+'</p>'
+ $('dossier').hidden=false
+ stage.inspect(a.slot+1)
+ $('backInfo').focus()
+}
+function closeInfo(){
+ $('dossier').hidden=true
+ stage.inspect(null)
+}
+$('dossier').onclick=e=>{if(e.target===$('dossier')||e.target===$('backInfo'))closeInfo()}
 function updateCombatUI(){
  getActiveTargetEnemy()
- $('heroStats').innerHTML=card(player)
- $('targets').innerHTML=combatSession.enemies.map((a,i)=>'<button data-i="'+i+'" class="'+(i===combatSession.selected?'selected':'')+'" '+(a.hp<=0?'disabled':'')+'>'+card(a)+'</button>').join('')
+ if(!enabled || picked!==combatSession.selected)picked=null
+ $('targets').innerHTML=[player,...combatSession.enemies].filter(a=>a.hp>0).map(a=>
+  '<button data-i="'+a.slot+'" aria-label="'+a.name+'" '+(!enabled?'disabled':'')+'><span class="meters">'+bars(a)+(a.slot===picked?'<strong>+</strong>':'')+'</span></button>'
+ ).join('')
+ stage.mark(picked)
  $('order').textContent=combatSession.order.map((_,i,arr)=>arr[(i+combatSession.index)%arr.length].actor).filter(a=>a.hp>0).map(a=>a.name).join('   ›   ')
  $('mark').disabled=player.blood<20;$('crimson').disabled=player.blood<35
  for(let k of ['hp','blood']){$(k).disabled=!player.items[k];$(k).querySelector('small').textContent=(k==='hp'?'+40':'+50')+'  /  × '+player.items[k]}
@@ -541,7 +571,11 @@ function updateCombatUI(){
 $('targets').onclick=e=>{
  const btn=e.target.closest('[data-i]')
  if(!enabled||!btn||btn.disabled)return
- combatSession.selected=Number(btn.dataset.i);updateCombatUI()
+ if(paused||done)return
+ const i=Number(btn.dataset.i)
+ if(i===-1 || picked===i)return inspectActor(i===-1?player:combatSession.enemies[i])
+ picked=combatSession.selected=i
+ updateCombatUI()
 }
 const commands={katana:()=>playerAttack('KATANA'),stars:()=>playerAttack('SHURIKEN'),crimson:()=>playerBloodSkill('CRIMSON'),drain:()=>playerBloodSkill('DRAIN'),mark:()=>playerBloodSkill('BLOOD_MARK'),defend:playerDefend,hp:()=>playerUseItem('HP'),blood:()=>playerUseItem('BLOOD')}
 for(const [id,fn] of Object.entries(commands))$(id).onclick=()=>{
@@ -560,11 +594,15 @@ function checkEndCombat(){
  stage.equipKatana?.(false);stage.guard?.(false);stage.focus?.('')
  done=true;queue=[];setPlayerMenuEnabled(false)
  $('callout').hidden=true;$('timing-container').className=''
+ $('result').dataset.end=result
  $('config').hidden=false;$('result').textContent=result==='VICTORY'?'VICTORIA':'DERROTA'
  $('start').textContent='Otra ronda';$('pause').hidden=true
  return true
 }
 function start(){
+ closeInfo();picked=null
+ delete $('result').dataset.end
+ $('battle').classList.remove('announcing')
  done=false;paused=false;clock=0;queue=[];resetPads();qte.active=false;bloodDrainMG.active=false;balaceraMinigame.active=false
  $('config').hidden=true;$('pause').hidden=false;$('pause').textContent='Ⅱ';$('challenge').hidden=true;$('floats').replaceChildren();$('feedback').textContent='';$('timing-container').className=''
  const level=$('difficulty').value,advantage=$('entry').value
@@ -590,9 +628,9 @@ function tap(e){
  else if(bloodDrainMG.active)pumpBloodDrainVial()
 }
 $('btn-active-def').onpointerdown=tap
-window.onkeydown=e=>{if(e.repeat)return;if((qte.active||bloodDrainMG.active)&&['Space','Enter','KeyK','ShiftLeft'].includes(e.code)){e.preventDefault();tap(e)}if(e.code==='Escape'){if(currentDeck&&!paused)deck();else pause()}}
+window.onkeydown=e=>{if(e.repeat)return;if((qte.active||bloodDrainMG.active)&&['Space','Enter','KeyK','ShiftLeft'].includes(e.code)){e.preventDefault();tap(e)}if(e.code==='Escape'){if(!$('dossier').hidden&&!paused)return closeInfo();if(currentDeck&&!paused)deck();else pause()}}
 function frame(ms){
- if(paused||done)return
+ if(paused||done||!$('dossier').hidden)return
  const dt=Math.min(ms,90);clock+=dt;renderCut()
  const ready=queue.filter(t=>t.at<=clock);queue=queue.filter(t=>t.at>clock)
  for(const {fn} of ready)if(!done)fn()
@@ -1588,7 +1626,7 @@ function setBloodDrainButtonMode(active) {
   if (active) {
     btn.classList.remove('ready');
     btn.classList.add('blood-pump');
-    btn.innerHTML = '<span style="font-size:18px;">🩸</span><span>ABSORBER</span>';
+    btn.innerHTML = '<span style="font-size:18px;">🩸</span><span>MORDER</span>';
   } else {
     btn.classList.remove('blood-pump');
     btn.textContent='BLOQUEAR';
@@ -1765,7 +1803,7 @@ function updateAndDrawBloodDrainMinigame() {
   ctx.translate(40*(1-introProg)**2,0)
   plate(16,332,237,35,'#e30940')
   label('N O C T U R N A',43,356,'italic 900 19px Arial')
-  label('ABSORCIÓN',24,407,'italic 1000 35px Arial')
+  label('MORDIDA',24,407,'italic 1000 35px Arial')
   label('SANGRE   '+player.blood+' / 100',26,438,'bold 17px monospace','#ffd3d6')
   plate(314,64,3+9,350,'#fa1645')
   label('VIAL',404,62,'italic 900 20px Arial','#fff','center')
@@ -1780,7 +1818,7 @@ function updateAndDrawBloodDrainMinigame() {
   const button=$('btn-active-def')
   button.style.setProperty('--beat',pulse)
   button.style.setProperty('--vial',tone)
-  const pumpCaption=end?'FIN':'ABSORBER'
+  const pumpCaption=end?'FIN':'MORDER'
   if(button.textContent!==pumpCaption)button.textContent=pumpCaption
   ctx.restore()
   ctx.save()
@@ -2121,18 +2159,17 @@ function updateAndDrawTraceMinigame() {
   const now = performance.now();
 
   ctx.save();
-  ctx.fillStyle = 'rgba(8, 4, 14, ' + (0.42 * introProg) + ')';
-  ctx.fillRect(0, 0, canvas.width, canvas.height);
+
 
   ctx.globalAlpha = introProg;
   ctx.textAlign = 'center';
   ctx.font = 'bold 17px Georgia, serif';
   ctx.fillStyle = '#ff2a6d';
-  ctx.fillText(traceMinigame.title, canvas.width / 2, 38);
+  ctx.fillText(traceMinigame.title, 425, 38);
 
   const timeRatio = Math.max(0, traceMinigame.timer / traceMinigame.maxTimer);
-  ctx.fillStyle = '#161020'; ctx.fillRect(canvas.width / 2 - 130, 48, 260, 7);
-  ctx.fillStyle = '#ff1e4d'; ctx.fillRect(canvas.width / 2 - 130, 48, 260 * timeRatio, 7);
+  ctx.fillStyle = '#161020'; ctx.fillRect(425 - 130, 48, 260, 7);
+  ctx.fillStyle = '#ff1e4d'; ctx.fillRect(425 - 130, 48, 260 * timeRatio, 7);
 
   // --- RAMA DEDICADA PARA KATANA: TAJO CURVO AFILADO BIDIRECCIONAL, SIN NODOS Y CON ELECTRICIDAD ROJA ---
   if (traceMinigame.mode === 'KATANA_SLASH' && traceMinigame.curvePts.length > 1) {
@@ -2211,7 +2248,7 @@ function updateAndDrawTraceMinigame() {
 
     if (traceMinigame.completed) {
       ctx.font = '900 26px Georgia, serif'; ctx.fillStyle = '#ffea00';
-      ctx.fillText('⚔️ ¡CORTE CERTERO! ⚔️', canvas.width / 2, 445);
+      ctx.fillText('⚔️ ¡CORTE CERTERO! ⚔️', 425, 445);
       traceMinigame.successFlash--;
       if (traceMinigame.successFlash <= 0) {
         traceMinigame.active = false;
@@ -2370,7 +2407,7 @@ function updateAndDrawTraceMinigame() {
 
   if (traceMinigame.completed) {
     ctx.font = '900 26px Georgia, serif'; ctx.fillStyle = '#ffea00';
-    ctx.fillText('⚡ ¡SOBRECARGA CARMESÍ +5! ⚡', canvas.width / 2, 445);
+    ctx.fillText('⚡ ¡SOBRECARGA CARMESÍ +5! ⚡', 425, 445);
     traceMinigame.successFlash--;
     if (traceMinigame.successFlash <= 0) {
       traceMinigame.active = false;
@@ -2434,7 +2471,7 @@ function updateAndDrawShurikenMinigame() {
   const ready=Math.abs(s.outerRadius-inR)<=54
   ctx.save()
   ctx.fillStyle='rgba(15,7,19,.42)'
-  ctx.fillRect(0,0,850,480)
+  fillStage()
   ctx.save()
   const recoil=motion && hit ? Math.sin((11-s.feedbackTimer)*.68)*s.feedbackTimer : 0
   ctx.translate(310*slide+recoil,-recoil*.38)
@@ -2659,7 +2696,7 @@ function updateAndDrawBalaceraMinigame() {
   ctx.save();
   // Oscurecimiento atmosférico dramático detrás del policía
   ctx.fillStyle = 'rgba(6, 5, 14, ' + (0.28 * introProg) + ')';
-  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  fillStage();
 
   ctx.save()
   ctx.globalAlpha=introProg
@@ -2673,6 +2710,8 @@ function updateAndDrawBalaceraMinigame() {
     ctx.fillRect(1200-((i*173+clock*.65)%1420),65+i*14,90+i%6*48,i%5+1)
   }
   ctx.restore()
+  ctx.save()
+  ctx.translate(gutter,0)
   // Sacudida de cámara al disparar
   const shakeX = balaceraMinigame.cameraShake > 0 ? (Math.random() - 0.5) * balaceraMinigame.cameraShake * 1.1 : 0;
   const shakeY = balaceraMinigame.cameraShake > 0 ? (Math.random() - 0.5) * balaceraMinigame.cameraShake * 0.8 : 0;
@@ -2842,9 +2881,12 @@ function updateAndDrawBalaceraMinigame() {
     if (sh.life <= 0) balaceraMinigame.shells.splice(i, 1);
   }
 
+  ctx.restore()
   ctx.globalAlpha=introProg
   ctx.save()
-  ctx.translate(-200*(1-easeOut),0)
+  // Leave room for pause and fullscreen even on short screens.
+  const titleX=Math.max(0,144*480/Math.min(innerHeight,innerWidth*480/850)-gutter)
+  ctx.translate(titleX-200*(1-easeOut),0)
   ctx.transform(1,-.045,-.22,1,0,0)
   ctx.fillStyle='#100c18'
   ctx.fillRect(0,12,354,54)
@@ -2858,7 +2900,7 @@ function updateAndDrawBalaceraMinigame() {
   ctx.fillText(activeAsset.name,172,47)
   ctx.restore()
   for (let r = 0; r < 3; r++) {
-    const ix = 30+r*31;
+    const ix = titleX+30+r*31;
     const iy = 80;
     ctx.beginPath();
     ctx.arc(ix, iy, 8.5, 0, Math.PI * 2);
@@ -2881,7 +2923,7 @@ function updateAndDrawBalaceraMinigame() {
   if (balaceraMinigame.screenFlashAlpha > 0) {
     ctx.fillStyle = balaceraMinigame.screenFlashColor;
     ctx.globalAlpha = balaceraMinigame.screenFlashAlpha;
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    fillStage();
     balaceraMinigame.screenFlashAlpha *= 0.78;
     if (balaceraMinigame.screenFlashAlpha < 0.01) balaceraMinigame.screenFlashAlpha = 0;
   }
@@ -2912,8 +2954,6 @@ const grenadeMistMG = {
   lockHoldRequired: 34,
   entryTimer: 0,
   entryDuration: 20,
-  circleTimer: 0,
-  circleMaxTimer: 360,
   totalElapsed: 0,
   totalMaxTime: 1080,
   defused: false,
@@ -2944,7 +2984,7 @@ function spawnNextGrenadeCircle() {
   grenadeMistMG.isDragging = false;
   grenadeMistMG.lockHoldTimer = 0;
   grenadeMistMG.entryTimer = grenadeMistMG.entryDuration;
-  grenadeMistMG.circleTimer = grenadeMistMG.circleMaxTimer;
+
   grenadeMistMG.okShake = 0;
   grenadeMistMG.okWaves = [
     { x: nx, y: ny, r: 24, alpha: 0.72, speed: 9.5, color: 'rgba(255, 42, 109, 0.85)' }
@@ -2966,7 +3006,7 @@ function startGrenadeMistMinigame(enemyActor, callback) {
   grenadeMistMG.curY = grenadeMistMG.startY;
   grenadeMistMG.circleIdx = 0;
   grenadeMistMG.totalElapsed = 0;
-  grenadeMistMG.totalMaxTime = grenadeMistMG.circleMaxTimer * grenadeMistMG.totalCircles;
+
   grenadeMistMG.defused = false;
   grenadeMistMG.speedRatio = 0;
   grenadeMistMG.isDragging = false;
@@ -3116,7 +3156,7 @@ function drawGrenadeDialCircle(ok){
  const g=grenadeMistMG, r=g.outerR, tau=Math.PI*2
  const found=ok||g.isDragging&&g.hoveredSlice===g.targetSlice
  const progress=ok?1:g.lockHoldTimer/g.lockHoldRequired
- const time=Math.max(0,g.circleTimer/g.circleMaxTimer)
+ const time=Math.max(0,1-g.totalElapsed/g.totalMaxTime)
  const motion=!reduceFX.matches
  const pulse=motion?Math.max(0,1-(clock-(g.sectorAt??-1000))/165):0
  const side=g.cx<425?Math.min(688,g.cx+320):Math.max(162,g.cx-320)
@@ -3143,7 +3183,7 @@ function drawGrenadeDialCircle(ok){
   ribbon(118,28,615,22,red,12);ctx.restore()
  }
  if(time>.02)ribbon(126,33,598*time,12,time<.25?red:paper,6)
- lettering((g.circleTimer/60).toFixed(1)+' s',764,39,23,paper,76)
+ lettering(((g.totalMaxTime-g.totalElapsed)/60).toFixed(1)+' s',764,39,23,paper,76)
  ctx.save()
  ctx.translate(g.cx,g.cy)
  if(!reduceFX.matches){
@@ -3224,9 +3264,9 @@ function updateAndDrawGrenadeMistMinigame() {
 
   ctx.save();
   ctx.fillStyle='#1008182b'
-  ctx.fillRect(0,0,850,480)
-  ribbon(-130,0,355,480,'#b3073644',190)
-  ribbon(624,0,365,480,'#90072444',190)
+  fillStage()
+  ribbon(-130-gutter,0,355+gutter,480,'#b3073644',190)
+  ribbon(624,0,365+gutter,480,'#90072444',190)
   for(let i=0;i<5;i++)ribbon(637+12*i,0,194,480,'#13091544',190)
   if (grenadeMistMG.phase === 'THROW') {
     const dur = 22;
@@ -3290,14 +3330,13 @@ function updateAndDrawGrenadeMistMinigame() {
 
     if (grenadeMistMG.flashAlpha > 0.01 && grenadeMistMG.phase === 'CIRCLE_OK') {
       ctx.fillStyle = 'rgba(255, 18, 62, ' + (reduceFX.matches?0:grenadeMistMG.flashAlpha*.55).toFixed(3) + ')';
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      fillStage();
       grenadeMistMG.flashAlpha *= 0.84;
     }
 
     if (grenadeMistMG.phase === 'DIAL') {
-      grenadeMistMG.circleTimer--;
       grenadeMistMG.totalElapsed++;
-      if (grenadeMistMG.circleTimer <= 0) {
+      if (grenadeMistMG.totalElapsed >= grenadeMistMG.totalMaxTime) {
         finishGrenadeDialPhase(false);
       }
     } else if (grenadeMistMG.phase === 'CIRCLE_OK') {
@@ -3320,7 +3359,7 @@ function updateAndDrawGrenadeMistMinigame() {
       const haze=ctx.createRadialGradient(gx,gy,0,gx,gy,120+520*t)
       haze.addColorStop(0,'rgba(255,239,216,'+(.68*(1-t))+')')
       haze.addColorStop(1,'rgba(255,215,190,0)')
-      ctx.fillStyle=haze;ctx.fillRect(0,0,850,480)
+      ctx.fillStyle=haze;fillStage()
     }
     // Final correcto: 3 anillos energizados convergen antes del fundido.
     if(grenadeMistMG.defused && grenadeMistMG.timer<29){
@@ -3343,7 +3382,7 @@ function updateAndDrawGrenadeMistMinigame() {
       ctx.fillStyle = grenadeMistMG.defused
         ? 'rgba(255, 22, 68, ' + (reduceFX.matches?0:grenadeMistMG.flashAlpha*.55).toFixed(3) + ')'
         : 'rgba(255, 248, 220, ' + (reduceFX.matches?0:grenadeMistMG.flashAlpha*.55).toFixed(3) + ')';
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      fillStage();
       grenadeMistMG.flashAlpha *= 0.84;
     }
 
@@ -3703,9 +3742,20 @@ function resetPads(){
  setBloodDrainButtonMode(false)
  $('timing-container').classList.remove('pump')
 }
+// Keep the 850 × 480 play field centered. Only scenery and effects
+// extend into the extra horizontal space on wide phones.
+let gutter=0
+function fitPad(){
+ const width=Math.max(850,Math.round(480*innerWidth/innerHeight))
+ if(canvas.width!==width)canvas.width=width
+ gutter=(width-850)/2
+}
+function fillStage(){
+ ctx.fillRect(-gutter,0,canvas.width,canvas.height)
+}
 function getCanvasCoords(x,y){
  const r=canvas.getBoundingClientRect()
- return {x:(x-r.left)*850/r.width,y:(y-r.top)*480/r.height}
+ return {x:(x-r.left)*canvas.width/r.width-gutter,y:(y-r.top)*480/r.height}
 }
 canvas.onpointerdown=e=>{
  if(paused||done||pointerId!==null)return
@@ -3726,12 +3776,18 @@ function renderPads(dt){
   const fx=bloodMeltIntro.active||shimmer||cutinState.active||combatVis.effects.length||atmosphere.sparks.length
   $('challenge').hidden=!(active||fx)
   $('challenge').classList.toggle('playing',active)
+  $('challenge').classList.toggle('trace',traceMinigame.active)
   $('challenge').classList.toggle('mist',grenadeMistMG.active)
   document.getElementById('challenge').classList.toggle('perfect',cutinState.active)
   document.getElementById('challenge').classList.toggle('burst',balaceraMinigame.active)
   $('timing-container').classList.toggle('pump',bloodDrainMG.active)
+  $('battle').classList.toggle('announcing',!!shimmer)
   if(!active&&!fx)continue
-  ctx.clearRect(0,0,850,480);ctx.save()
+  fitPad()
+  ctx.resetTransform()
+  ctx.clearRect(0,0,canvas.width,canvas.height)
+  ctx.translate(gutter,0)
+  ctx.save()
   if(traceMinigame.active)updateAndDrawTraceMinigame()
   else if(grenadeMistMG.active)updateAndDrawGrenadeMistMinigame()
   else if(shurikenMinigame.active)updateAndDrawShurikenMinigame()

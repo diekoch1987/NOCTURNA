@@ -1,3 +1,4 @@
+import {movimientos} from '../../motor/movimientos.js'
 import * as T from 'three'
 import {GLTFLoader} from 'loader'
 
@@ -51,13 +52,14 @@ function badge(mark,color){
  const tex=new T.CanvasTexture(c);tex.colorSpace=T.SRGBColorSpace
  return new T.SpriteMaterial({map:tex,depthWrite:false})
 }
-function prepare(models,i,scene,floorFX){
+async function prepare(models,i,scene,floorFX){
  const route=routes[i],root=models[i].scene,body=new T.Group()
  const mixer=new T.AnimationMixer(root),actions={}
  for(const clip of models[0].animations){
   if(['walk','look_around','fold_arms'].includes(clip.name))
    actions[clip.name]=mixer.clipAction(adapt(models[0].scene,root,clip))
  }
+ for(const clip of await movimientos(root,'BAD'+(i+1)))actions[clip.name]=mixer.clipAction(clip)
  const h=i?2.04:1.95
  root.scale.setScalar(h/.98)
  root.traverse(o=>{
@@ -119,7 +121,7 @@ export function detectar(g,seen,now){
 export async function crearPatrullas(scene,quality,floorFX,blocked){
  const loader=new GLTFLoader()
  const models=await Promise.all([1,2].map(i=>loader.loadAsync('../recursos/personajes/'+quality+'/BAD'+i+'.glb')))
- const guards=models.map((_,i)=>prepare(models,i,scene,floorFX))
+ const guards=await Promise.all(models.map((_,i)=>prepare(models,i,scene,floorFX)))
  const notice=document.querySelector('#aviso')
  let hideAt=0
  return {guards,update(dt,now,p,active,exposure){

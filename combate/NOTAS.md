@@ -1,6 +1,6 @@
-# NOCTURNA · Laboratorio de combate 3D 10
+# NOCTURNA · Laboratorio de combate 3D 14
 
-La mirada (01) precede al rótulo. La ficha de los anteojos (02) anuncia el primer turno jugable. Ambas respetan la pausa y la preferencia de movimiento reducido. Se mantienen los submenús, Balacera y la devolución del tercer bloqueo de LAB 09.
+La mirada (01) anuncia Tajo Carmesí antes del trazado. La ficha de los anteojos (02) anuncia el primer turno jugable. Ambas respetan la pausa y la preferencia de movimiento reducido. Se mantienen los submenús, Balacera y la devolución del tercer bloqueo de LAB 09.
 Abrí la ruta /NOCTURNA/combate/ en horizontal. La apertura reproduce los 112 cuadros originales con el PNG original y la eliminación del fondo verde de 2.3.0. El dibujo vectorial queda como respaldo si falla la carga.
 
 ## Interfaz de Absorber

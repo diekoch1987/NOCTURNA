@@ -1148,6 +1148,8 @@ focusPlayer()
 view(1.13,2.14,2.12,.68,19.6,innerWidth<600?1.82:1.18);follow=false
 // Usar pointerup en pantallas táctiles aunque el navegador suprima click tras un arrastre.
 for(let b of document.querySelectorAll('button')){
+ // Los menús de combate se reemplazan bajo el dedo. Usar solo el clic nativo.
+ if(b.closest('#battle'))continue
  let lastTouch=-1000
  b.addEventListener('pointerup',e=>{
  if(e.pointerType==='touch'){lastTouch=performance.now();b.click()}
@@ -1648,13 +1650,70 @@ labRing.rotation.x=-pi/2;S.add(labRing)
 playerRing.visible=false;bus.visible=false;moving.visible=false
 holo.visible=false;cyanPool.visible=false;rings.forEach(m=>m.visible=false)
 for(const car of fleet){car.root.visible=false;car.shadow.visible=false;car.pools.forEach(m=>m.visible=false)}
-for(const guard of rivals){guard.actions.look_around.play();guard.icon.visible=false}
+rivals.forEach((guard,i)=>{
+ const look=guard.actions.look_around
+ look.reset().setLoop(T.LoopRepeat,Infinity).setEffectiveWeight(1).setEffectiveTimeScale(i ? .92 : 1.12).play()
+ look.time=look.getClip().duration*(i ? .53 : .12)
+ guard.icon.visible=false
+})
+// Mezclar la guardia sobre la pose de cada cuadro, sin acumular giros.
+const joint=name=>asset.scene.getObjectByName('mixamorig'+name)
+const arms=['Right','Left'].map(side=>['Arm','ForeArm','Hand','HandMiddle1'].map(n=>joint(side+n)))
+const savedPose=arms.flatMap(chain=>chain.slice(0,3)).map(b=>[b,b.quaternion.clone()])
+const swordPivot=new T.Group()
+p.g.add(swordPivot)
+const sword=sedModels[1].clone()
+sword.position.set(-.335,-.056,0)
+swordPivot.scale.setScalar(sedRoot.scale.x*asset.scene.scale.x)
+swordPivot.add(sword)
+swordPivot.visible=false
+let drawn=false, redrawPose=false, brace=0, defending=false
+function equipKatana(value){
+ if(drawn!==value){
+  redrawPose=true
+  if(attack?.from===0)attack=null
+ }
+ drawn=value
+ sedRoot.visible=!drawn
+ swordPivot.visible=drawn
+}
+const axis=new T.Vector3(),dest=new T.Vector3(),parentQ=new T.Quaternion(),turnQ=new T.Quaternion()
+function pointBone(bone,child,x,y,z,weight){
+ bone.parent.getWorldQuaternion(parentQ).invert()
+ dest.set(x,y,z).applyQuaternion(p.g.quaternion).applyQuaternion(parentQ).normalize()
+ axis.copy(child.position).normalize().applyQuaternion(bone.quaternion)
+ turnQ.setFromUnitVectors(axis,dest).multiply(bone.quaternion)
+ bone.quaternion.slerp(turnQ,weight)
+}
+const palm=new T.Vector3(),knuckle=new T.Vector3()
+function combatPose(dt,jump,u){
+ brace+=(Number(defending)-brace)*(1-Math.exp(-dt*9))
+ const breath=Math.sin(visualClock*2.8)
+ const swing=drawn&&attack?.from===0?Math.sin(Math.PI*Math.min(1,u*1.22))**2:0
+ for(const [bone,base] of savedPose)base.copy(bone.quaternion)
+ arms.forEach(([upper,lower,hand,middle],i)=>{
+  const side=i?1:-1
+  const armed=drawn&&!i
+  const weight=armed?1:.94*(1-jump*.80)
+  pointBone(upper,lower,side*.32,-.88,.36+brace*.18+swing*(armed?1.75:0),weight)
+  pointBone(lower,hand,-side*(armed ? .12 : .44),armed ? .37-swing*.73:.76+brace*.38+breath*.065,.72+i*.16,weight)
+  pointBone(hand,middle,-side*.16,armed ? .24-swing*.55:.62,.79,weight)
+ })
+ if(!drawn)return
+ const [, ,hand,middle]=arms[0]
+ p.g.worldToLocal(hand.getWorldPosition(palm))
+ p.g.worldToLocal(middle.getWorldPosition(knuckle))
+ swordPivot.position.copy(palm).lerp(knuckle,.78)
+ swordPivot.rotation.set(0,.94,-1.08+1.57*swing+.035*breath,'YXZ')
+}
+
 for(const name of ['Kiosco','Escalera']){const m=world.getObjectByName(name);if(m)m.visible=false}
 for(const {group} of lots)group.visible=false
 for(const [front] of frentes)front.visible=false
 for(const name of ['Horizonte','Vereda de enfrente'])world.getObjectByName(name).visible=false
 const edgeLight=add(new T.PointLight(0xff2e57,8,7),2.4,2.7,3.4,S)
 function resetCast(){
+ equipKatana(false);defending=false;brace=0
  attack=null;target=1;flinches.fill(-10);persons.forEach((a,i)=>{a.visible=bases[i].visible=true;a.position.copy(origins[i])})
 }
 resetCast()
@@ -1681,6 +1740,9 @@ function portrait(slot){
  }
  return portraits[slot]=c
 }
+const sceneLayer=R.domElement
+sceneLayer.classList.add('combat-scene')
+const subtle=matchMedia('(prefers-reduced-motion: reduce)')
 const sprites=await Promise.all(['art0','art1','art2'].map(async id=>{const img=$(id);await img.decode();return img}))
 const rotuloOriginal=$('rotuloOriginal')
 try{await rotuloOriginal.decode()}catch(e){console.warn('Rótulo de respaldo',e)}
@@ -1691,8 +1753,13 @@ combate({
   $('battle').classList.toggle('entering',amount>0)
   R.domElement.style.filter=amount?'blur('+(amount*6.5).toFixed(2)+'px)':''
  },
+ focus(mode){
+  if(sceneLayer.dataset.focus!==mode)sceneLayer.dataset.focus=mode
+ },
  bind(fn){advance=fn},
  reset:resetCast,
+ equipKatana,
+ guard(value){defending=value},
  sync(hero,enemies,i){target=i+1;rivals.forEach((g,k)=>g.body.visible=g.shade.visible=!!(enemies[k]?.hp>0));labRing.visible=!!(enemies[i]?.hp>0)},
  flash(){hitFade=1},
  hurt(a){flinches[a.slot+1]=visualClock},
@@ -1705,7 +1772,7 @@ function drawLab(t){
  if(!$('paused').hidden)return
  advance(elapsed)
  // Mantener el pulso de la interfaz independiente del presupuesto 3D.
- if(lastRender&&($('challenge').classList.contains('playing')&&!$('challenge').hidden||$('timing-container').classList.contains('visible')||!$('callout').hidden))return
+ if(lastRender&&!redrawPose&&($('challenge').classList.contains('playing')&&!$('challenge').hidden||$('timing-container').classList.contains('visible')||!$('callout').hidden))return
  if(t-lastRender<32)return
  const dt=Math.min(.1,(t-lastRender)/1000);lastRender=t
  visualClock+=dt
@@ -1715,22 +1782,25 @@ function drawLab(t){
  const jump=attack?Math.sin(pi*u)**2:0
  p.actions.run.play().setEffectiveWeight(attack?.from===0?jump:0)
  p.actions.wait.setEffectiveWeight(1-p.actions.run.getEffectiveWeight())
+ for(const [bone,base] of savedPose)bone.quaternion.copy(base)
  p.mix.update(dt);sedPose()
  for(const guard of rivals)guard.mixer.update(dt)
  persons.forEach((m,i)=>{
   const aim=i?0:target
   m.position.copy(origins[i])
   if(attack?.from===i)m.position.lerp(origins[attack.to],jump*.6)
-  const h=visualClock-flinches[i],shock=h<.36?Math.sin(h*pi/.36):0
+  const h=visualClock-flinches[i],shock=h<.42&&!subtle.matches?Math.sin(h*13)*Math.exp(-h*7)*2:0
   m.position.z+=shock*(i ? -.17:.17)
+  m.position.y-=Math.max(0,shock)*.042
   m.rotation.order='YXZ'
   m.rotation.set(-.13*shock,Math.atan2(origins[aim].x-m.position.x,origins[aim].z-m.position.z),.08*shock)
   bases[i].position.copy(m.position);bases[i].position.y+=.022
  })
+ combatPose(dt,jump,u);redrawPose=false
  labRing.position.copy(origins[target]);labRing.position.y=.195
  labRing.scale.setScalar(1+.05*Math.sin(visualClock*4))
  aura.position.copy(p.g.position).add(new T.Vector3(.55,1.7,.4))
- hitFade=Math.max(0,hitFade-dt*4);edgeLight.intensity=6+hitFade*55
+ hitFade=Math.max(0,hitFade-dt*4);edgeLight.intensity=6+hitFade*(subtle.matches?8:35)
  const aspect=innerWidth/innerHeight
  const dist=aspect<1?5/aspect:4.86
  lens.aspect=aspect;lens.fov=44+Math.max(0,1.4-aspect)*8-jump*4

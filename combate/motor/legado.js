@@ -4,7 +4,7 @@ export function combate(stage){
 const $=id=>document.getElementById(id)
 const prologueState={tutorialCombatActive:false},combatVis={effects:[]},qte={}
 const combatSession=CombatRules.createSession(),rollRange=(a,b)=>a+Math.floor(Math.random()*(b-a+1))
-let player,practice='',clock=0,queue=[],paused=false,done=true,enabled=false,caption=0,tick=0
+let player,practice='',clock=0,queue=[],paused=false,done=true,enabled=false,caption=0
 function setTimeout(fn,ms){queue.push({fn,at:clock+ms})}
 const panel=$('viñeta')
 const title=document.createElement('b')
@@ -30,20 +30,18 @@ function renderCut(){
  shot.img.style.transform='scale('+(1.02+t*.08)+')'
 }
 function notice(text){$('feedback').textContent=text;caption=clock+1150}
-function banner(text,time,fn,portrait=false){
- const el=$('callout')
- el.className=portrait?'art':'stripe'
- $('headline').textContent=text.replace(/^[^A-ZÁÉÍÓÚ¡¿]+/u,'')
- el.hidden=false
- el.getAnimations().forEach(a=>{a.cancel();a.play()})
- const token=++tick
- setTimeout(()=>{if(token===tick)el.hidden=true;if(fn)fn()},time)
-}
 let shimmer=null
-function showBulletTimeBanner(title,sub,color,n,fn,options={}){
- const b={title,sub,color,style:options.style}
+function banner(text,time,fn,category){
+ const b={title:text.toUpperCase(),sub:'',category,start:clock,time}
  shimmer=b
- setTimeout(()=>{if(shimmer===b)shimmer=null;if(fn)fn()},sub?980:740)
+ setTimeout(()=>{if(shimmer===b)shimmer=null;if(fn)fn()},time)
+ return b
+}
+function showBulletTimeBanner(title,sub,color,n,fn,options={}){
+ const text=title.replace(/^[^A-ZÁÉÍÓÚ¡¿]+/u,'')
+ const category=sub?'ESTADO':options.style==='TURN_BIG'?'INICIATIVA':
+   text.includes('¡')?'APERTURA':'ACCIÓN RIVAL'
+ banner(text,sub?980:740,fn,category).sub=sub
 }
 function applyGreenChromaKey(rawImg, maskBottomLeftBoot) {
   const off = document.createElement('canvas');
@@ -447,75 +445,46 @@ function drawFullScreenParryCutin() {
     if (doneCb) doneCb();
   }
 }
-function drawFloatingShimmerBanner(b, centerY) {
-  ctx.save();
-  ctx.textAlign = 'center';
-
-  let fontSize = 46;
-  if (b.style === 'GIANT_OPEN') fontSize = 104;
-  else if (b.style === 'TURN_BIG') fontSize = 64;
-
-  ctx.font = '900 ' + fontSize + 'px Georgia, serif';
-  let titleW = ctx.measureText(b.title).width;
-  // Auto-ajuste para que QUE SANGREN! ocupe el máximo ancho legible de la pantalla sin desbordar
-  if (titleW > canvas.width - 44) {
-    fontSize = Math.floor(fontSize * ((canvas.width - 44) / titleW));
-    ctx.font = '900 ' + fontSize + 'px Georgia, serif';
-    titleW = ctx.measureText(b.title).width;
-  }
-
-  const leftEdge = (canvas.width - titleW) / 2 - 40;
-  const spanW = titleW + 80;
-  const shadowOffset = b.style === 'GIANT_OPEN' ? 6 : (b.style === 'TURN_BIG' ? 4.5 : 3.5);
-
-  ctx.fillStyle = '#000000';
-  ctx.fillText(b.title, canvas.width / 2 + shadowOffset, centerY + shadowOffset);
-
-  let activeColor = b.color;
-  if (b.style === 'SIREN') {
-    const sirenPhase = Math.sin(performance.now() * 0.022);
-    activeColor = sirenPhase >= 0 ? '#0088ff' : '#ff1e4d';
-    ctx.shadowColor = activeColor;
-    ctx.shadowBlur = 22;
-    ctx.fillStyle = activeColor;
-  } else if (b.style === 'METAL') {
-    const metalGrad = ctx.createLinearGradient(0, centerY - 26, 0, centerY + 8);
-    metalGrad.addColorStop(0, '#ffffff');
-    metalGrad.addColorStop(0.35, '#cbd5e1');
-    metalGrad.addColorStop(0.6, '#64748b');
-    metalGrad.addColorStop(1, '#e2e8f0');
-    ctx.shadowColor = '#94a3b8';
-    ctx.shadowBlur = 20;
-    ctx.fillStyle = metalGrad;
-  } else {
-    ctx.shadowColor = activeColor;
-    ctx.shadowBlur = 20;
-    ctx.fillStyle = activeColor;
-  }
-
-  ctx.fillText(b.title, canvas.width / 2, centerY);
-
-  const shimmerX = leftEdge + ((performance.now() * 0.36) % (spanW + 160)) - 80;
-  const grad = ctx.createLinearGradient(shimmerX - 45, centerY - 26, shimmerX + 45, centerY + 14);
-  grad.addColorStop(0, 'rgba(255, 255, 255, 0)');
-  grad.addColorStop(0.5, 'rgba(255, 255, 255, 0.95)');
-  grad.addColorStop(1, 'rgba(255, 255, 255, 0)');
-  ctx.shadowBlur = 26;
-  ctx.shadowColor = '#ffffff';
-  ctx.fillStyle = grad;
-  ctx.fillText(b.title, canvas.width / 2, centerY);
-
-  if (b.sub) {
-    ctx.shadowBlur = 10;
-    ctx.shadowColor = '#000000';
-    ctx.font = 'bold 17px Courier New, monospace';
-    ctx.fillStyle = '#000000';
-    ctx.fillText(b.sub, canvas.width / 2 + 2.5, centerY + 29);
-    ctx.fillStyle = '#f8fafc';
-    ctx.fillText(b.sub, canvas.width / 2, centerY + 27);
-  }
-
-  ctx.restore();
+const ink='#100c17',paper='#fff1dc',red='#f21c46'
+const reduceFX=matchMedia('(prefers-reduced-motion: reduce)')
+function ribbon(x,y,w,h,color,cut=14){
+ ctx.fillStyle=color
+ ctx.beginPath()
+ ctx.moveTo(x+cut,y);ctx.lineTo(x+w,y);ctx.lineTo(x+w-cut,y+h);ctx.lineTo(x,y+h)
+ ctx.fill()
+}
+function lettering(text,x,y,size,color,width,align='center'){
+ ctx.font=size+'px Anton, sans-serif'
+ ctx.textAlign=align;ctx.textBaseline='middle';ctx.fillStyle=color
+ ctx.fillText(text,x,y,width)
+}
+function drawFloatingShimmerBanner(b,centerY){
+ const t=reduceFX.matches ? .5 : (clock-b.start)/b.time
+ const enter=Math.max(0,1-t/.24),exit=Math.max(0,(t-.76)/.24)
+ const rival=b.title.includes('ENEMIG')||b.category==='ACCIÓN RIVAL'
+ const direction=rival?-1:1
+ const size=b.category==='INICIATIVA'?76:56
+ ctx.save()
+ ctx.font=size+'px Anton, sans-serif'
+ const w=Math.min(736,Math.max(370,ctx.measureText(b.title).width+104))
+ ctx.translate(425+direction*(exit*exit-enter*enter)*860,centerY-12)
+ ctx.rotate(-.054*direction)
+ const pop=1+.055*Math.sin(Math.min(1,t/.48)*Math.PI)
+ ctx.scale(pop,pop)
+ ribbon(-w/2-36,-23,w+87,62,red,72)
+ ribbon(-w/2-25,30,w+28,15,paper,31)
+ ribbon(-w/2,-52,w,105,rival?paper:ink,36)
+ for(let j=0;j<3;j++)ribbon(w/2-24+j*14,-51,43,104,red,35)
+ ribbon(-w/2+17,-74,176,31,red)
+ lettering(b.category,-w/2+103,-58,18,paper,144)
+ ctx.transform(1,0,-.13,1,0,0)
+ lettering(b.title,3,5,size,red,w-80)
+ lettering(b.title,0,1,size,rival?ink:paper,w-80)
+ if(b.sub){
+  ribbon(-233,48,466,38,red)
+  lettering(b.sub,0,68,23,paper,414)
+ }
+ ctx.restore()
 }
 
 const triggerHaptic=pattern=>{if(navigator.userActivation?.isActive)navigator.vibrate?.(pattern)}
@@ -539,7 +508,10 @@ function spawnBodyDamageText(who,isPlayer,num,kind,label){
  el.style.left=(who===player?23:who.slot===0?51:75)+'%'
  el.style.top=(kind==='STUN'?46:kind==='BLOOD'?57:36)+'%'
  $('floats').append(el);setTimeout(()=>el.remove(),1100)
- if(kind==='HP_DMG')stage.hurt(who)
+ if(kind==='HP_DMG'){
+  stage.hurt(who)
+  if(who===player&&Number(num)<0)react('hurt')
+ }
 }
 const groups=['attack','blood','items']
 let currentDeck=''
@@ -575,13 +547,17 @@ const commands={katana:()=>playerAttack('KATANA'),stars:()=>playerAttack('SHURIK
 for(const [id,fn] of Object.entries(commands))$(id).onclick=()=>{
  if(!enabled||done||paused)return
  if(['crimson','drain','mark'].includes(id)){
-  setPlayerMenuEnabled(false);banner($(id).firstChild.textContent,780,fn,true)
+  setPlayerMenuEnabled(false)
+  const label=$(id).firstChild.textContent.toUpperCase()
+  if(id==='crimson'&&panel.querySelector('img').naturalWidth&&!reduceFX.matches)cut(1,label,780,fn)
+  else banner(label,780,fn,'SANGRE')
  }else fn()
 }
 function checkEndCombat(){
  if(done)return true
  const result=CombatRules.result(player,combatSession.enemies)
  if(result==='ACTIVE')return false
+ stage.equipKatana?.(false);stage.guard?.(false);stage.focus?.('')
  done=true;queue=[];setPlayerMenuEnabled(false)
  $('callout').hidden=true;$('timing-container').className=''
  $('config').hidden=false;$('result').textContent=result==='VICTORY'?'VICTORIA':'DERROTA'
@@ -596,7 +572,7 @@ function start(){
  const enemies=CombatLabConfig.encounter({difficulty:level,enemies:+$('countLab').value}).enemies.map((e,i)=>({...e,name:i?'COBRADOR':'MAFIOSO',slot:i,maxHp:e.hp,stun:30,maxStun:30,blood:40,maxBlood:100,bloodVials:2,hemorrhageTurns:0,stunnedTurns:0,combatX:i?594:371,combatY:291}))
  player={name:'NOCTURNA',slot:-1,hp:100,maxHp:100,stun:30,maxStun:30,def:9,spd:15,blood:40,maxBlood:100,items:{hp:2,blood:2},defending:false,stunnedTurns:0,grenadeDebuffTurns:0}
  combatSession.begin(player,enemies,advantage,enemies[0],rollRange)
- firstTurn=true;stage.reset();setPlayerMenuEnabled(false);cut(1,'',620,()=>opening(advantage))
+ firstTurn=true;stage.reset();setPlayerMenuEnabled(false);opening(advantage)
 }
 $('start').onclick=start
 function pause(){
@@ -629,6 +605,8 @@ function frame(ms){
   if(qte.progress>=100)finishActiveDefense(false)
  }
  renderPads(dt)
+ const close=pads.some(m=>m.active)||qte.active||cutinState.active
+ stage.focus?.(close?'action':shimmer||shot?'banner':'')
 }
 
 function opening(advantage){const target=getActiveTargetEnemy(),cu=null,proceedAfterOpening=processCurrentTurn;
@@ -701,6 +679,7 @@ function applyStun(target, amount) {
   }
 }
 function advanceTurnQueue() {
+  stage.equipKatana?.(false)
   if (checkEndCombat()) return;
   const finishedEntry = combatSession.current();
   if (finishedEntry && finishedEntry.type === 'PLAYER' && player.grenadeDebuffTurns > 0) {
@@ -723,6 +702,7 @@ function processCurrentTurn() {
 }
 
 function startPlayerTurn() {
+  stage.guard?.(false)
   if (player.stunnedTurns > 0) {
     notice('Aturdida · perdés el turno');player.stunnedTurns--; player.stun = player.maxStun;
     spawnBodyDamageText(player, true, '+30', 'STUN', 'RECUPERADA');
@@ -815,6 +795,7 @@ function playerAttack(weapon) {
   if (!target) return;
 
   if (weapon === 'KATANA') {
+    stage.equipKatana?.(true)
     const totalRaw = rollRange(18, 24);
     const totalStun = rollRange(4, 8);
     const slash1Dmg = Math.floor(totalRaw / 2);
@@ -975,6 +956,7 @@ function playerBloodSkill(skill) {
 }
 
 function playerDefend() {
+  stage.guard?.(true)
   player.defending = true;
   combatVis.defensePulse = 32;
   combatVis.defenseReadyAt = performance.now();
@@ -1034,7 +1016,15 @@ function triggerActiveDefense(e) {
   finishActiveDefense(hit);
 }
 
+// Un solo pulso por impacto, sincronizado con el reloj de combate.
+let pulseId=0
+function react(kind){
+ const battle=$('battle'),id=++pulseId
+ battle.dataset.reaction=kind
+ setTimeout(()=>{if(pulseId===id)delete battle.dataset.reaction},320)
+}
 function finishActiveDefense(success) {
+  react(success?'block':'hurt')
   qte.resolved = true; qte.active = false;
   const timingCont = document.getElementById('timing-container');
   if (timingCont) {
@@ -1321,7 +1311,7 @@ function enemyTurn(enemyActor) {
   showBulletTimeBanner('TURNO ENEMIGO', '', '#0088ff', 98, function() {
     const chosenAttack = chooseAdaptiveEnemyAttack(enemyActor);
     if (chosenAttack === 'STUN_GRENADE') {
-      showBulletTimeBanner('💣 GRANADA DE ATURDIMIENTO', '', '#ffea00', 95, function() {
+      showBulletTimeBanner('GRANADA CEGADORA', '', '#ffea00', 95, function() {
         executeEnemyStunGrenade(enemyActor);
       }, { stackable: true });
     } else if (chosenAttack === 'BLOOD_VIAL') {
@@ -2125,7 +2115,7 @@ function updateAndDrawTraceMinigame() {
   const now = performance.now();
 
   ctx.save();
-  ctx.fillStyle = 'rgba(8, 4, 14, ' + (0.76 * introProg) + ')';
+  ctx.fillStyle = 'rgba(8, 4, 14, ' + (0.42 * introProg) + ')';
   ctx.fillRect(0, 0, canvas.width, canvas.height);
 
   ctx.globalAlpha = introProg;
@@ -2405,7 +2395,7 @@ function updateAndDrawShurikenMinigame() {
   const easeOut = 1 - Math.pow(1 - introProg, 3);
 
   ctx.save();
-  ctx.fillStyle = 'rgba(6, 8, 16, ' + (0.58 * introProg) + ')';
+  ctx.fillStyle = 'rgba(6, 8, 16, ' + (0.36 * introProg) + ')';
   ctx.fillRect(0, 0, canvas.width, canvas.height);
 
   ctx.globalAlpha = introProg;
@@ -2708,7 +2698,7 @@ function updateAndDrawBalaceraMinigame() {
 
   ctx.save();
   // Oscurecimiento atmosférico dramático detrás del policía
-  ctx.fillStyle = 'rgba(6, 5, 14, ' + (0.62 * introProg) + ')';
+  ctx.fillStyle = 'rgba(6, 5, 14, ' + (0.28 * introProg) + ')';
   ctx.fillRect(0, 0, canvas.width, canvas.height);
 
   ctx.save()
@@ -3070,9 +3060,10 @@ function handleGrenadeDialMove(px, py) {
 
   grenadeMistMG.hoveredSlice = sliceIdx;
   if (sliceIdx !== grenadeMistMG.lastHoveredSlice) {
+    grenadeMistMG.sectorAt = clock;
     grenadeMistMG.lastHoveredSlice = sliceIdx;
     triggerHaptic(sliceIdx === grenadeMistMG.targetSlice ? 34 : 24);
-    const sparkColor = (sliceIdx === grenadeMistMG.targetSlice) ? '#ff1e4d' : '#00f0ff';
+    const sparkColor = (sliceIdx === grenadeMistMG.targetSlice) ? '#ff1e4d' : '#fff1dc';
     for (let k = 0; k < 4; k++) {
       spawnWallSpark(px, py, (Math.random() - 0.5) * 2.5, sparkColor);
     }
@@ -3089,6 +3080,7 @@ function handleGrenadeDialUp() {
 
 function confirmGrenadeCircleLock() {
   grenadeMistMG.isDragging = false;
+  react('block')
   grenadeMistMG.phase = 'CIRCLE_OK';
   grenadeMistMG.timer = 0;
   grenadeMistMG.flashAlpha = 0.44;
@@ -3123,6 +3115,7 @@ function confirmGrenadeCircleLock() {
 
 function finishGrenadeDialPhase(defused) {
   if (!grenadeMistMG.active || grenadeMistMG.phase === 'RESOLVE') return;
+  react(defused?'block':'hurt')
   grenadeMistMG.phase = 'RESOLVE';
   grenadeMistMG.timer = 0;
   grenadeMistMG.isDragging = false;
@@ -3153,284 +3146,113 @@ function finishGrenadeDialPhase(defused) {
       grenadeMistMG.mistParticles.push({
         x: gx, y: gy, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd,
         r: 5 + Math.random() * 7, alpha: 0.90,
-        color: k % 2 === 0 ? '#ffea00' : '#ff1e4d'
+        color: k % 2 === 0 ? '#fff1dc' : '#ff1e4d'
       });
     }
   }
 }
 
-function drawGrenadeDialCircle(isConfirmed) {
-  const cx = grenadeMistMG.cx;
-  const cy = grenadeMistMG.cy;
-  const outerR = grenadeMistMG.outerR;
-  const sliceArc = (Math.PI * 2) / 10;
-  const startOffset = -Math.PI / 2;
-  const now = performance.now();
-  const lockRatio = Math.max(0, Math.min(1, grenadeMistMG.lockHoldTimer / grenadeMistMG.lockHoldRequired));
-
-  // Animación elástica de entrada y salida satisfactoria del círculo
-  let animScale = 1.0;
-  let animAlpha = 1.0;
-  let animRot = 0;
-  let shakeX = 0, shakeY = 0;
-
-  if (!isConfirmed && grenadeMistMG.entryTimer > 0) {
-    const eProg = 1 - (grenadeMistMG.entryTimer / grenadeMistMG.entryDuration);
-    const spring = 1 - Math.pow(1 - eProg, 3) * Math.cos(eProg * Math.PI * 1.65);
-    animScale = 0.25 + 0.75 * spring;
-    animAlpha = Math.min(1, eProg * 1.6);
-    animRot = (1 - eProg) * -0.45;
-  } else if (isConfirmed) {
-    const totalOk = 34;
-    if (grenadeMistMG.timer <= 18) {
-      // Impacto elástico de acierto
-      const pPop = grenadeMistMG.timer / 18;
-      animScale = 1.0 + Math.sin(pPop * Math.PI) * 0.12;
-      if (grenadeMistMG.okShake > 0) {
-        shakeX = (Math.random() - 0.5) * grenadeMistMG.okShake;
-        shakeY = (Math.random() - 0.5) * grenadeMistMG.okShake;
-      }
-    } else {
-      // Salida dinámica: contracción veloz con giro y desvanecimiento
-      const pOut = Math.min(1, (grenadeMistMG.timer - 18) / (totalOk - 18));
-      const easeIn = Math.pow(pOut, 2.4);
-      animScale = Math.max(0.08, 1.0 - 0.88 * easeIn);
-      animAlpha = Math.max(0, 1 - easeIn * 1.15);
-      animRot = easeIn * 0.52;
-    }
-  } else if (lockRatio > 0.05) {
-    // Micro-vibración de tensión creciente mientras se mantiene la dirección correcta
-    const vib = lockRatio * 4.5;
-    shakeX = (Math.random() - 0.5) * vib;
-    shakeY = (Math.random() - 0.5) * vib;
-    animScale = 1.0 + lockRatio * 0.035;
+function drawGrenadeDialCircle(ok){
+ const g=grenadeMistMG, r=g.outerR, tau=Math.PI*2
+ const found=ok||g.isDragging&&g.hoveredSlice===g.targetSlice
+ const progress=ok?1:g.lockHoldTimer/g.lockHoldRequired
+ const time=Math.max(0,g.circleTimer/g.circleMaxTimer)
+ const motion=!reduceFX.matches
+ const pulse=motion?Math.max(0,1-(clock-(g.sectorAt??-1000))/165):0
+ const side=g.cx<425?Math.min(688,g.cx+320):Math.max(162,g.cx-320)
+ ctx.save()
+ ctx.translate(side,246)
+ if(Math.abs(side-g.cx)<310)ctx.scale(.7,.7)
+ ctx.rotate(-.055)
+ ribbon(-144,-74,292,144,ink,32)
+ ribbon(-141,-82,212,32,red)
+ lettering('GRANADA CEGADORA',-35,-65,19,paper,172)
+ const action=ok?'¡LISTO!':found?'MANTENÉ':g.isDragging?'BUSCÁ':'ARRASTRÁ'
+ lettering(action,0,-6,53,found?red:paper,235)
+ lettering(ok?'DIRECCIÓN FIJADA':found?'SIN SOLTAR':g.isDragging?'GIRÁ HASTA DAR CON EL ROJO':'DESDE EL CENTRO',0,44,17,paper,220)
+ for(let i=0;i<g.totalCircles;i++){
+  const done=i<g.circleIdx||i===g.circleIdx&&ok
+  ribbon(-113+i*75,79,72,32,done?red:i===g.circleIdx?paper:ink)
+  lettering(done?'OK':'0'+(i+1),-77+i*75,96,19,!done&&i===g.circleIdx?ink:paper,42)
+ }
+ ctx.restore()
+ // Tiempo restante independiente de la carga de la dirección.
+ ribbon(126,33,598,12,ink,6)
+ if(time<.25&&motion){
+  ctx.save();ctx.globalAlpha=.45+.25*Math.sin(clock*.018)
+  ribbon(118,28,615,22,red,12);ctx.restore()
+ }
+ if(time>.02)ribbon(126,33,598*time,12,time<.25?red:paper,6)
+ lettering((g.circleTimer/60).toFixed(1)+' s',764,39,23,paper,76)
+ ctx.save()
+ ctx.translate(g.cx,g.cy)
+ if(!reduceFX.matches){
+  const scale=ok?1+.06*Math.sin(g.timer*Math.PI/17):1-.18*(g.entryTimer/g.entryDuration)**3
+  ctx.scale(scale,scale)
+ }
+ function ring(radius,start,end,color,weight){
+  ctx.beginPath();ctx.arc(0,0,radius,start,end)
+  ctx.lineWidth=weight;ctx.strokeStyle=color;ctx.stroke()
+ }
+ // Halo de carga y marcas exteriores. El área de toque permanece fija.
+ ctx.save()
+ ctx.shadowColor=found?red:'#0c0614'
+ ctx.shadowBlur=found?16+progress*15:14
+ ring(r/2,0,tau,ink,r+8)
+ ctx.restore()
+ if(!g.isDragging&&!ok&&motion){
+  const phase=(clock%1050)/1050
+  ctx.save();ctx.globalAlpha=.8*(1-phase)
+  ring(48+phase*39,0,tau,paper,3);ctx.restore()
+ }
+ if(ok&&motion){
+  const q=g.timer/34
+  ctx.save();ctx.globalAlpha=(1-q)**2
+  for(let k=0;k<22;k++){
+   ctx.rotate(tau/22)
+   ctx.fillStyle=k%3?paper:red
+   ctx.fillRect(r+8+q*82,-2,(1-q)*(k%3?22:49),3)
   }
-
-  ctx.save();
-  ctx.globalAlpha = Math.max(0, Math.min(1, animAlpha));
-  ctx.translate(cx + shakeX, cy + shakeY);
-  ctx.rotate(animRot);
-  ctx.scale(animScale, animScale);
-  ctx.translate(-cx, -cy);
-
-  // 1. Porciones exteriores sugeridas con luz tenue (sin círculos interiores ni líneas divisorias)
-  for (let s = 0; s < 10; s++) {
-    const a0 = startOffset + s * sliceArc + 0.045;
-    const a1 = startOffset + (s + 1) * sliceArc - 0.045;
-    const isHov = (s === grenadeMistMG.hoveredSlice);
-    const isCorrectLocking = (!isConfirmed && isHov && s === grenadeMistMG.targetSlice && lockRatio > 0);
-    const isCorrectConfirmed = isConfirmed && (s === grenadeMistMG.targetSlice);
-
-    if (isCorrectConfirmed) {
-      // El segmento completo emite una descarga breve que se contrae.
-      if(grenadeMistMG.resolveRays>0){
-        const strength=grenadeMistMG.resolveRays/24;
-        ctx.save();ctx.strokeStyle='#ffbfd0';ctx.lineWidth=2+strength*4;ctx.globalAlpha=strength;
-        ctx.beginPath();ctx.arc(cx,cy,outerR+18+(1-strength)*22,a0,a1);ctx.stroke();ctx.restore();
-      }
-      // Acierto acentuado en ROJO CARMESÍ intenso con núcleo incandescente
-      const midA = (a0 + a1) * 0.5;
-      const wedgeGrad = ctx.createRadialGradient(cx, cy, 14, cx, cy, outerR + 18);
-      wedgeGrad.addColorStop(0, 'rgba(255, 0, 51, 0.14)');
-      wedgeGrad.addColorStop(0.50, 'rgba(255, 20, 68, 0.52)');
-      wedgeGrad.addColorStop(0.86, 'rgba(255, 42, 109, 0.88)');
-      wedgeGrad.addColorStop(1, 'rgba(255, 235, 240, 0.96)');
-      ctx.fillStyle = wedgeGrad;
-      ctx.beginPath();
-      ctx.moveTo(cx, cy);
-      ctx.arc(cx, cy, outerR + 14, a0 - 0.05, a1 + 0.05);
-      ctx.closePath();
-      ctx.fill();
-
-      ctx.strokeStyle = '#ff0033';
-      ctx.shadowColor = '#ff0033';
-      ctx.shadowBlur = 34;
-      ctx.lineWidth = 16;
-      ctx.lineCap = 'round';
-      ctx.beginPath();
-      ctx.arc(cx, cy, outerR, a0 - 0.03, a1 + 0.03);
-      ctx.stroke();
-
-      ctx.strokeStyle = '#ffffff';
-      ctx.shadowColor = '#ff2a6d';
-      ctx.shadowBlur = 18;
-      ctx.lineWidth = 5.5;
-      ctx.beginPath();
-      ctx.arc(cx, cy, outerR, a0, a1);
-      ctx.stroke();
-      ctx.shadowBlur = 0;
-
-      const lblX = cx + Math.cos(midA) * (outerR * 0.60);
-      const lblY = cy + Math.sin(midA) * (outerR * 0.60);
-      ctx.font = '900 26px Georgia, serif';
-      ctx.textAlign = 'center';
-      ctx.fillStyle = '#000';
-      ctx.fillText('✓', lblX + 2, lblY + 10);
-      ctx.fillStyle = '#ff1e4d';
-      ctx.shadowColor = '#ffffff';
-      ctx.shadowBlur = 12;
-      ctx.fillText('✓', lblX, lblY + 8);
-      ctx.shadowBlur = 0;
-    } else if (isCorrectLocking) {
-      // Dirección correcta encontrada: carga progresiva en rojo carmesí al mantener el dedo
-      const chargeGrad = ctx.createRadialGradient(cx, cy, outerR * (0.62 - 0.42 * lockRatio), cx, cy, outerR + 10);
-      chargeGrad.addColorStop(0, 'rgba(255, 20, 68, 0)');
-      chargeGrad.addColorStop(1, 'rgba(255, 20, 68, ' + (0.28 + 0.54 * lockRatio).toFixed(2) + ')');
-      ctx.fillStyle = chargeGrad;
-      ctx.beginPath();
-      ctx.moveTo(cx, cy);
-      ctx.arc(cx, cy, outerR + 8 * lockRatio, a0 - 0.03, a1 + 0.03);
-      ctx.closePath();
-      ctx.fill();
-
-      // Arco de carga roja creciendo desde el centro de la porción hacia los bordes
-      const midA = (a0 + a1) * 0.5;
-      const halfSpan = ((a1 - a0) * 0.5) * Math.max(0.18, lockRatio);
-      ctx.strokeStyle = '#ff1e4d';
-      ctx.shadowColor = '#ff0033';
-      ctx.shadowBlur = 18 + 16 * lockRatio;
-      ctx.lineWidth = 8 + 7 * lockRatio;
-      ctx.lineCap = 'round';
-      ctx.beginPath();
-      ctx.arc(cx, cy, outerR, midA - halfSpan, midA + halfSpan);
-      ctx.stroke();
-
-      ctx.strokeStyle = '#ffffff';
-      ctx.lineWidth = 2.5 + 2.5 * lockRatio;
-      ctx.beginPath();
-      ctx.arc(cx, cy, outerR, midA - halfSpan * 0.85, midA + halfSpan * 0.85);
-      ctx.stroke();
-      ctx.shadowBlur = 0;
-    } else if (isHov) {
-      // Porción exterior iluminada suavemente al explorar direcciones
-      const hovGrad = ctx.createRadialGradient(cx, cy, outerR * 0.42, cx, cy, outerR + 6);
-      hovGrad.addColorStop(0, 'rgba(0, 240, 255, 0)');
-      hovGrad.addColorStop(1, 'rgba(0, 240, 255, 0.28)');
-      ctx.fillStyle = hovGrad;
-      ctx.beginPath();
-      ctx.moveTo(cx, cy);
-      ctx.arc(cx, cy, outerR + 4, a0 - 0.03, a1 + 0.03);
-      ctx.closePath();
-      ctx.fill();
-
-      ctx.strokeStyle = 'rgba(0, 240, 255, 0.82)';
-      ctx.shadowColor = '#00f0ff';
-      ctx.shadowBlur = 14;
-      ctx.lineWidth = 7.5;
-      ctx.lineCap = 'round';
-      ctx.beginPath();
-      ctx.arc(cx, cy, outerR, a0, a1);
-      ctx.stroke();
-      ctx.shadowBlur = 0;
-    } else {
-      const shimmer = 0.13 + Math.sin(now * 0.004 + s * 0.8) * 0.05;
-      ctx.strokeStyle = 'rgba(185, 225, 245, ' + shimmer.toFixed(3) + ')';
-      ctx.lineWidth = 4.5;
-      ctx.lineCap = 'round';
-      ctx.beginPath();
-      ctx.arc(cx, cy, outerR, a0, a1);
-      ctx.stroke();
-    }
+  ctx.restore()
+ }
+ ring(r+3,0,tau,paper,2)
+ for(let i=0;i<10;i++){
+  const start=i*tau/10-Math.PI/2, end=start+tau/10, mid=(start+end)/2
+  const selected=ok?i===g.targetSlice:i===g.hoveredSlice
+  if(selected&&motion){
+   ring(r+6+pulse*10,start+.04,end-.04,found?red:paper,3+6*pulse)
   }
-
-  // V95: descarga RADIAL. Nace del núcleo y crece hacia el extremo
-  // de la porción correcta, sin recorrer el perímetro del círculo.
-  if (!isConfirmed && grenadeMistMG.isDragging &&
-      grenadeMistMG.hoveredSlice === grenadeMistMG.targetSlice && lockRatio > 0) {
-    const angle = startOffset + (grenadeMistMG.targetSlice + 0.5) * sliceArc;
-    const length = (outerR - 3) * lockRatio;
-    const nowPhase = performance.now() * 0.028;
-    ctx.save(); ctx.imageSmoothingEnabled=false; ctx.lineCap='square';
-    for(let lane=0; lane<2; lane++) {
-      const normal = angle + Math.PI/2;
-      const steps = Math.max(2,Math.ceil(length/9));
-      ctx.beginPath();
-      for(let k=0;k<=steps;k++) {
-        const t=k/steps, dist=length*t;
-        const jitter=(k===0||k===steps) ? 0 : Math.sin(k*3.71 + nowPhase + lane*2.2)* (2.1 + lane*1.2);
-        const x=Math.round(cx + Math.cos(angle)*dist + Math.cos(normal)*jitter);
-        const y=Math.round(cy + Math.sin(angle)*dist + Math.sin(normal)*jitter);
-        if(!k) ctx.moveTo(x,y); else ctx.lineTo(x,y);
-      }
-      ctx.strokeStyle=lane===0?'#a20b35':'#ff6688';
-      ctx.lineWidth=lane===0?5:2.5;
-      ctx.globalAlpha=0.92;
-      ctx.stroke();
-    }
-    const endX=cx+Math.cos(angle)*length,endY=cy+Math.sin(angle)*length;
-    ctx.fillStyle='#ffebec'; ctx.fillRect(Math.round(endX)-2,Math.round(endY)-2,4,4);
-    ctx.restore();
+  ring(98,start+.014,end-.014,selected?(found?red:paper):'#352934',103)
+  ring(r-6,start+.014,end-.014,selected?red:'#a28b91',6)
+  ctx.save();ctx.rotate(mid)
+  ctx.fillStyle=selected&&!found?ink:paper
+  ctx.fillRect(121,-2,15,4)
+  if(selected){
+   ctx.beginPath();ctx.moveTo(105,0);ctx.lineTo(78,-14);ctx.lineTo(78,14);ctx.fill()
   }
-
-  // 2. Anillo exterior fino de tiempo restante alrededor del perímetro
-  const tRatio = Math.max(0, grenadeMistMG.circleTimer / grenadeMistMG.circleMaxTimer);
-  const ringCol = isConfirmed ? '#ff1e4d' : (lockRatio > 0 ? '#ff2a6d' : (tRatio < 0.28 ? '#ff1e4d' : 'rgba(255, 234, 0, 0.72)'));
-  ctx.strokeStyle = ringCol;
-  ctx.shadowColor = ringCol;
-  ctx.shadowBlur = isConfirmed ? 18 : 10;
-  ctx.lineWidth = isConfirmed ? 4.5 : 3;
-  ctx.beginPath();
-  ctx.arc(cx, cy, outerR + 12, startOffset, startOffset + Math.PI * 2 * tRatio);
-  ctx.stroke();
-  ctx.shadowBlur = 0;
-
-  // 3. Destello sutil central (sin contorno de círculo interior) como guía táctil
-  if (!isConfirmed) {
-    const coreGlowR = (lockRatio > 0 ? 28 + 10 * lockRatio : (grenadeMistMG.isDragging ? 22 : (18 + Math.sin(now * 0.012) * 5)));
-    const coreGrad = ctx.createRadialGradient(cx, cy, 1, cx, cy, coreGlowR);
-    if (lockRatio > 0) {
-      coreGrad.addColorStop(0, 'rgba(255, 255, 255, 0.95)');
-      coreGrad.addColorStop(0.42, 'rgba(255, 20, 68, 0.75)');
-      coreGrad.addColorStop(1, 'rgba(255, 0, 51, 0)');
-    } else {
-      coreGrad.addColorStop(0, grenadeMistMG.isDragging ? 'rgba(0, 240, 255, 0.95)' : 'rgba(255, 42, 109, 0.85)');
-      coreGrad.addColorStop(0.5, grenadeMistMG.isDragging ? 'rgba(0, 240, 255, 0.30)' : 'rgba(255, 42, 109, 0.22)');
-      coreGrad.addColorStop(1, 'rgba(0, 0, 0, 0)');
-    }
-    ctx.fillStyle = coreGrad;
-    ctx.beginPath();
-    ctx.arc(cx, cy, coreGlowR, 0, Math.PI * 2);
-    ctx.fill();
-  }
-
-  // 4. Haz de luz siguiendo el dedo (se vuelve rojo intenso al mantener la dirección correcta)
-  if (grenadeMistMG.isDragging && !isConfirmed) {
-    const dx = grenadeMistMG.fingerX - cx;
-    const dy = grenadeMistMG.fingerY - cy;
-    const d = Math.min(outerR, Math.hypot(dx, dy));
-    const ang = Math.atan2(dy, dx);
-    const beamGrad = ctx.createLinearGradient(cx, cy, cx + Math.cos(ang) * d, cy + Math.sin(ang) * d);
-    if (lockRatio > 0) {
-      beamGrad.addColorStop(0, 'rgba(255, 30, 77, 0.25)');
-      beamGrad.addColorStop(1, 'rgba(255, 30, 77, 0.95)');
-    } else {
-      beamGrad.addColorStop(0, 'rgba(0, 240, 255, 0.15)');
-      beamGrad.addColorStop(1, 'rgba(0, 240, 255, 0.82)');
-    }
-    ctx.strokeStyle = beamGrad;
-    ctx.lineWidth = lockRatio > 0 ? (4 + 3 * lockRatio) : 3.5;
-    ctx.lineCap = 'round';
-    ctx.beginPath();
-    ctx.moveTo(cx, cy);
-    ctx.lineTo(cx + Math.cos(ang) * d, cy + Math.sin(ang) * d);
-    ctx.stroke();
-  }
-
-  // Ondas expansivas de entrada y confirmación
-  for (let w = grenadeMistMG.okWaves.length - 1; w >= 0; w--) {
-    const ow = grenadeMistMG.okWaves[w];
-    ctx.strokeStyle = ow.color;
-    ctx.globalAlpha = Math.max(0, ow.alpha * animAlpha);
-    ctx.lineWidth = 4.2;
-    ctx.beginPath();
-    ctx.arc(ow.x, ow.y, ow.r, 0, Math.PI * 2);
-    ctx.stroke();
-    ow.r += ow.speed;
-    ow.alpha -= 0.045;
-    if (ow.alpha <= 0) grenadeMistMG.okWaves.splice(w, 1);
-  }
-
-  ctx.restore();
+  ctx.restore()
+ }
+ if(g.isDragging&&!ok){
+  ctx.save()
+  ctx.rotate(Math.atan2(g.fingerY-g.cy,g.fingerX-g.cx))
+  ctx.fillStyle=found?paper:red;ctx.fillRect(0,-2,119,4)
+  ctx.restore()
+ }
+ ring(20,0,tau,found?red:paper,40)
+ ring(44,-Math.PI/2,-Math.PI/2+tau*progress,red,7)
+ lettering(ok?'OK':found?Math.round(progress*100)+'%':'0'+(g.circleIdx+1),0,2,28,found?paper:ink,65)
+ if(found){
+  ring(r+4,-Math.PI/2,-Math.PI/2+tau*progress,red,9)
+  const end=tau*progress-Math.PI/2
+  ring(r+4,end-.054,end+.018,paper,10)
+ }
+ if(!reduceFX.matches)for(const wave of g.okWaves){
+  wave.r+=wave.speed;wave.alpha-=.045
+  if(wave.alpha<=0)continue
+  ctx.globalAlpha=wave.alpha
+  ring(wave.r,0,tau,paper,2)
+ }
+ ctx.restore()
 }
 
 function updateAndDrawGrenadeMistMinigame() {
@@ -3441,9 +3263,11 @@ function updateAndDrawGrenadeMistMinigame() {
   if (grenadeMistMG.resolveRays > 0) grenadeMistMG.resolveRays--;
 
   ctx.save();
-  ctx.fillStyle = 'rgba(7, 5, 14, 0.66)';
-  ctx.fillRect(0, 0, canvas.width, canvas.height);
-
+  ctx.fillStyle='#1008182b'
+  ctx.fillRect(0,0,850,480)
+  ribbon(-130,0,355,480,'#b3073644',190)
+  ribbon(624,0,365,480,'#90072444',190)
+  for(let i=0;i<5;i++)ribbon(637+12*i,0,194,480,'#13091544',190)
   if (grenadeMistMG.phase === 'THROW') {
     const dur = 22;
     const p = Math.min(1, grenadeMistMG.timer / dur);
@@ -3451,7 +3275,7 @@ function updateAndDrawGrenadeMistMinigame() {
     grenadeMistMG.curX = grenadeMistMG.startX + (grenadeMistMG.landX - grenadeMistMG.startX) * p;
     grenadeMistMG.curY = grenadeMistMG.startY + (grenadeMistMG.landY - grenadeMistMG.startY) * p - arcH;
 
-    ctx.strokeStyle = 'rgba(255, 190, 40, 0.55)';
+    ctx.strokeStyle = 'rgba(255, 241, 220, 0.55)';
     ctx.lineWidth = 3;
     ctx.setLineDash([6, 5]);
     ctx.beginPath();
@@ -3465,7 +3289,7 @@ function updateAndDrawGrenadeMistMinigame() {
     ctx.setLineDash([]);
 
     ctx.fillStyle = '#2a2f3d';
-    ctx.strokeStyle = '#ffea00';
+    ctx.strokeStyle = '#fff1dc';
     ctx.lineWidth = 2.5;
     ctx.beginPath();
     ctx.arc(grenadeMistMG.curX, grenadeMistMG.curY, 12, 0, Math.PI * 2);
@@ -3502,41 +3326,10 @@ function updateAndDrawGrenadeMistMinigame() {
       }
     }
 
-    // Encabezado + indicadores de los 3 círculos (acentuados en rojo al acertar)
-    ctx.textAlign = 'center';
-    ctx.font = 'bold 16px Georgia, serif';
-    const titleTxt = grenadeMistMG.phase === 'CIRCLE_OK'
-      ? '🩸 ¡DESACTIVADO! (' + (grenadeMistMG.circleIdx + 1) + ' / ' + grenadeMistMG.totalCircles + ') 🩸'
-      : (isHoldingCorrect
-        ? '🔴 ¡MANTENÉ ESA DIRECCIÓN!'
-        : '💣 DESACTIVÁ LA GRANADA (' + (grenadeMistMG.circleIdx + 1) + ' / ' + grenadeMistMG.totalCircles + ') · BUSCÁ Y MANTENÉ');
-    ctx.fillStyle = '#000';
-    ctx.fillText(titleTxt, canvas.width / 2 + 1.5, 31.5);
-    ctx.fillStyle = (grenadeMistMG.phase === 'CIRCLE_OK' || isHoldingCorrect) ? '#ff1e4d' : '#ffea00';
-    ctx.fillText(titleTxt, canvas.width / 2, 30);
-
-    for (let r = 0; r < grenadeMistMG.totalCircles; r++) {
-      const ix = canvas.width / 2 - 44 + r * 44;
-      const iy = 49;
-      ctx.beginPath();
-      ctx.arc(ix, iy, 7.5, 0, Math.PI * 2);
-      if (r < grenadeMistMG.circleIdx || (r === grenadeMistMG.circleIdx && grenadeMistMG.phase === 'CIRCLE_OK')) {
-        ctx.fillStyle = '#ff1e4d';
-        ctx.fill();
-      } else if (r === grenadeMistMG.circleIdx) {
-        ctx.fillStyle = '#ffea00';
-        ctx.fill();
-      } else {
-        ctx.strokeStyle = 'rgba(255, 255, 255, 0.45)';
-        ctx.lineWidth = 2;
-        ctx.stroke();
-      }
-    }
-
     drawGrenadeDialCircle(grenadeMistMG.phase === 'CIRCLE_OK');
 
     if (grenadeMistMG.flashAlpha > 0.01 && grenadeMistMG.phase === 'CIRCLE_OK') {
-      ctx.fillStyle = 'rgba(255, 18, 62, ' + grenadeMistMG.flashAlpha.toFixed(3) + ')';
+      ctx.fillStyle = 'rgba(255, 18, 62, ' + (reduceFX.matches?0:grenadeMistMG.flashAlpha*.55).toFixed(3) + ')';
       ctx.fillRect(0, 0, canvas.width, canvas.height);
       grenadeMistMG.flashAlpha *= 0.84;
     }
@@ -3562,6 +3355,13 @@ function updateAndDrawGrenadeMistMinigame() {
     const gy = grenadeMistMG.landY;
     grenadeMistMG.blastRingR += 9.5;
 
+    if(!grenadeMistMG.defused&&!reduceFX.matches){
+      const t=grenadeMistMG.timer/36
+      const haze=ctx.createRadialGradient(gx,gy,0,gx,gy,120+520*t)
+      haze.addColorStop(0,'rgba(255,239,216,'+(.68*(1-t))+')')
+      haze.addColorStop(1,'rgba(255,215,190,0)')
+      ctx.fillStyle=haze;ctx.fillRect(0,0,850,480)
+    }
     // Final correcto: 3 anillos energizados convergen antes del fundido.
     if(grenadeMistMG.defused && grenadeMistMG.timer<29){
       const t=grenadeMistMG.timer/29;
@@ -3573,7 +3373,7 @@ function updateAndDrawGrenadeMistMinigame() {
       ctx.restore();
     }
     const ringAlpha = Math.max(0, 1 - grenadeMistMG.timer / 26);
-    ctx.strokeStyle = grenadeMistMG.defused ? 'rgba(255, 30, 77, ' + ringAlpha + ')' : 'rgba(255, 234, 0, ' + ringAlpha + ')';
+    ctx.strokeStyle = grenadeMistMG.defused ? 'rgba(255, 30, 77, ' + ringAlpha + ')' : 'rgba(255, 241, 220, ' + ringAlpha + ')';
     ctx.lineWidth = 6;
     ctx.beginPath();
     ctx.arc(gx, gy, grenadeMistMG.blastRingR, 0, Math.PI * 2);
@@ -3581,29 +3381,13 @@ function updateAndDrawGrenadeMistMinigame() {
 
     if (grenadeMistMG.flashAlpha > 0.01) {
       ctx.fillStyle = grenadeMistMG.defused
-        ? 'rgba(255, 22, 68, ' + grenadeMistMG.flashAlpha.toFixed(3) + ')'
-        : 'rgba(255, 248, 220, ' + grenadeMistMG.flashAlpha.toFixed(3) + ')';
+        ? 'rgba(255, 22, 68, ' + (reduceFX.matches?0:grenadeMistMG.flashAlpha*.55).toFixed(3) + ')'
+        : 'rgba(255, 248, 220, ' + (reduceFX.matches?0:grenadeMistMG.flashAlpha*.55).toFixed(3) + ')';
       ctx.fillRect(0, 0, canvas.width, canvas.height);
       grenadeMistMG.flashAlpha *= 0.84;
     }
 
     ctx.textAlign = 'center';
-    ctx.font = '900 25px Georgia, serif';
-    const msg = grenadeMistMG.defused ? '🩸 ¡PENALIZACIÓN ANULADA! 🩸' : '💥 ¡GRANADA DETONADA! 💥';
-    ctx.fillStyle = '#000';
-    ctx.fillText(msg, canvas.width / 2 + 2, 112);
-    ctx.fillStyle = grenadeMistMG.defused ? '#ff1e4d' : '#ffea00';
-    ctx.fillText(msg, canvas.width / 2, 110);
-
-    ctx.font = 'bold 13px Courier New, monospace';
-    const subMsg = grenadeMistMG.defused
-      ? (grenadeMistMG.speedRatio >= 0.55 ? 'DESACTIVACIÓN RÁPIDA · SOLO DAÑO DE IMPACTO' : 'DESACTIVACIÓN PARCIAL · SOLO DAÑO DE IMPACTO')
-      : 'DAÑO COMPLETO + VULNERABILIDAD POR 2 TURNOS';
-    ctx.fillStyle = '#000';
-    ctx.fillText(subMsg, canvas.width / 2 + 1.5, 136.5);
-    ctx.fillStyle = '#f8fafc';
-    ctx.fillText(subMsg, canvas.width / 2, 135);
-
     if (grenadeMistMG.timer >= 36) {
       grenadeMistMG.active = false;
       grenadeMistMG.phase = 'NONE';
@@ -3633,6 +3417,16 @@ function updateAndDrawGrenadeMistMinigame() {
     }
   }
 
+  if(grenadeMistMG.phase==='RESOLVE'){
+    const success=grenadeMistMG.defused
+    drawFloatingShimmerBanner({
+      title:success?'¡PENALIZACIÓN ANULADA!':'¡GRANADA DETONADA!',
+      category:success?'DEFENSA':'IMPACTO',
+      sub:success?(grenadeMistMG.speedRatio>=.55?'RÁPIDA · SOLO DAÑO DE IMPACTO':'PARCIAL · SOLO DAÑO DE IMPACTO'):'DAÑO COMPLETO + 2 TURNOS VULNERABLE',
+      start:clock-grenadeMistMG.timer*1000/60,time:600
+    },240)
+
+  }
   ctx.restore();
 }
 
@@ -3939,6 +3733,9 @@ function drawNocturnaCombatFx(type,i,x,y,size,alpha,rotation,flip){
 let pointerId=null,acc=0
 const pads=[traceMinigame,shurikenMinigame,bloodDrainMG,grenadeMistMG,balaceraMinigame]
 function resetPads(){
+ stage.equipKatana?.(false);stage.guard?.(false);stage.focus?.('')
+ $('challenge').classList.remove('mist')
+ $('battle').removeAttribute('data-reaction')
  bloodMeltIntro.active=false;stage.intro?.(0)
  cutinState.active=false;shimmer=null;$('callout').style.cssText='' 
  for(const m of pads)m.active=false
@@ -3969,6 +3766,7 @@ function renderPads(dt){
   const fx=bloodMeltIntro.active||shimmer||cutinState.active||combatVis.effects.length||atmosphere.sparks.length
   $('challenge').hidden=!(active||fx)
   $('challenge').classList.toggle('playing',active)
+  $('challenge').classList.toggle('mist',grenadeMistMG.active)
   document.getElementById('challenge').classList.toggle('perfect',cutinState.active)
   document.getElementById('challenge').classList.toggle('burst',balaceraMinigame.active)
   $('timing-container').classList.toggle('pump',bloodDrainMG.active)

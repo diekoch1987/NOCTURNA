@@ -282,7 +282,7 @@ body:not(.lab) #battle,[hidden]{display:none!important}
     box-shadow: 0 0 8px #fff; left: 0%; z-index: 3;
   }
 #challenge{position:absolute;inset:0;pointer-events:none;display:grid;place-items:center}
-#challenge.playing{background:#09041355;pointer-events:auto}
+#challenge.playing{background:#09041326;pointer-events:auto}
 #battle #pad{position:relative;inset:auto;width:min(100vw,177.08333vh);height:min(100vh,56.47059vw);touch-action:none}
 #battle #timing-container{left:50%;width:auto;bottom:3vh;z-index:6}
 #battle #timing-wrapper{width:min(446px,78vw);height:clamp(20px,6vh,36px)}
@@ -297,7 +297,7 @@ body:not(.lab) #battle,[hidden]{display:none!important}
 #pause{z-index:7}#callout{z-index:5}
 #battle:has(.playing:not([hidden])) :is(#targets,#heroStats,#order,#feedback){visibility:hidden}
 #battle #callout.parry{animation:none}
-#battle #challenge.vial{background:linear-gradient(105deg,#10071777,#160c1bf5 42%,#0b0914f5)}
+#battle #challenge.vial{background:linear-gradient(105deg,#10071777,#160c1b99 42%,#0b091499)}
 #challenge.vial:before,#challenge.vial:after{content:"";position:absolute;width:min(100vw,177.08333vh);height:min(100vh,56.47059vw);pointer-events:none;animation:revealVial .26s ease-out both}
 #challenge.vial:before{clip-path:polygon(0 8%,38% 2%,28% 76%,0 83%);background:#ed003e}
 #challenge.vial:after{clip-path:polygon(0 9%,37% 3%,27% 74%,0 81%);background:linear-gradient(180deg,#cd053120 47%,#160415e8 79%),url(../retrato.png) 105% 8%/162% auto no-repeat;background-color:#ffd3cc;background-blend-mode:normal,multiply}
@@ -336,7 +336,7 @@ body:not(.lab) #battle,[hidden]{display:none!important}
 #battle #timing-container.in-sweet-spot:not(.pump) #btn-active-def,#battle #timing-container.hit-success:not(.pump) #btn-active-def{background:#61ffde;color:#09121e;box-shadow:4px 5px #090912,0 0 22px #28ffdb77}
 #battle #timing-container:not(.pump) #btn-active-def:active{transform:skew(-9deg) scale(.94)}
 @media(max-aspect-ratio:1/1){#battle #commands{width:88vw;bottom:4%}#battle #heroStats{bottom:39%}#battle #commands #subDeck button{min-height:6vh}#battle #timing-container:not(.pump){grid-template-columns:1fr 29vw}#battle #timing-container:not(.pump) #btn-active-def{min-height:68px}#battle #timing-label{font-size:10px}}
-#battle #challenge.burst{background:linear-gradient(105deg,#100815a8 40%,#ba0c31c9 80%,#130a18ed 80.2%),repeating-linear-gradient(-5deg,transparent 0 11px,#ffedad27 12px 13px)}
+#battle #challenge.burst{background:linear-gradient(105deg,#100815a8 40%,#ba0c3160 80%,#130a1899 80.2%),repeating-linear-gradient(-5deg,transparent 0 11px,#ffedad27 12px 13px)}
 #battle #challenge.burst #pad{clip-path:polygon(0 0,100% 0,92% 100%,0 100%)}
 #battle #challenge.burst:after{content:"";position:absolute;left:calc(50% + min(45.8vw,81.1vh));top:50%;width:min(.8vw,1.42vh);height:min(56.5vw,100vh);background:#ff1648;transform:translateY(-50%) skew(-8deg);box-shadow:6px 0 #100b13}
 #battle #timing-container:not(.pump) #timing-label{justify-self:center;padding:.16em 1em;background:#0b0716ee;transform:skew(-7deg);font:400 clamp(13px,3.8vh,22px) Anton,sans-serif;letter-spacing:.08em}
@@ -351,3 +351,22 @@ body:not(.lab) #battle,[hidden]{display:none!important}
 #viñeta[data-id="2"] img{width:min(66vw,103vh);object-fit:cover;object-position:center 37%}
 #viñeta b{position:absolute;right:5%;bottom:17%;font:italic clamp(20px,5vw,64px) Anton,sans-serif;color:#fff4e4;transform:rotate(-4deg);text-shadow:3px 3px #0e0611,6px 5px #d00534}
 #viñeta[data-id="2"] b{bottom:32%}
+
+/* Solo la escena pierde foco. El HUD y los gestos mantienen sus coordenadas. */
+.combat-scene{transition:filter .23s ease-out,transform .32s ease-out}
+.combat-scene[data-focus="banner"]{filter:blur(2px);transform:scale(1.025)}
+.combat-scene[data-focus="action"]{filter:blur(clamp(3px,.85vh,6px)) saturate(.86);transform:scale(1.055)}
+#challenge.playing.mist{background:radial-gradient(ellipse,#1409180d 16%,#1006158c 98%)}
+#battle[data-reaction]::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:6;animation:impactEdge .31s ease-out both;background:radial-gradient(ellipse,transparent 54%,var(--rim))}
+#battle[data-reaction="block"]{--rim:#ffe8c69c}
+#battle[data-reaction="hurt"]{--rim:#ff093ca6}
+#battle[data-reaction="hurt"] #heroStats{animation:recoil .26s ease-out}
+#battle .number{font:italic clamp(17px,3.2vh,36px)/1 Anton,sans-serif;letter-spacing:.03em;text-shadow:2px 2px #120819,-1px -1px #120819,0 3px 6px #090411}
+@keyframes impactEdge{from{opacity:.9}to{opacity:0}}
+@keyframes recoil{0%,100%{translate:0}20%{translate:-6px 2px}60%{translate:3px 0}}
+@media(prefers-reduced-motion:reduce){
+ .combat-scene[data-focus]{transition:none;transform:none}
+ #battle[data-reaction]::after,#battle[data-reaction="hurt"] #heroStats{animation:none}
+ #battle[data-reaction]::after{opacity:.18}
+}
+#viñeta[data-id="1"] b{right:10%;bottom:21%;background:#cc0731;padding:0 .4em .05em;line-height:1.15;font-size:clamp(17px,min(4.5vw,8vh),64px);text-shadow:2px 2px #190510;box-shadow:-5px 4px #100916}

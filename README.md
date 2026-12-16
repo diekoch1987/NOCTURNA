@@ -1,7 +1,7 @@
 # NOCTURNA
 GAME
 
-## Distrito 08 · Constitución
+## Distrito 09 · Constitución
 
 [Jugar en el navegador](https://diekoch1987.github.io/NOCTURNA/)
 
@@ -20,11 +20,11 @@ El sitio se publica desde la raíz de la rama main. Para probar una copia local,
 
 - motor/ contiene el inicio, los controles, el juego, el sombreado y la carga de vehículos.
 - escenarios/ contiene los interiores y sus conexiones.
-- recursos/ contiene los modelos GLB y los niveles de detalle. El personaje se comparte entre calidades.
+- recursos/ contiene los modelos GLB y los niveles de detalle. Nocturna conserva los 96.340 triángulos y las tres texturas 2K en ambas calidades. La versión liviana usa JPEG en el mapa de normales y la completa conserva el PNG original.
 - vendor/ contiene Three.js y sus complementos bajo la licencia MIT incluida.
 - sw.js conserva los recursos descargados en el navegador. Al cambiar un modelo o una dependencia, actualizá la URL correspondiente o la versión de caché. El navegador puede liberar el almacenamiento local.
 
-## Cámara y cobertura · Distrito 08
+## Cámara y cobertura · Distrito 09
 
 La vista inicial es isométrica. Usá **3ª persona** o V para alternar. Arrastrá para girar la cámara y pulsá Seguir o F para centrarla detrás de Nocturna. El visor de autos y el retrato conservan sus cámaras propias.
 

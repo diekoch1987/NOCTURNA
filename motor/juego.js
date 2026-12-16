@@ -530,7 +530,7 @@ $('menu').onclick=()=>{$('panel').hidden=!$('panel').hidden;$('menu').classList.
 setTimeout(()=>$('info').hidden=true,5500)
 // Mallas locales, un lote por articulación
 const add=(o,x,y,z,g=S)=>{g.add(o);o.position.set(x,y,z);return o}
-const asset=await new GLTFLoader().loadAsync('./recursos/personajes/nocturna.glb')
+const asset=await new GLTFLoader().loadAsync('./recursos/personajes/'+quality+'/nocturna.glb')
 await cargarPosturas(asset)
 function actor(x,z){
  const g=add(new T.Group(),x,0,z),root=asset.scene

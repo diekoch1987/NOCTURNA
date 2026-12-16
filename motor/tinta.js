@@ -1,10 +1,12 @@
 export const umbral={value:0}
 export const intensidad={value:1},lluvia={value:.4}
-let inked=new Set()
-export function ink(m,hero=false){
+let inked=new WeakSet()
+export function ink(m,perfil='barrio'){
+ if(Array.isArray(m)){for(const part of m)ink(part,perfil);return}
+ const hero=perfil!=='barrio'
  if(!m?.isMeshStandardMaterial||inked.has(m))return
  inked.add(m)
- m.customProgramCacheKey=()=>hero?'heroInk':'barrioInk'
+ m.customProgramCacheKey=()=>'tinta-'+perfil
  m.onBeforeCompile=s=>{
  s.uniforms.umbral=umbral;s.uniforms.uInk=intensidad;s.uniforms.uRain=lluvia
  s.vertexShader='varying vec3 vBarrio;\n'+s.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\nvBarrio=(modelMatrix*vec4(transformed,1.)).xyz;')
@@ -27,12 +29,12 @@ export function ink(m,hero=false){
  shaded=albedo*ramp*mix(vec3(1.),tint,.3)*clamp(.8+.25*lum,.8,1.38);
  shaded+=vec3(.26,.19,.24)*smoothstep(.21,.255,spec)*lit;
  float rim=(1.-smoothstep(.09,.45,facing))*smoothstep(-.65,.28,N.y);
- shaded+=mix(vec3(.48,.013,.034),vec3(.12,.23,.55),smoothstep(-.2,.2,N.x))*rim*.94;
+ shaded+=mix(vec3(.48,.013,.034),vec3(.12,.23,.55),smoothstep(-.2,.2,N.x))*rim*${perfil==="patrulla"?".48":".94"};
  shaded*=mix(.18,1.,smoothstep(.025,.095,facing));
  `:`
  float band=.12+.22*smoothstep(.22,.28,lum)+.42*smoothstep(.59,.68,lum)+.76*smoothstep(1.08,1.22,lum);
- vec3 cool=mix(vec3(.68,.6,.99),vec3(1.05,.94,.93),smoothstep(.11,.92,lum));
- shaded=albedo*cool*illumination*mix(.96,band/max(lum,.08),.52);
+ vec3 cool=mix(vec3(.68,.6,.99),vec3(1.05,.94,.93),smoothstep(.32,.62,lum));
+ shaded=albedo*cool*illumination*mix(.96,band/max(lum,.08),.78);
  shaded+=totalSpecular*(.27+.48*smoothstep(.15,.18,spec)+.25*uRain);
  shaded*=mix(.62,1.,smoothstep(.02,.23,facing));
  shaded+=totalEmissiveRadiance*.86;

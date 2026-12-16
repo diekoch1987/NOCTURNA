@@ -1462,9 +1462,20 @@ coatInk.onBeforeCompile=s=>{
  gl_Position.xy+=normalize(outlineN.xy+vec2(.00001))*min(0.00042*projectionMatrix[1][1]*8.,.003)*vec2(projectionMatrix[0][0]/projectionMatrix[1][1],1.)*gl_Position.w;
  `.replace('mat3(skinMatrix)','mat3(bindMatrixInverse * (skinWeight.x*boneMatX+skinWeight.y*boneMatY+skinWeight.z*boneMatZ+skinWeight.w*boneMatW) * bindMatrix)'))
 }
-let silhouette=new T.SkinnedMesh(heroMesh.geometry,coatInk)
-silhouette.bind(heroMesh.skeleton,heroMesh.bindMatrix);silhouette.frustumCulled=false;heroMesh.add(silhouette)
-for(const scene of [S,...Object.values(spaces).map(f=>f.scene)])scene.traverse(o=>{if(o.material)ink(o.material,o===heroMesh)})
+const silhouettes=[]
+function entintarPersonaje(root,perfil){
+ const meshes=[]
+ root.traverse(o=>{if(o.isSkinnedMesh)meshes.push(o)})
+ for(const mesh of meshes){
+  ink(mesh.material,perfil)
+  const contour=new T.SkinnedMesh(mesh.geometry,coatInk)
+  contour.bind(mesh.skeleton,mesh.bindMatrix)
+  contour.frustumCulled=false
+  mesh.add(contour)
+  silhouettes.push(contour)
+ }
+}
+entintarPersonaje(asset.scene,'nocturna')
 const lineMat=new T.LineBasicMaterial({color:0x0b0615,transparent:true,opacity:.52,depthWrite:false})
 const lines=[]
 for(const root of [world,...Object.values(spaces).map(f=>f.scene)])root.traverse(m=>{
@@ -1474,7 +1485,7 @@ for(const root of [world,...Object.values(spaces).map(f=>f.scene)])root.traverse
  const e=new T.LineSegments(new T.EdgesGeometry(m.geometry,38),lineMat)
  lines.push(e);m.add(e)
 })
-$('ink').oninput=()=>{inkAmount.value=+$('ink').value/100;silhouette.visible=inkAmount.value>.2;lineMat.opacity=.52*inkAmount.value}
+$('ink').oninput=()=>{inkAmount.value=+$('ink').value/100;for(const contour of silhouettes)contour.visible=inkAmount.value>.2;lineMat.opacity=.52*inkAmount.value}
 
 update();let time=0
 const fleet=[]
@@ -1563,6 +1574,11 @@ const patrullas=await crearPatrullas(S,quality,floorFX,(pos,player)=>{
  }
  return false
 })
+for(const guard of patrullas.guards)entintarPersonaje(guard.body,'patrulla')
+// Incluir también los materiales creados al cargar los vehículos y el salón.
+for(const scene of [S,studio,salon,...Object.values(spaces).map(f=>f.scene)]){
+ scene.traverse(o=>{if(o.material)ink(o.material)})
+}
 function draw(t){requestAnimationFrame(draw);let dt=Math.min(.28,(t-time)/1000);if(dt<.023)return;time=t;ctl.update();animate(dt);step(Math.min(.12,dt))
  patrullas.update(dt,t,p,!level&&!indoors&&!closeup&&inspecting<0&&!changing&&reading===null,exposure)
  for(let i=1;i<drops.length;i+=6){drops[i]=(drops[i]+16-dt*10)%16;drops[i+3]=drops[i]+.32}

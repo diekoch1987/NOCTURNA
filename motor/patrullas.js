@@ -1,6 +1,6 @@
 import * as T from 'three'
 import {GLTFLoader} from 'loader'
-import {ink} from './tinta.js'
+
 
 const routes=[
  {a:[-5.23,3.16],b:[1.24,3.16],offset:.48,speed:1.16},
@@ -63,7 +63,7 @@ function prepare(models,i,scene,floorFX){
  root.traverse(o=>{
   if(!o.isSkinnedMesh)return
   o.frustumCulled=false;o.castShadow=true;o.material.normalScale.setScalar(.4)
-  o.material.emissiveMap=o.material.map;o.material.emissive.setScalar(.24);ink(o.material)
+  o.material.emissiveMap=o.material.map;o.material.emissive.setScalar(.24)
  })
  const icons=[badge('?','#ffd16c'),badge('!','#ff4060')]
  const icon=new T.Sprite(icons[0]);icon.scale.setScalar(.47);icon.position.y=h+.27;icon.visible=false

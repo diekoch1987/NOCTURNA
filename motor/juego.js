@@ -542,14 +542,20 @@ setTimeout(()=>$('info').hidden=true,5500)
 const add=(o,x,y,z,g=S)=>{g.add(o);o.position.set(x,y,z);return o}
 const asset=await new GLTFLoader().loadAsync('./recursos/personajes/'+quality+'/nocturna.glb')
 await cargarPosturas(asset)
-asset.animations.push(...await movimientos(asset.scene,"nocturna"))
+asset.animations.push(...await movimientos(asset.scene,"nocturna"),...await movimientos(asset.scene,"cobertura18"))
+// La pausa conserva la orientación del último paso, incluso al soltar el joystick.
+for(const name of ['coverL','coverR','m2','m3']){
+ const clip=asset.animations.find(c=>c.name===name)
+ const frozen=clip.tracks.map(track=>new track.constructor(track.name,[0],track.values.slice(0,track.getValueSize())))
+ asset.animations.push(new T.AnimationClip(name+'Hold',1,frozen))
+}
 // Accesorio rígido en el espacio del personaje. La pelvis guía la posición
 // y el giro horizontal sin trasladar a la pieza las torsiones de las piernas.
 const pelvis=asset.scene.getObjectByName('mixamorigHips')
 const sedRoot=new T.Group()
 asset.scene.add(sedRoot)
-const sedModels=await Promise.all(['sedenfundanda','sed'].map(async name=>{
- const {scene}=await new GLTFLoader().loadAsync('./recursos/personajes/'+quality+'/'+name+'.glb')
+const sedModels=await Promise.all(['sedenfundanda','sed','funda'].map(async name=>{
+ const {scene}=await new GLTFLoader().loadAsync('./recursos/personajes/'+(name==='funda'?'':quality+'/')+name+'.glb')
  scene.traverse(mesh=>{
   if(!mesh.isMesh)return
   mesh.castShadow=true
@@ -571,10 +577,10 @@ function sedPose(){
  const key=closeup?$('clips').value:''
  const phase=closeup&&p.actions[key]?p.actions[key].time/p.actions[key].getClip().duration:0
  sedInHand.visible=['m9','m13','m14'].includes(key)||key==='m11'&&phase<.65||key==='m21'&&phase>.32
- sedRoot.visible=!sedInHand.visible
+ sedModels[2].visible=sedInHand.visible
  const bare=closeup&&$('sedView').getAttribute('aria-pressed')==='true'
- sedModels[0].visible=!bare
- sedModels[1].visible=bare
+ sedModels[0].visible=!bare&&!sedInHand.visible
+ sedModels[1].visible=bare&&!sedInHand.visible
  hipAxis.set(1,0,0).applyQuaternion(pelvis.quaternion)
  const yaw=Math.atan2(hipAxis.x,hipAxis.z)
  sedRoot.position.copy(pelvis.position)
@@ -617,7 +623,7 @@ function actor(x,z){
   else if(hip)for(let j=1;j<hip.values.length;j+=3)hip.values[j]+=(lengths.base-min)/root.scale.x
   a.stop()
  }
- Object.assign(lengths,{f9:1.62,f8:2.64,f3:2.41,f6:2.41,f2:1.82,f5:1.82,m2:1.34,m3:1.24})
+ Object.assign(lengths,{f9:1.62,f8:2.64,f3:2.41,f6:2.41,f2:1.82,f5:1.82,m2:1.34,m3:1.24,coverL:1.34,coverR:1.34,sneak:.846})
  lengths.lateralBaja=.48*root.scale.x;lengths.sigilo=.984*root.scale.x;lengths.lateral=.48*root.scale.x;actions.wait.play();mix.update(0)
  return {x,z,g,mix,actions,lengths,state:'wait',shadow:floorFX(S,x,z,0,1.47,1.23)}
 }
@@ -627,13 +633,17 @@ function pose(o,dt){
  const still=o.dist<.0001
  let state=still?'f0':o.up?'run_upstairs':fast()?'f8':'f9'
  if(!still&&o.strafe&&!o.up)state=o.strafe<0?(fast()?'f3':'f2'):(fast()?'f6':'f5')
- if(sneak)state=still?'m6':'sigilo'
- if(cover)state=still?(cover.low?'paredBaja':'pared'):cover.low?(side>0?'m2':'m3'):(side>0?'f2':'f5')
+ if(sneak)state=still?'m6':'sneak'
+ if(cover){
+  const stepClip=cover.low?(side>0?'m2':'m3'):(side>0?'coverL':'coverR')
+  state=still?stepClip+'Hold':stepClip
+ }
  if(o.transition){
   if(!still||closeup||o.transition.left<=0)o.transition=null
   else {state=o.transition.name;o.transition.left-=dt}
  }
  if(closeup)state=$('clips').value.includes('/')?'f0':$('clips').value
+ if(state==='sigilo')state='sneak'
  let a=o.actions[state]
  if(state!==o.state){
    if(!a.isRunning())a.reset().setEffectiveWeight(0).play()
@@ -1075,6 +1085,7 @@ function latch(){
  let w=available();if(!w)return
  document.body.classList.add('cubierta');cover=w;peek=0;ctl.enabled=false;goal=null;sprint=false;$('sprint').classList.remove('active')
  p[w.axis]=w.at;p.a=w.yaw;follow=true
+ side=p[w.along]>(w.lo+w.hi)/2?-1:1
  if(!w.low)p.transition={name:'m15',left:1.04}
 }
 $('wall').onclick=latch

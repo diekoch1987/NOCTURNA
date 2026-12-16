@@ -547,8 +547,8 @@ asset.animations.push(...await movimientos(asset.scene,"nocturna"))
 const pelvis=asset.scene.getObjectByName('mixamorigHips')
 const sedRoot=new T.Group()
 asset.scene.add(sedRoot)
-const sedModels=await Promise.all(['sedenfundanda','sed'].map(async name=>{
- const {scene}=await new GLTFLoader().loadAsync('../recursos/personajes/'+quality+'/'+name+'.glb')
+const sedModels=await Promise.all(['sedenfundanda','sed','funda'].map(async name=>{
+ const {scene}=await new GLTFLoader().loadAsync('../recursos/personajes/'+(name==='funda'?'':quality+'/')+name+'.glb')
  scene.traverse(mesh=>{
   if(!mesh.isMesh)return
   mesh.castShadow=true
@@ -567,9 +567,9 @@ sedRoot.scale.setScalar(.575)
 const sedInHand=montarSed(asset.scene,sedModels[1])
 const hipAxis=new T.Vector3()
 function sedPose(){
- const bare=closeup&&$('sedView').getAttribute('aria-pressed')==='true'
- sedModels[0].visible=!bare
- sedModels[1].visible=bare
+ sedModels[0].visible=!sedInHand.visible
+ sedModels[1].visible=false
+ sedModels[2].visible=sedInHand.visible
  hipAxis.set(1,0,0).applyQuaternion(pelvis.quaternion)
  const yaw=Math.atan2(hipAxis.x,hipAxis.z)
  sedRoot.position.copy(pelvis.position)
@@ -1713,57 +1713,39 @@ rivals.forEach((guard,i)=>{
  look.time=look.getClip().duration*(i ? .53 : .12)
  guard.icon.visible=false
 })
-// Mezclar la guardia sobre la pose de cada cuadro, sin acumular giros.
-const joint=name=>asset.scene.getObjectByName('mixamorig'+name)
-const arms=['Right','Left'].map(side=>['Arm','ForeArm','Hand','HandMiddle1'].map(n=>joint(side+n)))
-const savedPose=arms.flatMap(chain=>chain.slice(0,3)).map(b=>[b,b.quaternion.clone()])
-const swordPivot=new T.Group()
-p.g.add(swordPivot)
-const sword=sedModels[1].clone()
-sword.position.set(-.335,-.056,0)
-swordPivot.scale.setScalar(sedRoot.scale.x*asset.scene.scale.x)
-swordPivot.add(sword)
-swordPivot.visible=false
-let drawn=false, redrawPose=false, brace=0, defending=false
-function equipKatana(value){
- if(drawn!==value){
-  redrawPose=true
-  if(attack?.from===0)attack=null
- }
- drawn=value
- sedRoot.visible=!drawn
- swordPivot.visible=drawn
+// La pose armada es el último fotograma de Desenfundar SED.
+const chest=asset.scene.getObjectByName('mixamorigSpine2')
+const bionic=asset.scene.getObjectByName('mixamorigLeftForeArm')
+const baseRotations=[chest,bionic].map(b=>[b,b.quaternion.clone()])
+let redrawPose=false,defending=false,brace=0,armed=false
+let sedMode='stored',sedPhase=0
+function setSed(mode,phase){
+ sedMode=mode
+ sedPhase=phase
+ const visible=mode==='draw'?phase>=.32:mode==='store'?phase<.65:mode==='ready'
+ if(visible!==armed)redrawPose=true
+ armed=visible
 }
-const axis=new T.Vector3(),dest=new T.Vector3(),parentQ=new T.Quaternion(),turnQ=new T.Quaternion()
-function pointBone(bone,child,x,y,z,weight){
- bone.parent.getWorldQuaternion(parentQ).invert()
- dest.set(x,y,z).applyQuaternion(p.g.quaternion).applyQuaternion(parentQ).normalize()
- axis.copy(child.position).normalize().applyQuaternion(bone.quaternion)
- turnQ.setFromUnitVectors(axis,dest).multiply(bone.quaternion)
- bone.quaternion.slerp(turnQ,weight)
+function poseAt(action,phase,weight){
+ if(!action.isScheduled())action.reset().setEffectiveTimeScale(0).play()
+ action.time=Math.min(.99999,phase)*action.getClip().duration
+ action.setEffectiveWeight(weight)
 }
-const palm=new T.Vector3(),knuckle=new T.Vector3()
-function combatPose(dt,jump,u){
+function guardPose(weight){
+ const storing=sedMode==='store'
+ const drawing=sedMode==='draw'
+ const storeWeight=storing?1-T.MathUtils.smoothstep(sedPhase,.84,1):0
+ poseAt(p.actions.m11,sedPhase,weight*storeWeight)
+ poseAt(p.actions.m21,drawing?sedPhase:sedMode==='ready'?1:0,weight*(1-storeWeight))
+}
+function combatPose(dt){
  brace+=(Number(defending)-brace)*(1-Math.exp(-dt*9))
- const breath=Math.sin(visualClock*2.8)
- const swing=drawn&&attack?.from===0?Math.sin(Math.PI*Math.min(1,u*1.22))**2:0
- for(const [bone,base] of savedPose)base.copy(bone.quaternion)
- arms.forEach(([upper,lower,hand,middle],i)=>{
-  const side=i?1:-1
-  const armed=drawn&&!i
-  const weight=(armed?1:.94)*(1-motionWeight[0])
-  pointBone(upper,lower,side*.32,-.88,.36+brace*.18+swing*(armed?1.75:0),weight)
-  pointBone(lower,hand,-side*(armed ? .12 : .44),armed ? .37-swing*.73:.76+brace*.38+breath*.065,.72+i*.16,weight)
-  pointBone(hand,middle,-side*.16,armed ? .24-swing*.55:.62,.79,weight)
- })
- sedInHand.visible=drawn&&motionWeight[0]>.1
- swordPivot.visible=drawn&&!sedInHand.visible
- if(!drawn||sedInHand.visible)return
- const [, ,hand,middle]=arms[0]
- p.g.worldToLocal(hand.getWorldPosition(palm))
- p.g.worldToLocal(middle.getWorldPosition(knuckle))
- swordPivot.position.copy(palm).lerp(knuckle,.78)
- swordPivot.rotation.set(0,.94,-1.08+1.57*swing+.035*breath,'YXZ')
+ for(const [bone,base] of baseRotations)base.copy(bone.quaternion)
+ const rest=sedMode==='ready'&&!subtle.matches?1-motionWeight[0]:0
+ chest.rotateX(.012*Math.sin(visualClock*2.6)*rest)
+ bionic.rotateZ((.024*Math.sin(visualClock*2.6+.7)+.18*brace)*rest)
+ sedInHand.visible=armed
+ sedPose()
 }
 
 for(const name of ['Kiosco','Escalera']){const m=world.getObjectByName(name);if(m)m.visible=false}
@@ -1773,7 +1755,7 @@ for(const name of ['Horizonte','Vereda de enfrente'])world.getObjectByName(name)
 const edgeLight=add(new T.PointLight(0xff2e57,8,7),2.4,2.7,3.4,S)
 // El reloj visual se detiene junto al escenario durante los minijuegos.
 p.actions.wait.stop()
-p.actions.f0.play()
+
 const castActions=[p.actions,...rivals.map(g=>g.actions)]
 const motionWeight=[0,0,0],motions=[null,null,null]
 function perform(i,key,duration,final=false){
@@ -1785,28 +1767,39 @@ function perform(i,key,duration,final=false){
 }
 function blendCast(){
  castActions.forEach((actions,i)=>{
-  const base=i===2?actions.look_around:i?actions.e8:actions.f0
+  const base=i===2?actions.look_around:actions.e8
   const m=motions[i]
   let w=0
   if(m){
    const t=Math.min(1,(visualClock-m.start)/m.duration)
    w=Math.min(1,t*6,m.final?1:(1-t)*5)
-   m.action.time=t*m.action.getClip().duration
+   const rush=i===0&&m.rush
+   const running=rush?T.MathUtils.smoothstep(t,0,.09)*(1-T.MathUtils.smoothstep(t,.24,.39)):0
+   if(rush){
+    poseAt(actions.m9,t*1.65,running)
+    w*=1-running
+   }
+   const phase=rush?Math.max(0,(t-.22)/.78):t
+   m.action.time=Math.min(.99999,phase)*m.action.getClip().duration
    m.action.setEffectiveWeight(w)
    if(t===1){
     if(!m.final){m.action.stop();motions[i]=null}
     else if(i)rivals[i-1].body.visible=rivals[i-1].shade.visible=false
    }
   }
+  if(i===0){
+   if(!m?.rush&&actions.m9.isScheduled())actions.m9.stop()
+   if(m?.rush)w+=actions.m9.getEffectiveWeight()
+   guardPose(1-w)
+  }else base.setEffectiveWeight(1-w)
   motionWeight[i]=w
-  base.setEffectiveWeight(1-w)
  })
 }
 function resetCast(){
  motions.forEach(m=>m?.action.stop())
  motions.fill(null)
  motionWeight.fill(0)
- equipKatana(false);defending=false;brace=0
+ setSed('stored',0);defending=false;brace=0
  attack=null;target=1;flinches.fill(-10);persons.forEach((a,i)=>{a.visible=bases[i].visible=true;a.position.copy(origins[i])})
 }
 resetCast()
@@ -1859,8 +1852,8 @@ combate({
  reset:resetCast,
  inspect(i){inspectedSlot=i;if(i!==null)subject=i},
  mark(i){if(i!==marked)markedAt=visualClock;marked=i},
- equipKatana,
- guard(value){defending=value;if(value)perform(0,'m0',.62)},
+ setSed,
+ guard(value){defending=value},
  sync(hero,enemies,i){
   target=i+1
   if(hero.hp<=0)perform(0,'m4',1.6,true)
@@ -1873,7 +1866,10 @@ combate({
  hurt(a){flinches[a.slot+1]=visualClock},
  lunge(a,b,duration,dir){
   const from=a.slot+1
-  if(!from&&drawn)perform(0,dir==='DOWN'?'m13':'m14',duration/1000)
+  if(!from&&armed){
+   perform(0,dir==='DOWN'?'m13':'m14',duration/1000)
+   motions[0].rush=true
+  }
   else perform(from,'m0',duration/1000)
   attack={from:a.slot+1,to:b.slot+1,t:visualClock,duration:duration/1000}}
 })
@@ -1893,8 +1889,9 @@ function drawLab(t){
  if(u>=1)attack=null
  const jump=attack?Math.sin(pi*u)**2:0
  blendCast()
- for(const [bone,base] of savedPose)bone.quaternion.copy(base)
- p.mix.update(dt);sedPose()
+ // Restaurar antes de mezclar incluso si el fotograma de guardia sigue fijo.
+ for(const [bone,base] of baseRotations)bone.quaternion.copy(base)
+ p.mix.update(dt);combatPose(dt)
  for(const guard of rivals)guard.mixer.update(dt)
  persons.forEach((m,i)=>{
   const aim=i?0:target
@@ -1907,7 +1904,7 @@ function drawLab(t){
   m.rotation.set(-.13*shock,Math.atan2(origins[aim].x-m.position.x,origins[aim].z-m.position.z),.08*shock)
   bases[i].position.copy(m.position);bases[i].position.y+=.022
  })
- combatPose(dt,jump,u);redrawPose=false
+ redrawPose=false
  labRing.position.copy(origins[target]);labRing.position.y=.205
 
  aura.position.copy(p.g.position).add(new T.Vector3(.55,1.7,.4))

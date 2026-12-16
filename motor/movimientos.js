@@ -49,6 +49,7 @@ export function montarSed(root,model){
  mount.position.copy(middle.position).multiplyScalar(.85)
  const direction=little.position.clone().sub(index.position).normalize()
  mount.quaternion.setFromUnitVectors(new T.Vector3(1,0,0),direction)
+ mount.rotateX(Math.PI)
  mount.add(sed)
  hand.add(mount)
  mount.visible=false

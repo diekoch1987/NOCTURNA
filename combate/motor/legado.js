@@ -10,6 +10,32 @@ const panel=$('viñeta')
 const title=document.createElement('b')
 panel.append(title)
 let firstTurn, shot
+// El reloj del combate también controla la funda. Pausar congela la secuencia.
+let sedTransition=null, recoverSed=false, stored=true
+function resetSed(){
+ sedTransition=null
+ recoverSed=false
+ stored=true
+ stage.setSed('stored',0)
+}
+function moveSed(mode,next){
+ const duration=mode==='store'?530:stored&&firstTurn?1250:850
+ sedTransition={mode,start:clock,duration}
+ stage.setSed(mode,0)
+ setTimeout(()=>{
+  sedTransition=null
+  stored=mode==='store'
+  stage.setSed(stored?'stored':'ready',1)
+  next()
+ },duration)
+}
+function restoreSed(next){
+ if(!recoverSed)return next()
+ recoverSed=false
+ const draw=()=>moveSed('draw',next)
+ if(stored)draw()
+ else moveSed('store',draw)
+}
 function cut(id,label,duration,next){
  const img=panel.querySelectorAll('img')[id-1]
  if(!img.naturalWidth||matchMedia('(prefers-reduced-motion: reduce)').matches)return next()
@@ -580,10 +606,17 @@ $('targets').onclick=e=>{
 const commands={katana:()=>playerAttack('KATANA'),stars:()=>playerAttack('SHURIKEN'),crimson:()=>playerBloodSkill('CRIMSON'),drain:()=>playerBloodSkill('DRAIN'),mark:()=>playerBloodSkill('BLOOD_MARK'),defend:playerDefend,hp:()=>playerUseItem('HP'),blood:()=>playerUseItem('BLOOD')}
 for(const [id,fn] of Object.entries(commands))$(id).onclick=()=>{
  if(!enabled||done||paused)return
- if(['crimson','drain','mark'].includes(id)){
+ recoverSed=id!=='defend'
+ if(['stars','hp','blood','drain','mark'].includes(id)){
+  setPlayerMenuEnabled(false)
+  if(id==='drain'||id==='mark')banner($(id).firstChild.textContent.toUpperCase(),525,null,'SANGRE')
+  moveSed('store',fn)
+  return
+ }
+ if(id==='crimson'){
   setPlayerMenuEnabled(false)
   const label=$(id).firstChild.textContent.toUpperCase()
-  if(id==='crimson'&&panel.querySelector('img').naturalWidth&&!reduceFX.matches)cut(1,label,780,fn)
+  if(panel.querySelector('img').naturalWidth&&!reduceFX.matches)cut(1,label,780,fn)
   else banner(label,780,fn,'SANGRE')
  }else fn()
 }
@@ -591,7 +624,7 @@ function checkEndCombat(){
  if(done)return true
  const result=CombatRules.result(player,combatSession.enemies)
  if(result==='ACTIVE')return false
- stage.equipKatana?.(false);stage.guard?.(false);stage.focus?.('')
+ stage.guard(false);stage.focus('')
  done=true;queue=[];setPlayerMenuEnabled(false)
  $('callout').hidden=true;$('timing-container').className=''
  $('result').dataset.end=result
@@ -632,6 +665,10 @@ window.onkeydown=e=>{if(e.repeat)return;if((qte.active||bloodDrainMG.active)&&['
 function frame(ms){
  if(paused||done||!$('dossier').hidden)return
  const dt=Math.min(ms,90);clock+=dt;renderCut()
+ if(sedTransition){
+  const {mode,start,duration}=sedTransition
+  stage.setSed(mode,Math.min(1,(clock-start)/duration))
+ }
  const ready=queue.filter(t=>t.at<=clock);queue=queue.filter(t=>t.at>clock)
  for(const {fn} of ready)if(!done)fn()
  if(done)return
@@ -647,12 +684,16 @@ function frame(ms){
  stage.focus?.(close?'action':shimmer||shot?'banner':'')
 }
 
-function opening(advantage){const target=getActiveTargetEnemy(),cu=null,proceedAfterOpening=processCurrentTurn;
-  // UI limpia al iniciar: primero corre 'QUE SANGREN!' sin superponerse con ningún otro anuncio
-  triggerHaptic([35, 25, 65]);
-  startBloodMeltIntro(function() {
-    if (cu) cu.classList.remove('ui-clean');
-
+function opening(advantage){
+  startBloodMeltIntro(()=>moveSed('draw',()=>resolveOpening(advantage)))
+}
+function resolveOpening(advantage){
+  const target=getActiveTargetEnemy()
+  const proceedAfterOpening=()=>{
+   if(advantage==='STEALTH_ADVANTAGE'||advantage==='PLAYER_ADVANTAGE')setTimeout(()=>restoreSed(processCurrentTurn),500)
+   else restoreSed(processCurrentTurn)
+  }
+  recoverSed=advantage!=='NEUTRAL'
     if (advantage === 'STEALTH_ADVANTAGE') {
       player.blood = Math.min(player.maxBlood, player.blood + 15);
       spawnBodyDamageText(player, true, '+15', 'BLOOD', 'SIGILO');
@@ -694,7 +735,6 @@ function opening(advantage){const target=getActiveTargetEnemy(),cu=null,proceedA
     } else {
       proceedAfterOpening();
     }
-  });
 }
 
 function applyStun(target, amount) {
@@ -717,14 +757,13 @@ function applyStun(target, amount) {
   }
 }
 function advanceTurnQueue() {
-  stage.equipKatana?.(false)
   if (checkEndCombat()) return;
   const finishedEntry = combatSession.current();
   if (finishedEntry && finishedEntry.type === 'PLAYER' && player.grenadeDebuffTurns > 0) {
     player.grenadeDebuffTurns--;
   }
   combatSession.advance();
-  processCurrentTurn();
+  restoreSed(processCurrentTurn);
 }
 
 function processCurrentTurn() {
@@ -833,7 +872,6 @@ function playerAttack(weapon) {
   if (!target) return;
 
   if (weapon === 'KATANA') {
-    stage.equipKatana?.(true)
     const totalRaw = rollRange(18, 24);
     const totalStun = rollRange(4, 8);
     const slash1Dmg = Math.floor(totalRaw / 2);
@@ -1348,6 +1386,7 @@ function enemyTurn(enemyActor) {
   triggerHaptic(22);
   showBulletTimeBanner('TURNO ENEMIGO', '', '#0088ff', 98, function() {
     const chosenAttack = chooseAdaptiveEnemyAttack(enemyActor);
+    recoverSed=chosenAttack!=='BLOOD_VIAL'
     if (chosenAttack === 'STUN_GRENADE') {
       showBulletTimeBanner('GRANADA CEGADORA', '', '#ffea00', 95, function() {
         executeEnemyStunGrenade(enemyActor);
@@ -3732,7 +3771,8 @@ function drawNocturnaCombatFx(type,i,x,y,size,alpha,rotation,flip){
 let pointerId=null,acc=0
 const pads=[traceMinigame,shurikenMinigame,bloodDrainMG,grenadeMistMG,balaceraMinigame]
 function resetPads(){
- stage.equipKatana?.(false);stage.guard?.(false);stage.focus?.('')
+ resetSed()
+ stage.guard(false);stage.focus('')
  $('challenge').classList.remove('mist')
  $('battle').removeAttribute('data-reaction')
  bloodMeltIntro.active=false;stage.intro?.(0)

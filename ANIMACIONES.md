@@ -1,23 +1,23 @@
-# Nocturna · Movimientos y carteles · LAB 17
+# Nocturna · Movimientos y carteles · LAB 18
 
-Los 56 FBX contienen 54 animaciones y dos modelos de referencia llamados `X Bot.fbx`, uno en cada pack de Mixamo. Los modelos de referencia no sustituyen a los personajes del juego.
+Los 59 FBX contienen 57 animaciones y dos modelos de referencia llamados `X Bot.fbx`, uno en cada pack de Mixamo. Los modelos de referencia no sustituyen a los personajes del juego.
 
 ## Cómo probarlos
 
-En [Exploración](https://diekoch1987.github.io/NOCTURNA/) elegí **Retrato** y después el personaje y la animación en el selector. **Volver** restaura la escena. Hay 25 opciones nuevas de Nocturna y 26 para cada rival. Las vistas previas en bucle muestran los movimientos sin trasladar al personaje por el mapa. No habilitan por sí mismas saltos, ataques ni otras acciones.
+En [Exploración](https://diekoch1987.github.io/NOCTURNA/) elegí **Retrato** y después el personaje y la animación en el selector. **Volver** restaura la escena. Hay 28 opciones de Nocturna y 26 para cada rival. Las vistas previas en bucle muestran los movimientos sin trasladar al personaje por el mapa. No habilitan por sí mismas saltos, ataques ni otras acciones.
 
 En [Combate](https://diekoch1987.github.io/NOCTURNA/combate/) elegí ventaja de Nocturna para probar Katana o Defensa. La guardia combina animación y ajustes del brazo. Los ataques conservan sus ventanas de entrada y daño.
 
 Los códigos de las tablas coinciden con los identificadores de los bancos de movimiento. Female Locomotion se usa en Nocturna y Action Adventure en ambos rivales. Del pack adicional, m0, m4 y m8 están disponibles en los tres personajes, m5 en los rivales y el resto de clips integrados en Nocturna.
 
-## En juego y en Retrato (22)
+## En juego y en Retrato (28)
 
 | ID | Pack | Archivo | Uso o motivo |
 |---|---|---|---|
-| f0 | Female Locomotion Pack | `idle.fbx` | Reposo y base de la guardia |
-| f2 | Female Locomotion Pack | `left strafe walk.fbx` | Paso izquierdo en tercera persona y cobertura alta |
+| f0 | Female Locomotion Pack | `idle.fbx` | Reposo en exploración |
+| f2 | Female Locomotion Pack | `left strafe walk.fbx` | Paso izquierdo en tercera persona |
 | f3 | Female Locomotion Pack | `left strafe.fbx` | Carrera lateral izquierda en tercera persona |
-| f5 | Female Locomotion Pack | `right strafe walk.fbx` | Paso derecho en tercera persona y cobertura alta |
+| f5 | Female Locomotion Pack | `right strafe walk.fbx` | Paso derecho en tercera persona |
 | f6 | Female Locomotion Pack | `right strafe.fbx` | Carrera lateral derecha en tercera persona |
 | f8 | Female Locomotion Pack | `running.fbx` | Carrera libre |
 | f9 | Female Locomotion Pack | `walking.fbx` | Marcha libre |
@@ -27,7 +27,7 @@ Los códigos de las tablas coinciden con los identificadores de los bancos de mo
 | e17 | Action Adventure Pack | `run to stop.fbx` | Frenada al final de la ruta en alerta |
 | e18 | Action Adventure Pack | `running.fbx` | Carrera en alerta |
 | e21 | Action Adventure Pack | `walking.fbx` | Marcha de patrulla |
-| m0 | animaciones | `Action Idle To Fight Idle.fbx` | Entrada en guardia y avance en combate, ambos bandos |
+| m0 | animaciones | `Action Idle To Fight Idle.fbx` | Avance sin SED y guardia rival |
 | m2 | animaciones | `Crouched Sneaking Left.fbx` | Cobertura baja hacia la izquierda |
 | m3 | animaciones | `Crouched Sneaking Right.fbx` | Cobertura baja hacia la derecha |
 | m4 | animaciones | `Dying.fbx` | Derrota de Nocturna y caída del Cobrador |
@@ -36,8 +36,16 @@ Los códigos de las tablas coinciden con los identificadores de los bancos de mo
 | m13 | animaciones | `Stable Sword Inward Slash.fbx` | Katana, secuencia de dos aciertos |
 | m14 | animaciones | `Stable Sword Outward Slash.fbx` | Katana, un acierto |
 | m15 | animaciones | `Stand To Cover.fbx` | Entrada en cobertura alta |
+| m9 | animaciones | `Run With Sword.fbx` | Carrera con SED en mano |
+| m11 | animaciones | `Sheathing Sword.fbx` | Transición para guardar SED |
+| m21 | animaciones | `Withdrawing Sword.fbx` | Desenfundar SED y reposo de combate en el último cuadro |
+| sneak | Adjunto | `Sneaking Forward.fbx` | Caminata sigilosa |
+| coverL | Adjunto | `Left Cover Sneak.fbx` | Cobertura alta izquierda |
+| coverR | Adjunto | `Right Cover Sneak.fbx` | Cobertura alta derecha |
 
-## Solo en Retrato · posibles usos futuros (26)
+Al detenerse en cobertura se conserva el primer cuadro del último lado elegido. En baja se usan m2 y m3. En alta se usan coverL y coverR.
+
+## Solo en Retrato · posibles usos futuros (23)
 
 | ID | Pack | Archivo | Uso o motivo |
 |---|---|---|---|
@@ -61,12 +69,9 @@ Los códigos de las tablas coinciden con los identificadores de los bancos de mo
 | e19 | Action Adventure Pack | `stand to cover (2).fbx` | Entrada en cobertura baja |
 | e20 | Action Adventure Pack | `stand to cover.fbx` | Entrada en cobertura alta |
 | m8 | animaciones | `Roundhouse Kick.fbx` | Patada circular para ambos bandos |
-| m9 | animaciones | `Run With Sword.fbx` | Carrera con SED en mano |
 | m10 | animaciones | `Runningroll.fbx` | Evasión con rodada |
-| m11 | animaciones | `Sheathing Sword.fbx` | Transición para guardar SED |
 | m16 | animaciones | `Standing Cover Turn.fbx` | Cambio de orientación en cobertura |
 | m17 | animaciones | `Start Walking.fbx` | Arranque de marcha |
-| m21 | animaciones | `Withdrawing Sword.fbx` | Transición al desenvainar SED |
 
 ## Sin integrar · reservadas (3)
 
@@ -86,6 +91,6 @@ Los códigos de las tablas coinciden con los identificadores de los bancos de mo
 
 ## Recursos del juego
 
-Los tres bancos de `recursos/movimientos` contienen curvas adaptadas a las proporciones de cada GLB. La altura de pelvis y las rotaciones de 52 huesos se muestrearon a unos 15 cuadros por segundo, con interpolación durante la reproducción. El movimiento horizontal queda a cargo del juego. No se incluyen los FBX originales ni los ZIP.
+Los cuatro bancos de `recursos/movimientos` contienen curvas adaptadas a las proporciones de cada GLB. La altura de pelvis y las rotaciones de 52 huesos se muestrearon a unos 15 cuadros por segundo (30 en `cobertura18.bin`), con interpolación durante la reproducción. El movimiento horizontal queda a cargo del juego. No se incluyen los FBX originales ni los ZIP.
 
 Los cuatro fondos transparentes de `combate/banners` comparten paleta y reciben el texto en tiempo de ejecución. El dragón identifica a Nocturna y la victoria, la corona a los rivales, la gota a las habilidades de sangre y el eclipse roto a la derrota. Tajo Carmesí mantiene el primer plano aprobado de los ojos.

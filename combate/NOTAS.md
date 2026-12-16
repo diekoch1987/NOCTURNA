@@ -1,6 +1,6 @@
-# NOCTURNA · Laboratorio de combate 3D 05
+# NOCTURNA · Laboratorio de combate 3D 06
 
-Abrí la ruta /NOCTURNA/combate/ en horizontal. La apertura reproduce los 112 cuadros originales con letras vectoriales reconstruidas a partir de la referencia.
+Abrí la ruta /NOCTURNA/combate/ en horizontal. La apertura reproduce los 112 cuadros originales con el PNG original y la eliminación del fondo verde de 2.3.0. El dibujo vectorial queda como respaldo si falla la carga.
 
 ## Interfaz de Absorber
 

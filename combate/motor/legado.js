@@ -22,9 +22,70 @@ function showBulletTimeBanner(title,sub,color,n,fn,options={}){
  shimmer=b
  setTimeout(()=>{if(shimmer===b)shimmer=null;if(fn)fn()},sub?980:740)
 }
-// Rótulo vectorial basado en la lámina de referencia. Lienzo de 1280 × 720.
+function applyGreenChromaKey(rawImg, maskBottomLeftBoot) {
+  const off = document.createElement('canvas');
+  off.width = rawImg.width;
+  off.height = rawImg.height;
+  const octx = off.getContext('2d');
+  octx.drawImage(rawImg, 0, 0);
+
+  const w = off.width, h = off.height;
+  const imgData = octx.getImageData(0, 0, w, h);
+  const d = imgData.data;
+
+  for (let i = 0; i < d.length; i += 4) {
+    const px = (i / 4) % w;
+    const py = Math.floor((i / 4) / w);
+
+    if (maskBottomLeftBoot === 'BALACERA_YELLOW') {
+      // Recorta la zona encerrada en amarillo (bota inferior izquierda + mano extra con culata) sin tocar el brazo ni el torso
+      if (px < w * 0.455 && py > h * 0.565) {
+        d[i + 3] = 0;
+        continue;
+      }
+    } else if (maskBottomLeftBoot && px < w * 0.24 && py > h * 0.62) {
+      d[i + 3] = 0;
+      continue;
+    }
+
+    const r = d[i], g = d[i + 1], b = d[i + 2];
+    if (g > 75 && g > r * 1.24 && g > b * 1.24) {
+      d[i + 3] = 0;
+    } else if (g > 55 && g > r * 1.1 && g > b * 1.1) {
+      d[i + 1] = Math.min(r, b);
+      if (g - Math.max(r, b) > 22) d[i + 3] = 0;
+    }
+  }
+
+  const alphaCopy = new Uint8ClampedArray(w * h);
+  for (let p = 0; p < w * h; p++) alphaCopy[p] = d[p * 4 + 3];
+
+  for (let y = 1; y < h - 1; y++) {
+    for (let x = 1; x < w - 1; x++) {
+      const idx = y * w + x;
+      if (alphaCopy[idx] === 0) continue;
+      const p4 = idx * 4;
+      const r = d[p4], g = d[p4 + 1], b = d[p4 + 2];
+      if (g > r + 8 && g > b + 8) {
+        if (alphaCopy[idx - 1] === 0 || alphaCopy[idx + 1] === 0 ||
+            alphaCopy[idx - w] === 0 || alphaCopy[idx + w] === 0) {
+          d[p4 + 3] = 0;
+        }
+      }
+    }
+  }
+
+  octx.putImageData(imgData, 0, 0);
+  return off;
+}
+// Respaldo. Rótulo vectorial basado en la lámina de referencia. Lienzo de 1280 × 720.
 const queSangrenAsset={loaded:false,source:null}
 function prepararRotulo(){
+ if(!queSangrenAsset.loaded && stage.rotuloOriginal?.naturalWidth){
+  queSangrenAsset.source=applyGreenChromaKey(stage.rotuloOriginal,false)
+  queSangrenAsset.loaded=true
+  return
+ }
  if(queSangrenAsset.loaded||typeof Path2D==='undefined')return
  const off=document.createElement('canvas')
  off.width=1280;off.height=720

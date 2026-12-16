@@ -1681,7 +1681,10 @@ function portrait(slot){
  }
  return portraits[slot]=c
 }
+const rotuloOriginal=$('rotuloOriginal')
+try{await rotuloOriginal.decode()}catch(e){console.warn('Rótulo de respaldo',e)}
 combate({
+ rotuloOriginal,
  portrait,
  intro(amount){
   $('battle').classList.toggle('entering',amount>0)

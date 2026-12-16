@@ -2,28 +2,32 @@
 <meta name="theme-color" content="#110e1c">
 <link rel="stylesheet" href="motor/interfaz.css">
 <script type="importmap">{"imports":{"three":"../vendor/three.module.min.js","loader":"../vendor/loaders/GLTFLoader.js","orbit":"../vendor/controls/OrbitControls.js","merge":"../vendor/utils/BufferGeometryUtils.js"}}</script>
-<body><img hidden id="rotuloOriginal" src="que_sangren.png" alt=""><div id="aviso" role="status" hidden>El enemigo te vio</div>
-<div id="battle">
+<body><img hidden id="art2" src="parry.png" alt=""><img hidden id="art0" src="MAFIOSO.png" alt=""><img hidden id="art1" src="COBRADOR.png" alt=""><img hidden id="rotuloOriginal" src="que_sangren.png" alt=""><div id="aviso" role="status" hidden>El enemigo te vio</div>
+<div id="battle"><div id="viñeta" hidden aria-hidden="true"><img src="01.webp" alt=""><img src="02.webp" alt=""></div>
 <div id="heroStats"></div><div id="order"></div><div id="targets"></div>
 <button id="pause" hidden>Ⅱ</button>
 <div id="feedback"></div><div id="floats"></div>
 <div id="commands" hidden>
-<button id="katana">Katana<small>2 trazos</small></button><button id="stars">Shuriken<small>5 pulsos</small></button>
-<button id="crimson">Tajo carmesí<small>−35 sangre</small></button><button id="mark">Marca hemática<small>−20 sangre</small></button>
-<button id="drain">Absorber<small>+48 máx.</small></button><button id="defend">Defender<small>+10 postura</small></button>
-<button id="hp">Vida +40<small></small></button><button id="blood">Sangre +50<small></small></button>
+<div id="mainDeck">
+<button id="attackMenu">Ataque<small>01</small></button><button id="bloodMenu">Sangre<small>02</small></button>
+<button id="itemsMenu">Objetos<small>03</small></button><button id="defend">Defensa<small>+10 postura</small></button>
 </div>
+<div id="subDeck" hidden><button id="returnMenu">‹ Volver</button>
+<div id="attackDeck"><button id="katana">Katana<small>2 trazos</small></button><button id="crimson">Tajo carmesí<small>−35 sangre</small></button><button id="stars">Shuriken<small>5 pulsos</small></button></div>
+<div id="bloodDeck"><button id="drain">Absorber sangre<small>+48 máx.</small></button><button id="mark">Marca hemática<small>−20 sangre</small></button></div>
+<div id="itemsDeck"><button id="blood">Vial de sangre<small></small></button><button id="hp">Vial de vida<small></small></button></div>
+</div></div>
 <div id="callout" hidden><div id="headline"></div></div>
 <div id="challenge" hidden><div hidden id="objective"></div><canvas id="pad" width="850" height="480"></canvas></div>
-<div id="timing-container"><b id="timing-label"></b><div id="timing-wrapper"><div class="timing-zone"></div><div class="metal-impact-wave"></div><i id="timing-cursor"></i></div><button id="btn-active-def">BLOQUEAR　/　ESPACIO</button></div>
+<div id="timing-container"><b id="timing-label"></b><div id="timing-wrapper"><div class="timing-zone"></div><div class="metal-impact-wave"></div><i id="timing-cursor"></i></div><button id="btn-active-def">BLOQUEAR</button></div>
 <div id="config" class="screen"><section>
-<small>NOCTURNA　 /　 CONSTITUCIÓN　 •　 LAB 06</small>
+<small>NOCTURNA　 /　 CONSTITUCIÓN　 •　 LAB 10</small>
 <h2 id="result">COMBATE</h2>
 <div class="options"><label>Rivales<select id="countLab"><option value="2">Mafioso + Cobrador</option><option value="1">Mafioso</option></select></label>
 <label>Dificultad<select id="difficulty"><option value="normal">Normal</option><option value="easy">Fácil</option><option value="hard">Difícil</option></select></label>
 <label>Iniciativa<select id="entry"><option value="NEUTRAL">Tirada normal</option><option value="STEALTH_ADVANTAGE">Sigilo</option><option value="PLAYER_ADVANTAGE">Bloqueo perfecto</option><option value="ENEMY_ADVANTAGE">Ventaja enemiga</option></select></label>
 <label>Acción rival<select id="practice"><option value="">IA adaptativa</option><option value="BURST_PISTOL">Práctica · Triple</option><option value="BATON_STRIKE">Práctica · Simple</option><option value="STUN_GRENADE">Práctica · Niebla</option></select></label></div>
-<p>Tocá la ficha rival para elegir objetivo. En defensa, pulsá <b>Bloquear</b> cuando la línea esté en la franja verde. Tres aciertos seguidos activan la devolución.</p>
+<p>Tocá la ficha rival para elegir objetivo. En defensa, pulsá <b>Bloquear</b> cuando la línea esté en la franja metálica. Tres aciertos seguidos activan la devolución.</p>
 <button id="start">Entrar al combate　↗</button>
 </section></div>
 <div id="paused" hidden class="screen"><section><h2>PAUSA</h2><p>Al perder la postura, el personaje queda aturdido y pierde su próximo turno. Combiná la marca con Tajo carmesí o Absorber para romper la postura rival.</p><button id="resume">Continuar</button> <button id="quit">Salir al laboratorio</button></section></div>

@@ -1681,10 +1681,11 @@ function portrait(slot){
  }
  return portraits[slot]=c
 }
+const sprites=await Promise.all(['art0','art1','art2'].map(async id=>{const img=$(id);await img.decode();return img}))
 const rotuloOriginal=$('rotuloOriginal')
 try{await rotuloOriginal.decode()}catch(e){console.warn('Rótulo de respaldo',e)}
 combate({
- rotuloOriginal,
+ sprites,rotuloOriginal,
  portrait,
  intro(amount){
   $('battle').classList.toggle('entering',amount>0)

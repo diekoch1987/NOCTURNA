@@ -3,6 +3,37 @@ import {GLTFLoader} from 'loader'
 import {ink} from './tinta.js'
 export const catalog=[],vehicleNames=['Vértice V2','Vértice V4','Kensei Hikari','Pampa Furgón 12']
 function bytes64(b){let s=atob(b),a=new Uint8Array(s.length);for(let i=0;i<s.length;i++)a[i]=s.charCodeAt(i);return a.buffer}
+// Superficies en coordenadas locales del V2. Un solo lote para las dos puertas
+// de cada lado y la luneta, compartido por la calle y el visor.
+function cristalesV2(shell,model){
+ const glass=new T.MeshStandardMaterial({name:'Ahumado V2',color:0x24384c,roughness:.2,metalness:.16,
+  emissive:0x0e1724,transparent:true,opacity:.57,depthWrite:false,side:T.DoubleSide})
+ glass.forceSinglePass=true
+ model.traverse(o=>{if(o.isMesh&&o.material.name==='Parabrisas')o.material=glass})
+ const vertices=[],indices=[]
+ function panel(left,right){
+  const base=vertices.length/3
+  for(let i=0;i<left.length;i++){
+   vertices.push(...left[i],...right[i])
+   const n=base+i*2
+   if(i)indices.push(n-2,n-1,n,n,n-1,n+1)
+  }
+ }
+ for(let side of [-1,1]){
+  const point=(x,y,z)=>[side*x,y,z]
+  panel([point(.222,.315,-.073),point(.212,.365,-.073),point(.184,.411,-.073),point(.164,.435,-.073)],
+        [point(.223,.315,.174),point(.204,.365,.127),point(.181,.411,.058),point(.164,.435,.007)])
+  panel([point(.222,.324,-.282),point(.206,.366,-.271),point(.181,.411,-.253),point(.165,.433,-.222)],
+        [point(.222,.324,-.095),point(.208,.366,-.095),point(.182,.411,-.095),point(.165,.433,-.095)])
+ }
+ const profile=[[.178,.329,-.422],[.172,.375,-.398],[.155,.425,-.356]]
+ panel(profile.map(([x,y,z])=>[-x,y,z]),profile)
+ const geo=new T.BufferGeometry()
+ geo.setAttribute('position',new T.Float32BufferAttribute(vertices,3));geo.setIndex(indices);geo.computeVertexNormals()
+ const panes=new T.Mesh(geo,glass)
+ panes.name='Ventanillas y luneta'
+ shell.add(panes)
+}
 export async function loadFleet(quality){
  const files=['v2','v4','kensei','pampa']
  const loader=new GLTFLoader()
@@ -14,6 +45,7 @@ export async function loadFleet(quality){
  ])
  const model=asset.scene
  let shell;model.traverse(o=>{if(o.isMesh&&!o.material.transparent)shell=o})
+ if(i===0)cristalesV2(shell,model)
  const full=shell.geometry
  const shapes=[full,...lods.map(([remap,idx])=>{
  let g=new T.BufferGeometry(),a=new Uint16Array(bytes64(remap)),v=full.attributes.position.array,b=new Float32Array(v.length)

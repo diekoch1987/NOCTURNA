@@ -197,12 +197,21 @@ for(let [x,z,a,w] of [[-3.45,2.21,0,7],[1.11,1.11,pi/4,3.13],[2.21,-4,pi/2,8]]){
  for(let j=0;j<=Math.round(w*6);j++){let t=w*(j/Math.round(w*6)-.5);box(iron,x+t*Math.cos(a),4.51,z-t*Math.sin(a),.033,1,.033)}
  for(let y of [4.12,4.8,5.01])box(iron,x,y,z,w,.064,.071,a)
 }
-box(plaster,-3.21,6,-5,4.58,4,6)
+box(plaster,-3.21,6,-4,4.58,4,4)
 for(let j of [-4,-2]){
  box(wood,j,5.75,-1.96,1.49,2.74,.11);box(j===-4?pane:glass,j,5.77,-1.88,1.23,2.47,.06)
  box(wood,j,5.77,-1.8,.065,2.47,.09);box(edge,j,7.24,-1.86,1.72,.16,.35)
 }
-box(edge,-3.21,8,-5,4.89,.34,6.45)
+box(edge,-3.21,8,-4,4.89,.34,4.33)
+for(let j=0;j<4;j++){
+ box(iron,-3.2,4.36+j*.17,-6.08,4.38,.062,.15)
+ box(trim,-3.2,4.36+j*.17,-6.18,.1,.1,.12)
+}
+for(let x of [-6,-3,0,1.8])box(iron,x,4.54,-8,.071,1,.08)
+for(let y of [4.3,4.97])box(trim,-2.12,y,-8,8.12,.062,.07)
+sign('CLUB   /   1º',-4,7.02,-1.69,1.45,.29)
+for(let j=0;j<15;j++)box(j%4?trim:amber,-6.3+j*.54,4.023,-7.08,.29,.022,.07)
+
 for(let x of [-.8,.45])for(let z of [-.8,.45])box(iron,x,4.56,z,.12,1.1,.12)
 cyl(iron,-.17,5.95,-.17,1.03,1.86)
 for(let y of [5.09,5.55,6.33,6.87])cyl(trim,-.17,y,-.17,1.06,.069)
@@ -532,6 +541,47 @@ setTimeout(()=>$('info').hidden=true,5500)
 const add=(o,x,y,z,g=S)=>{g.add(o);o.position.set(x,y,z);return o}
 const asset=await new GLTFLoader().loadAsync('./recursos/personajes/'+quality+'/nocturna.glb')
 await cargarPosturas(asset)
+// Accesorio rígido en el espacio del personaje. La pelvis guía la posición
+// y el giro horizontal sin trasladar a la pieza las torsiones de las piernas.
+const pelvis=asset.scene.getObjectByName('mixamorigHips')
+const sedRoot=new T.Group()
+asset.scene.add(sedRoot)
+const sedModels=await Promise.all(['sedenfundanda','sed'].map(async name=>{
+ const {scene}=await new GLTFLoader().loadAsync('./recursos/personajes/'+quality+'/'+name+'.glb')
+ scene.traverse(mesh=>{
+  if(!mesh.isMesh)return
+  mesh.castShadow=true
+  // Los GLB traen tangentes nulas. Three.js las deriva de las UV.
+  mesh.geometry.deleteAttribute("tangent")
+  mesh.material.normalScale.setScalar(.48)
+  mesh.material.metalness=.18;mesh.material.roughness=.72
+  mesh.material.emissiveMap=mesh.material.map;mesh.material.emissive.setScalar(.42)
+  ink(mesh.material)
+ })
+ scene.position.set(-.184,-.056,0)
+ sedRoot.add(scene)
+ return scene
+}))
+sedRoot.scale.setScalar(.575)
+const hipAxis=new T.Vector3()
+function sedPose(){
+ const bare=closeup&&$('sedView').getAttribute('aria-pressed')==='true'
+ sedModels[0].visible=!bare
+ sedModels[1].visible=bare
+ hipAxis.set(1,0,0).applyQuaternion(pelvis.quaternion)
+ const yaw=Math.atan2(hipAxis.x,hipAxis.z)
+ sedRoot.position.copy(pelvis.position)
+ sedRoot.position.x+=.128*Math.cos(yaw)
+ sedRoot.position.z-=.128*Math.sin(yaw)
+ sedRoot.position.y-=.032
+ const tilt=clamp((pelvis.position.y-.26)*3,.32,1.02)
+ sedRoot.rotation.set(0,yaw-pi/2,tilt,'YXZ')
+}
+$('sedView').onclick=()=>{
+ const show=$('sedView').getAttribute('aria-pressed')!=='true'
+ $('sedView').setAttribute('aria-pressed',String(show))
+ $('sedView').textContent=show?'SED · Con funda':'SED · Sin funda'
+}
 function actor(x,z){
  const g=add(new T.Group(),x,0,z),root=asset.scene
  g.add(root);root.scale.setScalar(1.78*1.13)
@@ -581,7 +631,7 @@ function pose(o,dt){
    if(!closeup&&name===state&&o.lengths[name]&&name!=='wait'&&dt>0)action.timeScale=clamp(o.dist/dt*action.getClip().duration/o.lengths[name],.25,2.4)
  if(!closeup&&name.startsWith('lateral'))action.timeScale*=-side
  }
- mirada.restaurar();o.mix.update(dt);mirada.inclinar(cover,peek)
+ mirada.restaurar();o.mix.update(dt);mirada.inclinar(cover,peek);sedPose()
 
 }
 let sprint=false
@@ -691,7 +741,7 @@ for(let i=0;i<8;i++){
 }
 
 for(let j=0;j<4;j++){
- let a=j*pi/2,x=-17.5+Math.cos(a)*4,z=-17.5+Math.sin(a)*4
+ let a=j*pi/2,x=-17.5+Math.cos(a)*5.9,z=-17.5+Math.sin(a)*5.9
  box(iron,x,.47,z,.93,.61,3,a);box(wood,x,.8,z,1,.15,3,a)
  box(azul,x,.71,z,1.04,.03,3.04,a);barriers.push([x,z,j%2?1.6:.58,j%2?.58:1.6])
 }
@@ -718,6 +768,51 @@ for(let j of [-36,-26,-15]){
  cyl(green,x+(x===-39.5?0:.6),.63,z+(x===-39.5?.6:0),.28,.93);cyl(iron,x+(x===-39.5?0:.6),1.14,z+(x===-39.5?.6:0),.31,.14);barriers.push([x+(x===-39.5?0:.6),z+(x===-39.5?.6:0),.42,.42])
  }
 }
+// Vereda este de Hornos, más allá de los dos carriles de la línea 60
+section('Vereda de enfrente')
+for(let i=0;i<4;i++)for(let j=-16;j<3;j++)
+ box((i+j)%7?tile:trim,15.5+i,.071,j+.5,.988,.17,.988)
+for(let z=-16;z<3;z++){
+ box(edge,15,.1,z+.5,.13,.2,.975)
+ if(z%3===0)box(azul,15,.21,z+.5,.09,.016,.35)
+}
+for(let i=0;i<10;i++)box(paint,5.22+i*.995,.012,-4.92,.53,.012,1.95)
+for(let z of [-14,-9,-1]){
+ cyl(iron,15.54,1.91,z,.063,3.54);cyl(amber,15.54,3.71,z,.26,.14)
+ cyl(green,15.63,.59,z+.58,.26,.85);cyl(iron,15.63,1,z+.58,.28,.09)
+ barriers.push([15.6,z+.25,.35,.68]);floorFX(S,15.56,z,0xfe8348,3.8,4,.174)
+}
+landmarks.push([16.7,-6,'GALERÍA'])
+const frentes=[]
+for(const [i,title] of ['ELECTRO SUR','FARMACIA 24 H','FOTO • SUBE','CAFÉ ORBITAL'].entries()){
+ const z=-13.5+i*4.65,H=[7,10,7,10][i],ne=[rosa,azul,amber,red][i]
+ section(title,18.92,0,z,-pi/2);frentes.push([group,z,H])
+ box(facade[i%3],0,H/2,-1.48,4.64,H,3)
+ box(iron,0,H,-1.44,4.68,.25,3.32)
+ for(let x of [-2.18,2.18])box(trim,x,1.98,.12,.24,3.8,.34)
+ for(let x of [-1.36,0,1.36]){
+  box(black,x,1.55,.12,1.33,2.74,.16);box(glass,x,1.59,.23,1.2,2.43,.07)
+  for(let j=0;j<3;j++){
+   box(iron,x,.56+j*.61,.31,1.22,.067,.21)
+   if(x!==0)for(let k=0;k<5;k++)box((k+i+j)%4?foil:ne,x-.45+k*.22,.72+j*.61,.32,.145,.18+(i+j+k)%3*.07,.09)
+  }
+  if(x===0)box(foil,.44,1.46,.35,.054,.64,.08)
+ }
+ box(iron,0,3.67,.38,4.45,.13,1.15);box(ne,0,3.59,.95,4.31,.046,.035)
+ sign(title,0,3.22,.46,4,.63,['#ff71be','#55fff4','#ffca69','#ff5267'][i],'#110d24')
+ for(let y=5;y<H;y+=2.72){
+  for(let x of [-1.13,1.13]){
+   box(iron,x,y,.11,1.63,1.85,.15)
+   box((i+Math.floor(y)+Math.sign(x))%3?glass:amber,x,y,.21,1.43,1.65,.07)
+   for(let k=0;k<6;k++)box(trim,x,y+.8-k*.11,.29,1.52,.068,.095)
+   box(iron,x,y,.3,.058,1.7,.06)
+  }
+  box(trim,0,y-.94,.33,4.52,.1,.81)
+  for(let k=0;k<22;k++)box(iron,-2.1+k*.2,y-.53,.71,.04,.89,.04)
+  box(foil,0,y-.09,.71,4.42,.044,.05)
+ }
+ floorFX(S,17.48,z,[0xff3399,0x21ebff,0xffb538,0xff3344][i],3,5,.169).material.opacity=.31
+}
 section('Horizonte')
 for(let k=-5;k<3;k++)for(let a of [0,pi/2,pi,3*pi/2]){
  let x=-17+Math.sin(a)*39+Math.cos(a)*k*9,z=-17+Math.cos(a)*39-Math.sin(a)*k*9,H=10+rnd()*19
@@ -741,8 +836,10 @@ function mapUpdate(){
  ctx.fillStyle='#62eaff';ctx.beginPath();ctx.arc(p.x,p.z,.39,0,2*pi);ctx.fill();return
  }
  if(radar.hidden)return
- ctx.setTransform(5,0,0,5,214,214);ctx.clearRect(-43,-43,54,54)
+ ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,260,260);ctx.setTransform(4.1,0,0,4.1,179,200)
  ctx.fillStyle='#373344';ctx.fillRect(-40,-40,44.5,44.5)
+ ctx.fillStyle='#375059';ctx.fillRect(-26.35,-26.35,17.7,17.7)
+ ctx.fillStyle='#514457';ctx.fillRect(15,-16,4,19)
  ctx.fillStyle='#131321';for(let {l,r,b,t} of lots)ctx.fillRect(l,b,r-l,t-b)
  ctx.fillStyle='#63586a';for(let [X,Z,w,d] of barriers)ctx.fillRect(X-w,Z-d,w*2,d*2)
  ctx.fillStyle='#faaf64';ctx.fillRect(-7,-8,9,10)
@@ -770,6 +867,7 @@ function district(){
  fleetUpdate()
  let slope=Math.max(.15,(cam.position.y-ctl.target.y)/28)
  bus.visible=true;for(let u=0;u<4/slope;u+=.25){let v=bus.worldToLocal(new T.Vector3(p.x+u*(cam.position.x-ctl.target.x)/28,0,p.z+u*(cam.position.z-ctl.target.z)/28));if(Math.abs(v.x)<1.6&&Math.abs(v.z)<4.9){bus.visible=false;break}}moving.visible=bus.visible
+ for(const [front,z,H] of frentes)front.visible=!blocked(17.9,22,z-2.35,z+2.35,(H+.6)/slope)
  for(let q of lots)q.group.visible=!blocked(q.l-.39,q.r+.39,q.b-.39,q.t+.39,(q.H+2.4)/slope)
  let oc=!level&&blocked(-7,2,-8,2,5/slope)&&!(p.x>0&&p.z>0&&p.x+p.z<6)
  if(oc)for(let m of cut)m.visible=false
@@ -862,9 +960,9 @@ function walkable(x,z){
  if(!level&&inside(x,z))return false
 
  if(level===2&&x>=-11.47&&x<-6.6&&Math.abs(z+6.63)<.62)return true
- if(level===2)return x>=-6.77&&x<=1.86&&z>=-7.73&&z<1.91&&x+z<2.48&&!(x> -5.76&&x<- .74&&z<-1.72)&&Math.hypot(x+.17,z+.17)>1.13&&![-5,-3].some(a=>near(x,z,a,.81,.95,.69))&&!near(x,z,-6.35,1.45,.38,.36)
+ if(level===2)return x>=-6.77&&x<=1.86&&z>=-7.73&&z<1.91&&x+z<2.48&&!(x> -5.76&&x<- .74&&z<-1.72&&z>-6.49)&&Math.hypot(x+.17,z+.17)>1.13&&![-5,-3].some(a=>near(x,z,a,.81,.95,.69))&&!near(x,z,-6.35,1.45,.38,.36)
  if(level===1)return x>=-8.52&&x<=-7.34&&z<=3.69&&z>=-3.84
- if(x< -43||z< -43||x>7.23||z>7.23||Math.hypot(Math.max(0,x),Math.max(0,z))>7.23||lots.some(q=>x>q.l-.43&&x<q.r+.43&&z>q.b-.43&&z<q.t+.43))return false
+ if(x< -43||z< -43||(Math.hypot(Math.max(0,x),Math.max(0,z))>7.23&&!(x<=18.16&&z>=-15.63&&z<=2.56))||lots.some(q=>x>q.l-.43&&x<q.r+.43&&z>q.b-.43&&z<q.t+.43))return false
  if(near(x,z,-7.94,-.24,1.05,3.74))return false
  if(near(x,z,-7,-3,.23,5.16)||near(x,z,-3.46,2,3.54,.25)||near(x,z,2,-4,.25,4.11))return false
  if(Math.abs(z+8)<.24&&x>=-7&&x<=2&&Math.abs(x+5)>.68)return false
@@ -973,7 +1071,7 @@ function step(dt){if(inspecting>=0)return;p.dist=0;p.up=false;
  p.dist=Math.hypot(p.x-X,p.z-Z);p.up=(level===1||indoors&&stair(p.x,p.z))&&p.z<Z-.001
  }
  let x=p.x,z=p.z
- let y=level===2?4.02:level===1?.16+3.86*clamp((3.6-z)/6.75,0,1):indoors?.43:x< -40.5||z< -40.5||x>4.5||z>4.5||x>3.5&&z>3.5?.04:.16
+ let y=level===2?4.02:level===1?.16+3.86*clamp((3.6-z)/6.75,0,1):indoors?.43:x>=15?.16:x< -40.5||z< -40.5||x>4.5||z>4.5||x>3.5&&z>3.5?.04:.16
  if(!level&&x>0&&z>0&&Math.abs(x-z)<1.44)y=Math.max(y,.16+.27*clamp((3.45-x-z)/1.38,0,1))
  if(indoors)y=heightAt(x,z)
  p.g.position.set(x,y,z);p.shadow.position.set(x,y+.021,z);playerRing.position.set(x,y+.028,z)
@@ -1002,7 +1100,7 @@ function step(dt){if(inspecting>=0)return;p.dist=0;p.up=false;
  cam.position.add(shift);ctl.target.add(shift)
  }
  area=indoors?spaces[place].title:level===2?(x< -7?'PASARELA':'TERRAZA'):level===1?'ESCALERA':rear?'CALLEJÓN':'BRASIL'
- if(!indoors&&!level&&area==='BRASIL')area=z<-37?'AV. CASEROS':x<-37?'LIMA':z>2?'BRASIL':x>2?'HORNOS':Math.hypot(x+17.5,z+17.5)<7?'PLAZA SUR':'PASAJE'
+ if(!indoors&&!level&&area==='BRASIL')area=z<-37?'AV. CASEROS':x<-37?'LIMA':x>=15?'GALERÍA':z>2?'BRASIL':x>2?'HORNOS':Math.max(Math.abs(x+17.5),Math.abs(z+17.5))<8.9?'PLAZA SUR':'PASAJE'
  perspectiva.actualizar(p,cover,peek,!!(cover||third)&&!closeup,dt)
  district()
  if(weather)weather.position.set(x,0,z)
@@ -1363,14 +1461,31 @@ for(let [name,x,z,a,text,col] of [
 floorFX(S,-25.44,-3,0xff9936,3.6,7,.173).material.opacity=.52
 floorFX(S,-17.5,3.33,0xff3985,5,2,.173).material.opacity=.39
 section('Plaza_vereda',-17.5,0,-17.5)
+// Paseo perimetral con cuatro accesos a la explanada
+for(let i=0;i<4;i++){
+ const a=i*pi/2,dx=Math.cos(a),dz=Math.sin(a)
+ for(let j=-8;j<=8;j++){
+  box(j%2?tile:rubber,dx*8.14-dz*j,.163,dz*8.14+dx*j,i%2?.97:1.39,.014,i%2?1.39:.97)
+  box(j%4?gold:azul,dx*8.79-dz*j,.178,dz*8.79+dx*j,.043,.018,.87,-a)
+ }
+ for(let k of [-1,1]){
+  let x=dx*7.22-dz*k*3.51,z=dz*7.22+dx*k*3.51
+  box(iron,x,.44,z,.72,.56,2.42,-a)
+  box(edge,x,.74,z,.78,.08,2.48,-a)
+  for(let j=-4;j<=4;j++)part(new T.OctahedronGeometry(),j%2?leaf:green,x-dz*j*.24,.94,z+dx*j*.24,.33,.28+.12*Math.cos(j*5),.33)
+  barriers.push([x-17.5,z-17.5,i%2?1.32:.48,i%2?.48:1.32])
+ }
+}
+for(let r of [6.96,7.05])part(new T.TorusGeometry(r,.024,4,100),gold,0,.181,0,1,1,1,0,pi/2)
+
 for(let j=0;j<4;j++){
  let a=j*pi/2
  for(let k=-3;k<=3;k++){
  let u=k*.39
- box(trim,4*Math.cos(a)+u*Math.sin(a),.898,4*Math.sin(a)-u*Math.cos(a),.89,.048,.36,-a)
+ box(trim,5.9*Math.cos(a)+u*Math.sin(a),.898,5.9*Math.sin(a)-u*Math.cos(a),.89,.048,.36,-a)
  }
 }
-for(let r of [2.21,2.28,5.92,6.03])part(new T.TorusGeometry(r,.021,4,88),gold,0,.17,0,1,1,1,0,pi/2)
+for(let r of [2.21,2.28,5.04,5.15])part(new T.TorusGeometry(r,.021,4,88),gold,0,.17,0,1,1,1,0,pi/2)
 for(let j=0;j<48;j++){
  let a=j*pi/24
  box(j%6?foil:amber,2.58*Math.sin(a),.18,2.58*Math.cos(a),.048,.017,j%6?.14:.41,a)

@@ -50,7 +50,7 @@ function roomStart(id,title,w,d,ground,skin,accent){
  for(let j of [-1,1])box(accent,o.x+j*.78*Math.cos(a),y,o.z-j*.78*Math.sin(a),.064,.018,.49,a)
  if(o.z>d-1.5||o.x>w-1.5&&Math.abs(o.z)<1.8){
  let sprite=new T.Sprite(new T.SpriteMaterial({map:tex(c=>{c.fillStyle='#130d20';c.fillRect(0,0,512,80);c.fillStyle='#ffd69e';c.font='bold 34px monospace';c.textAlign='center';c.fillText(o.t.toUpperCase(),256,53,480)},512,80)}))
- add(sprite,o.x,.73,o.z+.49,scene);sprite.scale.set(2.51,.39,1)
+ add(sprite,id==='socios'?o.x+1.85:o.x,.73,o.z+.49,scene);sprite.scale.set(2.51,.39,1)
  }
  }
 }
@@ -126,11 +126,93 @@ for(let i=0;i<13;i++){
 }
 box(wood,6.57,1.52,-6.19,1.92,2.18,1.4)
 for(let x of [5.64,7.52])box(iron,x,2.33,-3.71,.071,.072,4.23,0,.54)
-sign('TERRAZA  ↑',6.49,3.87,-6.23,1.62,.36)
+sign('CLUB  ↑',6.49,3.87,-6.23,1.62,.36)
 const fan=add(new T.Group(),3.39,3.7,1.55,stage.scene)
 for(let i=0;i<3;i++){let m=add(new T.Mesh(cube,wood),0,0,0,fan);m.scale.set(2.14,.046,.128);m.rotation.y=i*pi/3}
 stage.spin.push([fan,1.82])
 lamp(-2.32,1.96,-4.38,0xff6521,20,6);lamp(-3,3,-.34,0xffb770,19,7);lamp(2.62,3.6,3,0xffbd83,24,9);lamp(6,4,-4,0xff9760,14,6)
+// Salón de socios de La Última
+roomStart('socios','LA ÚLTIMA · PLANTA ALTA',9,7,darkOak,slate,amber)
+const felt=mat('Paño de billar',0x136657)
+const orb=new T.SphereGeometry(1,10,8)
+const panorama=mat('Ventanal de Constitución',0xffffff,.48,0,tex((c,w,h)=>{
+ let sky=c.createLinearGradient(0,0,0,h)
+ sky.addColorStop(0,'#0d1026');sky.addColorStop(1,'#bc3958');c.fillStyle=sky;c.fillRect(0,0,w,h)
+ c.fillStyle='#eab8b7';c.beginPath();c.arc(380,76,36,0,2*pi);c.fill()
+ for(let i=0;i<24;i++){
+  let x=23*i,y=46+Math.abs(Math.sin(i*32))*119
+  c.fillStyle='#131123';c.fillRect(x,y,24,h);c.fillRect(x+9,y-25,2,26)
+  for(let j=0;j<11;j++)for(let k=0;k<3;k++)if((i*7+j*5+k)%4===0){
+   c.fillStyle=i%3?'#ffa977':'#52cfec';c.fillRect(x+k*7+3,y+j*11+5,3,6)
+  }
+ }
+ for(let i=0;i<140;i++){c.fillStyle='#a5d6ff30';c.fillRect(i*71%512,i*51%256,1,12)}
+},512,256),.62)
+for(let x of [-6,-1.7,2.6]){
+ box(panorama,x,2.75,-6.79,4,2.34,.05)
+ for(let dx of [-2,-1,0,1,2])box(iron,x+dx,2.75,-6.73,.075,2.38,.1)
+ box(trim,x,1.54,-6.72,4.14,.1,.37)
+}
+sign('LA ÚLTIMA   /   CLUB DE BARRIO',-2,4.12,-6.66,5.4,.43)
+desk(-2,-4.98,6.7,wood)
+for(let i=0;i<5;i++){
+ let x=-4.4+i*1.2
+ fixture(x,-3.99,.68,.68)
+ cyl(iron,x,.5,-3.99,.32,.12);cyl(brass,x,.86,-3.99,.058,.71);cyl(velvet,x,1.22,-3.99,.31,.14)
+ bottle(x,1.49,-5.15,i%2?green:vino)
+ cyl(cream,x+.21,1.58,-4.83,.082,.18)
+}
+pizzaPie(-5,1.49,-4.88)
+for(let x of [-4.3,-2,.3])pipeLight(x,3.36,-5)
+for(let z of [-1,2.7]){
+ const x=-1.4
+ fixture(x,z,3.68,1.98)
+ for(let u of [-1.47,1.47])for(let v of [-.69,.69])cyl(wood,x+u,.89,z+v,.13,.92)
+ box(trim,x,1.27,z,3.64,.32,1.94);box(felt,x,1.438,z,3.39,.03,1.72)
+ for(let k of [-1,1]){
+  box(wood,x,1.47,z+k*.92,3.64,.12,.14);box(wood,x+k*1.76,1.47,z,.15,.12,1.82)
+  for(let u of [-1.66,0,1.66])cyl(black,x+u,1.535,z+k*.83,.084,.012)
+ }
+ for(let i=0;i<9;i++)part(orb,[cream,sauce,gold,black,paint,petrol][i%6],x+1.28*Math.sin(i*17+z),1.52,z+.59*Math.cos(i*11),.066,.066,.066)
+ box(iron,x,3.38,z,2.13,.18,.4);box(amber,x,3.285,z,1.98,.042,.33)
+ for(let u of [-.75,.75])cyl(brass,x+u,3.88,z,.014,.86)
+ lamp(x,3.08,z,0xffb665,8,3.7)
+}
+for(let z of [-1.98,1.5,4.98]){
+ fixture(-7.21,z,3.06,2.75)
+ for(let i of [-1,1]){
+  box(wine,-7.21,.73,z+i*1.03,2.87,.61,.67)
+  box(velvet,-7.21,1.22,z+i*1.32,2.87,1.02,.19)
+  for(let k=-3;k<=3;k++)box(velvet,-7.21+k*.4,1.04,z+i*1.02,.39,.15,.61)
+ }
+ box(wood,-7.21,1.23,z,2.5,.12,.84)
+ for(let k of [-1,1])cyl(iron,-7.21+k*.84,.81,z,.07,.82)
+ pizzaPie(-7.44,1.31,z);bottle(-6.51,1.31,z,green)
+ sign('RESERVADO   0'+(2+Math.round((z-1.5)/3.48)),-8.74,2.75,z,2,.44,'#ff8791','#240e28',pi/2)
+}
+for(let i=0;i<3;i++){
+ let x=3.34+i*1.26
+ fixture(x,-2.51,1.16,1.22)
+ box(iron,x,1.52,-2.57,1.15,2.18,.95)
+ box(black,x,2,-2.08,1,.86,.08);box(glass,x,2,-2,.87,.72,.06)
+ for(let k=0;k<9;k++)box(i%2?rosa:azul,x-.36+k*.09,1.8+.24*Math.sin(k+i),-1.96,.05,.07,.02)
+ box(trim,x,1.47,-1.92,1.14,.15,.48);cyl(iron,x-.27,1.63,-1.8,.029,.19)
+ part(orb,red,x-.27,1.74,-1.8,.07,.07,.07)
+ for(let k=0;k<3;k++)cyl(k?amber:red,x+k*.13,1.57,-1.82,.05,.05)
+ sign(['LUNA 99','夜 SUR','SUBTE X'][i],x,2.58,-2.05,1.15,.26,i%2?'#ff63be':'#84eeff','#131129')
+}
+desk(5.53,2.15,4.84,iron)
+for(let i=0;i<3;i++){
+ let x=4.12+i*1.4
+ box(black,x,1.91,2.1,.14,.88,.16);box(rubber,x,2.22,2.1,1.33,.92,.14)
+ box(glass,x,2.22,2.19,1.22,.8,.045)
+ for(let j=0;j<16;j++)box(i===1?rosa:azul,x-.53+j*.07,2.21,2.22,.038,.06+.45*Math.abs(Math.sin(i+j*.47)),.01)
+ box(black,x,1.51,2.49,1.13,.06,.31)
+ for(let j=0;j<9;j++)box(foil,x-.46+j*.11,1.56,2.49,.05,.046,.16)
+}
+sign('FM 91.7    •    EN EL AIRE',5.51,1.04,2.69,2.85,.42,'#ff6174','#230b21')
+lamp(5.5,2.98,3.15,0x287aff,11,5);lamp(-3,3.3,-4.3,0xff8937,15,6)
+lamp(4.1,2.53,-1.25,0xdb285e,8,4);lamp(-7,3,1,0xff6947,10,6)
 roomStart('radio','RADIO SUR',6,5,darkOak,slate,rosa)
 for(let i=0;i<24;i++){
  let x=-2.54+i*.345

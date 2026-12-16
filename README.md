@@ -1,7 +1,7 @@
 # NOCTURNA
 GAME
 
-## Distrito 10 · Constitución
+## Distrito 11 · Constitución
 
 [Jugar en el navegador](https://diekoch1987.github.io/NOCTURNA/)
 
@@ -25,8 +25,16 @@ El sitio se publica desde la raíz de la rama main. Para probar una copia local,
 - vendor/ contiene Three.js y sus complementos bajo la licencia MIT incluida.
 - sw.js conserva los recursos descargados en el navegador. Al cambiar un modelo o una dependencia, actualizá la URL correspondiente o la versión de caché. El navegador puede liberar el almacenamiento local.
 
-## Cámara y cobertura · Distrito 10
+## Cámara y cobertura · Distrito 11
 
 La vista inicial es isométrica. Usá **3ª persona** o V para alternar. Arrastrá para girar la cámara y pulsá Seguir o F para centrarla detrás de Nocturna. El visor de autos y el retrato conservan sus cámaras propias.
 
 En cobertura la cámara se acerca automáticamente. Nocturna se agacha junto a los autos bajos y se mantiene de pie junto a las fachadas y el furgón. Para espiar mantené el movimiento lateral hacia afuera en un extremo libre. Soltá para volver a esconderte. Q, Salir o un toque fuera del tramo permiten abandonar la cobertura y retomar la vista elegida. Las coberturas y el sigilo influyen en la detección.
+
+## Distrito 11 · Prueba local
+
+Desde La Última subí por las escaleras del fondo al club. Cruzá hasta la puerta junto al ventanal para acceder a la terraza. El paso por detrás conecta con la pasarela de Radio Sur. Los billares y fichines son parte del escenario.
+
+Por Hornos, cruzá en la senda frente al kiosco para recorrer la vereda de la galería. Los locales se ven desde afuera. Plaza Sur tiene un paseo perimetral y conserva su consola central. En Autos, el V2 tiene cristales ahumados.
+
+SED acompaña a Nocturna en exploración. En Retrato, el botón de SED alterna entre las dos variantes visuales. Al volver se muestra la versión enfundada. Esta prueba no modifica el combate.

@@ -1,0 +1,54 @@
+<!doctype html><html lang=es><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Nocturna • Combate 3D</title>
+<meta name="theme-color" content="#110e1c">
+<link rel="stylesheet" href="motor/interfaz.css">
+<script type="importmap">{"imports":{"three":"../vendor/three.module.min.js","loader":"../vendor/loaders/GLTFLoader.js","orbit":"../vendor/controls/OrbitControls.js","merge":"../vendor/utils/BufferGeometryUtils.js"}}</script>
+<body><div id="aviso" role="status" hidden>El enemigo te vio</div>
+<div id="battle">
+<div id="heroStats"></div><div id="order"></div><div id="targets"></div>
+<button id="pause" hidden>Ⅱ</button>
+<div id="feedback"></div><div id="floats"></div>
+<div id="commands" hidden>
+<button id="katana">Katana<small>2 trazos</small></button><button id="stars">Shuriken<small>5 pulsos</small></button>
+<button id="crimson">Tajo carmesí<small>−35 sangre</small></button><button id="mark">Marca hemática<small>−20 sangre</small></button>
+<button id="drain">Absorber<small>+48 máx.</small></button><button id="defend">Defender<small>+10 postura</small></button>
+<button id="hp">Vida +40<small></small></button><button id="blood">Sangre +50<small></small></button>
+</div>
+<div id="callout" hidden><div id="headline"></div></div>
+<div id="challenge" hidden><div id="objective"></div><canvas id="pad" width="850" height="480"></canvas></div>
+<div id="timing-container"><b id="timing-label"></b><div id="track"><i id="timing-cursor"></i></div><button id="btn-active-def">BLOQUEAR　/　ESPACIO</button></div>
+<div id="config" class="screen"><section>
+<small>NOCTURNA　 /　 CONSTITUCIÓN　 •　 LAB 01</small>
+<h2 id="result">COMBATE</h2>
+<div class="options"><label>Rivales<select id="countLab"><option value="2">Mafioso + Cobrador</option><option value="1">Mafioso</option></select></label>
+<label>Dificultad<select id="difficulty"><option value="normal">Normal</option><option value="easy">Fácil</option><option value="hard">Difícil</option></select></label>
+<label>Iniciativa<select id="entry"><option value="NEUTRAL">Tirada normal</option><option value="STEALTH_ADVANTAGE">Sigilo</option><option value="PLAYER_ADVANTAGE">Bloqueo perfecto</option><option value="ENEMY_ADVANTAGE">Ventaja enemiga</option></select></label>
+<label>Acción rival<select id="practice"><option value="">IA adaptativa</option><option value="BURST_PISTOL">Práctica · Triple</option><option value="BATON_STRIKE">Práctica · Simple</option><option value="STUN_GRENADE">Práctica · Niebla</option></select></label></div>
+<p>Tocá la ficha rival para elegir objetivo. En defensa, pulsá <b>Bloquear</b> cuando la línea esté en la franja verde. Tres aciertos seguidos activan la devolución.</p>
+<button id="start">Entrar al combate　↗</button>
+</section></div>
+<div id="paused" hidden class="screen"><section><h2>PAUSA</h2><p>Al perder la postura, el personaje queda aturdido y pierde su próximo turno. Combiná la marca con Tajo carmesí o Absorber para romper la postura rival.</p><button id="resume">Continuar</button> <button id="quit">Salir al laboratorio</button></section></div>
+</div>
+<header><strong>NOCTURNA</strong><small>CONSTITUCIÓN　 /　 DISTRITO  /  11</small></header>
+<nav><button id=third aria-pressed="false" title="Tercera persona (V)">3ª persona</button><button id=home>Ochava</button><button id=roof>Terraza</button><button id=cars>Autos</button><button id=road>Calle</button><button id=turn>60</button><button id=menu>Ajustes</button><button id=save>Plano</button></nav>
+<aside hidden id=panel>AMBIENTE · 03:24
+<label>Nocturna · <output id=percent>113 %</output><input type=range id=esc min=100 max=120 value=113></label><label>Cel shading<input id=ink type=range min=0 max=100 value=100></label><button id=audio>Activar sonido</button><label>Claridad de la noche<input id=moon type=range min=4 max=130 value=33></label>
+<label>Luz de los locales<input id=power type=range min=0 max=140 value=77></label>
+<label>Lluvia<input id=rain type=range min=0 max=100 value=42></label>
+<button id=traffic>Pausar colectivo</button><button id=blackout>Apagón</button><p>Verde marca accesos. E para usar una puerta, R si también hay una pista. Buscá los rombos dorados en el plano. Empezá por Radio Sur y terminá en la plaza. Movete con la palanca o WASD. Q junto a una pared para cubrirte. Tocá fuera para salir. Shift para correr. C alterna sigilo y F centra a Nocturna. Un dedo para girar. Con dos podés acercarte y desplazar la cámara. Tocá 60 para repetir la curva. El triángulo señala la dirección de avance en el plano. Naranja indica la pizzería y rojo la plaza.</p></aside><div id=info>WASD · E Puertas · C Sigilo · F Seguir</div>
+
+<div id=stick><div id=nub></div></div><div id=actions><button id=sprint>Correr</button><button id=quiet>Sigilo</button><button id=focus>Seguir</button></div><div id=hint></div><script>document.querySelector('header').insertAdjacentHTML('beforeend','<small id=status></small><div id=meter></div>')</script>
+
+<button hidden id=wall>Cobertura · Q</button><button id=door hidden>Entrar</button><div id=veil></div>
+<script>document.querySelector('#actions').insertAdjacentHTML('afterbegin','<button id="closeup">Retrato</button>')</script>
+
+<canvas id=map width=260 height=260></canvas><div id=loading><section id="inicio"><small>BUENOS AIRES　/　COMBATE 3D</small><h1>NOCTURNA</h1>
+<p>CONSTITUCIÓN　 ·　 03:24</p><button data-modo="lite">Liviana <span>≈ 14 MB</span></button>
+<button data-modo="hd">Completa <span>≈ 32 MB</span></button><p id="mensaje">Laboratorio 3D · Jugá en horizontal</p></section></div>
+
+
+<button id="sedView" aria-pressed="false">SED · Sin funda</button>
+<select id=clips aria-label="Animación"><option value=wait>Reposo</option><option value=walk>Caminar</option><option value=run>Correr</option><option value=run_upstairs>Escaleras</option><option value=sit>Sentarse</option><option value=afraid>Miedo</option><option value=climb>Trepar</option><option value=agachada>Agachada</option><option value=sigilo>Paso sigiloso</option><option value=pared>Apoyada</option><option value=lateral>Paso lateral</option></select>
+<article id=story hidden><button id=dismiss aria-label=Cerrar>×</button><div id=storyHeadline></div><p id=words></p><div id=count></div></article>
+<button id=access hidden></button><div id=visor hidden><b id=brand></b><div><button id=prev>‹</button><button id=paintCar>Pintura</button><button id=lampsCar>Faros</button><button id=next>›</button><button id=backCar>Volver</button></div></div>
+
+<script type="module" src="./motor/inicio.js"></script></body></html>

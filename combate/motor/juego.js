@@ -29,10 +29,9 @@ S.add(halo)
 function frameCast(dt){
  inspectZoom=T.MathUtils.clamp(inspectZoom+(inspectedSlot===null?-1:1)*(subtle.matches?1:dt/.55),0,1)
  const mix=inspectZoom*inspectZoom*(3-2*inspectZoom)
- const center=look.clone()
- center.x+=target===2?.24:0
- center.y+=.04*Math.sin(visualClock*.65)-.36
- if(mix){
+ const shot=currentShot()
+ liveBlur=director.live(shot.id,visualClock,shot.target,sedPhase)
+ if(mix&&!(inspectedSlot!==null&&director.custom(shot.id))){
   const focus=origins[subject].clone()
   focus.y+=1.19
   const dir=origins[subject?0:target].clone().sub(origins[subject]).setY(0).normalize()
@@ -41,14 +40,12 @@ function frameCast(dt){
   eye.y+=.25
   if(vertical)focus.y-=.77
   else focus.addScaledVector(new T.Vector3(dir.z,0,-dir.x),.39*lens.aspect)
+  const base=lens.quaternion.clone()
   lens.position.lerp(eye,mix)
-  center.lerp(focus,mix)
+  lens.lookAt(focus)
+  lens.quaternion.slerp(base,1-mix)
+  lens.updateMatrixWorld()
  }
- lens.lookAt(center)
- lens.updateProjectionMatrix()
- lens.updateMatrixWorld()
- const shot=currentShot()
- liveBlur=director.live(shot.id,visualClock,shot.target)
  const showing=marked!==null&&!mix
  labRing.visible=halo.visible=showing
  if(showing){
@@ -70,6 +67,7 @@ function frameCast(dt){
   Object.assign(btn.style,{left:x-w/2+'px',top:y+'px',width:w+'px',height:h+'px'})
   const bar=btn.firstElementChild
   const bw=Math.max(52,Math.min(innerWidth*.1,135))
+  if(slot<0)bar.style.top=Math.max(h*.15,innerHeight*.18-y)+'px'
   const edge=slot<0?x-w*.4-bw:x+w*.4
   bar.style.left=Math.max(6,Math.min(innerWidth-bw-6,edge))-x+w/2+'px'
  }
@@ -88,8 +86,9 @@ const chest=asset.scene.getObjectByName('mixamorigSpine2')
 const bionic=asset.scene.getObjectByName('mixamorigLeftForeArm')
 const baseRotations=[chest,bionic].map(b=>[b,b.quaternion.clone()])
 let redrawPose=false,defending=false,brace=0,armed=false
-let sedMode='stored',sedPhase=0
+let initialDraw=true,sedMode='stored',sedPhase=0
 function setSed(mode,phase){
+ if(mode==='ready')initialDraw=false
  sedMode=mode
  sedPhase=phase
  const visible=mode==='draw'?phase>=.32:mode==='store'?phase<.65:mode==='ready'
@@ -163,6 +162,7 @@ function blendCast(){
  })
 }
 function resetCast(){
+ initialDraw=true
  motions.forEach(m=>m?.action.stop())
  motions.fill(null)
  motionWeight.fill(0)
@@ -240,7 +240,6 @@ combate({
   else perform(from,'m0',duration/1000)
   attack={special,from:a.slot+1,to:b.slot+1,t:visualClock,duration:duration/1000}}
 })
-const look=new T.Vector3(2.61,1.28,3.13).add(streetOffset)
 // Ensayo independiente. Al salir, stopAllAction recupera la pose del mezclador real.
 const rehearsal=[p.mix,...rivals.map(g=>g.mixer)].map(m=>new T.AnimationMixer(m.getRoot()))
 let restoreScene,blurTarget,liveBlur=0
@@ -263,8 +262,8 @@ function updateParking(){
   })
   car.control.cutCar.value=Number(blocked)
   for(const pool of car.pools)pool.visible=!blocked
-  const distance=car.root.position.distanceTo(lens.position)
-  car.mesh.geometry=car.shapes[distance>15?2:distance>9?1:0]
+  // La arena solo carga los dos autos del encuadre. Evitar saltos de detalle al mover la cámara.
+  car.mesh.geometry=car.shapes[0]
  }
 }
 function renderShot(blur){
@@ -350,7 +349,7 @@ function currentShot(){
  else if(inspectedSlot!==null)id=inspectedSlot?4:5
  else if($('battle').classList.contains('entering'))id=0
  else if(!$('config').hidden)id=-1
- else if(sedMode==='draw')id=1
+ else if(initialDraw)id=1
  else if(visualClock-flinches[0]<.42)id=12
  else if(attack){
   const u=(visualClock-attack.t)/attack.duration
@@ -398,9 +397,7 @@ function drawLab(t){
  aura.position.copy(p.g.position).add(new T.Vector3(.55,1.7,.4))
  hitFade=Math.max(0,hitFade-dt*4);edgeLight.intensity=6+hitFade*(subtle.matches?8:35)
  const aspect=innerWidth/innerHeight
- const dist=Math.max(5.15,6.65/aspect)
- lens.aspect=aspect;lens.fov=44+Math.max(0,1.4-aspect)*8-jump*4
- lens.position.set(2.7+dist*.73+Math.sin(visualClock*.42)*.14,2.02+.12*jump,3.2+dist*.69).add(streetOffset)
+ lens.aspect=aspect
  frameCast(dt)
  steam.forEach(sprite=>{sprite.visible=false})
  renderShot(liveBlur)

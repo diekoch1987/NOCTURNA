@@ -2,6 +2,12 @@ import * as T from 'three'
 
 const shots=['Inicio','Desenfundado','Selección de acciones','Objetivo','Inspección rival','Inspección Nocturna','Carrera','Katana','Tajo carmesí','Mordida','Ataque rival','Defensa','Daño','Regreso','Victoria','Derrota']
 const lengths=[2,1.25,3,3,2,2,.28,.31,.85,.85,.85,2,.42,.26,1.25,1.6]
+// Desenfundado exportado desde Director. Su punto B fija el plano de juego.
+const opening={
+ A:{"center":[2.61,0.92,3.13],"yaw":47,"pitch":12,"radius":5.36,"roll":0,"fov":44,"blur":0},
+ B:{"center":[4.13930569654983,1.1630077670408625,4.974266922641751],"yaw":42.254990234272555,"pitch":0.4453096389770508,"radius":0.9728692647652317,"roll":0,"fov":44,"blur":0},
+ follow:0,ease:'Suave',duration:1.25
+}
 const key='nocturna.director.1'
 const limits={yaw:[-180,180,1,'Órbita'],pitch:[-80,80,1,'Altura'],radius:[.4,14,.05,'Distancia'],roll:[-60,60,1,'Giro'],fov:[18,90,1,'FOV'],blur:[0,8,1,'Fondo']}
 const curves={Suave:t=>t*t*(3-2*t),Acelerada:t=>t*t,Desacelerada:t=>1-(1-t)**2,Corte:t=>+(t>=1)}
@@ -53,8 +59,10 @@ export function createDirector({lens,persons,origins,streetOffset,preview,finish
   try{localStorage.setItem(key,JSON.stringify({version:1,shots:list}));saved=list;dirty=false;return true}
   catch{say('No se pudo guardar en este navegador');return false}
  }
+ const drawShot=()=>saved[1]||opening
  function original(i){
-  const center=[2.61,.92,3.13],a={center,yaw:47,pitch:12,radius:5.36,roll:0,fov:44,blur:0}
+  if(i===1)return drawShot()
+  const a=structuredClone(i===0?drawShot().A:drawShot().B)
   const rival=i===4
   if(rival||i===5){
    const n=rival?1:0
@@ -181,9 +189,13 @@ export function createDirector({lens,persons,origins,streetOffset,preview,finish
  stage.onwheel=e=>{e.preventDefault();const a=edit();a.radius=clamp(a.radius*Math.exp(e.deltaY*.001),.4,14);sync()}
  return {
   get active(){return active},
-  live(id,clock,rival){
+  custom:id=>!!saved[id],
+  live(id,clock,rival,phase){
    if(id!==lastId||clock<start){lastId=id;start=clock}
-   return saved[id]?apply(saved[id],clock-start,rival):0
+   if(id!==1&&saved[id])return apply(saved[id],clock-start,rival)
+   const shot=drawShot()
+   const progress=id===1?phase:id<=0?0:1
+   return apply(shot,progress*shot.duration,rival)
   },
   tick(dt){
    if(playing){

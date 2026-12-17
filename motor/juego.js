@@ -1972,7 +1972,7 @@ function fleetUpdate(){
  for(let c of fleet){
  let {root,mesh,shapes,w,d,height}=c,{x,z}=root.position
  let distance=Math.hypot(x-ctl.target.x,z-ctl.target.z),screenSize=cam.zoom*innerWidth/(cam.right-cam.left)*4
- let lod=distance<8?0:screenSize<98?2:distance>16||screenSize<210?1:0
+ let lod=distance<(c.id===0?12:8)?0:screenSize<98?2:distance>16||screenSize<210?1:0
  mesh.geometry=shapes[lod];mesh.castShadow=lod===0
  c.control.cutCar.value=+((follow||perspectiva.active)&&blocked(x-w,x+w,z-d,z+d,(height-.48)*28/Math.max(1,cam.position.y-ctl.target.y)))
  for(let a of c.pools)a.visible=root.visible&&!!c.control.lamps.value

@@ -1,3 +1,4 @@
+import {prepararNocturna} from "./nocturna.js"
 import * as T from 'three'
 import {GLTFLoader} from 'loader'
 import {OrbitControls} from 'orbit'
@@ -27,8 +28,8 @@ document.body.innerHTML=`
 const $=id=>document.getElementById(id)
 const say=text=>$('status').textContent=text
 async function init(){
- const {scene:model}=await new GLTFLoader().loadAsync(new URL('../recursos/personajes/hd/nocturna-v2.glb',import.meta.url).href)
- const mesh=model.getObjectByProperty('isSkinnedMesh',true)
+ const {scene:model}=await new GLTFLoader().loadAsync(new URL('../recursos/personajes/hd/nocturna-v3.glb',import.meta.url).href)
+ const mesh=prepararNocturna(model)
  const picker=new T.Mesh(mesh.geometry,mesh.material) // En reposo, sin recalcular los huesos por cada toque.
  model.updateMatrixWorld(true);picker.matrix.copy(mesh.matrixWorld);picker.matrixAutoUpdate=false;picker.updateMatrixWorld(true)
  const starts=mesh.userData.partStarts,pos=mesh.geometry.attributes.position
@@ -68,7 +69,7 @@ async function init(){
   const box=new T.Box3()
   for(let i=starts[part];i<starts[part+1];i++)box.expandByPoint(v.fromBufferAttribute(pos,i))
   const dir=cam.position.clone().sub(orbit.target).normalize()
-  box.getCenter(orbit.target)
+  box.applyMatrix4(mesh.matrixWorld).getCenter(orbit.target)
   cam.position.copy(orbit.target).addScaledVector(dir,Math.max(.1,box.getSize(v).length()*1.9))
   orbit.update();render()
  }

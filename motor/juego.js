@@ -1,3 +1,4 @@
+import {prepararNocturna,cubrirUniones} from "./nocturna.js"
 import {locales} from '../escenarios/locales.js'
 import {aplicarColores} from './colores.js'
 import {movimientos,montarSed,agarreSed} from './movimientos.js'
@@ -546,7 +547,8 @@ $('menu').onclick=()=>{$('panel').hidden=!$('panel').hidden;$('menu').classList.
 setTimeout(()=>$('info').hidden=true,5500)
 // Mallas locales, un lote por articulación
 const add=(o,x,y,z,g=S)=>{g.add(o);o.position.set(x,y,z);return o}
-const asset=await new GLTFLoader().loadAsync(new URL('../recursos/personajes/'+quality+'/nocturna-v2.glb',import.meta.url).href)
+const asset=await new GLTFLoader().loadAsync(new URL('../recursos/personajes/'+quality+'/nocturna-v3.glb',import.meta.url).href)
+prepararNocturna(asset.scene)
 await cargarPosturas(asset)
 asset.animations.push(...await movimientos(asset.scene,"nocturna"),...await movimientos(asset.scene,"cobertura18"))
 // La pausa conserva la orientación del último paso, incluso al soltar el joystick.
@@ -594,9 +596,9 @@ function sedPose(){
  }
  if(sedInHand.visible)cerrarMano()
  sedModels[2].visible=sedInHand.visible
- hipAxis.set(1,0,0).applyQuaternion(pelvis.quaternion)
+ hipAxis.set(1,0,0).applyQuaternion(pelvis.quaternion).applyQuaternion(pelvis.parent.parent.quaternion)
  const yaw=Math.atan2(hipAxis.x,hipAxis.z)
- sedRoot.position.copy(pelvis.position)
+ sedRoot.position.copy(pelvis.position).applyQuaternion(pelvis.parent.parent.quaternion)
  sedRoot.position.x+=.128*Math.cos(yaw)
  sedRoot.position.z-=.128*Math.sin(yaw)
  sedRoot.position.y-=.032
@@ -619,7 +621,7 @@ function actor(x,z){
   if(hip){
    const u=hip.values
    for(let i=0;i<u.length;i+=3){
-    if(clip.name==='run'){u[i]=-.001913;u[i+2]=.028694}
+    if(clip.name==='run'){u[i]=.028694;u[i+2]=.001913}
     if(clip.name==='run_upstairs')u[i+1]-=.2763389*i/(u.length-3)
    }
   }
@@ -1916,6 +1918,7 @@ function entintarPersonaje(root,perfil){
 }
 entintarPersonaje(asset.scene,'nocturna')
 aplicarColores(heroMesh)
+cubrirUniones(asset.scene,heroMesh)
 const lineMat=new T.LineBasicMaterial({color:0x0b0615,transparent:true,opacity:.52,depthWrite:false})
 const lines=[]
 for(const root of [world,...Object.values(spaces).map(f=>f.scene)])root.traverse(m=>{

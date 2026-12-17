@@ -1,3 +1,4 @@
+import {adaptarPistas} from "./nocturna.js"
 import * as T from 'three'
 
 export async function cargarPosturas(asset){
@@ -7,6 +8,7 @@ export async function cargarPosturas(asset){
    const Track=name.endsWith('position')?T.VectorKeyframeTrack:T.QuaternionKeyframeTrack
    return new Track(name,values.map((_,i)=>clip.duration*i/Math.max(1,values.length-1)),values.flat())
   })
+  adaptarPistas(asset.scene,tracks)
   asset.animations.push(new T.AnimationClip(clip.name,clip.duration,tracks))
  }
 }

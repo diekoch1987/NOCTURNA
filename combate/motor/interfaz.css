@@ -431,3 +431,15 @@ body.lab>nocturna-pantalla{left:calc(2% + 70px);top:max(2%,env(safe-area-inset-t
 @keyframes turnShine{from{transform:translateX(-110%)}to{transform:translateX(110%)}}
 @keyframes lostTurn{25%,75%{transform:translateX(-8%)}50%{transform:translateX(8%)}}
 @media(prefers-reduced-motion:reduce){.turn-face{transition:none}}
+
+#battle #targets.menu-view .meters{display:none}
+/* Dejar libres las siluetas al abrir una técnica. */
+#battle #commands:has(#subDeck:not([hidden])){pointer-events:none}
+#battle #subDeck button{pointer-events:auto}
+@media(min-aspect-ratio: 4/3){
+ #battle #commands:has(#subDeck:not([hidden])){width:90vw;max-width:none;transform:skew(-7deg)}
+ #battle #subDeck{margin:0;grid-template-columns:1fr 3fr}
+ #battle #subDeck>div{grid-auto-flow:column;grid-auto-columns:1fr}
+ #battle #commands #subDeck button{width:100%;flex-wrap:wrap;gap:2px;font-size:clamp(14px,2.25vw,25px)}
+ #battle #commands #returnMenu{justify-content:center;padding:4px}
+}

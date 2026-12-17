@@ -2,7 +2,7 @@
 const cacheName='nocturna-06'
 self.addEventListener('install',event=>event.waitUntil((async()=>{
  const c=await caches.open(cacheName)
- await c.addAll(['./','motor/interfaz.css','motor/inicio.js','manifest.webmanifest','icon192.png','icon512.png'])
+ await c.addAll(['./','./?horizontal=1','motor/horizontal.js','motor/pantalla.js','motor/interfaz.css','motor/inicio.js','manifest.webmanifest','icon192.png','icon512.png'])
  await self.skipWaiting()
 })()))
 self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()))

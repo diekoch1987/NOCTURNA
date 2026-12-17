@@ -13,7 +13,7 @@ const persons=[p.g,...rivals.map(g=>g.body)]
 const streetOffset=new T.Vector3(2.15,0,2.15)
 const origins=[[3.35,5.37],[1.68,2.94],[3.44,1.64]].map(([x,z])=>new T.Vector3(x,.018,z).add(streetOffset))
 const bases=[p.shadow,...rivals.map(g=>g.shade)]
-let menuShot=null,target=1,hitFade=0,attack=null,visualClock=0,advance,previous=performance.now(),lastRender=0
+let menuTime=0,menuShot=null,target=1,hitFade=0,attack=null,visualClock=0,advance,previous=performance.now(),lastRender=0
 const flinches=[-10,-10,-10]
 const labRing=new T.Mesh(new T.RingGeometry(.49,.54,64),new T.MeshBasicMaterial({color:0xff103c,side:T.DoubleSide}))
 labRing.rotation.x=-pi/2;S.add(labRing)
@@ -31,7 +31,10 @@ function frameCast(dt){
  inspectZoom=T.MathUtils.clamp(inspectZoom+(inspectedSlot===null?-1:1)*(subtle.matches?1:dt/.55),0,1)
  const mix=inspectZoom*inspectZoom*(3-2*inspectZoom)
  const shot=currentShot()
- liveBlur=director.live(shot.id,visualClock,shot.target,sedPhase)
+ const menu=guardEntry?menuShots.defend:menuShot
+ const inspectingMenu=menu!==null&&inspectedSlot!==null&&!director.custom(shot.id)
+ liveBlur=director.live(inspectingMenu?menu:shot.id,visualClock,inspectingMenu?target:shot.target,sedPhase,menuTime)
+ if(menu!==null&&inspectedSlot===null)menuTime+=dt
  if(mix&&!(inspectedSlot!==null&&director.custom(shot.id))){
   const focus=origins[subject].clone()
   focus.y+=1.19
@@ -260,7 +263,7 @@ combate({
  },
  bind(fn){advance=fn},
  reset:resetCast,
- menu(key){menuShot=menuShots[key]??null},
+ menu(key){menuTime=0;menuShot=menuShots[key]??null},
  inspect(i){inspectedSlot=i;if(i!==null)subject=i},
  mark(i){if(i!==marked)markedAt=visualClock;marked=i},
  setSed,
@@ -414,7 +417,7 @@ function currentShot(){
   const u=attack.elapsed
   id=attack.from?10:attack.special?8:attack.key==='m0'?9:u<attack.travel?6:u<attack.back?7:13
  }else if(defending&&guardEntry)id=menuShots.defend
- else if(menuShot!==null&&director.custom(menuShot))id=menuShot
+ else if(menuShot!==null)id=menuShot
  else if(marked!==null)id=3
  return {id,target:inspectedSlot||rival}
 }
@@ -433,7 +436,7 @@ function drawLab(t){
  visualClock+=dt
  animate(dt)
  const jump=attack?displacement(attack,attack.elapsed):0
- if(defending&&sedMode==='stored')guardTime=Math.min(raiseTime,guardTime+dt)
+ if(defending&&inspectedSlot===null&&sedMode==='stored')guardTime=Math.min(raiseTime,guardTime+dt)
  else if(!defending)guardTime=Math.max(0,guardTime-dt*4)
  blendCast()
  // Restaurar antes de mezclar incluso si el fotograma de guardia sigue fijo.

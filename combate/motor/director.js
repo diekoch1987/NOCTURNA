@@ -10,6 +10,28 @@ const opening={
  B:{"center":[4.137128082935059,1.2026784114795022,4.9994526615062505],"yaw":42.25499023433804,"pitch":-6.562502861022949,"radius":1.1337460940469448,"roll":0,"fov":44,"blur":0},
  follow:0,ease:'Suave',duration:1.25
 }
+const menuDefaults={
+ [menuShots.defend]:{
+  A:{"center":[4.137128082935059,1.2026784114795022,4.9994526615062505],"yaw":42.25499023433804,"pitch":-6.562502861022949,"radius":1.1337460940469448,"roll":0,"fov":44,"blur":0},
+  B:{"center":[3.6472105537402455,1.5309718329938051,5.018445752432941],"yaw":39.854999999995925,"pitch":10.8984375,"radius":0.7986020660439084,"roll":0,"fov":44,"blur":0},
+  follow:0,ease:'Suave',duration:1.28
+ },
+ [menuShots.attack]:{
+  A:{"center":[4.124608641099767,1.2189002065091787,4.9303079394029625],"yaw":44.52999023429584,"pitch":-5.132815361022949,"radius":1.2292869267598576,"roll":0,"fov":44,"blur":0},
+  B:{"center":[3.9367123036204976,1.0538609922668205,5.057989416480564],"yaw":39.06999023436947,"pitch":-3.281252861022949,"radius":0.9937454267716912,"roll":0,"fov":44,"blur":0},
+  follow:0,ease:'Suave',duration:1
+ },
+ [menuShots.blood]:{
+  A:{"center":[4.137128082935059,1.2026784114795022,4.9994526615062505],"yaw":42.25499023433804,"pitch":-6.562502861022949,"radius":1.1337460940469448,"roll":0,"fov":44,"blur":0},
+  B:{"center":[3.6270789350856236,1.4584498700067656,5.109799381994688],"yaw":31.514990234201832,"pitch":-1.8515691757202148,"radius":0.7266093567056626,"roll":0,"fov":44,"blur":0},
+  follow:0,ease:'Suave',duration:1.1
+ },
+ [menuShots.items]:{
+  A:{"center":[4.137128082935059,1.2026784114795022,4.9994526615062505],"yaw":42.25499023433804,"pitch":-6.562502861022949,"radius":1.1337460940469448,"roll":0,"fov":44,"blur":0},
+  B:{"center":[2.957939475643244,1.1331841450672306,5.494003436686827],"yaw":-5.650009765740833,"pitch":7.218747138977051,"radius":0.6692202638348628,"roll":0,"fov":44,"blur":0},
+  follow:0,ease:'Suave',duration:0.95
+ },
+}
 const key='nocturna.director.1'
 const limits={yaw:[-180,180,1,'Órbita'],pitch:[-80,80,1,'Altura'],radius:[.4,14,.05,'Distancia'],roll:[-60,60,1,'Giro'],fov:[18,90,1,'FOV'],blur:[0,8,1,'Fondo']}
 const curves={Suave:t=>t*t*(3-2*t),Acelerada:t=>t*t,Desacelerada:t=>1-(1-t)**2,Corte:t=>+(t>=1)}
@@ -28,6 +50,10 @@ function validate(data){
  const list=Array(shots.length).fill(null)
  data.shots.forEach((shot,i)=>list[i]=shot)
  if(data.shots.length===16)list[19]=structuredClone(list[4])
+ // El archivo anterior conservaba el inicio de Defensa de la versión previa.
+ const defense=list[menuShots.defend]
+ if(defense?.A.yaw===-102&&defense.A.radius===2.6&&defense.A.pitch===6)
+  defense.A=structuredClone((list[1]||opening).B)
  return list
 }
 export function createDirector({lens,persons,origins,streetOffset,preview,finish,render,current}){
@@ -69,11 +95,8 @@ export function createDirector({lens,persons,origins,streetOffset,preview,finish
  function original(i){
   if(i===1)return drawShot()
   const a=structuredClone(i===0?drawShot().A:drawShot().B)
-  if(i===menuShots.defend){
-   const center=origins[0].clone().sub(streetOffset).add(new T.Vector3(0,1.16,0)).toArray()
-   const A={center,yaw:-102,pitch:6,radius:2.6,roll:0,fov:44,blur:0}
-   return {A,B:{...A,center:[...center],yaw:-114,radius:2.05},duration:1.28,ease:'Suave',follow:0}
-  }
+  if(i===menuShots.defend)return {...menuDefaults[i],A:drawShot().B}
+  if(menuDefaults[i])return menuDefaults[i]
   const rival=inspections.indexOf(i)>0
   if(rival||i===5){
    const n=inspections.indexOf(i)
@@ -209,15 +232,14 @@ export function createDirector({lens,persons,origins,streetOffset,preview,finish
   }
   p.copy(q);sync()
  }
- const defenseShot=original(menuShots.defend)
  stage.onwheel=e=>{e.preventDefault();const a=edit();a.radius=clamp(a.radius*Math.exp(e.deltaY*.001),.4,14);sync()}
  return {
   get active(){return active},
   custom:id=>!!saved[id],
-  live(id,clock,rival,phase){
+  live(id,clock,rival,phase,menuTime){
    if(id!==lastId||clock<start){lastId=id;start=clock}
+   if(menuDefaults[id])return apply(saved[id]||original(id),menuTime,rival)
    if(id!==1&&saved[id])return apply(saved[id],clock-start,rival)
-   if(id===menuShots.defend)return apply(defenseShot,clock-start,rival)
    const shot=drawShot()
    const progress=id===1?phase:id<=0?0:1
    return apply(shot,progress*shot.duration,rival)

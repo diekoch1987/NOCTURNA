@@ -14,7 +14,8 @@ output:empty{display:none}
 <output role="status"></output>`
 document.body.append(host)
 const button=root.querySelector('button'),message=root.querySelector('output')
-const active=()=>Boolean(document.fullscreenElement||document.webkitFullscreenElement)
+const page=window.frameElement?.id==='nocturna-horizontal'?parent.document:document
+const active=()=>Boolean(page.fullscreenElement||page.webkitFullscreenElement)
 let timer
 function sync(){
  const on=active()
@@ -33,15 +34,15 @@ function warn(){
 }
 button.onkeydown=e=>{if(e.key===' '||e.key==='Enter')e.stopPropagation()}
 button.onclick=async()=>{
- const el=document.documentElement
+ const el=page.documentElement
  try{
-  if(active())await (document.exitFullscreen||document.webkitExitFullscreen).call(document)
+  if(active())await (page.exitFullscreen||page.webkitExitFullscreen).call(page)
   else if(el.requestFullscreen)await el.requestFullscreen({navigationUI:'hide'})
   else if(el.webkitRequestFullscreen)el.webkitRequestFullscreen()
   else return warn()
   sync()
  }catch{warn()}
 }
-for(const name of ['fullscreenchange','webkitfullscreenchange'])document.addEventListener(name,sync)
-for(const name of ['fullscreenerror','webkitfullscreenerror'])document.addEventListener(name,warn)
+for(const name of ['fullscreenchange','webkitfullscreenchange'])page.addEventListener(name,sync)
+for(const name of ['fullscreenerror','webkitfullscreenerror'])page.addEventListener(name,warn)
 sync()

@@ -547,9 +547,11 @@ function spawnBodyDamageText(who,isPlayer,num,kind,label){
  }
 }
 const groups=['attack','blood','items']
-let currentDeck=''
+let currentDeck='',guardIntro=false
+function inspectingMenu(){return !!currentDeck||guardIntro}
 function deck(key=''){
  currentDeck=key
+ $('targets').classList.toggle('menu-view',inspectingMenu())
  stage.menu(key)
  $('mainDeck').hidden=!!key
  $('subDeck').hidden=!key
@@ -558,7 +560,7 @@ function deck(key=''){
 }
 for(const group of groups)$(group+'Menu').onclick=()=>{if(enabled&&!paused)deck(group)}
 $('returnMenu').onclick=()=>deck()
-function setPlayerMenuEnabled(v){deck();enabled=v;$('commands').hidden=!v;updateCombatUI()}
+function setPlayerMenuEnabled(v){if(v)guardIntro=false;deck();enabled=v;$('commands').hidden=!v;updateCombatUI()}
 let picked=null
 function bars(a,full=false){
  return [['Salud',a.hp,a.maxHp,'#56ed95'],['Postura',a.stun,a.maxStun,'#ffdc40'],['Sangre',a.blood,a.maxBlood,'#ff2144']].map(([label,n,max,color])=>{
@@ -626,7 +628,7 @@ function updateCombatUI(){
  getActiveTargetEnemy()
  if(!enabled || picked!==combatSession.selected)picked=null
  $('targets').innerHTML=[player,...combatSession.enemies].filter(a=>a.hp>0).map(a=>
-  '<button data-i="'+a.slot+'" aria-label="'+a.name+'" '+(!enabled?'disabled':'')+'><span class="meters">'+bars(a)+(a.slot===picked?'<strong>+</strong>':'')+'</span></button>'
+  '<button data-i="'+a.slot+'" aria-label="'+a.name+'" '+(!enabled&&!guardIntro?'disabled':'')+'><span class="meters">'+bars(a)+(a.slot===picked?'<strong>+</strong>':'')+'</span></button>'
  ).join('')
  stage.mark(picked)
  renderTurns()
@@ -636,10 +638,10 @@ function updateCombatUI(){
 }
 $('targets').onclick=e=>{
  const btn=e.target.closest('[data-i]')
- if(!enabled||!btn||btn.disabled)return
+ if((!enabled&&!guardIntro)||!btn||btn.disabled)return
  if(paused||done)return
  const i=Number(btn.dataset.i)
- if(i===-1 || picked===i)return inspectActor(i===-1?player:combatSession.enemies[i])
+ if(i===-1 || inspectingMenu() || picked===i)return inspectActor(i===-1?player:combatSession.enemies[i])
  picked=combatSession.selected=i
  updateCombatUI()
 }
@@ -676,7 +678,7 @@ function start(){
  closeInfo();picked=null
  delete $('result').dataset.end
  $('battle').classList.remove('announcing')
- done=false;paused=false;clock=0;meleeUntil=0;queue=[];resetPads();qte.active=false;bloodDrainMG.active=false;balaceraMinigame.active=false
+ guardIntro=false;done=false;paused=false;clock=0;meleeUntil=0;queue=[];resetPads();qte.active=false;bloodDrainMG.active=false;balaceraMinigame.active=false
  $('config').hidden=true;$('pause').hidden=false;$('pause').textContent='Ⅱ';$('challenge').hidden=true;$('floats').replaceChildren();$('feedback').textContent='';$('timing-container').className=''
  const level=$('difficulty').value,advantage=$('entry').value
  practice=$('practice').value
@@ -1082,6 +1084,7 @@ function playerBloodSkill(skill) {
 }
 
 function playerDefend() {
+  guardIntro=true
   stage.guard?.(true)
   player.defending = true;
   combatVis.defensePulse = 32;
@@ -1092,7 +1095,10 @@ function playerDefend() {
   spawnBodyDamageText(player, true, '+10', 'STUN', 'GUARDIA');
   updateCombatUI();
   moveSed('store',()=>setTimeout(()=>{
+    guardIntro=false
+    deck()
     stage.holdGuard()
+    updateCombatUI()
     advanceTurnQueue()
   }, 900))
 }

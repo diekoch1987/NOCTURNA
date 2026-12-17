@@ -1,0 +1,30 @@
+// Un viewport horizontal real mantiene alineados WebGL, los gestos y las unidades vw/vh.
+if(window.frameElement?.id==='nocturna-horizontal'){
+ await import('./pantalla.js')
+ await import(new URL('./motor/inicio.js',document.baseURI).href)
+}else{
+ const frame=document.createElement('iframe')
+ frame.id='nocturna-horizontal'
+ frame.title=document.title
+ frame.allowFullscreen=true
+ const url=new URL(location.href)
+ url.searchParams.set('horizontal','1')
+ frame.src=url.href
+ frame.style.cssText='position:fixed;top:0;left:0;transform-origin:top left;border:0;display:block'
+ function fit(){
+  const w=innerWidth,h=innerHeight
+  frame.style.width=Math.max(w,h)+'px'
+  frame.style.height=Math.min(w,h)+'px'
+  frame.style.transform=w<h?'translateX('+w+'px) rotate(90deg)':'none'
+ }
+ function lock(){
+  // Safari y algunos navegadores sin pantalla completa solo permiten el giro visual.
+  try{screen.orientation?.lock?.('landscape').catch(()=>{})}catch{}
+ }
+ fit()
+ document.body.replaceChildren(frame)
+ frame.onload=()=>frame.focus()
+ window.addEventListener('resize',fit)
+ document.addEventListener('fullscreenchange',()=>{if(document.fullscreenElement)lock();fit()})
+ lock()
+}

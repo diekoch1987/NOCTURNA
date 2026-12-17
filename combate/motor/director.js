@@ -235,10 +235,25 @@ export function createDirector({lens,persons,origins,streetOffset,preview,finish
  stage.onwheel=e=>{e.preventDefault();const a=edit();a.radius=clamp(a.radius*Math.exp(e.deltaY*.001),.4,14);sync()}
  return {
   get active(){return active},
+  menuDuration:id=>(saved[id]||menuDefaults[id]).duration,
   custom:id=>!!saved[id],
   live(id,clock,rival,phase,menuTime){
    if(id!==lastId||clock<start){lastId=id;start=clock}
-   if(menuDefaults[id])return apply(saved[id]||original(id),menuTime,rival)
+   if(menuDefaults[id]){
+    const menu=saved[id]||original(id)
+    // El A de Ataque difiere levemente del plano base. Enlazar ambos en los dos sentidos.
+    const blend=T.MathUtils.smoothstep(menuTime,0,Math.min(.16,menu.duration))
+    if(blend===1)return apply(menu,menuTime,rival)
+    const base=saved[2]||drawShot()
+    const blur=apply(base,base.duration,rival)
+    const eye=lens.position.clone(),rotation=lens.quaternion.clone(),fov=lens.fov
+    const next=apply(menu,menuTime,rival)
+    lens.position.lerp(eye,1-blend)
+    lens.quaternion.slerp(rotation,1-blend)
+    lens.fov=T.MathUtils.lerp(fov,lens.fov,blend)
+    lens.updateProjectionMatrix();lens.updateMatrixWorld()
+    return T.MathUtils.lerp(blur,next,blend)
+   }
    if(id!==1&&saved[id])return apply(saved[id],clock-start,rival)
    const shot=drawShot()
    const progress=id===1?phase:id<=0?0:1

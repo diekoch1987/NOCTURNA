@@ -189,6 +189,14 @@ function sampleQueSangrenDripTips(srcCanvas) {
   const data = sctx.getImageData(0, 0, w, h).data;
 
   let sumR = 0, sumG = 0, sumB = 0, cnt = 0;
+  // Centro visual de la tinta, sin contar el margen transparente ni las gotas animadas.
+  let mass=0, moment=0
+  for(let y=0;y<h;y+=4)for(let x=0;x<w;x+=4){
+    const alpha=data[(y*w+x)*4+3]
+    mass+=alpha
+    moment+=alpha*y
+  }
+  bloodMeltIntro.centerY=mass?moment/(mass*h):.5
   const tips = [];
   const stepX = Math.max(4, Math.floor(w / 95));
 
@@ -300,7 +308,7 @@ function updateAndDrawBloodMeltIntro() {
   const drawW = 834;
   const drawH = Math.round(drawW * (bloodMeltIntro.offCanvas.height / bloodMeltIntro.offCanvas.width));
   const startX = (850 - drawW) / 2;
-  const baseY = Math.round((canvas.height - drawH) / 2) - 6;
+  const baseY = Math.round(canvas.height / 2 - drawH * (bloodMeltIntro.centerY ?? .5));
 
   // Gotas sutiles cayendo solo durante la permanencia antes del zoom in
   if (elapsed >= 4 && elapsed < holdEnd - 4) {
@@ -326,9 +334,9 @@ function updateAndDrawBloodMeltIntro() {
   if (textAlpha > 0.008) {
     ctx.save();
     ctx.globalAlpha = textAlpha;
-    ctx.translate(425 + impactShakeX, baseY + drawH / 2 + impactShakeY);
+    ctx.translate(425 + impactShakeX, canvas.height / 2 + impactShakeY);
     ctx.scale(zoomScale, zoomScale);
-    ctx.translate(-425, -(baseY + drawH / 2));
+    ctx.translate(-425, -canvas.height / 2);
 
     ctx.fillStyle = bloodMeltIntro.exactColor;
     for (let i = bloodMeltIntro.drops.length - 1; i >= 0; i--) {
@@ -549,17 +557,17 @@ function spawnBodyDamageText(who,isPlayer,num,kind,label){
 const groups=['attack','blood','items']
 let currentDeck='',guardIntro=false
 function inspectingMenu(){return !!currentDeck||guardIntro}
-function deck(key=''){
+function deck(key='',back=false){
  currentDeck=key
  $('targets').classList.toggle('menu-view',inspectingMenu())
- stage.menu(key)
+ stage.menu(key,back)
  $('mainDeck').hidden=!!key
  $('subDeck').hidden=!key
  for(const group of groups)$(group+'Deck').hidden=key!==group
  if(key)$('returnMenu').textContent='‹  '+$(key+'Menu').firstChild.textContent+'   /   Volver'
 }
 for(const group of groups)$(group+'Menu').onclick=()=>{if(enabled&&!paused)deck(group)}
-$('returnMenu').onclick=()=>deck()
+$('returnMenu').onclick=()=>deck('',true)
 function setPlayerMenuEnabled(v){if(v)guardIntro=false;deck();enabled=v;$('commands').hidden=!v;updateCombatUI()}
 let picked=null
 function bars(a,full=false){
@@ -704,7 +712,7 @@ function tap(e){
  else if(bloodDrainMG.active)pumpBloodDrainVial()
 }
 $('btn-active-def').onpointerdown=tap
-window.onkeydown=e=>{if(e.repeat)return;if((qte.active||bloodDrainMG.active)&&['Space','Enter','KeyK','ShiftLeft'].includes(e.code)){e.preventDefault();tap(e)}if(e.code==='Escape'){if(!$('dossier').hidden&&!paused)return closeInfo();if(currentDeck&&!paused)deck();else pause()}}
+window.onkeydown=e=>{if(e.repeat)return;if((qte.active||bloodDrainMG.active)&&['Space','Enter','KeyK','ShiftLeft'].includes(e.code)){e.preventDefault();tap(e)}if(e.code==='Escape'){if(!$('dossier').hidden&&!paused)return closeInfo();if(currentDeck&&!paused)deck('',true);else pause()}}
 function frame(ms){
  if(paused||!$("dossier").hidden)return
  if(done){stage.stepAttack(Math.min(ms,90)/1000);return}
@@ -1095,11 +1103,12 @@ function playerDefend() {
   spawnBodyDamageText(player, true, '+10', 'STUN', 'GUARDIA');
   updateCombatUI();
   moveSed('store',()=>setTimeout(()=>{
-    guardIntro=false
-    deck()
-    stage.holdGuard()
-    updateCombatUI()
-    advanceTurnQueue()
+    stage.holdGuard(()=>{
+      guardIntro=false
+      deck()
+      updateCombatUI()
+      advanceTurnQueue()
+    })
   }, 900))
 }
 

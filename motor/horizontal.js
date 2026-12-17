@@ -1,7 +1,10 @@
 // Un viewport horizontal real mantiene alineados WebGL, los gestos y las unidades vw/vh.
 if(window.frameElement?.id==='nocturna-horizontal'){
- await import('./pantalla.js')
- await import(new URL('./motor/inicio.js',document.baseURI).href)
+ if(new URL(location.href).searchParams.has('editor'))await import('./editor.js')
+ else{
+  await import('./pantalla.js')
+  await import(new URL('./motor/inicio.js',document.baseURI).href)
+ }
 }else{
  const frame=document.createElement('iframe')
  frame.id='nocturna-horizontal'

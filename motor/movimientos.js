@@ -44,7 +44,9 @@ export function montarSed(root,model){
  const middle=root.getObjectByName('mixamorigRightHandMiddle1')
  const mount=new T.Group()
  const sed=model.clone()
- sed.position.set(-.335,-.056,0)
+ // El centro del mango de Sed v2 está a 0,35 del centro del modelo.
+ // Desplazar su eje al hueco entre las falanges y la palma.
+ sed.position.set(-.35,-.062,.024)
  mount.scale.setScalar(.575)
  mount.position.copy(middle.position).multiplyScalar(.85)
  const direction=little.position.clone().sub(index.position).normalize()
@@ -54,4 +56,11 @@ export function montarSed(root,model){
  hand.add(mount)
  mount.visible=false
  return mount
+}
+
+// Mantener el cierre de los dedos de la guardia sin bloquear la muñeca.
+export function agarreSed(root,clip){
+ const fingers=clip.tracks.filter(t=>/^mixamorigRightHand.+[123]\.quaternion$/.test(t.name))
+  .map(t=>[root.getObjectByName(t.name.split('.')[0]),new T.Quaternion().fromArray(t.values,t.values.length-4)])
+ return ()=>{for(const [joint,q] of fingers)joint.quaternion.copy(q)}
 }

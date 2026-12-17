@@ -13,6 +13,7 @@ const persons=[p.g,...rivals.map(g=>g.body)]
 const streetOffset=new T.Vector3(2.15,0,2.15)
 const origins=[[3.35,5.37],[1.68,2.94],[3.44,1.64]].map(([x,z])=>new T.Vector3(x,.018,z).add(streetOffset))
 const bases=[p.shadow,...rivals.map(g=>g.shade)]
+let menuStarted=false,reversing=false,afterReturn=null,pendingMenu=null
 let menuTime=0,menuShot=null,target=1,hitFade=0,attack=null,visualClock=0,advance,previous=performance.now(),lastRender=0
 const flinches=[-10,-10,-10]
 const labRing=new T.Mesh(new T.RingGeometry(.49,.54,64),new T.MeshBasicMaterial({color:0xff103c,side:T.DoubleSide}))
@@ -32,9 +33,19 @@ function frameCast(dt){
  const mix=inspectZoom*inspectZoom*(3-2*inspectZoom)
  const shot=currentShot()
  const menu=guardEntry?menuShots.defend:menuShot
+ if(menu!==null&&inspectedSlot===null){
+  if(reversing)menuTime=Math.max(0,menuTime-dt)
+  else if(menuStarted)menuTime=Math.min(director.menuDuration(menu),menuTime+dt)
+  menuStarted=true
+ }
  const inspectingMenu=menu!==null&&inspectedSlot!==null&&!director.custom(shot.id)
  liveBlur=director.live(inspectingMenu?menu:shot.id,visualClock,inspectingMenu?target:shot.target,sedPhase,menuTime)
- if(menu!==null&&inspectedSlot===null)menuTime+=dt
+ if(reversing&&menuTime===0&&inspectedSlot===null){
+  const finish=afterReturn
+  menuStarted=reversing=false;afterReturn=null
+  menuShot=pendingMenu;pendingMenu=null
+  finish?.()
+ }
  if(mix&&!(inspectedSlot!==null&&director.custom(shot.id))){
   const focus=origins[subject].clone()
   focus.y+=1.19
@@ -88,11 +99,12 @@ rivals.forEach((guard,i)=>{
 // La pose armada es el último fotograma de Desenfundar SED.
 const chest=asset.scene.getObjectByName('mixamorigSpine2')
 const bionic=asset.scene.getObjectByName('mixamorigLeftForeArm')
-const baseRotations=[chest,bionic].map(b=>[b,b.quaternion.clone()])
+const [neck,head,swordShoulder]=['Neck','Head','RightShoulder'].map(name=>asset.scene.getObjectByName('mixamorig'+name))
+const baseRotations=[chest,bionic,neck,head,swordShoulder].map(b=>[b,b.quaternion.clone()])
 let guardEntry=false,redrawPose=false,defending=false,guardTime=0,armed=false
 let initialDraw=true,sedMode='stored',sedPhase=0
 function setSed(mode,phase){
- if(mode==='ready')initialDraw=false
+ if(mode==='ready'&&initialDraw){initialDraw=false;redrawPose=true}
  sedMode=mode
  sedPhase=phase
  const visible=mode==='draw'?phase>=.32:mode==='store'?phase<.65:mode==='ready'
@@ -117,12 +129,38 @@ function guardPose(weight){
  poseAt(p.actions.m11,sedPhase,weight*storeWeight)
  poseAt(p.actions.m21,drawing?sedPhase:sedMode==='ready'?1:0,weight*(1-storeWeight))
 }
+// Mantener el encuadre de guardia. Solo el avance propio gira los pies.
+const bearings=origins.map(o=>Math.atan2(o.x-origins[0].x,o.z-origins[0].z))
+const guardYaw=bearings[1]
+const offsets=bearings.map(y=>Math.atan2(Math.sin(y-guardYaw),Math.cos(y-guardYaw)))
+let gaze=0
+function attackTurn(plan,time){
+ if(!plan||plan.from!==0)return 0
+ return offsets[plan.to]*smooth(Math.min(time,plan.duration-time),0,.26)
+}
+const boneRotation=new T.Quaternion(),axis=new T.Vector3()
+function turnBone(bone,angle){
+ bone.getWorldQuaternion(boneRotation)
+ axis.set(0,1,0).applyQuaternion(boneRotation.invert())
+ bone.rotateOnAxis(axis,angle)
+}
+function followTarget(angle){
+ if(Math.abs(angle)<.0001)return
+ turnBone(chest,angle*.12)
+ // Compensar el giro del pecho en el hombro que sostiene a Sed.
+ turnBone(swordShoulder,-angle*.12)
+ turnBone(neck,angle*.36)
+ turnBone(head,angle*.52)
+}
 function combatPose(dt){
 
  for(const [bone,base] of baseRotations)base.copy(bone.quaternion)
  const rest=(sedMode==='ready'||guardTime>=raiseTime)&&!subtle.matches?1-motionWeight[0]:0
  chest.rotateX(.012*Math.sin(visualClock*2.6)*rest)
  bionic.rotateZ(.024*Math.sin(visualClock*2.6+.7)*rest)
+ const looking=initialDraw||motions[0]?.final?0:offsets[target]
+ gaze=T.MathUtils.damp(gaze,looking,10,dt)
+ followTarget(gaze*(1-motionWeight[0]))
  sedInHand.visible=armed
  sedPose()
 }
@@ -205,6 +243,8 @@ function stopAttack(){
  attack=null
 }
 function resetCast(){
+ gaze=0
+ menuStarted=reversing=false;afterReturn=pendingMenu=null;menuTime=0;guardEntry=false
  stopAttack()
  menuShot=null
  initialDraw=true
@@ -256,18 +296,31 @@ combate({
  portrait,
  intro(amount){
   $('battle').classList.toggle('entering',amount>0)
-  R.domElement.style.filter=amount?'blur('+(amount*6.5).toFixed(2)+'px)':''
+  R.domElement.style.filter=amount?'none':''
  },
  focus(mode){
   if(sceneLayer.dataset.focus!==mode)sceneLayer.dataset.focus=mode
  },
  bind(fn){advance=fn},
  reset:resetCast,
- menu(key){menuTime=0;menuShot=menuShots[key]??null},
+ menu(key,back){
+  const next=menuShots[key]??null
+  pendingMenu=null
+  if(back&&menuShot!==null){reversing=true;return}
+  if(next!==null&&reversing){
+   if(next===menuShot)reversing=false
+   else pendingMenu=next
+   return
+  }
+  menuStarted=reversing=false;afterReturn=null;menuTime=0;menuShot=next
+ },
  inspect(i){inspectedSlot=i;if(i!==null)subject=i},
  mark(i){if(i!==marked)markedAt=visualClock;marked=i},
  setSed,
- holdGuard(){guardEntry=false},
+ holdGuard(done){
+  reversing=true
+  afterReturn=()=>{guardEntry=false;done()}
+ },
  guard(value){
   guardEntry=defending=value
   if(value)guardTime=0
@@ -378,8 +431,8 @@ function preview(id,t,n){
   if(from===i)o.position.lerp(origins[to],jump)
   const shock=id===12&&!i?Math.sin(t*.42*13)*Math.exp(-t*.42*7)*.4:0
   o.position.z+=shock*.17;o.position.y-=Math.max(0,shock)*.042
-  const aim=origins[i?0:n]
-  o.rotation.set(-.13*shock,Math.atan2(aim.x-o.position.x,aim.z-o.position.z),.08*shock,'YXZ')
+  const aim=origins[0]
+  o.rotation.set(-.13*shock,i?Math.atan2(aim.x-o.position.x,aim.z-o.position.z):guardYaw+attackTurn(plan,seconds),.08*shock,'YXZ')
   bases[i].position.copy(o.position);bases[i].position.y+=.022
   const mixer=rehearsal[i]
   mixer.stopAllAction()
@@ -398,6 +451,7 @@ function preview(id,t,n){
   else if(id===12)sample('hitHead',t,1)
   else sample('m21',id===1?t:id===0||id===9?0:1,1-w)
   mixer.update(0)
+  if(!i&&id>1&&id!==12&&id!==15)followTarget(offsets[n]*(1-w))
  })
  if([2,3,...inspections,...Object.values(menuShots)].includes(id)){chest.rotateX(.012*Math.sin(t*6.28));bionic.rotateZ(.024*Math.sin(t*6.28+.7))}
  sedInHand.visible=(id!==menuShots.defend||t*2<.53*.65)&&id!==0&&id!==9&&(id!==1||t>=.32)
@@ -409,6 +463,8 @@ function currentShot(){
  let id=2
  if(ending)id=ending==='VICTORY'?14:15
  else if(inspectedSlot!==null)id=inspections[inspectedSlot]
+ // El rótulo sigue visible 14 cuadros después de que SED empieza a moverse.
+ else if(initialDraw&&sedMode==='draw')id=1
  else if($('battle').classList.contains('entering'))id=0
  else if(!$('config').hidden)id=-1
  else if(initialDraw)id=1
@@ -431,7 +487,8 @@ function drawLab(t){
  advance(elapsed)
  // Mantener el pulso de la interfaz independiente del presupuesto 3D.
  if(lastRender&&!redrawPose&&($('challenge').classList.contains('playing')&&!$('challenge').hidden||$('timing-container').classList.contains('visible')||!$('callout').hidden))return
- if(t-lastRender<32)return
+ // Durante el primer recorrido, presentar cada muestra de la animación.
+ if(t-lastRender<32&&!(initialDraw&&sedMode==='draw')&&!redrawPose)return
  const dt=Math.min(.1,(t-lastRender)/1000);lastRender=t
  visualClock+=dt
  animate(dt)
@@ -444,14 +501,14 @@ function drawLab(t){
  p.mix.update(dt);combatPose(dt)
  for(const guard of rivals)guard.mixer.update(dt)
  persons.forEach((m,i)=>{
-  const aim=i?0:target
+  const aim=origins[0]
   m.position.copy(origins[i])
   if(attack?.from===i)m.position.lerp(origins[attack.to],jump)
   const h=visualClock-flinches[i],shock=h<.42&&!subtle.matches?Math.sin(h*13)*Math.exp(-h*7)*.4:0
   m.position.z+=shock*(i ? -.17:.17)
   m.position.y-=Math.max(0,shock)*.042
   m.rotation.order='YXZ'
-  m.rotation.set(-.13*shock,Math.atan2(origins[aim].x-m.position.x,origins[aim].z-m.position.z),.08*shock)
+  m.rotation.set(-.13*shock,i?Math.atan2(aim.x-m.position.x,aim.z-m.position.z):guardYaw+attackTurn(attack,attack?.elapsed),.08*shock)
   bases[i].position.copy(m.position);bases[i].position.y+=.022
  })
  redrawPose=false

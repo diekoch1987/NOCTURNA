@@ -1,5 +1,6 @@
 import {locales} from '../escenarios/locales.js'
-import {movimientos,montarSed} from './movimientos.js'
+import {aplicarColores} from './colores.js'
+import {movimientos,montarSed,agarreSed} from './movimientos.js'
 import {crearPatrullas} from './patrullas.js'
 import {crearCamara,crearMirada,cargarPosturas} from './camara.js'
 import {construir} from '../escenarios/interiores.js'
@@ -545,7 +546,7 @@ $('menu').onclick=()=>{$('panel').hidden=!$('panel').hidden;$('menu').classList.
 setTimeout(()=>$('info').hidden=true,5500)
 // Mallas locales, un lote por articulación
 const add=(o,x,y,z,g=S)=>{g.add(o);o.position.set(x,y,z);return o}
-const asset=await new GLTFLoader().loadAsync(new URL('../recursos/personajes/'+quality+'/nocturna.glb',import.meta.url).href)
+const asset=await new GLTFLoader().loadAsync(new URL('../recursos/personajes/'+quality+'/nocturna-v2.glb',import.meta.url).href)
 await cargarPosturas(asset)
 asset.animations.push(...await movimientos(asset.scene,"nocturna"),...await movimientos(asset.scene,"cobertura18"))
 // La pausa conserva la orientación del último paso, incluso al soltar el joystick.
@@ -559,7 +560,7 @@ for(const name of ['coverL','coverR','m2','m3']){
 const pelvis=asset.scene.getObjectByName('mixamorigHips')
 const sedRoot=new T.Group()
 asset.scene.add(sedRoot)
-const sedModels=await Promise.all(['sedenfundanda','sed','funda'].map(async name=>{
+const sedModels=await Promise.all(['sedenfundanda','sed-v2','funda'].map(async name=>{
  const {scene}=await new GLTFLoader().loadAsync(new URL('../recursos/personajes/'+(name==='funda'?'':quality+'/')+name+'.glb',import.meta.url).href)
  scene.traverse(mesh=>{
   if(!mesh.isMesh)return
@@ -577,6 +578,7 @@ const sedModels=await Promise.all(['sedenfundanda','sed','funda'].map(async name
 }))
 sedRoot.scale.setScalar(.575)
 const sedInHand=montarSed(asset.scene,sedModels[1])
+const cerrarMano=agarreSed(asset.scene,asset.animations.find(c=>c.name==='m21'))
 const hipAxis=new T.Vector3()
 function sedPose(){
  if(!battleMode){
@@ -590,6 +592,7 @@ function sedPose(){
   sedModels[0].visible=!sedInHand.visible
   sedModels[1].visible=false
  }
+ if(sedInHand.visible)cerrarMano()
  sedModels[2].visible=sedInHand.visible
  hipAxis.set(1,0,0).applyQuaternion(pelvis.quaternion)
  const yaw=Math.atan2(hipAxis.x,hipAxis.z)
@@ -1912,6 +1915,7 @@ function entintarPersonaje(root,perfil){
  }
 }
 entintarPersonaje(asset.scene,'nocturna')
+aplicarColores(heroMesh)
 const lineMat=new T.LineBasicMaterial({color:0x0b0615,transparent:true,opacity:.52,depthWrite:false})
 const lines=[]
 for(const root of [world,...Object.values(spaces).map(f=>f.scene)])root.traverse(m=>{

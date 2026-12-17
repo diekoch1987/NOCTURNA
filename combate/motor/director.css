@@ -1,5 +1,5 @@
 #battle .openDirector{margin-top:8px;background:#342538}
-body.directing #battle>*:not(#director),body.directing nocturna-pantalla{display:none!important}
+body.directing #battle>*:not(#director){display:none!important}
 body.directing #battle{background:none}
 body.directing .combat-scene{filter:none!important;transform:none!important}
 #director{position:absolute;inset:0;font:600 clamp(12px,1vw,16px) system-ui;--gap:clamp(6px,1vw,15px);padding:var(--gap)}
@@ -7,6 +7,8 @@ body.directing .combat-scene{filter:none!important;transform:none!important}
 #director .stage:active{cursor:grabbing}
 #director .strip,#director .tools,#director .transport{position:absolute;display:flex;gap:6px;align-items:center;background:#0d0b19f0;padding:8px;border-left:3px solid #fa254d}
 #director .strip{top:var(--gap);left:var(--gap)}
+#director .strip nocturna-pantalla{position:relative;inset:auto;transform:none;flex:none}
+#battle #director #shot{min-width:0;flex-shrink:1}
 #director .tools{right:var(--gap);top:var(--gap);max-height:calc(100% - 88px);width:clamp(210px,23vw,310px);overflow:auto;display:block;touch-action:pan-y;scrollbar-width:thin}
 #director .transport{bottom:var(--gap);left:var(--gap);right:var(--gap)}
 #battle #director :is(button,select){font:inherit;min-height:34px;padding:5px 8px;width:auto;margin:0;transform:none;letter-spacing:0}
@@ -22,14 +24,14 @@ body.directing .combat-scene{filter:none!important;transform:none!important}
 #director .note{font-weight:400;color:#dacace;line-height:1.4;margin:6px 0}
 #director .msg{position:absolute;left:12px;bottom:80px;background:#100e1e;padding:6px;pointer-events:none}
 #director.clean>*:not(.stage){display:none}
-@media(max-width:720px){
+@media(max-width:800px){
  #director .strip{right:6px;flex-wrap:wrap;padding:4px}
- #director .tools{top:58px;max-height:calc(100% - 134px)}
+ #director .tools{top:64px;max-height:calc(100% - 140px)}
  #battle #director :is(button,select){font-size:11px;padding:4px}
  #director .transport{gap:3px;padding:4px;flex-wrap:wrap}
  #director .transport input{min-width:55px}
 }
-@media(max-width:410px){#director .tools{top:92px;max-height:calc(100% - 180px)}}
+@media(max-width:480px){#director .tools{top:102px;max-height:calc(100% - 180px)}}
 #battle #director #still{float:right;min-height:25px;padding:3px 5px;font-size:11px}
 #battle #director .row #copy{flex:2}
 #director .tools{overscroll-behavior:contain}

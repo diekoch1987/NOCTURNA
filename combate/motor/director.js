@@ -110,6 +110,7 @@ export function createDirector({lens,persons,origins,streetOffset,preview,finish
  function load(i){freeze(false);el('still').hidden=i!==pausedShot;index=i;el('shot').value=i;draft=structuredClone(saved[i]||original(i));dirty=false;select('A')}
  function discard(){return !dirty||confirm('¿Descartar los ajustes sin guardar?')}
  function open(){
+  el('clean').before(document.querySelector('nocturna-pantalla'))
   const state=current()
   el('actor').value=state.target-1
   previousFrame='';active=true;ui.hidden=false;document.body.classList.add('directing')
@@ -120,6 +121,7 @@ export function createDirector({lens,persons,origins,streetOffset,preview,finish
  document.querySelectorAll('.openDirector').forEach(b=>b.onclick=open)
  function exit(){
   if(!discard())return
+  document.body.append(ui.querySelector('nocturna-pantalla'))
   pause();active=false;ui.hidden=true;ui.classList.remove('clean');document.body.classList.remove('directing');finish()
  }
  click('leave',exit);click('tools',()=>tools.hidden=!tools.hidden)

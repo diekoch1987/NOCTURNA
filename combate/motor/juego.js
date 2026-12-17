@@ -1,3 +1,5 @@
+import {locales} from './locales.js'
+import {createDirector} from './director.js'
 import {movimientos,montarSed} from '../../motor/movimientos.js'
 import {crearPatrullas} from './patrullas.js'
 import {crearCamara,crearMirada,cargarPosturas} from './camara.js'
@@ -379,11 +381,11 @@ function vertical(txt,x,y,z,col,a=0){
  },256,txt.length*190+62)
  box(mat(txt,0xffffff,.4,0,t,1.38),x,y,z,.8,h,.184,a)
 }
-vertical('夜の市場',-6.82,4.02,2.85,cyan,.48)
-vertical('ラーメン',2.37,4.04,-.66,mag,.64)
-vertical('未来都市',5.98,6.18,-9.43,lav)
-sign('電脳  •  24 H',-3.35,7.82,-1.66,3.71,.66,cyan,'#091223',0,1.23)
-sign('冷たい飲み物',2.29,3.26,-2.67,3,.45,cyan,'#13112b',pi/2)
+vertical('SUR',-6.82,4.02,2.85,cyan,.48)
+vertical('PIZZA',2.37,4.04,-.66,mag,.64)
+vertical('SUBE',5.98,6.18,-9.43,lav)
+sign('DISTRITO 11',-3.35,7.82,-1.66,3.71,.66,cyan,'#091223',0,1.23)
+sign('PEDIDOS • RETIRO',2.29,3.26,-2.67,3,.45,cyan,'#13112b',pi/2)
 sign('SUBE',3.72,2.03,-4.65,.75,.29,cyan,'#041331')
 for(let i=0;i<9;i++)box(i%3?wine:paint,-5.98+(i%3)*.24,1.11+Math.floor(i/3)*.28,2.027,.217,.26,.03)
 light(-6.61,3.1,3.1,0x1cdcfd,12,5,3);light(2.91,3,-.7,0xff1274,14,5,3)
@@ -785,6 +787,7 @@ for(let z of [-14,-9,-1]){
  barriers.push([15.6,z+.25,.35,.68]);floorFX(S,15.56,z,0xfe8348,3.8,4,.174)
 }
 landmarks.push([16.7,-6,'GALERÍA'])
+const {shop,display,covers}=locales({box,cyl,sign,mat,tex,iron,wood,paint,glass,foil,wine,black,amber,azul,edge,trim,red,green})
 const frentes=[]
 for(const [i,title] of ['ELECTRO SUR','FARMACIA 24 H','FOTO • SUBE','CAFÉ ORBITAL'].entries()){
  const z=-13.5+i*4.65,H=[7,10,7,10][i],ne=[rosa,azul,amber,red][i]
@@ -792,21 +795,15 @@ for(const [i,title] of ['ELECTRO SUR','FARMACIA 24 H','FOTO • SUBE','CAFÉ ORB
  box(facade[i%3],0,H/2,-1.48,4.64,H,3)
  box(iron,0,H,-1.44,4.68,.25,3.32)
  for(let x of [-2.18,2.18])box(trim,x,1.98,.12,.24,3.8,.34)
- for(let x of [-1.36,0,1.36]){
-  box(black,x,1.55,.12,1.33,2.74,.16);box(glass,x,1.59,.23,1.2,2.43,.07)
-  for(let j=0;j<3;j++){
-   box(iron,x,.56+j*.61,.31,1.22,.067,.21)
-   if(x!==0)for(let k=0;k<5;k++)box((k+i+j)%4?foil:ne,x-.45+k*.22,.72+j*.61,.32,.145,.18+(i+j+k)%3*.07,.09)
-  }
-  if(x===0)box(foil,.44,1.46,.35,.054,.64,.08)
- }
+ shop(i)
  box(iron,0,3.67,.38,4.45,.13,1.15);box(ne,0,3.59,.95,4.31,.046,.035)
  sign(title,0,3.22,.46,4,.63,['#ff71be','#55fff4','#ffca69','#ff5267'][i],'#110d24')
  for(let y=5;y<H;y+=2.72){
   for(let x of [-1.13,1.13]){
    box(iron,x,y,.11,1.63,1.85,.15)
    box((i+Math.floor(y)+Math.sign(x))%3?glass:amber,x,y,.21,1.43,1.65,.07)
-   for(let k=0;k<6;k++)box(trim,x,y+.8-k*.11,.29,1.52,.068,.095)
+   for(let k=0;k<2+(i+Math.floor(y)+(x>0?3:0))%10;k++)box(trim,x,y+.8-k*.11,.29,1.52,.068,.095)
+   if(x<0&&i%2){box(foil,x,y-.64,.49,.92,.51,.49);cyl(black,x,y-.64,.76,.18,.05,pi/2)}
    box(iron,x,y,.3,.058,1.7,.06)
   }
   box(trim,0,y-.94,.33,4.52,.1,.81)
@@ -1452,7 +1449,7 @@ for(let [name,x,z,a,text,col] of [
  ['ARCHIVO',-8,-17.5,-pi/2,'REGISTRO   /   DONANTES','#ff546f'],
  ['TALLER 09',-27,-17.5,pi/2,'09    •    ELECTROMECÁNICA','#ffc26a'],
  ['SANTA LUCÍA',-17.5,-27,0,'GUARDIA  24 H','#78fff5'],
- ['HOTEL  夜',-3,-27,0,'旅館     /     HOTEL','#ff9ace']]){
+ ['HOTEL  夜',-3,-27,0,'PENSIÓN   /   ESTADÍAS','#ff9ace']]){
  annex(name+'_panel',x,z,a)
  sign(text,0,3.89,.79,6.4,.68,col,'#120d24',0,1)
  for(let i of [-1,1]){
@@ -1641,8 +1638,8 @@ R.shadowMap.enabled=false
 const lens=new T.PerspectiveCamera(40,innerWidth/innerHeight,.05,49)
 const rivals=patrullas.guards
 const persons=[p.g,...rivals.map(g=>g.body)]
-const origins=[[3.35,5.37],[1.68,2.94],[3.44,1.64]].map(([x,z])=>new T.Vector3(x,.16,z))
-origins[0].y=.035
+const streetOffset=new T.Vector3(2.15,0,2.15)
+const origins=[[3.35,5.37],[1.68,2.94],[3.44,1.64]].map(([x,z])=>new T.Vector3(x,.018,z).add(streetOffset))
 const bases=[p.shadow,...rivals.map(g=>g.shade)]
 let target=1,hitFade=0,attack=null,visualClock=0,advance,previous=performance.now(),lastRender=0
 const flinches=[-10,-10,-10]
@@ -1679,6 +1676,8 @@ function frameCast(dt){
  lens.lookAt(center)
  lens.updateProjectionMatrix()
  lens.updateMatrixWorld()
+ const shot=currentShot()
+ liveBlur=director.live(shot.id,visualClock,shot.target)
  const showing=marked!==null&&!mix
  labRing.visible=halo.visible=showing
  if(showing){
@@ -1749,10 +1748,228 @@ function combatPose(dt){
 }
 
 for(const name of ['Kiosco','Escalera']){const m=world.getObjectByName(name);if(m)m.visible=false}
-for(const {group} of lots)group.visible=false
-for(const [front] of frentes)front.visible=false
-for(const name of ['Horizonte','Vereda de enfrente'])world.getObjectByName(name).visible=false
-const edgeLight=add(new T.PointLight(0xff2e57,8,7),2.4,2.7,3.4,S)
+// El decorado de combate reutiliza las tres manzanas del norte en la vereda sur.
+// El giro deja las entradas y los balcones mirando hacia la calzada.
+for(const {group:building,b} of lots){
+ if(b===-37){
+  building.position.z=23
+  building.rotation.y=pi
+ }
+ building.visible=true
+}
+world.getObjectByName('Horizonte').position.set(20,0,20)
+world.getObjectByName('Vereda de enfrente').visible=true
+for(const [front] of frentes)front.visible=true
+S.fog.density=.024
+// Ochava opuesta y prolongación de las veredas de Hornos.
+section('Cruce de Hornos')
+for(const [x,w] of [[-32,12],[-17.5,13],[-3,13],[23,16]]){
+ box(tile,x,.07,22.5,w,.17,15)
+ for(let k=0;k<w;k++){
+  const u=x-w/2+k+.5
+  box(edge,u,.10,15,.97,.2,.16)
+  box(trim,u,.16,16.52,.019,.01,2.88)
+ }
+ for(let i=0;i<3;i++)box(trim,x,.16,15.08+i,w,.01,.024)
+}
+for(let i=0;i<10;i++){
+ box(paint,1.12,.009,5.28+i,2.25,.009,.45)
+ box(paint,5.22+i,.009,16,.48,.009,2.1)
+ box(edge,15,.1,15.5+i,.15,.2,.98)
+}
+for(const x of [-21,-8,2.9,15.7,28]){
+ cyl(iron,x,2.48,15.65,.063,4.68)
+ cyl(iron,x,.6,15.65,.155,.94)
+ cyl(foil,x,1.04,15.65,.17,.075)
+ cyl(amber,x,4.85,15.65,.24,.32)
+ cyl(iron,x,5.07,15.65,.36,.14)
+ floorFX(S,x,15.7,0xff9d43,4,3,.18).material.opacity=.42
+}
+// Café con doble frente, toldos a rayas y ventanales iluminados.
+const nightCafe=mat("Cristal del café",0x88412a,.36,.25,null,.48)
+box(facade[1],24,5.88,24,13,11.76,13)
+for(const a of [pi,-pi/2]){
+ section('La Terminal '+a,24+6.5*Math.sin(a),0,24+6.5*Math.cos(a),a)
+ for(const y of [3.96,7.83,11.78])box(trim,0,y,.15,13.4,.24,.56)
+ for(let j=-2;j<=2;j++){
+  const x=j*2.5
+  box(wood,x,1.55,.08,2.42,2.92,.17)
+  box(j?display(4,j===-2?2:j===1?3:0):black,x,1.64,.19,2.12,2.34,.1)
+  if(!j){box(wood,0,1.53,.25,1.83,2.65,.08);box(glass,0,1.68,.31,1.61,2.08,.05);box(gold,.25,1.29,.38,.06,.56,.06)}
+  box(gold,x,1.75,.26,.05,2.18,.06)
+  box(gold,x,2.42,.26,2.17,.048,.06)
+  box(lightsOn,x,2.64,.26,2.09,.25,.03)
+  if(j){
+   cyl(iron,x,.61,.67,.048,.87)
+   cyl(wood,x,1.06,.67,.39,.075)
+   cyl(amber,x,1.18,.67,.066,.16)
+  }
+  for(let k=-2;k<=2;k++){
+   const m=k%2?wine:paint
+   box(m,x+k*.50,3.07,.78,.5,.076,1.54,0,.31)
+   box(m,x+k*.50,2.76,1.49,.5,.23,.07)
+  }
+  for(let y of [5.85,9.65]){
+   box(iron,x,y,.09,1.82,2.55,.22)
+   box((j+Math.floor(y))%3?glass:lightsOn,x,y,.22,1.61,2.33,.05)
+   box(trim,x,y,.29,.08,2.33,.07)
+   box(edge,x,y-1.19,.5,2.13,.13,1.01)
+   for(let k=-4;k<=4;k++)box(iron,x+k*.23,y-.69,.96,.04,.92,.05)
+   box(iron,x,y-.22,.96,2.1,.06,.06)
+   box(green,x,y-.29,1.08,.79,.24,.25)
+   box(leaf,x,y-.09,1.08,.88,.19,.34)
+  }
+ }
+ sign('CAFÉ   LA TERMINAL',0,3.62,.41,9,.62,'#ffcd87','#410e22')
+ box(red,0,3.27,.43,11,.044,.04)
+}
+// Parada de colectivo y puesto de diarios frente al hotel.
+section('Parada 60',-3,0,16.85,pi)
+for(const x of [-2.32,2.32]){
+ box(iron,x,1.44,0,.1,2.57,.11)
+ box(iron,x,2.62,.51,.09,.09,1.2)
+}
+box(iron,0,2.72,.5,5.24,.16,1.53)
+box(azul,0,2.64,1.21,5,.04,.055)
+box(glass,0,1.52,-.04,4.54,1.88,.07)
+box(notice,1.61,1.53,.04,1.12,1.69,.04)
+sign('60   •   CONSTITUCIÓN',-.64,2.02,.07,3.1,.48,'#9ffffb','#122638')
+for(const x of [-1.8,.47])box(iron,x,.39,.43,.08,.47,.43)
+for(let k=0;k<3;k++)box(wood,-.65,.62,.27+k*.17,2.91,.08,.14)
+section('Puesto de diarios',16.84,0,1.55,-pi/2)
+box(green,0,1.43,0,2.69,2.5,1.46)
+box(iron,0,2.73,.18,3,.12,2.11)
+for(const side of [-1,1]){
+ for(let j=0;j<3;j++)for(let k=-1;k<=1;k++)
+  box(covers[(k+j*3+1)%6],side*1.36,.79+j*.56,k*.41,.35,.47,.022,side*pi/2)
+ box(foil,side*1.38,2.24,.19,.04,.08,1.77)
+}
+sign('DIARIOS   Y   REVISTAS',0,2.45,.78,2.64,.38,'#fff3cc','#182232')
+for(let j=0;j<3;j++){
+ box(iron,0,.53+j*.56,.92,2.6,.08,.52)
+ for(let k=-3;k<=3;k++){
+  box([paint,wine,foil,azul,wood][(k+3+j)%5],k*.36,.8+j*.56,.88,.32,.47,.055,0,-.25)
+  box(covers[(k+3+j*2)%6],k*.36,.79+j*.56,.94,.32,.46,.023,0,-.25)
+ }
+}
+section()
+// Mostrador a la calle y carta de la ochava.
+section('Despacho al paso',-2.57,.16,2)
+box(wood,-.95,1.02,.42,1.86,1.03,.57)
+box(edge,-.95,1.55,.45,1.97,.086,.73)
+box(display(6),-.95,1.09,.727,1.68,.87,.042)
+for(let x of [-1.87,-.03])box(brass,x,1.17,.77,.044,1.13,.06)
+for(let k=0;k<6;k++)box(paint,-1.35,1.62+.048*k,.51,.68,.041,.42)
+for(let x of [-.73,-.55]){cyl(foil,x,1.72,.58,.061,.24);cyl(wine,x,1.86,.58,.064,.05)}
+sign('PORCIÓN  +  FAINÁ',-.95,2.15,.33,1.95,.33,'#ffe3a1','#5f1715')
+box(wood,1.49,1.45,.27,.97,1.44,.13)
+for(const [i,text] of ['HOY','MUZZA','NAPOLITANA','FUGAZZETA','EMPANADAS'].entries())
+ sign(text,1.49,1.96-i*.25,.36,.88,.223,i?'#f2eac9':'#ffc76b','#122528',0,.72)
+section('Mosaicos del salón',2,.16,-2.52,pi/2)
+for(let j=0;j<3;j++)for(let k=0;k<23;k++)box((k+j)%2?wine:paint,(k-11)*.18,.12+j*.18,.14,.17,.17,.044)
+sign('AL MOLDE   •   AL HORNO',0,1.91,.25,3.58,.39,'#ffe8bb','#661326')
+section('Umbral de la pizzería',1,0,1,pi/4)
+for(const x of [-1.32,1.32]){
+ box(wood,x,1.06,.43,.36,1.31,.12)
+ box(brass,x,1.64,.51,.3,.072,.044)
+ for(let i=0;i<3;i++)box(trim,x,.67+i*.29,.51,.29,.21,.038)
+}
+for(let i=-7;i<=7;i++)cyl(lightsOn,i*.21,3.57,.53,.038,.067,pi/2)
+sign('CONSTITUCIÓN   •   DESDE  1936',0,2.67,.39,2.4,.18,'#ffc471','#380e16')
+section('Hotel del Sur',-3,0,18,pi)
+for(let x of [-4,-2,2,4]){
+ box(display(5,x===2?1:2),x,1.46,.26,1.59,2.1,.06)
+ for(let k of [-1,1])box(wood,x+k*.76,1.48,.35,.12,2.28,.18)
+ box(gold,x,1.07,.39,1.57,.04,.05)
+}
+box(wood,0,1.54,.39,2.36,2.87,.29)
+for(let x of [-.52,.52]){
+ box(display(5),x,1.66,.56,.91,2.18,.05)
+ box(brass,x*.27,1.28,.63,.044,.49,.07)
+ box(wine,x,.49,.59,.85,.31,.07)
+}
+box(wine,0,.178,1.5,1.79,.027,2.81)
+box(iron,0,2.99,1.16,4.55,.29,2.04)
+for(let x of [-2.13,2.13]){
+ cyl(gold,x,1.54,1.99,.06,2.78)
+ cyl(iron,x,.45,1.99,.13,.62)
+}
+for(let k=-9;k<=9;k++)cyl(lightsOn,k*.23,2.88,2.2,.047,.075,pi/2)
+sign('HOTEL   DEL   SUR',0,3.24,2.18,4.55,.56,'#ffca8c','#41152c')
+vertical('HOTEL',-4.66,6.11,1.03,'#f86277',-.61)
+section('Guardia Santa Lucía',-17.5,0,17.5,pi)
+for(let x of [-1,1]){
+ box(display(7),x,1.58,.32,1.88,2.52,.08)
+ box(green,x,1.4,.4,1.93,.13,.04)
+ box(foil,x*.14,1.49,.45,.07,2.57,.1)
+}
+box(iron,0,3.07,1.1,5.14,.22,2.26)
+box(azul,0,2.957,1.8,4.87,.035,.16)
+sign('GUARDIA     24 h',0,3.14,2.25,4.76,.49,'#b0ffef','#06353f')
+section('Recepción de archivo',-3,0,-12,0)
+for(let x of [-1.18,1.18]){
+ box(trim,x,1.65,.4,.42,3.1,.58)
+ box(foil,x,1.56,.72,.24,.49,.09)
+ box(red,x,1.66,.78,.15,.04,.04)
+}
+sign('ARCHIVO   /   DISTRITO 11',0,2.64,.36,4.19,.55,'#ffeada','#27172a')
+section()
+// Remates de las avenidas. Ventanas encendidas entre la lluvia y los cables.
+section('Fondo de las avenidas')
+const nightWindow=mat('Ventana nocturna',0x3b557c,.6,0,null,.53)
+for(const a of [0,pi/2,pi,-pi/2]){
+ const x=7+Math.sin(a)*32,z=7+Math.cos(a)*32
+ for(let i=-3;i<=3;i++){
+  const h=8+((i+4)*7)%12
+  const u=x+Math.cos(a)*i*6,v=z-Math.sin(a)*i*6
+  box(facade[(i+3)%3],u,h/2,v,5.96,h,4,a)
+  for(const y of [3.18,h])box(iron,u,y,v,6.08,.29,4.56,a)
+  for(let k=-2;k<=2;k++){
+   const X=u+Math.cos(a)*k,Z=v-Math.sin(a)*k
+   box(iron,X-2.09*Math.sin(a),1.37,Z-2.09*Math.cos(a),.93,2.71,.12,a)
+   if(k===0||i%2===0)box(nightWindow,X-2.18*Math.sin(a),2.57,Z-2.18*Math.cos(a),.82,.15,.05,a)
+  }
+  for(let y=4.68;y<h;y+=2.3)for(let k=-2;k<=2;k++){
+   const n=Math.floor(1000*Math.abs(Math.sin(i*43+y*21+k*13+a)))
+   if(n%5<3)continue
+   box(n%9?nightWindow:nightCafe,u+Math.cos(a)*k-2.04*Math.sin(a),y,v-Math.sin(a)*k-2.04*Math.cos(a),.69,.89,.05,a)
+  }
+  if(i%2===0)cyl(red,u,h+.12,v,.1,.2)
+ }
+}
+// Semáforos y nomencladores sobre las dos ochavas libres.
+for(const [x,z,a,label] of [[15.56,2.85,-pi/2,'GRAL. HORNOS'],[2.9,15.65,pi,'AV. BRASIL']]){
+ section('Semáforo '+label,x,0,z,a)
+ if(x>10)cyl(iron,0,2.38,0,.066,4.63)
+ box(black,0,3.51,.19,.47,1.31,.29)
+ for(let k=-1;k<=1;k++){
+  cyl(black,0,3.51+k*.4,.36,.18,.08,pi/2)
+  cyl(k===1?red:glass,0,3.51+k*.4,.41,.126,.04,pi/2)
+ }
+ sign(label,1.01,2.59,.06,1.99,.39,'#d4efff','#101c3d')
+}
+section('Marquesina de la Terminal',17.5,0,17.5,-3*pi/4)
+box(iron,0,2.51,.22,.26,4.83,.29)
+sign('ABIERTO   24 H',0,4.52,.55,2.42,.49,'#ff486d','#260c1e')
+for(const side of [-1,1]){
+ box(red,side*1.24,4.52,.55,.04,.57,.057)
+ box(gold,0,4.52+.28*side,.55,2.54,.04,.06)
+}
+section()
+for(const [x,z,col] of [[16,18,0xff395e],[18,16,0xff8848],[.1,17,0xff995d],[15.6,1,0x32acff]]){
+ floorFX(S,x,z,col,4,4,.19).material.opacity=.64
+ const glow=new T.Sprite(new T.SpriteMaterial({color:col,map:grad,opacity:.4,depthWrite:false,blending:T.AdditiveBlending}))
+ glow.scale.setScalar(4);glow.position.set(x,3.1,z);S.add(glow)
+}
+for(const [x,z,color,yaw] of [[-3,14.9,0x27b4f8,pi],[2,15,0xffac57,pi],[15,1,0xff3171,-pi/2],[16,16,0xff6140,pi*1.25]]){
+ const reflection=puddles[0].clone()
+ reflection.material=reflection.material.clone()
+ reflection.material.color.setHex(color)
+ reflection.rotation.y=yaw
+ reflection.position.set(x+Math.sin(yaw)*3,.018,z+Math.cos(yaw)*3)
+ S.add(reflection)
+}
+const edgeLight=add(new T.PointLight(0xff2e57,8,7),4.55,2.7,5.55,S)
 // El reloj visual se detiene junto al escenario durante los minijuegos.
 p.actions.wait.stop()
 
@@ -1864,19 +2081,116 @@ combate({
  },
  flash(){hitFade=1},
  hurt(a){flinches[a.slot+1]=visualClock},
- lunge(a,b,duration,dir){
+ lunge(a,b,duration,dir,special=false){
   const from=a.slot+1
   if(!from&&armed){
    perform(0,dir==='DOWN'?'m13':'m14',duration/1000)
    motions[0].rush=true
   }
   else perform(from,'m0',duration/1000)
-  attack={from:a.slot+1,to:b.slot+1,t:visualClock,duration:duration/1000}}
+  attack={special,from:a.slot+1,to:b.slot+1,t:visualClock,duration:duration/1000}}
 })
-const look=new T.Vector3(2.61,1.28,3.13)
+const look=new T.Vector3(2.61,1.28,3.13).add(streetOffset)
+// Ensayo independiente. Al salir, stopAllAction recupera la pose del mezclador real.
+const rehearsal=[p.mix,...rivals.map(g=>g.mixer)].map(m=>new T.AnimationMixer(m.getRoot()))
+let restoreScene,blurTarget,liveBlur=0
+function renderShot(blur){
+ if(blur<.1)return R.render(S,lens)
+ const size=R.getDrawingBufferSize(new T.Vector2()).divideScalar(1+blur).floor()
+ if(!blurTarget){
+  blurTarget=new T.WebGLRenderTarget(size.x,size.y)
+  S.traverse(o=>{if(o.isLight)o.layers.enable(28)})
+  for(const actor of persons)actor.traverse(o=>o.layers.enable(28))
+ }
+ blurTarget.setSize(size.x,size.y)
+ const visible=persons.map(o=>o.visible),bg=S.background,mask=lens.layers.mask
+ try{
+  persons.forEach(o=>o.visible=false)
+  R.setRenderTarget(blurTarget);R.render(S,lens);R.setRenderTarget(null)
+  persons.forEach((o,i)=>o.visible=visible[i])
+  S.background=blurTarget.texture;lens.layers.set(28)
+  R.render(S,lens)
+ }finally{
+  R.setRenderTarget(null);S.background=bg;lens.layers.mask=mask
+  persons.forEach((o,i)=>o.visible=visible[i])
+ }
+}
+function preview(id,t,n){
+ if(!restoreScene){
+  const objects=[...persons,...bases,halo,labRing,sedInHand,sedRoot,lens]
+  const snapshot=objects.map(o=>[o,o.position.clone(),o.quaternion.clone(),o.visible])
+  const fov=lens.fov
+  restoreScene=(paint=true)=>{
+   rehearsal.forEach(m=>m.stopAllAction())
+   for(const [o,pos,q,v] of snapshot){o.position.copy(pos);o.quaternion.copy(q);o.visible=v}
+   lens.fov=fov;lens.updateProjectionMatrix();sedPose()
+   if(paint)renderShot(liveBlur)
+  }
+ }
+ if(id===-1)return restoreScene(false)
+ const phase=id===6?t*.33:id===7?.33+t*.37:id===13?.7+t*.3:t
+ const melee=[6,7,8,9,10,13].includes(id)
+ const from=id===10?n:0,to=from?0:n
+ const jump=melee?Math.sin(pi*phase)**2:0
+ halo.visible=labRing.visible=false
+ persons.forEach((o,i)=>{
+  o.visible=bases[i].visible=i===0||i===n||($('countLab').value==='2'&&id!==14)
+  o.position.copy(origins[i])
+  if(from===i)o.position.lerp(origins[to],jump*.6)
+  const shock=id===12&&!i?Math.sin(t*.42*13)*Math.exp(-t*.42*7)*2:0
+  o.position.z+=shock*.17;o.position.y-=Math.max(0,shock)*.042
+  const aim=origins[i?0:n]
+  o.rotation.set(-.13*shock,Math.atan2(aim.x-o.position.x,aim.z-o.position.z),.08*shock,'YXZ')
+  bases[i].position.copy(o.position);bases[i].position.y+=.022
+  const mixer=rehearsal[i]
+  mixer.stopAllAction()
+  function sample(key,progress,weight=1){
+   if(weight>0)poseAt(mixer.clipAction(castActions[i][key].getClip()),progress,weight)
+  }
+  const dead=id===15&&!i||id===14&&i===n
+  const w=dead?Math.min(1,t*6):melee&&i===from?Math.min(1,phase*6,(1-phase)*5):0
+  if(dead)sample(i===1?'m5':'m4',t,w)
+  else if(w){
+   if(i||id===9)sample('m0',phase,w)
+   else{
+    const run=T.MathUtils.smoothstep(phase,0,.09)*(1-T.MathUtils.smoothstep(phase,.24,.39))
+    sample('m9',phase*1.65,run)
+    sample('m13',Math.max(0,(phase-.22)/.78),w*(1-run))
+    sample('m21',1,(1-w)*(1-run))
+   }
+  }
+  if(i)sample(i===2?'look_around':'e8',t,1-w)
+  else if(!w||dead||id===9)sample('m21',id===1?t:id===0||id===9?0:1,1-w)
+  mixer.update(0)
+ })
+ if(id===11)bionic.rotateZ(.18)
+ if([2,3,4,5,11].includes(id)){chest.rotateX(.012*Math.sin(t*6.28));bionic.rotateZ(.024*Math.sin(t*6.28+.7))}
+ sedInHand.visible=id!==0&&id!==9&&(id!==1||t>=.32)
+ sedPose()
+}
+function currentShot(){
+ const rival=attack?.from||target
+ const ending=$('result').dataset.end
+ let id=2
+ if(ending)id=ending==='VICTORY'?14:15
+ else if(inspectedSlot!==null)id=inspectedSlot?4:5
+ else if($('battle').classList.contains('entering'))id=0
+ else if(!$('config').hidden)id=-1
+ else if(sedMode==='draw')id=1
+ else if(visualClock-flinches[0]<.42)id=12
+ else if(attack){
+  const u=(visualClock-attack.t)/attack.duration
+  id=attack.from?10:attack.special?8:!armed?(attack.duration>.5?9:2):u<.33?6:u<.7?7:13
+ }else if(defending)id=11
+ else if(marked!==null)id=3
+ return {id,target:rival}
+}
+const director=createDirector({lens,persons,origins,streetOffset,preview,current:currentShot,render:renderShot,
+ finish(){restoreScene?.();restoreScene=null;lastRender=performance.now()}})
 function drawLab(t){
  requestAnimationFrame(drawLab)
  const elapsed=Math.max(0,t-previous);previous=t
+ if(director.active){director.tick(Math.min(.1,elapsed/1000));return}
  if(!$('paused').hidden)return
  advance(elapsed)
  // Mantener el pulso de la interfaz independiente del presupuesto 3D.
@@ -1905,17 +2219,17 @@ function drawLab(t){
   bases[i].position.copy(m.position);bases[i].position.y+=.022
  })
  redrawPose=false
- labRing.position.copy(origins[target]);labRing.position.y=.205
+ labRing.position.copy(origins[target]);labRing.position.y=.046
 
  aura.position.copy(p.g.position).add(new T.Vector3(.55,1.7,.4))
  hitFade=Math.max(0,hitFade-dt*4);edgeLight.intensity=6+hitFade*(subtle.matches?8:35)
  const aspect=innerWidth/innerHeight
  const dist=Math.max(5.15,6.65/aspect)
  lens.aspect=aspect;lens.fov=44+Math.max(0,1.4-aspect)*8-jump*4
- lens.position.set(2.7+dist*.73+Math.sin(visualClock*.42)*.14,2.02+.12*jump,3.2+dist*.69)
+ lens.position.set(2.7+dist*.73+Math.sin(visualClock*.42)*.14,2.02+.12*jump,3.2+dist*.69).add(streetOffset)
  frameCast(dt)
  steam.forEach(sprite=>{sprite.visible=false})
- R.render(S,lens)
+ renderShot(liveBlur)
 }
 $('loading').remove()
 requestAnimationFrame(drawLab)

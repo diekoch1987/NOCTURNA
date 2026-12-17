@@ -523,7 +523,7 @@ const spawnNocturnaBloodFx=()=>{},triggerCombatImpactBulletTime=()=>stage.flash(
 const triggerVampireActionAnim=()=>stage.lunge(player,getActiveTargetEnemy(),380)
 function animateMelee(a,b,special,dir,impact,end){
  const attacker=a==='PLAYER'?player:a
- stage.lunge(attacker,b||player,850,dir)
+ stage.lunge(attacker,b||player,850,dir,special)
  setTimeout(()=>{stage.flash()
  const x=b?b.combatX+28:194,y=b?b.combatY-58:285
  combatVis.effects.push({type:b?'FX_SLASH':'BATON_SHOCK',x,y,isCrimson:special,slashDir:dir,timer:32,maxTimer:32})

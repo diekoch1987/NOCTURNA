@@ -1,0 +1,35 @@
+#battle .openDirector{margin-top:8px;background:#342538}
+body.directing #battle>*:not(#director),body.directing nocturna-pantalla{display:none!important}
+body.directing #battle{background:none}
+body.directing .combat-scene{filter:none!important;transform:none!important}
+#director{position:absolute;inset:0;font:600 clamp(12px,1vw,16px) system-ui;--gap:clamp(6px,1vw,15px);padding:var(--gap)}
+#director .stage{position:absolute;inset:0;cursor:grab;touch-action:none}
+#director .stage:active{cursor:grabbing}
+#director .strip,#director .tools,#director .transport{position:absolute;display:flex;gap:6px;align-items:center;background:#0d0b19f0;padding:8px;border-left:3px solid #fa254d}
+#director .strip{top:var(--gap);left:var(--gap)}
+#director .tools{right:var(--gap);top:var(--gap);max-height:calc(100% - 88px);width:clamp(210px,23vw,310px);overflow:auto;display:block;touch-action:pan-y;scrollbar-width:thin}
+#director .transport{bottom:var(--gap);left:var(--gap);right:var(--gap)}
+#battle #director :is(button,select){font:inherit;min-height:34px;padding:5px 8px;width:auto;margin:0;transform:none;letter-spacing:0}
+#battle #director button{background:#292438;border:0}
+#battle #director button:is(:hover,.on),#battle #director .primary{background:#d81441}
+#director input{accent-color:#ff2855;min-width:0;margin:0;height:28px}
+#director .transport input{flex:1}
+#director .tools label,#director .row{display:flex;align-items:center;justify-content:space-between;gap:5px;margin:5px 0}
+#director .row>*{flex:1}
+#director .tools input{width:49%}
+#director .tools output{font:12px monospace}
+#director strong{font:italic 19px Anton,Impact,sans-serif;text-transform:uppercase}
+#director .note{font-weight:400;color:#dacace;line-height:1.4;margin:6px 0}
+#director .msg{position:absolute;left:12px;bottom:80px;background:#100e1e;padding:6px;pointer-events:none}
+#director.clean>*:not(.stage){display:none}
+@media(max-width:720px){
+ #director .strip{right:6px;flex-wrap:wrap;padding:4px}
+ #director .tools{top:58px;max-height:calc(100% - 134px)}
+ #battle #director :is(button,select){font-size:11px;padding:4px}
+ #director .transport{gap:3px;padding:4px;flex-wrap:wrap}
+ #director .transport input{min-width:55px}
+}
+@media(max-width:410px){#director .tools{top:92px;max-height:calc(100% - 180px)}}
+#battle #director #still{float:right;min-height:25px;padding:3px 5px;font-size:11px}
+#battle #director .row #copy{flex:2}
+#director .tools{overscroll-behavior:contain}

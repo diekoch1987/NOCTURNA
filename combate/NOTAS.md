@@ -1,7 +1,19 @@
-# NOCTURNA · Laboratorio de combate 3D 14
+# NOCTURNA · Laboratorio de combate 3D 19
 
 La mirada (01) anuncia Tajo Carmesí antes del trazado. La ficha de los anteojos (02) anuncia el primer turno jugable. Ambas respetan la pausa y la preferencia de movimiento reducido. Se mantienen los submenús, Balacera y la devolución del tercer bloqueo de LAB 09.
 Abrí la ruta /NOCTURNA/combate/ en horizontal. La apertura reproduce los 112 cuadros originales con el PNG original y la eliminación del fondo verde de 2.3.0. El dibujo vectorial queda como respaldo si falla la carga.
+
+## Modo director
+
+Entrá desde el laboratorio para ensayar o desde Pausa para encuadrar el instante detenido. En este último caso, **Ver pausa** recupera la pose de la partida después de un ensayo. Al salir, tocá Continuar para retomar el combate.
+
+1. Elegí un momento y un rival. Arrastrá para orbitar y pellizcá para acercarte. Desplazá el encuadre con dos dedos o con el botón derecho del mouse. La rueda controla la distancia.
+2. Ajustá A y tocá **Copiar A → B**. Para dejar la cámara fija, guardá ahora. Para un movimiento, modificá B. Elegí la duración, la curva y el seguimiento. Corte salta de A a B al final del intervalo.
+3. Reproducí el ensayo, mové la línea de tiempo o avanzá en pasos de 1/30 s. La duración controla el viaje de cámara. En combate cada acción conserva su tiempo y puede interrumpir el plano antes de llegar a B.
+4. Plegá Ajustes u ocultá toda la interfaz. Un doble toque o Escape la recupera.
+5. Guardar aplica ese momento en este navegador. Original elimina el ajuste de ese momento. Exportar reúne los planos guardados en un JSON. Importar reemplaza la colección local después de confirmar.
+
+El ensayo usa los modelos y clips 3D sin ejecutar las reglas, carteles ni minijuegos. El plano de ataque rival usa el avance cuerpo a cuerpo. Para ver una pose exacta de la partida, usá la entrada desde Pausa.
 
 ## Interfaz de Absorber
 

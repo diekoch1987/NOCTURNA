@@ -665,7 +665,7 @@ function pose(o,dt){
    if(w<.001&&name!==state){action.stop();continue}
    action.setEffectiveWeight(w)
    action.timeScale=1
-   if(!closeup&&name===state&&o.lengths[name]&&name!=='wait'&&dt>0)action.timeScale=clamp(o.dist/dt*action.getClip().duration/o.lengths[name],.25,2.4)
+   if(!closeup&&name===state&&o.lengths[name]&&name!=='wait'&&dt>0)action.timeScale=clamp(o.dist/dt*action.getClip().duration/o.lengths[name],.25,1.15)
  if(!closeup&&name.startsWith('lateral'))action.timeScale*=-side
  }
  mirada.restaurar();o.mix.update(dt);mirada.inclinar(cover,peek);sedPose()
@@ -1150,7 +1150,7 @@ function step(dt){if(inspecting>=0)return;p.dist=0;p.up=false;p.strafe=0;
  if(cover)slide(dt,dx,dz);else if(!changing&&Math.hypot(dx,dz)>.1){
  if(closeup)focusPlayer()
  follow=true
- let dist=dt*(sneak?.94:fast()?4.85:2.12)/Math.max(1,Math.hypot(dx,dz)),n=Math.ceil(dt*55)||1
+ let dist=dt*(sneak?.94:fast()?4.1:1.85)/Math.max(1,Math.hypot(dx,dz)),n=Math.ceil(dt*55)||1
  if(third&&!sneak&&Math.abs(h)>Math.abs(v)*2)p.strafe=Math.sign(h)
  p.a=p.strafe?angle+pi:Math.atan2(dx,dz)
  let X=p.x,Z=p.z

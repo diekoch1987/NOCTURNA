@@ -1,7 +1,7 @@
 import * as T from 'three'
 
 const shots=['Inicio','Desenfundado','Selección de acciones','Objetivo','Inspección Mafioso','Inspección Nocturna','Carrera','Katana','Tajo carmesí','Mordida','Ataque rival','Menú · Defensa','Daño','Regreso','Victoria','Derrota','Menú · Ataque','Menú · Sangre','Menú · Objetos','Inspección Cobrador']
-const lengths=[2,1.25,3,3,2,2,.28,.31,.85,.85,.85,2,.42,.26,1.25,1.6,3,3,3,2]
+const lengths=[2,1.25,3,3,2,2,.6,1.72,2.92,1.72,1.72,2,1.53,.6,1.25,1.6,3,3,3,2]
 export const menuShots={attack:16,blood:17,items:18,defend:11}
 export const inspections=[5,4,19]
 // Desenfundado exportado desde Director. Su punto B fija el plano de juego.

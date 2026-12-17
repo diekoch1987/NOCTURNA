@@ -520,16 +520,18 @@ function drawFloatingShimmerBanner(b,centerY){
 
 const triggerHaptic=pattern=>{if(navigator.userActivation?.isActive)navigator.vibrate?.(pattern)}
 const spawnNocturnaBloodFx=()=>{},triggerCombatImpactBulletTime=()=>stage.flash()
-const triggerVampireActionAnim=()=>stage.lunge(player,getActiveTargetEnemy(),380)
-function animateMelee(a,b,special,dir,impact,end){
+const triggerVampireActionAnim=()=>stage.gesture()
+let meleeUntil=0
+function animateMelee(a,b,special,dir,impact,end,double=false){
  const attacker=a==='PLAYER'?player:a
- stage.lunge(attacker,b||player,850,dir,special)
+ const plan=stage.lunge(attacker,b||player,dir,special,double)
+ meleeUntil=clock+plan.duration*1000
  setTimeout(()=>{stage.flash()
  const x=b?b.combatX+28:194,y=b?b.combatY-58:285
  combatVis.effects.push({type:b?'FX_SLASH':'BATON_SHOCK',x,y,isCrimson:special,slashDir:dir,timer:32,maxTimer:32})
  if(special)spawnCrimsonThunderEffect(x,y)
- impact()},370)
- if(end)setTimeout(end,865)
+ impact(plan)},plan.contact*1000)
+ if(end)setTimeout(end,plan.duration*1000)
 }
 function animateSingleShurikenThrow(target,cb){stage.flash();setTimeout(cb,115)}
 function getActiveTargetEnemy(){return combatSession.activeTarget()}
@@ -674,7 +676,7 @@ function start(){
  closeInfo();picked=null
  delete $('result').dataset.end
  $('battle').classList.remove('announcing')
- done=false;paused=false;clock=0;queue=[];resetPads();qte.active=false;bloodDrainMG.active=false;balaceraMinigame.active=false
+ done=false;paused=false;clock=0;meleeUntil=0;queue=[];resetPads();qte.active=false;bloodDrainMG.active=false;balaceraMinigame.active=false
  $('config').hidden=true;$('pause').hidden=false;$('pause').textContent='Ⅱ';$('challenge').hidden=true;$('floats').replaceChildren();$('feedback').textContent='';$('timing-container').className=''
  const level=$('difficulty').value,advantage=$('entry').value
  practice=$('practice').value
@@ -702,8 +704,9 @@ function tap(e){
 $('btn-active-def').onpointerdown=tap
 window.onkeydown=e=>{if(e.repeat)return;if((qte.active||bloodDrainMG.active)&&['Space','Enter','KeyK','ShiftLeft'].includes(e.code)){e.preventDefault();tap(e)}if(e.code==='Escape'){if(!$('dossier').hidden&&!paused)return closeInfo();if(currentDeck&&!paused)deck();else pause()}}
 function frame(ms){
- if(paused||done||!$('dossier').hidden)return
- const dt=Math.min(ms,90);clock+=dt;renderCut()
+ if(paused||!$("dossier").hidden)return
+ if(done){stage.stepAttack(Math.min(ms,90)/1000);return}
+ const dt=Math.min(ms,90);clock+=dt;stage.stepAttack(dt/1000);renderCut()
  if(sedTransition){
   const {mode,start,duration}=sedTransition
   stage.setSed(mode,Math.min(1,(clock-start)/duration))
@@ -729,7 +732,7 @@ function opening(advantage){
 function resolveOpening(advantage){
   const target=getActiveTargetEnemy()
   const proceedAfterOpening=()=>{
-   if(advantage==='STEALTH_ADVANTAGE'||advantage==='PLAYER_ADVANTAGE')setTimeout(()=>restoreSed(processCurrentTurn),500)
+   if(advantage==='STEALTH_ADVANTAGE'||advantage==='PLAYER_ADVANTAGE')setTimeout(()=>restoreSed(processCurrentTurn),Math.max(500,meleeUntil-clock))
    else restoreSed(processCurrentTurn)
   }
   recoverSed=advantage!=='NEUTRAL'
@@ -796,6 +799,7 @@ function applyStun(target, amount) {
   }
 }
 function advanceTurnQueue() {
+  if(clock<meleeUntil)return setTimeout(advanceTurnQueue,meleeUntil-clock)
   if (checkEndCombat()) return;
   const finishedEntry = combatSession.current();
   if (finishedEntry && finishedEntry.type === 'PLAYER' && player.grenadeDebuffTurns > 0) {
@@ -934,7 +938,7 @@ function playerAttack(weapon) {
           return;
         }
         if (hit1 && hit2) {
-          animateMelee('PLAYER', target, false, 'DOWN', function() {
+          animateMelee('PLAYER', target, false, 'DOWN', function(plan) {
             applySingleDamageStep(target, slash1Dmg, slash1Stun, false, 0, 'TAJO 1/2');
             setTimeout(function() {
               if (target.hp > 0) {
@@ -954,10 +958,10 @@ function playerAttack(weapon) {
                 target.shake = 18; target.hurtTimer = 30;
                 applySingleDamageStep(target, slash2Dmg, slash2Stun, false, 0, 'TAJO 2/2');
               }
-            }, 260);
+            }, (plan.second+.83-plan.contact)*1000);
           }, function() {
-            if (!checkEndCombat()) setTimeout(advanceTurnQueue, 760);
-          });
+            if (!checkEndCombat()) setTimeout(advanceTurnQueue, 320);
+          }, true);
         } else {
           const singleDmg = hit1 ? slash1Dmg : slash2Dmg;
           const singleStun = hit1 ? slash1Stun : slash2Stun;

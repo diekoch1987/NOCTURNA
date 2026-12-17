@@ -152,29 +152,57 @@ function blendCast(){
   if(m){
    const t=Math.min(1,(visualClock-m.start)/m.duration)
    w=Math.min(1,t*6,m.final?1:(1-t)*5)
-   const rush=i===0&&m.rush
-   const running=rush?T.MathUtils.smoothstep(t,0,.09)*(1-T.MathUtils.smoothstep(t,.24,.39)):0
-   if(rush){
-    poseAt(actions.m9,t*1.65,running)
-    w*=1-running
-   }
-   const phase=rush?Math.max(0,(t-.22)/.78):t
-   m.action.time=Math.min(.99999,phase)*m.action.getClip().duration
+   m.action.time=Math.min(.99999,t)*m.action.getClip().duration
    m.action.setEffectiveWeight(w)
    if(t===1){
     if(!m.final){m.action.stop();motions[i]=null}
     else if(i)rivals[i-1].body.visible=rivals[i-1].shade.visible=false
    }
   }
-  if(i===0){
-   if(!m?.rush&&actions.m9.isScheduled())actions.m9.stop()
-   if(m?.rush)w+=actions.m9.getEffectiveWeight()
-   guardPose(1-w)
-  }else base.setEffectiveWeight(1-w)
+  if(attack?.from===i&&!m){
+   w=sampleAttack(attack,attack.elapsed,(key,phase,weight)=>poseAt(actions[key],phase,weight))
+  }
+  if(i===0)guardPose(1-w)
+  else base.setEffectiveWeight(1-w)
   motionWeight[i]=w
  })
 }
+// Segundos de clip, sin comprimir el corte para que quepa en el desplazamiento.
+function planAttack(from,to,key,double=false){
+ const clips=castActions[from]
+ const length=k=>clips[k].getClip().duration
+ const run=from?'e18':key==='m0'?'f8':'m9'
+ const distance=origins[from].distanceTo(origins[to])
+ const travel=Math.max(.5,(distance-1.22)/3.8)
+ const start=travel-.2
+ // Máxima velocidad de la mano en cada clip de Mixamo.
+ const contact=start+({m13:1.17,m14:.83,m0:.55})[key]
+ const second=double?contact+.24:null
+ const back=(double?second+length('m14'):start+length(key))-.28
+ return {from,to,key,run,length,travel,start,contact,second,back,duration:back+travel,reach:1-1.22/distance,elapsed:0}
+}
+const smooth=T.MathUtils.smoothstep
+function displacement(a,t){
+ return a.reach*(smooth(t,0,a.travel)-smooth(t,a.back,a.duration))
+}
+function sampleAttack(a,t,sample){
+ const weight=smooth(t,0,.14)*(1-smooth(t,a.duration-.16,a.duration))
+ const step=Math.min(t,a.duration-t)
+ const run=1-smooth(step,a.travel-.2,a.travel)
+ const cross=a.second===null?0:smooth(t,a.second,a.second+.32)
+ sample(a.run,step/a.length(a.run)%1,weight*run)
+ sample(a.key,Math.max(0,t-a.start)/a.length(a.key),weight*(1-run)*(1-cross))
+ if(a.second!==null)sample('m14',Math.max(0,t-a.second)/a.length('m14'),weight*(1-run)*cross)
+ return weight
+}
+function stopAttack(){
+ if(!attack)return
+ const actions=castActions[attack.from]
+ for(const k of [attack.run,attack.key,attack.second!==null?'m14':null])if(k)actions[k].stop()
+ attack=null
+}
 function resetCast(){
+ stopAttack()
  menuShot=null
  initialDraw=true
  motions.forEach(m=>m?.action.stop())
@@ -255,16 +283,24 @@ combate({
   flinches[i]=visualClock
   if(a.hp<=0||subtle.matches)return
   const key=hitKeys[hitCount[i]++%hitKeys.length]
-  perform(i,key,damage>=12?.72:.48)
+  perform(i,key,castActions[i][key].getClip().duration/(damage>=12?1:1.15))
  },
- lunge(a,b,duration,dir,special=false){
-  const from=a.slot+1
-  if(!from&&armed){
-   perform(0,dir==='DOWN'?'m13':'m14',duration/1000)
-   motions[0].rush=true
+ gesture(){perform(0,'m0',1)},
+ stepAttack(dt){
+  if(attack){
+   attack.elapsed+=dt
+   if(attack.elapsed>=attack.duration)stopAttack()
   }
-  else perform(from,'m0',duration/1000)
-  attack={special,from:a.slot+1,to:b.slot+1,t:visualClock,duration:duration/1000}}
+ },
+ lunge(a,b,dir,special,double){
+  stopAttack()
+  const from=a.slot+1
+  if(motions[from]&&!motions[from].final){motions[from].action.stop();motions[from]=null}
+  const key=from||!armed?'m0':dir==='DOWN'?'m13':'m14'
+  attack=planAttack(from,b.slot+1,key,double)
+  attack.special=special
+  return attack
+ }
 })
 // Ensayo independiente. Al salir, stopAllAction recupera la pose del mezclador real.
 const rehearsal=[p.mix,...rivals.map(g=>g.mixer)].map(m=>new T.AnimationMixer(m.getRoot()))
@@ -327,15 +363,16 @@ function preview(id,t,n){
   }
  }
  if(id===-1)return restoreScene(false)
- const phase=id===6?t*.33:id===7?.33+t*.37:id===13?.7+t*.3:t
  const melee=[6,7,8,9,10,13].includes(id)
  const from=id===10?n:0,to=from?0:n
- const jump=melee?Math.sin(pi*phase)**2:0
+ const plan=melee?planAttack(from,to,from||id===9?'m0':'m13'):null
+ const seconds=!plan?0:id===6?t*plan.travel:id===7?plan.travel+t*(plan.back-plan.travel):id===13?plan.back+t*plan.travel:t*plan.duration
+ const jump=plan?displacement(plan,seconds):0
  halo.visible=labRing.visible=false
  persons.forEach((o,i)=>{
   o.visible=bases[i].visible=i===0||i===n||($('countLab').value==='2'&&id!==14)
   o.position.copy(origins[i])
-  if(from===i)o.position.lerp(origins[to],jump*.6)
+  if(from===i)o.position.lerp(origins[to],jump)
   const shock=id===12&&!i?Math.sin(t*.42*13)*Math.exp(-t*.42*7)*.4:0
   o.position.z+=shock*.17;o.position.y-=Math.max(0,shock)*.042
   const aim=origins[i?0:n]
@@ -347,17 +384,8 @@ function preview(id,t,n){
    if(weight>0)poseAt(mixer.clipAction(castActions[i][key].getClip()),progress,weight)
   }
   const dead=id===15&&!i||id===14&&i===n
-  const w=dead?Math.min(1,t*6):melee&&i===from?Math.min(1,phase*6,(1-phase)*5):0
+  const w=dead?Math.min(1,t*6):melee&&i===from?sampleAttack(plan,seconds,sample):0
   if(dead)sample(i===1?'m5':'m4',t,w)
-  else if(w){
-   if(i||id===9)sample('m0',phase,w)
-   else{
-    const run=T.MathUtils.smoothstep(phase,0,.09)*(1-T.MathUtils.smoothstep(phase,.24,.39))
-    sample('m9',phase*1.65,run)
-    sample('m13',Math.max(0,(phase-.22)/.78),w*(1-run))
-    sample('m21',1,(1-w)*(1-run))
-   }
-  }
   if(i)sample(i===2?'look_around':'e8',t,1-w)
   else if(id===menuShots.defend){
    const seconds=t*2
@@ -365,7 +393,7 @@ function preview(id,t,n){
    else sample('m0',Math.min(1,(seconds-.53)/raiseTime),1)
   }
   else if(id===12)sample('hitHead',t,1)
-  else if(!w||dead||id===9)sample('m21',id===1?t:id===0||id===9?0:1,1-w)
+  else sample('m21',id===1?t:id===0||id===9?0:1,1-w)
   mixer.update(0)
  })
  if([2,3,...inspections,...Object.values(menuShots)].includes(id)){chest.rotateX(.012*Math.sin(t*6.28));bionic.rotateZ(.024*Math.sin(t*6.28+.7))}
@@ -383,8 +411,8 @@ function currentShot(){
  else if(initialDraw)id=1
  else if(visualClock-flinches[0]<.42)id=12
  else if(attack){
-  const u=(visualClock-attack.t)/attack.duration
-  id=attack.from?10:attack.special?8:!armed?(attack.duration>.5?9:2):u<.33?6:u<.7?7:13
+  const u=attack.elapsed
+  id=attack.from?10:attack.special?8:attack.key==='m0'?9:u<attack.travel?6:u<attack.back?7:13
  }else if(defending&&guardEntry)id=menuShots.defend
  else if(menuShot!==null&&director.custom(menuShot))id=menuShot
  else if(marked!==null)id=3
@@ -404,9 +432,7 @@ function drawLab(t){
  const dt=Math.min(.1,(t-lastRender)/1000);lastRender=t
  visualClock+=dt
  animate(dt)
- const u=attack?(visualClock-attack.t)/attack.duration:1
- if(u>=1)attack=null
- const jump=attack?Math.sin(pi*u)**2:0
+ const jump=attack?displacement(attack,attack.elapsed):0
  if(defending&&sedMode==='stored')guardTime=Math.min(raiseTime,guardTime+dt)
  else if(!defending)guardTime=Math.max(0,guardTime-dt*4)
  blendCast()
@@ -417,7 +443,7 @@ function drawLab(t){
  persons.forEach((m,i)=>{
   const aim=i?0:target
   m.position.copy(origins[i])
-  if(attack?.from===i)m.position.lerp(origins[attack.to],jump*.6)
+  if(attack?.from===i)m.position.lerp(origins[attack.to],jump)
   const h=visualClock-flinches[i],shock=h<.42&&!subtle.matches?Math.sin(h*13)*Math.exp(-h*7)*.4:0
   m.position.z+=shock*(i ? -.17:.17)
   m.position.y-=Math.max(0,shock)*.042

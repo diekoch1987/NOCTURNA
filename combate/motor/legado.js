@@ -539,8 +539,8 @@ function spawnBodyDamageText(who,isPlayer,num,kind,label){
  el.style.left=(who===player?23:who.slot===0?51:75)+'%'
  el.style.top=(kind==='STUN'?46:kind==='BLOOD'?57:36)+'%'
  $('floats').append(el);setTimeout(()=>el.remove(),1100)
- if(kind==='HP_DMG'){
-  stage.hurt(who)
+ if(kind==='HP_DMG'&&Number(num)<0){
+  stage.hurt(who,-Number(num))
   if(who===player&&Number(num)<0)react('hurt')
  }
 }
@@ -548,6 +548,7 @@ const groups=['attack','blood','items']
 let currentDeck=''
 function deck(key=''){
  currentDeck=key
+ stage.menu(key)
  $('mainDeck').hidden=!!key
  $('subDeck').hidden=!key
  for(const group of groups)$(group+'Deck').hidden=key!==group
@@ -803,6 +804,16 @@ function advanceTurnQueue() {
   skipped=null
   combatSession.advance();
   renderTurns()
+  // Con las manos en guardia, SED permanece en la funda durante los turnos rivales.
+  if(player.defending){
+    recoverSed=false
+    if(combatSession.current()?.type==='PLAYER'){
+      player.defending=false
+      stage.guard(false)
+      return moveSed('draw',processCurrentTurn)
+    }
+    return processCurrentTurn()
+  }
   restoreSed(processCurrentTurn);
 }
 
@@ -1076,7 +1087,10 @@ function playerDefend() {
   setPlayerMenuEnabled(false);
   spawnBodyDamageText(player, true, '+10', 'STUN', 'GUARDIA');
   updateCombatUI();
-  setTimeout(advanceTurnQueue, 650);
+  moveSed('store',()=>setTimeout(()=>{
+    stage.holdGuard()
+    advanceTurnQueue()
+  }, 900))
 }
 
 function playerUseItem(type) {

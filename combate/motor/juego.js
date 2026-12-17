@@ -1,4 +1,5 @@
-import {createDirector} from './director.js'
+import {movimientos} from '../../motor/movimientos.js'
+import {createDirector,menuShots,inspections} from './director.js'
 import {combate} from './legado.js'
 export async function iniciarCombate({T,$,S,R,world,ctl,p,patrullas,playerRing,bus,moving,holo,cyanPool,rings,asset,sedInHand,sedRoot,sedPose,pi,add,tex,animate,steam,aura,fleet}){
 S.fog.density=.024
@@ -12,7 +13,7 @@ const persons=[p.g,...rivals.map(g=>g.body)]
 const streetOffset=new T.Vector3(2.15,0,2.15)
 const origins=[[3.35,5.37],[1.68,2.94],[3.44,1.64]].map(([x,z])=>new T.Vector3(x,.018,z).add(streetOffset))
 const bases=[p.shadow,...rivals.map(g=>g.shade)]
-let target=1,hitFade=0,attack=null,visualClock=0,advance,previous=performance.now(),lastRender=0
+let menuShot=null,target=1,hitFade=0,attack=null,visualClock=0,advance,previous=performance.now(),lastRender=0
 const flinches=[-10,-10,-10]
 const labRing=new T.Mesh(new T.RingGeometry(.49,.54,64),new T.MeshBasicMaterial({color:0xff103c,side:T.DoubleSide}))
 labRing.rotation.x=-pi/2;S.add(labRing)
@@ -85,7 +86,7 @@ rivals.forEach((guard,i)=>{
 const chest=asset.scene.getObjectByName('mixamorigSpine2')
 const bionic=asset.scene.getObjectByName('mixamorigLeftForeArm')
 const baseRotations=[chest,bionic].map(b=>[b,b.quaternion.clone()])
-let redrawPose=false,defending=false,brace=0,armed=false
+let guardEntry=false,redrawPose=false,defending=false,guardTime=0,armed=false
 let initialDraw=true,sedMode='stored',sedPhase=0
 function setSed(mode,phase){
  if(mode==='ready')initialDraw=false
@@ -100,7 +101,13 @@ function poseAt(action,phase,weight){
  action.time=Math.min(.99999,phase)*action.getClip().duration
  action.setEffectiveWeight(weight)
 }
+const raiseTime=.75
+const handsUp=p.mix.clipAction(p.actions.m0.getClip().clone())
 function guardPose(weight){
+ const phase=Math.min(1,guardTime/raiseTime)
+ const raised=defending?T.MathUtils.smoothstep(phase,0,.22):phase
+ poseAt(handsUp,defending?phase:1,weight*raised)
+ weight*=1-raised
  const storing=sedMode==='store'
  const drawing=sedMode==='draw'
  const storeWeight=storing?1-T.MathUtils.smoothstep(sedPhase,.84,1):0
@@ -108,11 +115,11 @@ function guardPose(weight){
  poseAt(p.actions.m21,drawing?sedPhase:sedMode==='ready'?1:0,weight*(1-storeWeight))
 }
 function combatPose(dt){
- brace+=(Number(defending)-brace)*(1-Math.exp(-dt*9))
+
  for(const [bone,base] of baseRotations)base.copy(bone.quaternion)
- const rest=sedMode==='ready'&&!subtle.matches?1-motionWeight[0]:0
+ const rest=(sedMode==='ready'||guardTime>=raiseTime)&&!subtle.matches?1-motionWeight[0]:0
  chest.rotateX(.012*Math.sin(visualClock*2.6)*rest)
- bionic.rotateZ((.024*Math.sin(visualClock*2.6+.7)+.18*brace)*rest)
+ bionic.rotateZ(.024*Math.sin(visualClock*2.6+.7)*rest)
  sedInHand.visible=armed
  sedPose()
 }
@@ -123,6 +130,12 @@ const edgeLight=add(new T.PointLight(0xff2e57,8,7),4.55,2.7,5.55,S)
 p.actions.wait.stop()
 
 const castActions=[p.actions,...rivals.map(g=>g.actions)]
+const hitKeys=['hitSide','hitHead','hitBody','hitHead2']
+const hitCount=[0,0,0]
+await Promise.all([p.mix,...rivals.map(g=>g.mixer)].map(async(mixer,i)=>{
+ const clips=await movimientos(mixer.getRoot(),'impactos-'+(i?'BAD'+i:'nocturna'))
+ for(const clip of clips)castActions[i][clip.name]=mixer.clipAction(clip)
+}))
 const motionWeight=[0,0,0],motions=[null,null,null]
 function perform(i,key,duration,final=false){
  if(motions[i]?.final)return
@@ -162,11 +175,13 @@ function blendCast(){
  })
 }
 function resetCast(){
+ menuShot=null
  initialDraw=true
  motions.forEach(m=>m?.action.stop())
  motions.fill(null)
+ hitCount.fill(0)
  motionWeight.fill(0)
- setSed('stored',0);defending=false;brace=0
+ setSed('stored',0);defending=false;guardTime=0
  attack=null;target=1;flinches.fill(-10);persons.forEach((a,i)=>{a.visible=bases[i].visible=true;a.position.copy(origins[i])})
 }
 resetCast()
@@ -217,10 +232,15 @@ combate({
  },
  bind(fn){advance=fn},
  reset:resetCast,
+ menu(key){menuShot=menuShots[key]??null},
  inspect(i){inspectedSlot=i;if(i!==null)subject=i},
  mark(i){if(i!==marked)markedAt=visualClock;marked=i},
  setSed,
- guard(value){defending=value},
+ holdGuard(){guardEntry=false},
+ guard(value){
+  guardEntry=defending=value
+  if(value)guardTime=0
+ },
  sync(hero,enemies,i){
   target=i+1
   if(hero.hp<=0)perform(0,'m4',1.6,true)
@@ -230,7 +250,13 @@ combate({
   })
  },
  flash(){hitFade=1},
- hurt(a){flinches[a.slot+1]=visualClock},
+ hurt(a,damage){
+  const i=a.slot+1
+  flinches[i]=visualClock
+  if(a.hp<=0||subtle.matches)return
+  const key=hitKeys[hitCount[i]++%hitKeys.length]
+  perform(i,key,damage>=12?.72:.48)
+ },
  lunge(a,b,duration,dir,special=false){
   const from=a.slot+1
   if(!from&&armed){
@@ -310,7 +336,7 @@ function preview(id,t,n){
   o.visible=bases[i].visible=i===0||i===n||($('countLab').value==='2'&&id!==14)
   o.position.copy(origins[i])
   if(from===i)o.position.lerp(origins[to],jump*.6)
-  const shock=id===12&&!i?Math.sin(t*.42*13)*Math.exp(-t*.42*7)*2:0
+  const shock=id===12&&!i?Math.sin(t*.42*13)*Math.exp(-t*.42*7)*.4:0
   o.position.z+=shock*.17;o.position.y-=Math.max(0,shock)*.042
   const aim=origins[i?0:n]
   o.rotation.set(-.13*shock,Math.atan2(aim.x-o.position.x,aim.z-o.position.z),.08*shock,'YXZ')
@@ -333,12 +359,17 @@ function preview(id,t,n){
    }
   }
   if(i)sample(i===2?'look_around':'e8',t,1-w)
+  else if(id===menuShots.defend){
+   const seconds=t*2
+   if(seconds<.53)sample('m11',seconds/.53,1)
+   else sample('m0',Math.min(1,(seconds-.53)/raiseTime),1)
+  }
+  else if(id===12)sample('hitHead',t,1)
   else if(!w||dead||id===9)sample('m21',id===1?t:id===0||id===9?0:1,1-w)
   mixer.update(0)
  })
- if(id===11)bionic.rotateZ(.18)
- if([2,3,4,5,11].includes(id)){chest.rotateX(.012*Math.sin(t*6.28));bionic.rotateZ(.024*Math.sin(t*6.28+.7))}
- sedInHand.visible=id!==0&&id!==9&&(id!==1||t>=.32)
+ if([2,3,...inspections,...Object.values(menuShots)].includes(id)){chest.rotateX(.012*Math.sin(t*6.28));bionic.rotateZ(.024*Math.sin(t*6.28+.7))}
+ sedInHand.visible=(id!==menuShots.defend||t*2<.53*.65)&&id!==0&&id!==9&&(id!==1||t>=.32)
  sedPose()
 }
 function currentShot(){
@@ -346,7 +377,7 @@ function currentShot(){
  const ending=$('result').dataset.end
  let id=2
  if(ending)id=ending==='VICTORY'?14:15
- else if(inspectedSlot!==null)id=inspectedSlot?4:5
+ else if(inspectedSlot!==null)id=inspections[inspectedSlot]
  else if($('battle').classList.contains('entering'))id=0
  else if(!$('config').hidden)id=-1
  else if(initialDraw)id=1
@@ -354,9 +385,10 @@ function currentShot(){
  else if(attack){
   const u=(visualClock-attack.t)/attack.duration
   id=attack.from?10:attack.special?8:!armed?(attack.duration>.5?9:2):u<.33?6:u<.7?7:13
- }else if(defending)id=11
+ }else if(defending&&guardEntry)id=menuShots.defend
+ else if(menuShot!==null&&director.custom(menuShot))id=menuShot
  else if(marked!==null)id=3
- return {id,target:rival}
+ return {id,target:inspectedSlot||rival}
 }
 const director=createDirector({lens,persons,origins,streetOffset,preview,current:currentShot,render:renderShot,
  finish(){restoreScene?.();restoreScene=null;lastRender=performance.now()}})
@@ -375,6 +407,8 @@ function drawLab(t){
  const u=attack?(visualClock-attack.t)/attack.duration:1
  if(u>=1)attack=null
  const jump=attack?Math.sin(pi*u)**2:0
+ if(defending&&sedMode==='stored')guardTime=Math.min(raiseTime,guardTime+dt)
+ else if(!defending)guardTime=Math.max(0,guardTime-dt*4)
  blendCast()
  // Restaurar antes de mezclar incluso si el fotograma de guardia sigue fijo.
  for(const [bone,base] of baseRotations)bone.quaternion.copy(base)
@@ -384,7 +418,7 @@ function drawLab(t){
   const aim=i?0:target
   m.position.copy(origins[i])
   if(attack?.from===i)m.position.lerp(origins[attack.to],jump*.6)
-  const h=visualClock-flinches[i],shock=h<.42&&!subtle.matches?Math.sin(h*13)*Math.exp(-h*7)*2:0
+  const h=visualClock-flinches[i],shock=h<.42&&!subtle.matches?Math.sin(h*13)*Math.exp(-h*7)*.4:0
   m.position.z+=shock*(i ? -.17:.17)
   m.position.y-=Math.max(0,shock)*.042
   m.rotation.order='YXZ'

@@ -1,7 +1,9 @@
 import * as T from 'three'
 
-const shots=['Inicio','Desenfundado','Selección de acciones','Objetivo','Inspección rival','Inspección Nocturna','Carrera','Katana','Tajo carmesí','Mordida','Ataque rival','Defensa','Daño','Regreso','Victoria','Derrota']
-const lengths=[2,1.25,3,3,2,2,.28,.31,.85,.85,.85,2,.42,.26,1.25,1.6]
+const shots=['Inicio','Desenfundado','Selección de acciones','Objetivo','Inspección Mafioso','Inspección Nocturna','Carrera','Katana','Tajo carmesí','Mordida','Ataque rival','Menú · Defensa','Daño','Regreso','Victoria','Derrota','Menú · Ataque','Menú · Sangre','Menú · Objetos','Inspección Cobrador']
+const lengths=[2,1.25,3,3,2,2,.28,.31,.85,.85,.85,2,.42,.26,1.25,1.6,3,3,3,2]
+export const menuShots={attack:16,blood:17,items:18,defend:11}
+export const inspections=[5,4,19]
 // Desenfundado exportado desde Director. Su punto B fija el plano de juego.
 const opening={
  A:{"center":[2.61,0.92,3.13],"yaw":47,"pitch":12,"radius":5.36,"roll":0,"fov":44,"blur":0},
@@ -13,7 +15,7 @@ const limits={yaw:[-180,180,1,'Órbita'],pitch:[-80,80,1,'Altura'],radius:[.4,14
 const curves={Suave:t=>t*t*(3-2*t),Acelerada:t=>t*t,Desacelerada:t=>1-(1-t)**2,Corte:t=>+(t>=1)}
 const clamp=T.MathUtils.clamp,rad=Math.PI/180
 function validate(data){
- if(data?.version!==1||!Array.isArray(data.shots)||data.shots.length!==16)throw Error()
+ if(data?.version!==1||!Array.isArray(data.shots)||![16,shots.length].includes(data.shots.length))throw Error()
  for(const s of data.shots){
   if(s===null)continue
   if(!Object.hasOwn(curves,s.ease)||![0,1,2].includes(s.follow)||!Number.isFinite(s.duration)||s.duration<.1||s.duration>8)throw Error()
@@ -22,10 +24,14 @@ function validate(data){
    for(const [k,[lo,hi]] of Object.entries(limits))if(!Number.isFinite(p[k])||p[k]<lo||p[k]>hi)throw Error()
   }
  }
- return data.shots
+ // Las primeras 16 posiciones conservan el orden de los archivos originales.
+ const list=Array(shots.length).fill(null)
+ data.shots.forEach((shot,i)=>list[i]=shot)
+ if(data.shots.length===16)list[19]=structuredClone(list[4])
+ return list
 }
 export function createDirector({lens,persons,origins,streetOffset,preview,finish,render,current}){
- let saved=Array(16).fill(null),draft,active=false,playing=false,time=0,side='A',index=0,lastId=-1,start=0,dirty=false
+ let saved=Array(shots.length).fill(null),draft,active=false,playing=false,time=0,side='A',index=0,lastId=-1,start=0,dirty=false
  try{saved=validate(JSON.parse(localStorage.getItem(key)))}catch{}
  const ui=document.createElement('div')
  ui.id='director';ui.hidden=true
@@ -63,10 +69,16 @@ export function createDirector({lens,persons,origins,streetOffset,preview,finish
  function original(i){
   if(i===1)return drawShot()
   const a=structuredClone(i===0?drawShot().A:drawShot().B)
-  const rival=i===4
+  if(i===menuShots.defend){
+   const center=origins[0].clone().sub(streetOffset).add(new T.Vector3(0,1.16,0)).toArray()
+   const A={center,yaw:-102,pitch:6,radius:2.6,roll:0,fov:44,blur:0}
+   return {A,B:{...A,center:[...center],yaw:-114,radius:2.05},duration:1.28,ease:'Suave',follow:0}
+  }
+  const rival=inspections.indexOf(i)>0
   if(rival||i===5){
-   const n=rival?1:0
-   a.center=origins[n].clone().sub(streetOffset).add(new T.Vector3(0,1.19,0)).toArray()
+   const n=inspections.indexOf(i)
+   // El seguimiento de rival usa el origen de Mafioso como referencia común.
+   a.center=origins[rival?1:0].clone().sub(streetOffset).add(new T.Vector3(0,1.19,0)).toArray()
    const d=origins[n?0:1].clone().sub(origins[n])
    a.yaw=Math.atan2(d.x,d.z)/rad;a.radius=2.55;a.pitch=6
   }
@@ -107,7 +119,10 @@ export function createDirector({lens,persons,origins,streetOffset,preview,finish
   el('line').max=length();el('duration').value=draft.duration
   el('seconds').value=draft.duration+' s';el('ease').value=draft.ease;el('follow').value=draft.follow
  }
- function load(i){freeze(false);el('still').hidden=i!==pausedShot;index=i;el('shot').value=i;draft=structuredClone(saved[i]||original(i));dirty=false;select('A')}
+ function load(i){
+  freeze(false)
+  if(inspections.indexOf(i)>0)el('actor').value=inspections.indexOf(i)-1
+  el('still').hidden=i!==pausedShot;index=i;el('shot').value=i;draft=structuredClone(saved[i]||original(i));dirty=false;select('A')}
  function discard(){return !dirty||confirm('¿Descartar los ajustes sin guardar?')}
  function open(){
   el('clean').before(document.querySelector('nocturna-pantalla'))
@@ -127,7 +142,13 @@ export function createDirector({lens,persons,origins,streetOffset,preview,finish
  click('leave',exit);click('tools',()=>tools.hidden=!tools.hidden)
  click('clean',()=>{say('Doble toque para volver');ui.classList.add('clean')})
  el('shot').onchange=e=>discard()?load(+e.target.value):el('shot').value=index
- el('actor').onchange=()=>{if(!dirty&&!saved[index])load(index)}
+ el('actor').onchange=()=>{
+  const actor=inspections.indexOf(index)
+  if(actor>0){
+   if(discard())load(inspections[Number(el('actor').value)+1])
+   else el('actor').value=actor-1
+  }
+ }
  click('A',()=>select('A'));click('B',()=>select('B'))
  click('copy',()=>{draft.B=structuredClone(draft.A);dirty=true;select('B')})
  click('save',()=>{const list=saved.slice();list[index]=structuredClone(draft);if(persist(list))say('Guardado · '+shots[index])})
@@ -188,6 +209,7 @@ export function createDirector({lens,persons,origins,streetOffset,preview,finish
   }
   p.copy(q);sync()
  }
+ const defenseShot=original(menuShots.defend)
  stage.onwheel=e=>{e.preventDefault();const a=edit();a.radius=clamp(a.radius*Math.exp(e.deltaY*.001),.4,14);sync()}
  return {
   get active(){return active},
@@ -195,6 +217,7 @@ export function createDirector({lens,persons,origins,streetOffset,preview,finish
   live(id,clock,rival,phase){
    if(id!==lastId||clock<start){lastId=id;start=clock}
    if(id!==1&&saved[id])return apply(saved[id],clock-start,rival)
+   if(id===menuShots.defend)return apply(defenseShot,clock-start,rival)
    const shot=drawShot()
    const progress=id===1?phase:id<=0?0:1
    return apply(shot,progress*shot.duration,rival)

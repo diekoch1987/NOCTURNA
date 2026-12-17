@@ -1,3 +1,4 @@
+import {locales} from '../escenarios/locales.js'
 import {movimientos,montarSed} from './movimientos.js'
 import {crearPatrullas} from './patrullas.js'
 import {crearCamara,crearMirada,cargarPosturas} from './camara.js'
@@ -11,6 +12,7 @@ import {OrbitControls} from 'orbit'
 import {GLTFLoader} from 'loader'
 import {mergeGeometries} from 'merge'
 document.getElementById('save').onclick=()=>document.getElementById('map').classList.toggle('large')
+const battleMode=!!document.getElementById('battle')
 const T=THREE,$=id=>document.getElementById(id),S=new T.Scene(),world=new T.Group(),cam=new T.OrthographicCamera(-10,10,6,-6,.1,160)
 world.name='Constitucion';S.add(world);S.background=new T.Color(0x100e22);S.fog=new T.FogExp2(0x221936,.009)
 const R=new T.WebGLRenderer({antialias:quality==='hd',preserveDrawingBuffer:false})
@@ -349,6 +351,7 @@ for(let j=-14;j<=4;j++){
  if(j%3===0){box(amber,j,.23,4.48,.18,.015,.063);box(azul,4.48,.23,j,.07,.016,.15)}
 }
 for(let [x,z] of [[-6.13,3.41],[3.98,-3.76],[-9.7,3],[3.96,1.2]]){
+ if(z===1.2)section('Cesto de la esquina')
  cyl(green,x,.66,z,.327,1);cyl(iron,x,1.16,z,.372,.136);cyl(black,x,1.235,z,.236,.025)
  for(let j=0;j<11;j++)box(iron,x+.326*Math.cos(j*.571),.63,z+.326*Math.sin(j*.571),.032,.8,.032)
  cyl(edge,x,.968,z,.337,.086)
@@ -358,6 +361,7 @@ for(let [x,z] of [[-6.13,3.41],[3.98,-3.76],[-9.7,3],[3.96,1.2]]){
  box(black,a,.73,b,.114,.115,.103)
  }
 }
+section('Borde de vereda')
 for(let j=0;j<120;j++){
  let x=rnd()*16-11,z=3.68+rnd()*.68
  box([edge,trim,black,wood][j%4],x,.169,z,.028+rnd()*.151,.006,.026+rnd()*.104,rnd()*3)
@@ -379,11 +383,11 @@ function vertical(txt,x,y,z,col,a=0){
  },256,txt.length*190+62)
  box(mat(txt,0xffffff,.4,0,t,1.38),x,y,z,.8,h,.184,a)
 }
-vertical('夜の市場',-6.82,4.02,2.85,cyan,.48)
-vertical('ラーメン',2.37,4.04,-.66,mag,.64)
-vertical('未来都市',5.98,6.18,-9.43,lav)
-sign('電脳  •  24 H',-3.35,7.82,-1.66,3.71,.66,cyan,'#091223',0,1.23)
-sign('冷たい飲み物',2.29,3.26,-2.67,3,.45,cyan,'#13112b',pi/2)
+vertical('SUR',-6.82,4.02,2.85,cyan,.48)
+vertical('PIZZA',2.37,4.04,-.66,mag,.64)
+vertical('SUBE',5.98,6.18,-9.43,lav)
+sign('DISTRITO 11',-3.35,7.82,-1.66,3.71,.66,cyan,'#091223',0,1.23)
+sign('PEDIDOS • RETIRO',2.29,3.26,-2.67,3,.45,cyan,'#13112b',pi/2)
 sign('SUBE',3.72,2.03,-4.65,.75,.29,cyan,'#041331')
 for(let i=0;i<9;i++)box(i%3?wine:paint,-5.98+(i%3)*.24,1.11+Math.floor(i/3)*.28,2.027,.217,.26,.03)
 light(-6.61,3.1,3.1,0x1cdcfd,12,5,3);light(2.91,3,-.7,0xff1274,14,5,3)
@@ -420,6 +424,7 @@ let rebel=tex((c,W,H)=>{
 },512,240)
 box(mat('Resistencia',0xffffff,.84,0,rebel,.25),-5.7,1.12,2.113,1.24,.62,.031,0,0,-.12)
 
+section('Base holográfica')
 cyl(iron,3.94,.512,2.91,.25,.69);cyl(azul,3.94,.881,2.91,.263,.055)
 section()
 const bus=world.getObjectByName('Linea_60')
@@ -540,7 +545,7 @@ $('menu').onclick=()=>{$('panel').hidden=!$('panel').hidden;$('menu').classList.
 setTimeout(()=>$('info').hidden=true,5500)
 // Mallas locales, un lote por articulación
 const add=(o,x,y,z,g=S)=>{g.add(o);o.position.set(x,y,z);return o}
-const asset=await new GLTFLoader().loadAsync('./recursos/personajes/'+quality+'/nocturna.glb')
+const asset=await new GLTFLoader().loadAsync(new URL('../recursos/personajes/'+quality+'/nocturna.glb',import.meta.url).href)
 await cargarPosturas(asset)
 asset.animations.push(...await movimientos(asset.scene,"nocturna"),...await movimientos(asset.scene,"cobertura18"))
 // La pausa conserva la orientación del último paso, incluso al soltar el joystick.
@@ -555,7 +560,7 @@ const pelvis=asset.scene.getObjectByName('mixamorigHips')
 const sedRoot=new T.Group()
 asset.scene.add(sedRoot)
 const sedModels=await Promise.all(['sedenfundanda','sed','funda'].map(async name=>{
- const {scene}=await new GLTFLoader().loadAsync('./recursos/personajes/'+(name==='funda'?'':quality+'/')+name+'.glb')
+ const {scene}=await new GLTFLoader().loadAsync(new URL('../recursos/personajes/'+(name==='funda'?'':quality+'/')+name+'.glb',import.meta.url).href)
  scene.traverse(mesh=>{
   if(!mesh.isMesh)return
   mesh.castShadow=true
@@ -574,13 +579,18 @@ sedRoot.scale.setScalar(.575)
 const sedInHand=montarSed(asset.scene,sedModels[1])
 const hipAxis=new T.Vector3()
 function sedPose(){
+ if(!battleMode){
  const key=closeup?$('clips').value:''
  const phase=closeup&&p.actions[key]?p.actions[key].time/p.actions[key].getClip().duration:0
  sedInHand.visible=['m9','m13','m14'].includes(key)||key==='m11'&&phase<.65||key==='m21'&&phase>.32
- sedModels[2].visible=sedInHand.visible
  const bare=closeup&&$('sedView').getAttribute('aria-pressed')==='true'
  sedModels[0].visible=!bare&&!sedInHand.visible
  sedModels[1].visible=bare&&!sedInHand.visible
+ }else{
+  sedModels[0].visible=!sedInHand.visible
+  sedModels[1].visible=false
+ }
+ sedModels[2].visible=sedInHand.visible
  hipAxis.set(1,0,0).applyQuaternion(pelvis.quaternion)
  const yaw=Math.atan2(hipAxis.x,hipAxis.z)
  sedRoot.position.copy(pelvis.position)
@@ -688,6 +698,13 @@ const barriers=[
 [-6.13,3.41,.53,.46],[3.98,-3.76,.46,.46],[-9.7,3,.57,.5],[3.96,1.2,.48,.42],[3.94,2.91,.45,.46],[-6.86,4,.33,.3],[4,-2,.31,.31],[6,-8,.3,.3]]
 // La fachada y la sala comparten modelos, pero cada pantalla tiene su propia escena.
 for(let x of [-.9,1,2.5])barriers.push([x,4.11,.2,.2])
+// La misma planta determina las baldosas, la altura del personaje y el mapa.
+const southWalks=[[-32,12.5],[-17.5,13],[-3,13],[23,16]]
+function sidewalk(x,z){
+ if(z>=15)return southWalks.some(([u,w])=>Math.abs(u-x)<w/2)
+ if(x>=15)return z>=-16&&z<3
+ return x>=-40.5&&z>=-40.5&&x<=4.5&&z<=4.5&&(x<=3.5||z<=3.5)
+}
 const lots=[],landmarks=[],dots=[],routes=[];
 // Límites de cada edificio, compartidos con el plano y las colisiones
 const ranges=[[-37,-27],[-23,-12],[-8,2]]
@@ -697,10 +714,10 @@ const tint=['#ff4fa4','#61ebff','#ffd481','#ffbd56','#ff3754','#ff405e','#61ebff
 const facade=[mat('Azulejo',0x34405c),mat('Ladrillo',0x884351),mat('Hormigón',0x625970)]
 for(let i=0;i<8;i++){
  if(i===4)continue
- let [l,r]=ranges[i%3],[b,t]=ranges[Math.floor(i/3)]
+ let [l,r]=ranges[i%3],[b,t]=i<3?[18,28]:ranges[Math.floor(i/3)]
  if(i===7)r=-12
  let x=(l+r)/2,z=(b+t)/2,w=r-l,d=t-b,H=[7,10,12,5,0,8,6,9][i],ne=palette[i]
- section(venues[i],x,0,z)
+ section(venues[i],x,0,z,i<3?pi:0)
  lots.push({l,r,b,t,H,group});landmarks.push([x,z,venues[i]])
  box(facade[i%3],0,H/2,0,w,H,d)
  box(iron,0,H,0,w+.33,.32,d+.33)
@@ -741,7 +758,7 @@ for(let i=0;i<8;i++){
  }
  }
  if(j%2===i%2)sign(venues[i],si*(D/2+.31),2.57,co*(D/2+.31),5,.89,tint[i],'#110d24',a,1.45)
- let X=x+si*(D/2+1),Z=z+co*(D/2+1)
+ let X=x+si*(D/2+1)*(i<3?-1:1),Z=z+co*(D/2+1)*(i<3?-1:1)
  dots.push([X,Z]);floorFX(S,X,Z,ne.color.getHex(),j%2?4:7,j%2?7:4,.173)
  }
 }
@@ -810,6 +827,7 @@ for(let z of [-14,-9,-1]){
  barriers.push([15.6,z+.25,.35,.68]);floorFX(S,15.56,z,0xfe8348,3.8,4,.174)
 }
 landmarks.push([16.7,-6,'GALERÍA'])
+const {shop,display,covers}=locales({box,cyl,sign,mat,tex,iron,wood,paint,glass,foil,wine,black,amber,azul,edge,trim,red,green})
 const frentes=[]
 for(const [i,title] of ['ELECTRO SUR','FARMACIA 24 H','FOTO • SUBE','CAFÉ ORBITAL'].entries()){
  const z=-13.5+i*4.65,H=[7,10,7,10][i],ne=[rosa,azul,amber,red][i]
@@ -817,21 +835,15 @@ for(const [i,title] of ['ELECTRO SUR','FARMACIA 24 H','FOTO • SUBE','CAFÉ ORB
  box(facade[i%3],0,H/2,-1.48,4.64,H,3)
  box(iron,0,H,-1.44,4.68,.25,3.32)
  for(let x of [-2.18,2.18])box(trim,x,1.98,.12,.24,3.8,.34)
- for(let x of [-1.36,0,1.36]){
-  box(black,x,1.55,.12,1.33,2.74,.16);box(glass,x,1.59,.23,1.2,2.43,.07)
-  for(let j=0;j<3;j++){
-   box(iron,x,.56+j*.61,.31,1.22,.067,.21)
-   if(x!==0)for(let k=0;k<5;k++)box((k+i+j)%4?foil:ne,x-.45+k*.22,.72+j*.61,.32,.145,.18+(i+j+k)%3*.07,.09)
-  }
-  if(x===0)box(foil,.44,1.46,.35,.054,.64,.08)
- }
+ shop(i)
  box(iron,0,3.67,.38,4.45,.13,1.15);box(ne,0,3.59,.95,4.31,.046,.035)
  sign(title,0,3.22,.46,4,.63,['#ff71be','#55fff4','#ffca69','#ff5267'][i],'#110d24')
  for(let y=5;y<H;y+=2.72){
   for(let x of [-1.13,1.13]){
    box(iron,x,y,.11,1.63,1.85,.15)
    box((i+Math.floor(y)+Math.sign(x))%3?glass:amber,x,y,.21,1.43,1.65,.07)
-   for(let k=0;k<6;k++)box(trim,x,y+.8-k*.11,.29,1.52,.068,.095)
+   for(let k=0;k<2+(i+Math.floor(y)+(x>0?3:0))%10;k++)box(trim,x,y+.8-k*.11,.29,1.52,.068,.095)
+   if(x<0&&i%2){box(foil,x,y-.64,.49,.92,.51,.49);cyl(black,x,y-.64,.76,.18,.05,pi/2)}
    box(iron,x,y,.3,.058,1.7,.06)
   }
   box(trim,0,y-.94,.33,4.52,.1,.81)
@@ -842,7 +854,7 @@ for(const [i,title] of ['ELECTRO SUR','FARMACIA 24 H','FOTO • SUBE','CAFÉ ORB
 }
 section('Horizonte')
 for(let k=-5;k<3;k++)for(let a of [0,pi/2,pi,3*pi/2]){
- let x=-17+Math.sin(a)*39+Math.cos(a)*k*9,z=-17+Math.cos(a)*39-Math.sin(a)*k*9,H=10+rnd()*19
+ let x=-7+Math.sin(a)*49+Math.cos(a)*k*9,z=-7+Math.cos(a)*49-Math.sin(a)*k*9,H=10+rnd()*19
  box(rubber,x,H/2,z,8.9,H,7,a)
  for(let h=2;h<H;h+=2)box(rnd()<.36?iron:glass,x-Math.sin(a)*3.52,h,z-Math.cos(a)*3.52,8,.83,.14,a)
 }
@@ -863,10 +875,13 @@ function mapUpdate(){
  ctx.fillStyle='#62eaff';ctx.beginPath();ctx.arc(p.x,p.z,.39,0,2*pi);ctx.fill();return
  }
  if(radar.hidden)return
- ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,260,260);ctx.setTransform(4.1,0,0,4.1,179,200)
+ ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,260,260);ctx.setTransform(3.42,0,0,3.42,152,154)
  ctx.fillStyle='#373344';ctx.fillRect(-40,-40,44.5,44.5)
  ctx.fillStyle='#375059';ctx.fillRect(-26.35,-26.35,17.7,17.7)
  ctx.fillStyle='#514457';ctx.fillRect(15,-16,4,19)
+ for(const [x,w] of southWalks)ctx.fillRect(x-w/2,15,w,15)
+ ctx.fillStyle='#131321';ctx.fillRect(17.5,17.5,13,13)
+ ctx.fillRect(18.92,-15.82,3,18.6)
  ctx.fillStyle='#131321';for(let {l,r,b,t} of lots)ctx.fillRect(l,b,r-l,t-b)
  ctx.fillStyle='#63586a';for(let [X,Z,w,d] of barriers)ctx.fillRect(X-w,Z-d,w*2,d*2)
  ctx.fillStyle='#faaf64';ctx.fillRect(-7,-8,9,10)
@@ -894,6 +909,10 @@ function district(){
  fleetUpdate()
  let slope=Math.max(.15,(cam.position.y-ctl.target.y)/28)
  bus.visible=true;for(let u=0;u<4/slope;u+=.25){let v=bus.worldToLocal(new T.Vector3(p.x+u*(cam.position.x-ctl.target.x)/28,0,p.z+u*(cam.position.z-ctl.target.z)/28));if(Math.abs(v.x)<1.6&&Math.abs(v.z)<4.9){bus.visible=false;break}}moving.visible=bus.visible
+ newsstand.visible=!blocked(15.73,17.95,.01,3.1,3/slope)
+ busStop.visible=!blocked(-5.62,-.38,15.6,17.12,2.9/slope)
+ const cafeVisible=!blocked(17.36,31,17.36,31,13/slope)
+ for(const m of terminal)m.visible=cafeVisible
  for(const [front,z,H] of frentes)front.visible=!blocked(17.9,22,z-2.35,z+2.35,(H+.6)/slope)
  for(let q of lots)q.group.visible=!blocked(q.l-.39,q.r+.39,q.b-.39,q.t+.39,(q.H+2.4)/slope)
  let oc=!level&&blocked(-7,2,-8,2,5/slope)&&!(p.x>0&&p.z>0&&p.x+p.z<6)
@@ -1023,7 +1042,8 @@ function walkable(x,z){
  if(level===2&&x>=-11.47&&x<-6.6&&Math.abs(z+6.63)<.62)return true
  if(level===2)return x>=-6.77&&x<=1.86&&z>=-7.73&&z<1.91&&x+z<2.48&&!(x> -5.76&&x<- .74&&z<-1.72&&z>-6.49)&&Math.hypot(x+.17,z+.17)>1.13&&![-5,-3].some(a=>near(x,z,a,.81,.95,.69))&&!near(x,z,-6.35,1.45,.38,.36)
  if(level===1)return x>=-8.52&&x<=-7.34&&z<=3.69&&z>=-3.84
- if(x< -43||z< -43||(Math.hypot(Math.max(0,x),Math.max(0,z))>7.23&&!(x<=18.16&&z>=-15.63&&z<=2.56))||lots.some(q=>x>q.l-.43&&x<q.r+.43&&z>q.b-.43&&z<q.t+.43))return false
+ if(x< -43||z< -43||x>28||z>29||x>18.16&&z<3||x>5&&z< -15.63||x>17.06&&z>17.06)return false
+ if(lots.some(q=>x>q.l-.43&&x<q.r+.43&&z>q.b-.43&&z<q.t+.43))return false
  if(near(x,z,-7.94,-.24,1.05,3.74))return false
  if(near(x,z,-7,-3,.23,5.16)||near(x,z,-3.46,2,3.54,.25)||near(x,z,2,-4,.25,4.11))return false
  if(Math.abs(z+8)<.24&&x>=-7&&x<=2&&Math.abs(x+5)>.68)return false
@@ -1061,6 +1081,8 @@ for(let {l,r,b,t} of lots){
  faceWall('x',l,-1,b+.35,t-.35);faceWall('x',r,1,b+.35,t-.35)
  faceWall('z',b,-1,l+.35,r-.35);faceWall('z',t,1,l+.35,r-.35)
 }
+faceWall('x',17.5,-1,18,28)
+faceWall('z',17.5,-1,18,28)
 faceWall('z',2,1,-6.65,-.26,.44)
 faceWall('x',2,1,-4.95,-.27,.46)
 faceWall('z',-8,-1,-3.65,1.6)
@@ -1136,8 +1158,8 @@ function step(dt){if(inspecting>=0)return;p.dist=0;p.up=false;p.strafe=0;
  p.dist=Math.hypot(p.x-X,p.z-Z);p.up=(level===1||indoors&&stair(p.x,p.z))&&p.z<Z-.001
  }
  let x=p.x,z=p.z
- let y=level===2?4.02:level===1?.16+3.86*clamp((3.6-z)/6.75,0,1):indoors?.43:x>=15?.16:x< -40.5||z< -40.5||x>4.5||z>4.5||x>3.5&&z>3.5?.04:.16
- if(!level&&x>0&&z>0&&Math.abs(x-z)<1.44)y=Math.max(y,.16+.27*clamp((3.45-x-z)/1.38,0,1))
+ let y=level===2?4.02:level===1?.16+3.86*clamp((3.6-z)/6.75,0,1):sidewalk(x,z)?.16:.04
+ if(!level&&x>0&&z>0&&x+z<3.45&&Math.abs(x-z)<1.44)y=Math.max(y,.16+.27*clamp((3.45-x-z)/1.38,0,1))
  if(indoors)y=heightAt(x,z)
  p.g.position.set(x,y,z);p.shadow.position.set(x,y+.021,z);playerRing.position.set(x,y+.028,z)
  pose(p,dt,streetTime);portraitMode(dt);aura.position.set(x+.37,y+2.18,z+.61)
@@ -1165,7 +1187,7 @@ function step(dt){if(inspecting>=0)return;p.dist=0;p.up=false;p.strafe=0;
  cam.position.add(shift);ctl.target.add(shift)
  }
  area=indoors?spaces[place].title:level===2?(x< -7?'PASARELA':'TERRAZA'):level===1?'ESCALERA':rear?'CALLEJÓN':'BRASIL'
- if(!indoors&&!level&&area==='BRASIL')area=z<-37?'AV. CASEROS':x<-37?'LIMA':x>=15?'GALERÍA':z>2?'BRASIL':x>2?'HORNOS':Math.max(Math.abs(x+17.5),Math.abs(z+17.5))<8.9?'PLAZA SUR':'PASAJE'
+ if(!indoors&&!level&&area==='BRASIL')area=z<-37?'AV. CASEROS':x<-37?'LIMA':z>=15?'CONSTITUCIÓN':x>=15?'GALERÍA':z>2?'BRASIL':x>2?'HORNOS':Math.max(Math.abs(x+17.5),Math.abs(z+17.5))<8.9?'PLAZA SUR':'PASAJE'
  perspectiva.actualizar(p,cover,peek,!!(cover||third)&&!closeup,dt)
  district()
  if(weather)weather.position.set(x,0,z)
@@ -1215,6 +1237,7 @@ focusPlayer()
 view(1.13,2.14,2.12,.68,19.6,innerWidth<600?1.82:1.18);follow=false
 // Usar pointerup en pantallas táctiles aunque el navegador suprima click tras un arrastre.
 for(let b of document.querySelectorAll('button')){
+ if(b.closest('#battle'))continue
  let lastTouch=-1000
  b.addEventListener('pointerup',e=>{
  if(e.pointerType==='touch'){lastTouch=performance.now();b.click()}
@@ -1442,7 +1465,7 @@ function atmosphere(t){
 // Tinta: rampas de luz en espacio lineal. Se conserva el color local de los focos.
 const stops=[
  [-17.5,2.68,'Sintonizar la radio','RADIO SUR   /   91.7','«Si escuchás esto, nos queda una frecuencia. Buscá la última función del Cine Sur y el pedido del mercado. La plaza todavía tiene parlantes.»'],
- [-32,-26.25,'Leer la cartelera','CINE SUR   /   SALA 2','Detrás del afiche hay una entrada de hace veinte años. En el reverso, una frase a mano. «Noemí, cuando se apaguen las luces, poné el lado B».'],
+ [-32,17.25,'Leer la cartelera','CINE SUR   /   SALA 2','Detrás del afiche hay una entrada de hace veinte años. En el reverso, una frase a mano. «Noemí, cuando se apaguen las luces, poné el lado B».'],
  [-26.25,-3,'Revisar los cajones','MERCADO   /   PUESTO 6','Entre las naranjas aparece un casete. «Lado B. Para la piba de Noemí». Nocturna lo guarda. «Y yo que venía por un kilo de mandarinas».'],
  [-17.5,-15.43,'Usar la consola','PLAZA SUR   /   CADENA NACIONAL','La pantalla pide autorización. Tres luces parpadean en el tablero. En el plano están marcados los puntos que faltan.']
 ]
@@ -1454,7 +1477,7 @@ function channel(n){
  if(n<3)found.add(n)
  if(n===3&&found.size===3)liberated=true
  $('story').hidden=false
- $('headline').textContent=stops[n][3]
+ $(battleMode?'storyHeadline':'headline').textContent=stops[n][3]
  $('words').textContent=n===3&&liberated?'La voz de Noemí vuelve a la plaza. «A los que están del otro lado de la noche, sigan pasando la cinta». En las ventanas se encienden luces.':stops[n][4]
  $('count').textContent=liberated?'TRANSMISIÓN LIBRE':found.size===3?'3 / 3   ·   Volvé a la consola de la plaza':found.size+' / 3   ·   Verde marca accesos. E para usar una puerta, R si también hay una pista. Buscá los rombos del plano'
 }
@@ -1471,7 +1494,7 @@ const attractions=[]
 function annex(name,x,z,a=0){
  section(name,x,0,z,a);attractions.push([group,lots.find(q=>q.group.name===name.split('_')[0])])
 }
-annex('CINE SUR_entrada',-32,-27)
+annex('CINE SUR_entrada',-32,18)
 for(let j of [-1,1]){
  for(let k=0;k<4;k++)box(k===1?rosa:gold,j*(3.69+k*.13),2.5,.29,.083,4.77-k*.45,.17)
  box(iron,j*2.75,1.48,.24,1.45,2.38,.2)
@@ -1484,7 +1507,7 @@ sign('C I N E   S U R',0,3.21,1.96,7.9,.72,'#ffd185','#4a0d2e',0,1.28)
 sign('ÚLTIMA FUNCIÓN    /    23.40',0,2.22,.39,3.8,.42,'#2e1526','#ffcf84',0,.9)
 for(let j=-20;j<=20;j++)for(let y of [2.79,3.63])box(j%5?amber:gold,j*.194,y,1.95,.078,.077,.06)
 for(let i=0;i<3;i++)box(gold,0,3.76+i*.17,1.52,6.3-i*1.34,.1,.56)
-floorFX(S,-32,-25,0xff7c40,8,3,.174).material.opacity=.44
+floorFX(S,-32,16,0xff7c40,8,3,.174).material.opacity=.44
 annex('MERCADO_feria',-27,-3,pi/2)
 for(let j=-8;j<=8;j++){
  let m=j%2?green:paint
@@ -1514,8 +1537,8 @@ for(let j=0;j<4;j++)cable(-4,.6+j*.18,.24,4,2.39+j*.19,.24,.41+j*.12)
 for(let [name,x,z,a,text,col] of [
  ['ARCHIVO',-8,-17.5,-pi/2,'REGISTRO   /   DONANTES','#ff546f'],
  ['TALLER 09',-27,-17.5,pi/2,'09    •    ELECTROMECÁNICA','#ffc26a'],
- ['SANTA LUCÍA',-17.5,-27,0,'GUARDIA  24 H','#78fff5'],
- ['HOTEL  夜',-3,-27,0,'旅館     /     HOTEL','#ff9ace']]){
+ ['SANTA LUCÍA',-17.5,18,0,'GUARDIA  24 H','#78fff5'],
+ ['HOTEL  夜',-3,18,0,'PENSIÓN   /   ESTADÍAS','#ff9ace']]){
  annex(name+'_panel',x,z,a)
  sign(text,0,3.89,.79,6.4,.68,col,'#120d24',0,1)
  for(let i of [-1,1]){
@@ -1572,7 +1595,238 @@ for(let i=0;i<28;i++){
 box(iron,0,1.02,1.58,.89,.72,.45)
 box(azul,0,1.38,1.61,.7,.04,.31)
 section()
-for(let [node,parent] of attractions)parent.group.add(node),node.position.sub(parent.group.position)
+for(const [node,parent] of attractions){
+ parent.group.add(node)
+ node.position.sub(parent.group.position).applyAxisAngle(new T.Vector3(0,1,0),-parent.group.rotation.y)
+}
+// Ochava opuesta y prolongación de las veredas de Hornos.
+
+section('Cruce de Hornos')
+for(const [x,w] of southWalks){
+ box(tile,x,.07,22.5,w,.17,15)
+ for(let k=0;k<Math.floor(w);k++){
+  const u=x-Math.floor(w)/2+k+.5
+  box(edge,u,.10,15,.97,.2,.16)
+  box(trim,u,.16,16.52,.019,.01,2.88)
+ }
+ for(let i=0;i<3;i++)box(trim,x,.16,15.08+i,w,.01,.024)
+}
+for(let i=0;i<10;i++){
+ box(paint,1.12,.009,5.28+i,2.25,.009,.45)
+ box(paint,5.22+i,.009,16,.48,.009,2.1)
+ box(edge,15,.1,15.5+i,.15,.2,.98)
+}
+for(const x of [-21,-8,2.9,15.7,28]){
+ cyl(iron,x,2.48,15.65,.063,4.68)
+ cyl(iron,x,.6,15.65,.155,.94)
+ cyl(foil,x,1.04,15.65,.17,.075)
+ cyl(amber,x,4.85,15.65,.24,.32)
+ cyl(iron,x,5.07,15.65,.36,.14)
+ floorFX(S,x,15.7,0xff9d43,4,3,.18).material.opacity=.42
+}
+// Café con doble frente, toldos a rayas y ventanales iluminados.
+const nightCafe=mat("Cristal del café",0x88412a,.36,.25,null,.48)
+section('Edificio La Terminal')
+box(facade[1],24,5.88,24,13,11.76,13)
+for(const a of [pi,-pi/2]){
+ section('La Terminal '+a,24+6.5*Math.sin(a),0,24+6.5*Math.cos(a),a)
+ for(const y of [3.96,7.83,11.78])box(trim,0,y,.15,13.4,.24,.56)
+ for(let j=-2;j<=2;j++){
+  const x=j*2.5
+  box(wood,x,1.55,.08,2.42,2.92,.17)
+  box(j?display(4,j===-2?2:j===1?3:0):black,x,1.64,.19,2.12,2.34,.1)
+  if(!j){box(wood,0,1.53,.25,1.83,2.65,.08);box(glass,0,1.68,.31,1.61,2.08,.05);box(gold,.25,1.29,.38,.06,.56,.06)}
+  box(gold,x,1.75,.26,.05,2.18,.06)
+  box(gold,x,2.42,.26,2.17,.048,.06)
+  box(lightsOn,x,2.64,.26,2.09,.25,.03)
+  if(j){
+   cyl(iron,x,.61,.67,.048,.87)
+   cyl(wood,x,1.06,.67,.39,.075)
+   cyl(amber,x,1.18,.67,.066,.16)
+  }
+  for(let k=-2;k<=2;k++){
+   const m=k%2?wine:paint
+   box(m,x+k*.50,3.07,.78,.5,.076,1.54,0,.31)
+   box(m,x+k*.50,2.76,1.49,.5,.23,.07)
+  }
+  for(let y of [5.85,9.65]){
+   box(iron,x,y,.09,1.82,2.55,.22)
+   box((j+Math.floor(y))%3?glass:lightsOn,x,y,.22,1.61,2.33,.05)
+   box(trim,x,y,.29,.08,2.33,.07)
+   box(edge,x,y-1.19,.5,2.13,.13,1.01)
+   for(let k=-4;k<=4;k++)box(iron,x+k*.23,y-.69,.96,.04,.92,.05)
+   box(iron,x,y-.22,.96,2.1,.06,.06)
+   box(green,x,y-.29,1.08,.79,.24,.25)
+   box(leaf,x,y-.09,1.08,.88,.19,.34)
+  }
+ }
+ sign('CAFÉ   LA TERMINAL',0,3.62,.41,9,.62,'#ffcd87','#410e22')
+ box(red,0,3.27,.43,11,.044,.04)
+}
+// Parada de colectivo y puesto de diarios frente al hotel.
+section('Parada 60',-3,0,16.85,pi)
+for(const x of [-2.32,2.32]){
+ box(iron,x,1.44,0,.1,2.57,.11)
+ box(iron,x,2.62,.51,.09,.09,1.2)
+}
+box(iron,0,2.72,.5,5.24,.16,1.53)
+box(azul,0,2.64,1.21,5,.04,.055)
+box(glass,0,1.52,-.04,4.54,1.88,.07)
+box(notice,1.61,1.53,.04,1.12,1.69,.04)
+sign('60   •   CONSTITUCIÓN',-.64,2.02,.07,3.1,.48,'#9ffffb','#122638')
+for(const x of [-1.8,.47])box(iron,x,.39,.43,.08,.47,.43)
+for(let k=0;k<3;k++)box(wood,-.65,.62,.27+k*.17,2.91,.08,.14)
+section('Puesto de diarios',16.84,0,1.55,-pi/2)
+box(green,0,1.43,0,2.69,2.5,1.46)
+box(iron,0,2.73,.18,3,.12,2.11)
+for(const side of [-1,1]){
+ for(let j=0;j<3;j++)for(let k=-1;k<=1;k++)
+  box(covers[(k+j*3+1)%6],side*1.36,.79+j*.56,k*.41,.35,.47,.022,side*pi/2)
+ box(foil,side*1.38,2.24,.19,.04,.08,1.77)
+}
+sign('DIARIOS   Y   REVISTAS',0,2.45,.78,2.64,.38,'#fff3cc','#182232')
+for(let j=0;j<3;j++){
+ box(iron,0,.53+j*.56,.92,2.6,.08,.52)
+ for(let k=-3;k<=3;k++){
+  box([paint,wine,foil,azul,wood][(k+3+j)%5],k*.36,.8+j*.56,.88,.32,.47,.055,0,-.25)
+  box(covers[(k+3+j*2)%6],k*.36,.79+j*.56,.94,.32,.46,.023,0,-.25)
+ }
+}
+section()
+// Mostrador a la calle y carta de la ochava.
+section('Despacho al paso',-2.57,.16,2)
+box(wood,-.95,1.02,.42,1.86,1.03,.57)
+box(edge,-.95,1.55,.45,1.97,.086,.73)
+box(display(6),-.95,1.09,.727,1.68,.87,.042)
+for(let x of [-1.87,-.03])box(brass,x,1.17,.77,.044,1.13,.06)
+for(let k=0;k<6;k++)box(paint,-1.35,1.62+.048*k,.51,.68,.041,.42)
+for(let x of [-.73,-.55]){cyl(foil,x,1.72,.58,.061,.24);cyl(wine,x,1.86,.58,.064,.05)}
+sign('PORCIÓN  +  FAINÁ',-.95,2.15,.33,1.95,.33,'#ffe3a1','#5f1715')
+box(wood,1.49,1.45,.27,.97,1.44,.13)
+for(const [i,text] of ['HOY','MUZZA','NAPOLITANA','FUGAZZETA','EMPANADAS'].entries())
+ sign(text,1.49,1.96-i*.25,.36,.88,.223,i?'#f2eac9':'#ffc76b','#122528',0,.72)
+section('Mosaicos del salón',2,.16,-2.52,pi/2)
+for(let j=0;j<3;j++)for(let k=0;k<23;k++)box((k+j)%2?wine:paint,(k-11)*.18,.12+j*.18,.14,.17,.17,.044)
+sign('AL MOLDE   •   AL HORNO',0,1.91,.25,3.58,.39,'#ffe8bb','#661326')
+section('Umbral de la pizzería',1,0,1,pi/4)
+for(const x of [-1.32,1.32]){
+ box(wood,x,1.06,.43,.36,1.31,.12)
+ box(brass,x,1.64,.51,.3,.072,.044)
+ for(let i=0;i<3;i++)box(trim,x,.67+i*.29,.51,.29,.21,.038)
+}
+for(let i=-7;i<=7;i++)cyl(lightsOn,i*.21,3.57,.53,.038,.067,pi/2)
+sign('CONSTITUCIÓN   •   DESDE  1936',0,2.67,.39,2.4,.18,'#ffc471','#380e16')
+section('Hotel del Sur',-3,0,18,pi)
+for(let x of [-4,-2,2,4]){
+ box(display(5,x===2?1:2),x,1.46,.26,1.59,2.1,.06)
+ for(let k of [-1,1])box(wood,x+k*.76,1.48,.35,.12,2.28,.18)
+ box(gold,x,1.07,.39,1.57,.04,.05)
+}
+box(wood,0,1.54,.39,2.36,2.87,.29)
+for(let x of [-.52,.52]){
+ box(display(5),x,1.66,.56,.91,2.18,.05)
+ box(brass,x*.27,1.28,.63,.044,.49,.07)
+ box(wine,x,.49,.59,.85,.31,.07)
+}
+box(wine,0,.178,1.5,1.79,.027,2.81)
+box(iron,0,2.99,1.16,4.55,.29,2.04)
+for(let x of [-2.13,2.13]){
+ cyl(gold,x,1.54,1.99,.06,2.78)
+ cyl(iron,x,.45,1.99,.13,.62)
+}
+for(let k=-9;k<=9;k++)cyl(lightsOn,k*.23,2.88,2.2,.047,.075,pi/2)
+sign('HOTEL   DEL   SUR',0,3.24,2.18,4.55,.56,'#ffca8c','#41152c')
+vertical('HOTEL',-4.66,6.11,1.03,'#f86277',-.61)
+section('Guardia Santa Lucía',-17.5,0,17.5,pi)
+for(let x of [-1,1]){
+ box(display(7),x,1.58,.32,1.88,2.52,.08)
+ box(green,x,1.4,.4,1.93,.13,.04)
+ box(foil,x*.14,1.49,.45,.07,2.57,.1)
+}
+box(iron,0,3.07,1.1,5.14,.22,2.26)
+box(azul,0,2.957,1.8,4.87,.035,.16)
+sign('GUARDIA     24 h',0,3.14,2.25,4.76,.49,'#b0ffef','#06353f')
+section('Recepción de archivo',-3,0,-12,0)
+for(let x of [-1.18,1.18]){
+ box(trim,x,1.65,.4,.42,3.1,.58)
+ box(foil,x,1.56,.72,.24,.49,.09)
+ box(red,x,1.66,.78,.15,.04,.04)
+}
+sign('ARCHIVO   /   DISTRITO 11',0,2.64,.36,4.19,.55,'#ffeada','#27172a')
+section()
+// Remates de las avenidas. Ventanas encendidas entre la lluvia y los cables.
+section('Fondo de las avenidas')
+const nightWindow=mat('Ventana nocturna',0x3b557c,.6,0,null,.53)
+for(const a of [0,pi/2,pi,-pi/2]){
+ const reach=a<0||a===pi?53:32
+ const x=7+Math.sin(a)*reach,z=7+Math.cos(a)*reach
+ for(let i=-3;i<=3;i++){
+  const h=8+((i+4)*7)%12
+  const u=x+Math.cos(a)*i*6,v=z-Math.sin(a)*i*6
+  box(facade[(i+3)%3],u,h/2,v,5.96,h,4,a)
+  for(const y of [3.18,h])box(iron,u,y,v,6.08,.29,4.56,a)
+  for(let k=-2;k<=2;k++){
+   const X=u+Math.cos(a)*k,Z=v-Math.sin(a)*k
+   box(iron,X-2.09*Math.sin(a),1.37,Z-2.09*Math.cos(a),.93,2.71,.12,a)
+   if(k===0||i%2===0)box(nightWindow,X-2.18*Math.sin(a),2.57,Z-2.18*Math.cos(a),.82,.15,.05,a)
+  }
+  for(let y=4.68;y<h;y+=2.3)for(let k=-2;k<=2;k++){
+   const n=Math.floor(1000*Math.abs(Math.sin(i*43+y*21+k*13+a)))
+   if(n%5<3)continue
+   box(n%9?nightWindow:nightCafe,u+Math.cos(a)*k-2.04*Math.sin(a),y,v-Math.sin(a)*k-2.04*Math.cos(a),.69,.89,.05,a)
+  }
+  if(i%2===0)cyl(red,u,h+.12,v,.1,.2)
+ }
+}
+// Semáforos y nomencladores sobre las dos ochavas libres.
+for(const [x,z,a,label] of [[15.56,2.85,-pi/2,'GRAL. HORNOS'],[2.9,15.65,pi,'AV. BRASIL']]){
+ section('Semáforo '+label,x,0,z,a)
+ if(x>10)cyl(iron,0,2.38,0,.066,4.63)
+ box(black,0,3.51,.19,.47,1.31,.29)
+ for(let k=-1;k<=1;k++){
+  cyl(black,0,3.51+k*.4,.36,.18,.08,pi/2)
+  cyl(k===1?red:glass,0,3.51+k*.4,.41,.126,.04,pi/2)
+ }
+ sign(label,1.01,2.59,.06,1.99,.39,'#d4efff','#101c3d')
+}
+section('Marquesina de la Terminal',17.5,0,17.5,-3*pi/4)
+box(iron,0,2.51,.22,.26,4.83,.29)
+sign('ABIERTO   24 H',0,4.52,.55,2.42,.49,'#ff486d','#260c1e')
+for(const side of [-1,1]){
+ box(red,side*1.24,4.52,.55,.04,.57,.057)
+ box(gold,0,4.52+.28*side,.55,2.54,.04,.06)
+}
+section()
+for(const [x,z,col] of [[16,18,0xff395e],[18,16,0xff8848],[.1,17,0xff995d],[15.6,1,0x32acff]]){
+ floorFX(S,x,z,col,4,4,.19).material.opacity=.64
+ const glow=new T.Sprite(new T.SpriteMaterial({color:col,map:grad,opacity:.4,depthWrite:false,blending:T.AdditiveBlending}))
+ glow.scale.setScalar(4);glow.position.set(x,3.1,z);S.add(glow)
+}
+for(const [x,z,color,yaw] of [[-3,14.9,0x27b4f8,pi],[2,15,0xffac57,pi],[15,1,0xff3171,-pi/2],[16,16,0xff6140,pi*1.25]]){
+ const reflection=puddles[0].clone()
+ reflection.material=reflection.material.clone()
+ reflection.material.color.setHex(color)
+ reflection.rotation.y=yaw
+ reflection.position.set(x+Math.sin(yaw)*3,.018,z+Math.cos(yaw)*3)
+ S.add(reflection)
+}
+
+const terminal=world.children.filter(m=>m.name.includes('Terminal'))
+const newsstand=world.getObjectByName('Puesto de diarios')
+const busStop=world.getObjectByName('Parada 60')
+for(const name of ['Despacho al paso','Mosaicos del salón','Umbral de la pizzería'])cut.push(world.getObjectByName(name))
+for(const [name,venue] of [['Hotel del Sur','HOTEL  夜'],['Guardia Santa Lucía','SANTA LUCÍA'],['Recepción de archivo','ARCHIVO']]){
+ world.getObjectByName(venue).attach(world.getObjectByName(name))
+}
+landmarks.push([23,23,'LA TERMINAL'])
+barriers.push([-3,16.5,2.55,.54],[16.84,1.55,1.1,1.53],[15.56,2.85,.26,.26],
+ [-3,16.05,2.27,.13],[-17.5,16.35,2.26,.14],[-3.52,2.56,1.02,.29],
+ [2.58,-2.52,.26,2.14],[17,17,.38,.38])
+for(const x of [-21,-8,2.9,15.7,28])barriers.push([x,15.65,.3,.3])
+for(const x of [-5.13,-.87])barriers.push([x,16.01,.24,.24])
+for(const u of [19,21.5,26.5,29])barriers.push([u,16.83,.45,.48],[16.83,u,.48,.45])
+for(const z of [-13.5,-8.85,-4.2,.45])barriers.push([18.44,z,.36,2.24])
+
 const signal=tex(()=>{},768,384),tvMat=new T.MeshBasicMaterial({map:signal})
 const mast=add(new T.Group(),-17.5,0,-17.5)
 for(let j=0;j<4;j++){
@@ -1681,8 +1935,9 @@ add(new T.DirectionalLight(0x58cfff,2.1),-5,3,-4,salon)
 let pad=add(new T.Mesh(new T.CylinderGeometry(3.18,3.26,.14,80),new T.MeshStandardMaterial({color:0x292636})),0,-.07,0,salon)
 for(let r of [2.98,3.02])add(new T.Mesh(new T.RingGeometry(r,r+.012,96),new T.MeshBasicMaterial({color:0xdb4762})),0,.003,0,salon).rotation.x=-pi/2
 floorFX(salon,0,0,0,4,6,.012)
-await loadFleet(quality)
-for(let [id,x,z,rot,tint] of placements){
+const parking=battleMode?placements.filter(place=>place[5]):placements
+await loadFleet(quality,parking)
+for(let [id,x,z,rot,tint] of parking){
  let {model,shapes}=catalog[id],root=model.clone(),mesh
  let control={cutCar:{value:0},kind:{value:id},lamps:{value:1},respray:{value:new T.Color(paints[tint][1])}}
  root.name='Auto_'+fleet.length
@@ -1695,12 +1950,11 @@ for(let [id,x,z,rot,tint] of placements){
  mesh=o;o.material=o.material.clone();o.castShadow=o.receiveShadow=true;carFinish(o.material,id,control)})
  world.add(root)
  let sideways=rot%2!==0,w=(sideways?length:width)/2,d=(sideways?width:length)/2
- if(z<10){
  barriers.push([x,z,w+.08,d+.08])
  for(let dir of [-1,1]){
  if(sideways)faceWall('z',z+dir*d,dir,x-w+.31,x+w-.31,.35,height)
  else faceWall('x',x+dir*w,dir,z-d+.31,z+d-.31,.32,height)
- }}
+ }
  let shadow=floorFX(S,x,z,0,sideways?6.5:3.7,sideways?3.7:6.5,.023)
  let pools=[]
  for(let side of [-1,1]){
@@ -1708,7 +1962,10 @@ for(let [id,x,z,rot,tint] of placements){
  let a=floorFX(S,x+Math.sin(root.rotation.y)*shift,z+Math.cos(root.rotation.y)*shift,side>0?0x49bbff:0xff1642,3,side>0?3.2:1.6,.026)
  a.rotation.order='YXZ';a.rotation.y=root.rotation.y;a.material.opacity=side>0?.26:.22;pools.push(a)
  }
- let preview=root.clone();preview.position.set(0,.005,0);preview.rotation.y=0;preview.visible=false;salon.add(preview)
+ let preview
+ if(!battleMode){
+  preview=root.clone();preview.position.set(0,.005,0);preview.rotation.y=0;preview.visible=false;salon.add(preview)
+ }
  fleet.push({root,mesh,shapes,shadow,preview,pools,control,tint,id,w,d,height})
 }
 function fleetUpdate(){
@@ -1728,8 +1985,8 @@ function fleetLabel(){
 }
 function inspectCar(i){
  if(cover)detach()
- if(indoors||closeup||changing)return
- $('panel').hidden=true;follow=false;inspecting=(i+8)%8
+ if(indoors||closeup||changing||!fleet.length)return
+ $('panel').hidden=true;follow=false;inspecting=(i+fleet.length)%fleet.length
  document.body.classList.add('autoView');$('visor').hidden=false
  fleet.forEach((c,k)=>(c.control.cutCar.value=0,c.preview.visible=k===inspecting))
  view(0,.86,0,.86,11,Math.min(3.35,Math.max(6.8,6*innerWidth/innerHeight)/3.4,innerHeight/innerWidth* Math.max(6.8,6*innerWidth/innerHeight)/2.7))
@@ -1782,4 +2039,9 @@ function draw(t){requestAnimationFrame(draw);let dt=Math.min(.28,(t-time)/1000);
  umbral.value=vista()===cam?0:perspectiva.lens.position.distanceTo(p.g.position.clone().add(new T.Vector3(0,1.1,0)))-.84;
  atmosphere(streetTime);R.render(inspecting>=0?salon:closeup?studio:indoors?room:S,vista())
 }
-$('loading').remove();step(0);draw(0)
+if(battleMode){
+ const {iniciarCombate}=await import('../combate/motor/juego.js')
+ await iniciarCombate({T,$,S,R,world,ctl,p,patrullas,playerRing,bus,moving,holo,cyanPool,rings,asset,sedInHand,sedRoot,sedPose,pi,add,tex,animate,steam,aura,fleet})
+}else{
+ $('loading').remove();step(0);draw(0)
+}

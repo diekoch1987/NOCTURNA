@@ -1,7 +1,7 @@
 import * as T from 'three'
 
 export async function cargarPosturas(asset){
- const data=await fetch('./recursos/personajes/cobertura.json').then(r=>r.json())
+ const data=await fetch(new URL('../recursos/personajes/cobertura.json',import.meta.url)).then(r=>r.json())
  for(const clip of data){
   const tracks=Object.entries(clip.tracks).map(([name,values])=>{
    const Track=name.endsWith('position')?T.VectorKeyframeTrack:T.QuaternionKeyframeTrack

@@ -395,7 +395,39 @@ body.lab>nocturna-pantalla{left:calc(2% + 70px);top:max(2%,env(safe-area-inset-t
 #battle .number.HP_DMG,#battle .number.HP{color:#56ed95}
 #feedback,#floats{pointer-events:none}
 @media(prefers-reduced-motion:reduce){#dossier article{animation:none}}
-#battle.announcing :is(#targets,#order,#feedback,#commands){visibility:hidden}
+#battle.announcing :is(#targets,#feedback,#commands){visibility:hidden}
 #battle #result[data-end]{background:url(../banners/4.webp) center/contain no-repeat;color:#140c16;text-shadow:1px 1px #ba1134;font:400 min(4vw,47px)/1 Anton,sans-serif;display:grid;place-items:center;aspect-ratio:3;padding-left:9%;transform:none;letter-spacing:.01em}
 #battle #result[data-end="DEFEAT"]{background-image:url(../banners/2.webp)}
 @media(prefers-reduced-motion:no-preference){#result[data-end]{animation:deal .38s ease-out both}}
+
+/* Iniciativa: la primera ficha es la que juega ahora. */
+#battle #order{
+ --size:clamp(36px,min(10.6vh,10vw),66px);
+ top:max(2%,env(safe-area-inset-top));left:calc(2% + 106px);
+ height:var(--size);width:calc(3.6 * var(--size));pointer-events:none;z-index:2;
+ filter:drop-shadow(0 3px 3px #080412bb)
+}
+#battle:has(#config:not([hidden]),#paused:not([hidden]),#viñeta:not([hidden])) #order{display:none}
+.turn-face{
+ position:absolute;inset:0 auto auto 0;height:100%;aspect-ratio:1.2;
+ transform:translateX(calc(var(--place) * 98% + 9%)) scale(.86);
+ transition:transform .32s cubic-bezier(.2,.82,.23,1.2),background .18s;
+ background:#c9bdb6;clip-path:polygon(15% 0,100% 0,85% 100%,0 100%)
+}
+.turn-face>span{position:absolute;inset:2px;background:#191426;overflow:hidden;clip-path:inherit}
+.turn-face img{position:absolute;width:250%;max-width:none;left:-75%;top:-15%;filter:saturate(.45) brightness(.8)}
+.turn-face[data-slot="-1"] img{width:205%;left:-63%;top:-55%}
+.turn-face[data-slot="0"] img{width:250%;left:-72%;top:-37%}
+.turn-face.current{transform:translateX(0);background:var(--blood);z-index:1}
+.turn-face.current>span{inset:3px;background:linear-gradient(140deg,#f22149,#320c20)}
+.turn-face.current img{filter:contrast(1.12) brightness(1.15)}
+.turn-face.current::after{content:"";position:absolute;bottom:0;left:32%;width:26%;height:16%;background:var(--paper);clip-path:polygon(0 100%,50% 0,100% 100%)}
+.turn-face.lost img{filter:grayscale(1) brightness(.5)}
+.turn-face.lost::before{content:"";position:absolute;inset:0;background:var(--blood);z-index:2;clip-path:polygon(0 86%,100% 0,100% 14%,0 100%)}
+@media(prefers-reduced-motion:no-preference){
+ .turn-face.current>span::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 36%,#fff9,transparent 64%);animation:turnShine .46s both}
+ .turn-face.current.lost>span{animation:lostTurn .32s}
+}
+@keyframes turnShine{from{transform:translateX(-110%)}to{transform:translateX(110%)}}
+@keyframes lostTurn{25%,75%{transform:translateX(-8%)}50%{transform:translateX(8%)}}
+@media(prefers-reduced-motion:reduce){.turn-face{transition:none}}

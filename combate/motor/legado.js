@@ -582,6 +582,43 @@ function closeInfo(){
  stage.inspect(null)
 }
 $('dossier').onclick=e=>{if(e.target===$('dossier')||e.target===$('backInfo'))closeInfo()}
+// Conservamos cada ficha entre actualizaciones para animar el cambio de posición.
+const turnStrip=$('order')
+const portraits=new Map()
+let skipped=null
+function renderTurns(){
+ const {order,index}=combatSession
+ const actors=order.map((_,i)=>order[(index+i)%order.length].actor).filter(a=>a.hp>0)
+ for(const [actor,node] of portraits){
+  if(actors.includes(actor))continue
+  portraits.delete(actor)
+  node.remove()
+ }
+ const labels=[]
+ actors.forEach((actor,i)=>{
+  let node=portraits.get(actor)
+  if(!node){
+   node=document.createElement('span')
+   node.className='turn-face'
+   node.dataset.slot=actor.slot
+   const face=actor===player?panel.querySelectorAll('img')[1]:$('guard'+actor.slot)
+   const img=face.cloneNode(false)
+   img.removeAttribute('id');img.removeAttribute('style');img.hidden=false;img.alt=''
+   const frame=document.createElement('span')
+   frame.append(img);node.append(frame)
+   portraits.set(actor,node);turnStrip.append(node)
+  }
+  const lost=actor===skipped||actor.stunnedTurns>0
+  const label=actor.name+(lost?' · Aturdimiento, pierde el turno':i===0?' · En turno':'')
+  labels.push(label)
+  node.title=label
+  node.style.setProperty('--place',i)
+  node.classList.toggle('current',i===0)
+  node.classList.toggle('lost',lost)
+ })
+ const label='Orden de turnos. '+labels.join(', ')
+ if(turnStrip.getAttribute('aria-label')!==label)turnStrip.setAttribute('aria-label',label)
+}
 function updateCombatUI(){
  getActiveTargetEnemy()
  if(!enabled || picked!==combatSession.selected)picked=null
@@ -589,7 +626,7 @@ function updateCombatUI(){
   '<button data-i="'+a.slot+'" aria-label="'+a.name+'" '+(!enabled?'disabled':'')+'><span class="meters">'+bars(a)+(a.slot===picked?'<strong>+</strong>':'')+'</span></button>'
  ).join('')
  stage.mark(picked)
- $('order').textContent=combatSession.order.map((_,i,arr)=>arr[(i+combatSession.index)%arr.length].actor).filter(a=>a.hp>0).map(a=>a.name).join('   ›   ')
+ renderTurns()
  $('mark').disabled=player.blood<20;$('crimson').disabled=player.blood<35
  for(let k of ['hp','blood']){$(k).disabled=!player.items[k];$(k).querySelector('small').textContent=(k==='hp'?'+40':'+50')+'  /  × '+player.items[k]}
  stage.sync(player,combatSession.enemies,combatSession.selected)
@@ -643,6 +680,7 @@ function start(){
  const enemies=CombatLabConfig.encounter({difficulty:level,enemies:+$('countLab').value}).enemies.map((e,i)=>({...e,name:i?'COBRADOR':'MAFIOSO',slot:i,maxHp:e.hp,stun:30,maxStun:30,blood:40,maxBlood:100,bloodVials:2,hemorrhageTurns:0,stunnedTurns:0,combatX:i?594:371,combatY:291}))
  player={name:'NOCTURNA',slot:-1,hp:100,maxHp:100,stun:30,maxStun:30,def:9,spd:15,blood:40,maxBlood:100,items:{hp:2,blood:2},defending:false,stunnedTurns:0,grenadeDebuffTurns:0}
  combatSession.begin(player,enemies,advantage,enemies[0],rollRange)
+ skipped=null;portraits.clear();turnStrip.replaceChildren()
  firstTurn=true;stage.reset();setPlayerMenuEnabled(false);opening(advantage)
 }
 $('start').onclick=start
@@ -762,7 +800,9 @@ function advanceTurnQueue() {
   if (finishedEntry && finishedEntry.type === 'PLAYER' && player.grenadeDebuffTurns > 0) {
     player.grenadeDebuffTurns--;
   }
+  skipped=null
   combatSession.advance();
+  renderTurns()
   restoreSed(processCurrentTurn);
 }
 
@@ -781,6 +821,7 @@ function processCurrentTurn() {
 function startPlayerTurn() {
   stage.guard?.(false)
   if (player.stunnedTurns > 0) {
+    skipped=player
     notice('Aturdida · perdés el turno');player.stunnedTurns--; player.stun = player.maxStun;
     spawnBodyDamageText(player, true, '+30', 'STUN', 'RECUPERADA');
     updateCombatUI();
@@ -790,21 +831,15 @@ function startPlayerTurn() {
   }
 
   triggerHaptic(22);
-  if (prologueState.tutorialCombatActive && !tutorialCombatState.introHintShown) {
-    showTutorialHintModal(function() {
-      showBulletTimeBanner('TU TURNO', '', '#ff2a6d', 86, function() {
-        setPlayerMenuEnabled(true);
-      }, { stackable: false, style: 'TURN_BIG' });
-    });
-    return;
-  }
-  if(firstTurn){
+  const ready=()=>setPlayerMenuEnabled(true)
+  function enterTurn(){
+    if(!firstTurn)return ready()
     firstTurn=false
-    return cut(2,'TU TURNO',810,()=>setPlayerMenuEnabled(true))
+    if(reduceFX.matches)return banner('TU TURNO',810,ready,'INICIATIVA')
+    return cut(2,'TU TURNO',810,ready)
   }
-  showBulletTimeBanner('TU TURNO', '', '#ff2a6d', 98, function() {
-    setPlayerMenuEnabled(true);
-  }, { stackable: false, style: 'TURN_BIG' });
+  if(prologueState.tutorialCombatActive&&!tutorialCombatState.introHintShown)return showTutorialHintModal(enterTurn)
+  enterTurn()
 }
 
 function checkBloodMarkContagion(deadTarget) {
@@ -1376,6 +1411,7 @@ function enemyTurn(enemyActor) {
   if (enemyActor.stunnedTurns > 0) {
     // Mantenerlo en el piso durante todo su turno perdido y breve recuperación.
     enemyActor.postureRecoveryUntil = performance.now() + 530;
+    skipped=enemyActor
     notice(enemyActor.name+' pierde el turno');enemyActor.stunnedTurns--; enemyActor.stun = enemyActor.maxStun;
     spawnBodyDamageText(enemyActor, false, '+30', 'STUN', 'RECUPERADA');
     updateCombatUI();
@@ -1384,27 +1420,25 @@ function enemyTurn(enemyActor) {
   }
 
   triggerHaptic(22);
-  showBulletTimeBanner('TURNO ENEMIGO', '', '#0088ff', 98, function() {
-    const chosenAttack = chooseAdaptiveEnemyAttack(enemyActor);
-    recoverSed=chosenAttack!=='BLOOD_VIAL'
-    if (chosenAttack === 'STUN_GRENADE') {
-      showBulletTimeBanner('GRANADA CEGADORA', '', '#ffea00', 95, function() {
-        executeEnemyStunGrenade(enemyActor);
-      }, { stackable: true });
-    } else if (chosenAttack === 'BLOOD_VIAL') {
-      showBulletTimeBanner('🩸 VIAL DE SANGRE', '', '#ff1e4d', 88, function() {
-        executeEnemyBloodVial(enemyActor);
-      }, { stackable: true });
-    } else if (chosenAttack === 'BURST_PISTOL') {
-      showBulletTimeBanner('🔫 BALACERA', '', '#ffea00', 95, function() {
-        executeEnemyBurstPistol(enemyActor);
-      }, { stackable: true });
-    } else {
-      showBulletTimeBanner('⚡ CACHIPORRAZO', '', '#ff2a6d', 95, function() {
-        executeEnemyBatonAttack(enemyActor);
-      }, { stackable: true });
-    }
-  }, { stackable: false, style: 'TURN_BIG' });
+  const chosenAttack = chooseAdaptiveEnemyAttack(enemyActor);
+  recoverSed=chosenAttack!=='BLOOD_VIAL'
+  if (chosenAttack === 'STUN_GRENADE') {
+    showBulletTimeBanner('GRANADA CEGADORA', '', '#ffea00', 95, function() {
+      executeEnemyStunGrenade(enemyActor);
+    }, { stackable: true });
+  } else if (chosenAttack === 'BLOOD_VIAL') {
+    showBulletTimeBanner('🩸 VIAL DE SANGRE', '', '#ff1e4d', 88, function() {
+      executeEnemyBloodVial(enemyActor);
+    }, { stackable: true });
+  } else if (chosenAttack === 'BURST_PISTOL') {
+    showBulletTimeBanner('🔫 BALACERA', '', '#ffea00', 95, function() {
+      executeEnemyBurstPistol(enemyActor);
+    }, { stackable: true });
+  } else {
+    showBulletTimeBanner('⚡ CACHIPORRAZO', '', '#ff2a6d', 95, function() {
+      executeEnemyBatonAttack(enemyActor);
+    }, { stackable: true });
+  }
 }
 
 

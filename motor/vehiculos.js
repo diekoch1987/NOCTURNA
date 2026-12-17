@@ -34,14 +34,16 @@ function cristalesV2(shell,model){
  panes.name='Ventanillas y luneta'
  shell.add(panes)
 }
-export async function loadFleet(quality){
+export async function loadFleet(quality,parking=placements){
  const files=['v2','v4','kensei','pampa']
  const loader=new GLTFLoader()
- for(let [i,file] of files.entries()){
- document.getElementById('mensaje').textContent='NOCTURNA  /  '+vehicleNames[i]+' · '+(i+1)+' de 4'
+ const ids=[...new Set(parking.map(([id])=>id))]
+ for(const [index,i] of ids.entries()){
+ const file=files[i]
+ document.getElementById('mensaje').textContent='NOCTURNA  /  '+vehicleNames[i]+' · '+(index+1)+' de '+ids.length
  const [asset,lods]=await Promise.all([
-   loader.loadAsync('./recursos/autos/'+quality+'/'+file+'.glb'),
-   fetch('./recursos/autos/lod/'+file+'.json').then(r=>r.json())
+   loader.loadAsync(new URL('../recursos/autos/'+quality+'/'+file+'.glb',import.meta.url).href),
+   fetch(new URL('../recursos/autos/lod/'+file+'.json',import.meta.url)).then(r=>r.json())
  ])
  const model=asset.scene
  let shell;model.traverse(o=>{if(o.isMesh&&!o.material.transparent)shell=o})
@@ -55,7 +57,7 @@ export async function loadFleet(quality){
  g.setIndex(new T.BufferAttribute(new Uint16Array(bytes64(idx)),1))
  return g
  })]
- catalog.push({model,shapes})
+ catalog[i]={model,shapes}
  }
 }
 export function carFinish(m,id,control){
@@ -86,6 +88,7 @@ export function carFinish(m,id,control){
  totalEmissiveRadiance+=diffuseColor.rgb*.18+lamps*(beam*vec3(.67,1.7,2.4)+tail*vec3(1.55,.018,.012));`)
  }
 }
+// El sexto campo marca los estacionamientos junto a la arena.
 export const placements=[
- [0,-3.04,5.77,1,0],[1,-10,5.82,1,0],[2,5.85,-1.2,0,0],[3,-31,5.8,1,0],
- [1,-20,-41.8,-1,1],[2,-41.8,-9,0,3],[0,5.8,-30,0,4],[3,-41.8,-30,2,5],[1,1,16.6,-1,4]]
+ [0,-3.04,5.77,1,0,true],[1,-10,5.82,1,0],[2,5.85,-1.2,0,0,true],[3,-31,5.8,1,0],
+ [1,-20,-41.8,-1,1],[2,-41.8,-9,0,3],[0,5.8,-30,0,4],[3,-41.8,-30,2,5],[1,-15,6,-1,4]]

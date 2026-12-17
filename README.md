@@ -38,3 +38,9 @@ Desde La Última subí por las escaleras del fondo al club. Cruzá hasta la puer
 Por Hornos, cruzá en la senda frente al kiosco para recorrer la vereda de la galería. Los locales se ven desde afuera. Plaza Sur tiene un paseo perimetral y conserva su consola central. En Autos, el V2 tiene cristales ahumados.
 
 SED acompaña a Nocturna en exploración. En Retrato, el botón de SED alterna entre las dos variantes visuales. Al volver se muestra la versión enfundada. Esta prueba no modifica el combate.
+
+### Escenario compartido
+
+Exploración y combate construyen Constitución desde `motor/juego.js`. Las vidrieras se definen en `escenarios/locales.js` y los accesos de ida y vuelta en `escenarios/accesos.js`. El cine, Santa Lucía y el hotel están al sur de Brasil. El minimapa y la cobertura usan los límites de las manzanas de la escena.
+
+El laboratorio carga `combate/motor/juego.js` para dirigir la cámara y los personajes sobre esa misma escena. Durante la pelea se ocultan el tránsito, el holograma y algunos objetos que tapan los encuadres.

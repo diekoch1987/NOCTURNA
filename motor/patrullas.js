@@ -125,7 +125,7 @@ export function detectar(g,seen,now){
 }
 export async function crearPatrullas(scene,quality,floorFX,blocked){
  const loader=new GLTFLoader()
- const models=await Promise.all([1,2].map(i=>loader.loadAsync('./recursos/personajes/'+quality+'/BAD'+i+'.glb')))
+ const models=await Promise.all([1,2].map(i=>loader.loadAsync(new URL('../recursos/personajes/'+quality+'/BAD'+i+'.glb',import.meta.url).href)))
  const guards=await Promise.all(models.map((_,i)=>prepare(models,i,scene,floorFX)))
  const notice=document.querySelector('#aviso')
  let hideAt=0

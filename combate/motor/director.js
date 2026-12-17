@@ -7,7 +7,7 @@ export const inspections=[5,4,19]
 // Desenfundado exportado desde Director. Su punto B fija el plano de juego.
 const opening={
  A:{"center":[2.61,0.92,3.13],"yaw":47,"pitch":12,"radius":5.36,"roll":0,"fov":44,"blur":0},
- B:{"center":[4.13930569654983,1.1630077670408625,4.974266922641751],"yaw":42.254990234272555,"pitch":0.4453096389770508,"radius":0.9728692647652317,"roll":0,"fov":44,"blur":0},
+ B:{"center":[4.137128082935059,1.2026784114795022,4.9994526615062505],"yaw":42.25499023433804,"pitch":-6.562502861022949,"radius":1.1337460940469448,"roll":0,"fov":44,"blur":0},
  follow:0,ease:'Suave',duration:1.25
 }
 const key='nocturna.director.1'

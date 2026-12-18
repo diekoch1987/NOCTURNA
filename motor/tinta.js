@@ -1,3 +1,4 @@
+import * as T from 'three'
 export const umbral={value:0}
 export const intensidad={value:1},lluvia={value:.4}
 let inked=new WeakSet()
@@ -31,6 +32,10 @@ export function ink(m,perfil='barrio'){
  float rim=(1.-smoothstep(.09,.45,facing))*smoothstep(-.65,.28,N.y);
  shaded+=mix(vec3(.48,.013,.034),vec3(.12,.23,.55),smoothstep(-.2,.2,N.x))*rim*${perfil==="patrulla"?".48":".94"};
  shaded*=mix(.18,1.,smoothstep(.025,.095,facing));
+ ${perfil==='accesorio'?`
+ // Mantener el brillo propio de los detalles luminosos de las texturas.
+ shaded+=totalEmissiveRadiance*smoothstep(.12,.65,max(albedo.r,max(albedo.g,albedo.b)));
+ `:''}
  `:`
  float band=.12+.22*smoothstep(.22,.28,lum)+.42*smoothstep(.59,.68,lum)+.76*smoothstep(1.08,1.22,lum);
  vec3 cool=mix(vec3(.68,.6,.99),vec3(1.05,.94,.93),smoothstep(.32,.62,lum));
@@ -41,5 +46,36 @@ export function ink(m,perfil='barrio'){
  `}
  outgoingLight=mix(outgoingLight,shaded,uInk);
  #include <opaque_fragment>`)
+ }
+}
+
+// Accesorios rígidos de personajes. Las luces sin sombreado y las piezas
+// transparentes conservan su material y no reciben una segunda silueta.
+const borde=new T.MeshBasicMaterial({color:0x10081a,side:T.BackSide})
+borde.onBeforeCompile=s=>{
+ s.uniforms.uInk=intensidad
+ s.vertexShader='uniform float uInk;\n'+s.vertexShader.replace('#include <project_vertex>',`
+ #include <project_vertex>
+ vec3 nAcc=normalMatrix*normal;
+ vec2 trazo=nAcc.xy/max(length(nAcc.xy),.00001);
+ gl_Position.xy+=trazo*vec2(projectionMatrix[0][0]/projectionMatrix[1][1],1.)*.0026*uInk*gl_Position.w;
+ `)
+ s.fragmentShader='uniform float uInk;\n'+s.fragmentShader.replace('#include <opaque_fragment>',
+  'if(uInk<.01)discard;\n#include <opaque_fragment>')
+}
+export function entintarAccesorios(root){
+ const piezas=[]
+ root.traverse(o=>{
+  if(!o.isMesh||o.isSkinnedMesh||o.userData.contorno||o.children.some(c=>c.userData.contorno)||!o.geometry.attributes.normal)return
+  const mats=Array.isArray(o.material)?o.material:[o.material]
+  if(mats.some(m=>!m.isMeshStandardMaterial||m.transparent||m.alphaTest||m.transmission))return
+  ink(o.material,'accesorio')
+  piezas.push(o)
+ })
+ for(const pieza of piezas){
+  const linea=new T.Mesh(pieza.geometry,borde)
+  linea.userData.contorno=true
+  linea.layers.mask=pieza.layers.mask
+  pieza.add(linea)
  }
 }

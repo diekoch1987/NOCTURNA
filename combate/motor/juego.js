@@ -1,3 +1,4 @@
+import {crearViales} from './viales.js'
 import {movimientos} from '../../motor/movimientos.js'
 import {createDirector,menuShots,inspections} from './director.js'
 import {combate} from './legado.js'
@@ -38,6 +39,7 @@ function frameCast(dt){
   else if(menuStarted)menuTime=Math.min(director.menuDuration(menu),menuTime+dt)
   menuStarted=true
  }
+ viales.pose(itemsProgress())
  const inspectingMenu=menu!==null&&inspectedSlot!==null&&!director.custom(shot.id)
  liveBlur=director.live(inspectingMenu?menu:shot.id,visualClock,inspectingMenu?target:shot.target,sedPhase,menuTime)
  if(reversing&&menuTime===0&&inspectedSlot===null){
@@ -99,6 +101,13 @@ rivals.forEach((guard,i)=>{
 // La pose armada es el último fotograma de Desenfundar SED.
 const chest=asset.scene.getObjectByName('mixamorigSpine2')
 const bionic=asset.scene.getObjectByName('mixamorigLeftForeArm')
+const viales=await crearViales(asset.scene,bionic)
+const itemsProgress=()=>menuShot===menuShots.items?menuTime/director.menuDuration(menuShot):0
+$('itemsMenu').addEventListener('click',viales.unlock)
+for(const id of ['hp','blood']){
+ $(id).addEventListener('pointerenter',()=>viales.select(id))
+ $(id).addEventListener('pointerleave',()=>viales.select(''))
+}
 const [neck,head,swordShoulder]=['Neck','Head','RightShoulder'].map(name=>asset.scene.getObjectByName('mixamorig'+name))
 const baseRotations=[chest,bionic,neck,head,swordShoulder].map(b=>[b,b.quaternion.clone()])
 let guardEntry=false,redrawPose=false,defending=false,guardTime=0,armed=false
@@ -243,6 +252,7 @@ function stopAttack(){
  attack=null
 }
 function resetCast(){
+ viales.select('')
  gaze=0
  menuStarted=reversing=false;afterReturn=pendingMenu=null;menuTime=0;guardEntry=false
  stopAttack()
@@ -325,7 +335,16 @@ combate({
   guardEntry=defending=value
   if(value)guardTime=0
  },
+ selectItem:viales.select,
+ itemAt(x,y){
+  if(!director.active&&!reversing&&menuShot===menuShots.items)return viales.hit(x,y,lens)
+ },
+ closeItems(done){
+  reversing=true
+  afterReturn=done
+ },
  sync(hero,enemies,i){
+  viales.sync(hero.items)
   target=i+1
   if(hero.hp<=0)perform(0,'m4',1.6,true)
   rivals.forEach((g,k)=>{
@@ -408,13 +427,13 @@ function renderShot(blur){
 }
 function preview(id,t,n){
  if(!restoreScene){
-  const objects=[...persons,...bases,halo,labRing,sedInHand,sedRoot,lens]
+  const objects=[...persons,...bases,halo,labRing,sedInHand,sedRoot,lens,bionic]
   const snapshot=objects.map(o=>[o,o.position.clone(),o.quaternion.clone(),o.visible])
   const fov=lens.fov
   restoreScene=(paint=true)=>{
    rehearsal.forEach(m=>m.stopAllAction())
    for(const [o,pos,q,v] of snapshot){o.position.copy(pos);o.quaternion.copy(q);o.visible=v}
-   lens.fov=fov;lens.updateProjectionMatrix();sedPose()
+   lens.fov=fov;lens.updateProjectionMatrix();sedPose();viales.pose(itemsProgress(),false,false)
    if(paint)renderShot(liveBlur)
   }
  }
@@ -455,6 +474,7 @@ function preview(id,t,n){
  })
  if([2,3,...inspections,...Object.values(menuShots)].includes(id)){chest.rotateX(.012*Math.sin(t*6.28));bionic.rotateZ(.024*Math.sin(t*6.28+.7))}
  sedInHand.visible=(id!==menuShots.defend||t*2<.53*.65)&&id!==0&&id!==9&&(id!==1||t>=.32)
+ viales.pose(id===menuShots.items?t:0,false)
  sedPose()
 }
 function currentShot(){

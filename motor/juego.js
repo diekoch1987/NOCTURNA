@@ -7,7 +7,7 @@ import {crearCamara,crearMirada,cargarPosturas} from './camara.js'
 import {construir} from '../escenarios/interiores.js'
 import {links} from '../escenarios/accesos.js'
 import {loadFleet,catalog,vehicleNames,carFinish,placements} from './vehiculos.js'
-import {umbral,ink,intensidad as inkAmount,lluvia as rainAmt} from './tinta.js'
+import {umbral,ink,entintarAccesorios,intensidad as inkAmount,lluvia as rainAmt} from './tinta.js'
 const quality=document.body.dataset.quality
 import * as THREE from 'three'
 import {OrbitControls} from 'orbit'
@@ -572,7 +572,6 @@ const sedModels=await Promise.all(['sedenfundanda','sed-v2','funda'].map(async n
   mesh.material.normalScale.setScalar(.48)
   mesh.material.metalness=.18;mesh.material.roughness=.72
   mesh.material.emissiveMap=mesh.material.map;mesh.material.emissive.setScalar(.42)
-  ink(mesh.material)
  })
  scene.position.set(-.184,-.056,0)
  sedRoot.add(scene)
@@ -1905,6 +1904,7 @@ coatInk.onBeforeCompile=s=>{
 }
 const silhouettes=[]
 function entintarPersonaje(root,perfil){
+ entintarAccesorios(root)
  const meshes=[]
  root.traverse(o=>{if(o.isSkinnedMesh)meshes.push(o)})
  for(const mesh of meshes){

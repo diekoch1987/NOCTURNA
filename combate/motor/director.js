@@ -28,8 +28,8 @@ const menuDefaults={
  },
  [menuShots.items]:{
   A:{"center":[4.137128082935059,1.2026784114795022,4.9994526615062505],"yaw":42.25499023433804,"pitch":-6.562502861022949,"radius":1.1337460940469448,"roll":0,"fov":44,"blur":0},
-  B:{"center":[2.957939475643244,1.1331841450672306,5.494003436686827],"yaw":-5.650009765740833,"pitch":7.218747138977051,"radius":0.6692202638348628,"roll":0,"fov":44,"blur":0},
-  follow:0,ease:'Suave',duration:0.95
+  B:{center:[2.935,1.212,5.22],yaw:-55,pitch:12,radius:.42,roll:-15,fov:20,blur:0},
+  follow:0,ease:'Suave',duration:1.55
  },
 }
 const key='nocturna.director.1'
@@ -95,7 +95,7 @@ export function createDirector({lens,persons,origins,streetOffset,preview,finish
  function original(i){
   if(i===1)return drawShot()
   const a=structuredClone(i===0?drawShot().A:drawShot().B)
-  if(i===menuShots.defend)return {...menuDefaults[i],A:drawShot().B}
+  if(i===menuShots.defend||i===menuShots.items)return {...menuDefaults[i],A:drawShot().B}
   if(menuDefaults[i])return menuDefaults[i]
   const rival=inspections.indexOf(i)>0
   if(rival||i===5){
@@ -107,10 +107,12 @@ export function createDirector({lens,persons,origins,streetOffset,preview,finish
   }
   return {A:a,B:structuredClone(a),follow:rival?2:0,ease:'Suave',duration:lengths[i]}
  }
- function apply(s,t,rival){
+ function apply(s,t,rival,items=false){
+  // Dejar el último tramo para ver el ascensor con la cámara ya cerca.
+  if(items)t/=.72
   const f=curves[s.ease](clamp(t/s.duration,0,1)),a=s.A,b=s.B
   const val=k=>T.MathUtils.lerp(a[k],b[k],f)
-  const center=new T.Vector3().fromArray(a.center).lerp(new T.Vector3().fromArray(b.center),f).add(streetOffset)
+  const center=new T.Vector3().fromArray(a.center).lerp(new T.Vector3().fromArray(b.center),items?1-(1-f)**1.7:f).add(streetOffset)
   if(s.follow){
    const n=s.follow===1?0:rival
    center.add(persons[n].position).sub(origins[s.follow===1?0:1])
@@ -243,11 +245,11 @@ export function createDirector({lens,persons,origins,streetOffset,preview,finish
     const menu=saved[id]||original(id)
     // El A de Ataque difiere levemente del plano base. Enlazar ambos en los dos sentidos.
     const blend=T.MathUtils.smoothstep(menuTime,0,Math.min(.16,menu.duration))
-    if(blend===1)return apply(menu,menuTime,rival)
+    if(blend===1)return apply(menu,menuTime,rival,id===menuShots.items)
     const base=saved[2]||drawShot()
     const blur=apply(base,base.duration,rival)
     const eye=lens.position.clone(),rotation=lens.quaternion.clone(),fov=lens.fov
-    const next=apply(menu,menuTime,rival)
+    const next=apply(menu,menuTime,rival,id===menuShots.items)
     lens.position.lerp(eye,1-blend)
     lens.quaternion.slerp(rotation,1-blend)
     lens.fov=T.MathUtils.lerp(fov,lens.fov,blend)
@@ -272,9 +274,9 @@ export function createDirector({lens,persons,origins,streetOffset,preview,finish
    const frame=JSON.stringify([frozen,index,n,time,side,draft,innerWidth,innerHeight])
    if(frame===previousFrame)return
    previousFrame=frame
-   preview(frozen?-1:index,Math.min(1,time/lengths[index]),n)
+   preview(frozen?-1:index,Math.min(1,time/(index===menuShots.items?draft.duration:lengths[index])),n)
    lens.aspect=innerWidth/innerHeight
-   render(apply(draft,side==='A'?0:side==='B'?draft.duration:time,n))
+   render(apply(draft,side==='A'?0:side==='B'?draft.duration:time,n,index===menuShots.items))
   }
  }
 }

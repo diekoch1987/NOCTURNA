@@ -653,11 +653,27 @@ $('targets').onclick=e=>{
  picked=combatSession.selected=i
  updateCombatUI()
 }
+$('battle').addEventListener('click',e=>{
+ if(currentDeck!=='items'||!enabled||paused||done||!$('dossier').hidden||e.target.closest('#commands,#pause,nocturna-pantalla'))return
+ const id=stage.itemAt(e.clientX,e.clientY)
+ if(id){e.stopPropagation();$(id).click()}
+},true)
 const commands={katana:()=>playerAttack('KATANA'),stars:()=>playerAttack('SHURIKEN'),crimson:()=>playerBloodSkill('CRIMSON'),drain:()=>playerBloodSkill('DRAIN'),mark:()=>playerBloodSkill('BLOOD_MARK'),defend:playerDefend,hp:()=>playerUseItem('HP'),blood:()=>playerUseItem('BLOOD')}
 for(const [id,fn] of Object.entries(commands))$(id).onclick=()=>{
  if(!enabled||done||paused)return
  recoverSed=id!=='defend'
- if(['stars','hp','blood','drain','mark'].includes(id)){
+ if(id==='hp'||id==='blood'){
+  enabled=false
+  $('commands').hidden=true
+  stage.selectItem(id)
+  setTimeout(()=>{
+   stage.selectItem('')
+   deck('',true)
+   stage.closeItems(()=>moveSed('store',fn))
+  },320)
+  return
+ }
+ if(['stars','drain','mark'].includes(id)){
   setPlayerMenuEnabled(false)
   if(id==='drain'||id==='mark')banner($(id).firstChild.textContent.toUpperCase(),525,null,'SANGRE')
   moveSed('store',fn)

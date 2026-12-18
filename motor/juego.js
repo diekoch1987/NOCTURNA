@@ -69,6 +69,24 @@ function sign(t,x,y,z,w,h,fg='#ffb76c',bg='#270f1b',a=0,k=1){
  let map=tex((c,W,H)=>{c.fillStyle=bg;c.fillRect(0,0,W,H);c.strokeStyle=c.fillStyle=fg;c.lineWidth=5;c.strokeRect(8,8,W-16,H-16);c.font='bold '+Math.min(H*.74,W*1.42/t.length)+'px Georgia';c.textAlign='center';c.textBaseline='middle';c.shadowColor=fg;c.shadowBlur=12;c.fillText(t,W/2,H*.54,W*.92)},1024,Math.round(1024*h/w))
  box(mat(t,0xffffff,.45,0,map,k),x,y,z,w,h,.065,a)
 }
+// Se comparte la geometría de los dos rótulos largos.
+const rotulos=new Map()
+const cargarRotulos=Promise.all(['circular','largo','cole','silencio','fantasma'].map(async id=>{
+ const {scene}=await new GLTFLoader().loadAsync(new URL('../recursos/carteles/'+id+'.glb',import.meta.url).href)
+ const mesh=scene.getObjectByProperty('isMesh',true)
+ mesh.geometry.center()
+ mesh.geometry.deleteAttribute('tangent')
+ const m=mesh.material
+ m.emissiveMap=m.map;m.emissive.setScalar(1.12)
+ m.metalness=.08;m.roughness=.8;m.normalScale.setScalar(.34)
+ rotulos.set(id,mesh)
+}))
+function rotulo(id,x,y,z,w){
+ const obj=rotulos.get(id).clone()
+ obj.name=id
+ obj.scale.setScalar(w/new T.Box3().setFromObject(obj).getSize(new T.Vector3()).x)
+ obj.position.set(x,y,z);group.add(obj)
+}
 section('Pavimento')
 box(asphalt,-17,-.23,-17,94,.45,94)
 const tile=mat('Baldosa',0x605362,.46)
@@ -121,13 +139,25 @@ function front(name,x,z,a,w,door){
  box(edge,i*w*.52,1.64,.13,.23,3.27,.24)
  for(let h of [.19,2.86,3.05])box(trim,i*w*.52,h,.13,.34,.14,.36)
  }
+ if(!door){
+  box(wine,0,3.42,.33,w,1.12,.22)
+  for(let y of [2.87,3.97])box(trim,0,y,.46,w+.12,.085,.22)
+  for(let u of [-1.91,1.91])box(amber,u,3.42,.46,.045,.95,.04)
+  rotulo('largo',0,3.47,.69,3.46)
+ }
  if(!door)for(let j=-5;j<=5;j++){
  let m=j%2?wine:paint;box(m,j*w/11,2.88,.55,w/11,.06,1.16,0,.35);box(m,j*w/11,2.59,1.08,w/11,.24,.057)
  }
 }
+await cargarRotulos
 front('Vidriera',-2.57,2,0,4.28,false);front('Salon',2,-2.52,pi/2,4.26,false);front('Entrada',1,1,pi/4,2.49,true)
 box(wood,0,2.55,.22,2.46,.18,.21)
-sign('PIZZERÍA',0,3.02,.35,3.45,.69,'#ff573b','#250717',0,1.55)
+box(wine,0,3.09,.31,3.12,.89,.19)
+for(const side of [-1,1]){
+ for(let k=0;k<3;k++)box(amber,side*1.06,3.09+k*.12,.43,.62-.08*k,.026,.035)
+ box(iron,side*.4,3.33,.5,.09,.91,.36)
+}
+rotulo('circular',0,3.36,.83,1.42)
 for(let i of [-1,1]){box(iron,i*1.39,2.17,.39,.32,.62,.32);box(amber,i*1.39,2.17,.4,.33,.41,.33)}
 light(1.7,2.45,1.7,0xff7035,13,5,3);light(-2.3,1.92,2.69,0xff7735,7,4);light(2.6,1.9,-2,0xff7040,6,4)
 section('Mesas')
@@ -232,8 +262,32 @@ for(let x of [-8.8,-7.09])box(iron,x,2.92,.49,.082,.092,7.12,0,.518)
 sign('BRASIL',-5.77,2.28,2.11,1.47,.42,'#dedbec','#162242',0,.4)
 section('Kiosco',3.31,.16,-6.8,.3)
 box(iron,0,1.41,0,2.51,2.82,2.39);box(trim,0,2.91,0,2.8,.2,2.66)
-for(let j=0;j<26;j++)box(j%2?iron:tile,0,.1+j*.085,1.21,2.27,.08,.08)
-sign('KIOSCO',0,2.55,1.23,2.42,.6)
+box(black,0,1.51,1.21,2.31,2.2,.07)
+for(let row=0;row<4;row++){
+ const y=.93+row*.34
+ box(trim,0,y,1.28,2.2,.035,.19)
+ for(let col=0;col<13;col++){
+  if(row<2&&col>3&&col<9)continue // Ventanilla
+  const x=(col-6)*.16,m=[wine,paint,vino,glass,trim][(Math.floor(col/2)+row*2)%5]
+  const h=.17+.026*((col+row)%4)
+  if(row===2){
+   cyl(m,x,y+.11,1.3,.053,.18)
+   cyl(iron,x,y+.23,1.3,.024,.065)
+  }else box(m,x,y+h/2+.018,1.3,.132,h,.091)
+  box(col%3?paint:wine,x,y+.12,1.35,.09,.051,.012)
+  if(col%3===0)box(amber,x,y,1.39,.09,.03,.01)
+ }
+
+}
+box(wine,0,.54,1.28,2.38,.8,.17)
+box(iron,0,.96,1.37,2.57,.1,.4)
+sign('SUBE  •  ABIERTO 24 H',0,.59,1.39,1.68,.37,'#91fff6','#19132b')
+for(let u of [-1.18,1.18]){
+ box(iron,u,2.25,1.26,.09,2.68,.1)
+ box(red,u,1.61,1.33,.038,1.24,.06)
+}
+box(amber,0,2.34,1.39,2.36,.05,.075)
+rotulo('fantasma',0,3.08,1.56,3.08)
 for(let i=0;i<12;i++)box([wine,paint,edge,glass][i%4],1.27,.7+Math.floor(i/4)*.47,-.72+i%4*.5,.04,.44,.36)
 light(3.9,2.7,-4.33,0xff245e,9,5)
 section('Linea_60',10,0,6,-.18)
@@ -351,7 +405,7 @@ for(let j=-14;j<=4;j++){
  box(edge,j,.152,4.48,.962,.14,.145);box(edge,4.48,.152,j,.145,.14,.962)
  if(j%3===0){box(amber,j,.23,4.48,.18,.015,.063);box(azul,4.48,.23,j,.07,.016,.15)}
 }
-for(let [x,z] of [[-6.13,3.41],[3.98,-3.76],[-9.7,3],[3.96,1.2]]){
+for(let [x,z] of [[-6.13,3.41],[2.95,-4.32],[-9.7,3],[3.96,1.2]]){
  if(z===1.2)section('Cesto de la esquina')
  cyl(green,x,.66,z,.327,1);cyl(iron,x,1.16,z,.372,.136);cyl(black,x,1.235,z,.236,.025)
  for(let j=0;j<11;j++)box(iron,x+.326*Math.cos(j*.571),.63,z+.326*Math.sin(j*.571),.032,.8,.032)
@@ -385,19 +439,19 @@ function vertical(txt,x,y,z,col,a=0){
  box(mat(txt,0xffffff,.4,0,t,1.38),x,y,z,.8,h,.184,a)
 }
 vertical('SUR',-6.82,4.02,2.85,cyan,.48)
-vertical('PIZZA',2.37,4.04,-.66,mag,.64)
+
 vertical('SUBE',5.98,6.18,-9.43,lav)
 sign('DISTRITO 11',-3.35,7.82,-1.66,3.71,.66,cyan,'#091223',0,1.23)
-sign('PEDIDOS • RETIRO',2.29,3.26,-2.67,3,.45,cyan,'#13112b',pi/2)
-sign('SUBE',3.72,2.03,-4.65,.75,.29,cyan,'#041331')
+
+
 for(let i=0;i<9;i++)box(i%3?wine:paint,-5.98+(i%3)*.24,1.11+Math.floor(i/3)*.28,2.027,.217,.26,.03)
 light(-6.61,3.1,3.1,0x1cdcfd,12,5,3);light(2.91,3,-.7,0xff1274,14,5,3)
 // Publicidad y equipamiento urbano
-for(let x of [2.47,4.43])box(iron,x,3.49,-5.26,.088,1.38,.096)
-box(iron,3.48,3.83,-5.15,3.67,1.49,.127,.25)
+
+
 box(iron,1.8,4.5,-9.68,7.58,3,.23)
 for(let j=-3;j<4;j++)box(foil,j,6.02,-9.56,.63,.061,.065)
-for(let j=0;j<7;j++)box(iron,3.45,3.32,-6.2+j*.12,1.54,.06,.061)
+
 for(let x of [-6.15,-3.72,-1.24]){
  box(iron,x,4.13,2.25,1.75,.35,.27)
  for(let j=-5;j<6;j++){
@@ -461,7 +515,7 @@ screen(-6.735,2.74,-4.72,pi/2,2.29,1.12,lcdMat)
 function screen(x,y,z,a,w,h,m){
  let obj=new T.Mesh(new T.PlaneGeometry(w,h),m);obj.position.set(x,y,z);obj.rotation.y=a;S.add(obj);return obj
 }
-screen(3.49,3.82,-5.04,.25,3.51,1.32,lcdMat)
+
 screen(1.8,4.5,-9.52,0,7.3,2.74,lcdMat)
 let lastFrame=-1
 function broadcast(sec){
@@ -546,7 +600,7 @@ $('menu').onclick=()=>{$('panel').hidden=!$('panel').hidden;$('menu').classList.
 setTimeout(()=>$('info').hidden=true,5500)
 // Mallas locales, un lote por articulación
 const add=(o,x,y,z,g=S)=>{g.add(o);o.position.set(x,y,z);return o}
-const asset=await new GLTFLoader().loadAsync(new URL('../recursos/personajes/'+quality+'/nocturna-urbana.glb',import.meta.url).href)
+const asset=await new GLTFLoader().loadAsync(new URL('../recursos/personajes/'+quality+'/nocturna-base.glb',import.meta.url).href)
 await cargarPosturas(asset)
 asset.animations.push(...await movimientos(asset.scene,"nocturna"),...await movimientos(asset.scene,"cobertura18"))
 // La pausa conserva la orientación del último paso, incluso al soltar el joystick.
@@ -613,7 +667,7 @@ $('sedView').onclick=()=>{
 function actor(x,z){
  const g=add(new T.Group(),x,0,z),root=asset.scene
  g.add(root);root.scale.setScalar(1.78*1.13)
- root.traverse(m=>{if(m.isSkinnedMesh){m.castShadow=true;m.frustumCulled=false;m.material.emissiveMap=m.material.map;m.material.emissive.setScalar(.38)}})
+ root.traverse(m=>{if(m.isSkinnedMesh){m.castShadow=true;m.frustumCulled=false;m.receiveShadow=true}})
  const mix=new T.AnimationMixer(root),actions={},lengths={}
  const feet=['LeftFoot','RightFoot','LeftToeBase','RightToeBase'].map(n=>root.getObjectByName('mixamorig'+n)),v=new T.Vector3()
  for(const clip of asset.animations){
@@ -700,7 +754,7 @@ const near=(x,z,X,Z,w,d)=>Math.abs(x-X)<w&&Math.abs(z-Z)<d
 const inside=(x,z)=>x>-7&&x<2&&z>-8&&z<2&&x+z<2.07
 const barriers=[
 [3.31,-6.8,1.54,1.52],
-[-6.13,3.41,.53,.46],[3.98,-3.76,.46,.46],[-9.7,3,.57,.5],[3.96,1.2,.48,.42],[3.94,2.91,.45,.46],[-6.86,4,.33,.3],[4,-2,.31,.31],[6,-8,.3,.3]]
+[-6.13,3.41,.53,.46],[2.95,-4.32,.46,.46],[-9.7,3,.57,.5],[3.96,1.2,.48,.42],[3.94,2.91,.45,.46],[-6.86,4,.33,.3],[4,-2,.31,.31],[6,-8,.3,.3]]
 // La fachada y la sala comparten modelos, pero cada pantalla tiene su propia escena.
 for(let x of [-.9,1,2.5])barriers.push([x,4.11,.2,.2])
 // La misma planta determina las baldosas, la altura del personaje y el mapa.
@@ -710,17 +764,17 @@ function sidewalk(x,z){
  if(x>=15)return z>=-16&&z<3
  return x>=-40.5&&z>=-40.5&&x<=4.5&&z<=4.5&&(x<=3.5||z<=3.5)
 }
-const lots=[],landmarks=[],dots=[],routes=[];
+const lots=[],landmarks=[[3.31,-6.8,'FANTASMA'],[-3,-3,'SOLID PIZZA']],dots=[],routes=[];
 // Límites de cada edificio, compartidos con el plano y las colisiones
 const ranges=[[-37,-27],[-23,-12],[-8,2]]
-const venues=['CINE SUR','SANTA LUCÍA','HOTEL  夜','TALLER 09','PLAZA','ARCHIVO','MERCADO','RADIO SUR']
+const venues=['CINE SUR','SANTA LUCÍA','SILENCIO','COLE','PLAZA','ARCHIVO','MERCADO','RADIO SUR']
 const palette=[rosa,azul,amber,amber,red,red,azul,rosa]
 const tint=['#ff4fa4','#61ebff','#ffd481','#ffbd56','#ff3754','#ff405e','#61ebff','#ff4fa4']
 const facade=[mat('Azulejo',0x34405c),mat('Ladrillo',0x884351),mat('Hormigón',0x625970)]
 for(let i=0;i<8;i++){
  if(i===4)continue
  let [l,r]=ranges[i%3],[b,t]=i<3?[18,28]:ranges[Math.floor(i/3)]
- if(i===7)r=-12
+ if(i===3)r=-29.5 // Retiro para la playa de carga de COLE
  let x=(l+r)/2,z=(b+t)/2,w=r-l,d=t-b,H=[7,10,12,5,0,8,6,9][i],ne=palette[i]
  section(venues[i],x,0,z,i<3?pi:0)
  lots.push({l,r,b,t,H,group});landmarks.push([x,z,venues[i]])
@@ -762,7 +816,7 @@ for(let i=0;i<8;i++){
  for(let h=0;h<3;h++)wall(black,u,y-.78+h*.18,.42,1.63,.036,.04)
  }
  }
- if(j%2===i%2)sign(venues[i],si*(D/2+.31),2.57,co*(D/2+.31),5,.89,tint[i],'#110d24',a,1.45)
+ if(j%2===i%2&&!(i===2&&j===0)&&!(i===3&&j===1))sign(venues[i],si*(D/2+.31),2.57,co*(D/2+.31),5,.89,tint[i],'#110d24',a,1.45)
  let X=x+si*(D/2+1)*(i<3?-1:1),Z=z+co*(D/2+1)*(i<3?-1:1)
  dots.push([X,Z]);floorFX(S,X,Z,ne.color.getHex(),j%2?4:7,j%2?7:4,.173)
  }
@@ -915,7 +969,7 @@ function district(){
  let slope=Math.max(.15,(cam.position.y-ctl.target.y)/28)
  bus.visible=true;for(let u=0;u<4/slope;u+=.25){let v=bus.worldToLocal(new T.Vector3(p.x+u*(cam.position.x-ctl.target.x)/28,0,p.z+u*(cam.position.z-ctl.target.z)/28));if(Math.abs(v.x)<1.6&&Math.abs(v.z)<4.9){bus.visible=false;break}}moving.visible=bus.visible
  newsstand.visible=!blocked(15.73,17.95,.01,3.1,3/slope)
- busStop.visible=!blocked(-5.62,-.38,15.6,17.12,2.9/slope)
+ busStop.visible=!blocked(-1.67,3.57,15.6,17.12,2.9/slope)
  const cafeVisible=!blocked(17.36,31,17.36,31,13/slope)
  for(const m of terminal)m.visible=cafeVisible
  for(const [front,z,H] of frentes)front.visible=!blocked(17.9,22,z-2.35,z+2.35,(H+.6)/slope)
@@ -1499,6 +1553,26 @@ const attractions=[]
 function annex(name,x,z,a=0){
  section(name,x,0,z,a);attractions.push([group,lots.find(q=>q.group.name===name.split('_')[0])])
 }
+annex('COLE_energía',-29.5,-17.5,pi/2)
+box(iron,0,3.66,1.55,10.55,.51,3.19)
+box(azul,0,3.47,3.16,10.54,.062,.08)
+sign('ENERGÍA   /   CARGA RÁPIDA     24 H',0,3.76,3.18,6.58,.46,'#baefff','#0c1829')
+for(const side of [-1,1]){
+ const u=side*3.47
+ box(rubber,u,1.78,.79,.42,3.47,.48)
+ box(azul,u,3.39,1.95,2.27,.06,.15)
+ box(iron,u,.26,1.13,1.68,.24,.91)
+ box(paint,u,1.27,1.13,1.03,1.87,.55)
+ box(black,u,1.54,1.42,.9,1.07,.07)
+ sign(side<0?'01   /   120 kW':'02   /   120 kW',u,1.79,1.48,.77,.21,'#79ffde','#0c1829')
+ for(let n=0;n<5;n++)box(n<4?azul:iron,u-.28+.14*n,1.42,1.47,.105,.15,.04)
+ const lead=new T.CatmullRomCurve3([[.48,1.9],[.81,1.45],[.69,.63],[.47,.7],[.31,1.15]].map(([x,y])=>new T.Vector3(u+side*x,y,1.51)))
+ part(new T.TubeGeometry(lead,20,.036,6,false),black,0,0,0,1,1,1)
+ barriers.push([-28.4,-17.5-u,.52,.92])
+}
+box(iron,0,2.06,.68,2.56,2.61,.26)
+rotulo('cole',0,2.03,1.03,2.19)
+floorFX(S,-27.45,-17.5,0x3fdaff,3,9,.174).material.opacity=.55
 annex('CINE SUR_entrada',-32,18)
 for(let j of [-1,1]){
  for(let k=0;k<4;k++)box(k===1?rosa:gold,j*(3.69+k*.13),2.5,.29,.083,4.77-k*.45,.17)
@@ -1541,9 +1615,8 @@ box(iron,0,2.84,1.05,7,.13,1.67)
 for(let j=0;j<4;j++)cable(-4,.6+j*.18,.24,4,2.39+j*.19,.24,.41+j*.12)
 for(let [name,x,z,a,text,col] of [
  ['ARCHIVO',-8,-17.5,-pi/2,'REGISTRO   /   DONANTES','#ff546f'],
- ['TALLER 09',-27,-17.5,pi/2,'09    •    ELECTROMECÁNICA','#ffc26a'],
- ['SANTA LUCÍA',-17.5,18,0,'GUARDIA  24 H','#78fff5'],
- ['HOTEL  夜',-3,18,0,'PENSIÓN   /   ESTADÍAS','#ff9ace']]){
+
+ ['SANTA LUCÍA',-17.5,18,0,'GUARDIA  24 H','#78fff5']]){
  annex(name+'_panel',x,z,a)
  sign(text,0,3.89,.79,6.4,.68,col,'#120d24',0,1)
  for(let i of [-1,1]){
@@ -1669,7 +1742,7 @@ for(const a of [pi,-pi/2]){
  box(red,0,3.27,.43,11,.044,.04)
 }
 // Parada de colectivo y puesto de diarios frente al hotel.
-section('Parada 60',-3,0,16.85,pi)
+section('Parada 60',.95,0,16.85,pi)
 for(const x of [-2.32,2.32]){
  box(iron,x,1.44,0,.1,2.57,.11)
  box(iron,x,2.62,.51,.09,.09,1.2)
@@ -1721,7 +1794,7 @@ for(const x of [-1.32,1.32]){
 }
 for(let i=-7;i<=7;i++)cyl(lightsOn,i*.21,3.57,.53,.038,.067,pi/2)
 sign('CONSTITUCIÓN   •   DESDE  1936',0,2.67,.39,2.4,.18,'#ffc471','#380e16')
-section('Hotel del Sur',-3,0,18,pi)
+section('Acceso Silencio',-3,0,18,pi)
 for(let x of [-4,-2,2,4]){
  box(display(5,x===2?1:2),x,1.46,.26,1.59,2.1,.06)
  for(let k of [-1,1])box(wood,x+k*.76,1.48,.35,.12,2.28,.18)
@@ -1740,7 +1813,12 @@ for(let x of [-2.13,2.13]){
  cyl(iron,x,.45,1.99,.13,.62)
 }
 for(let k=-9;k<=9;k++)cyl(lightsOn,k*.23,2.88,2.2,.047,.075,pi/2)
-sign('HOTEL   DEL   SUR',0,3.24,2.18,4.55,.56,'#ffca8c','#41152c')
+box(wine,0,3.18,2.16,4.55,.17,.12)
+for(let u of [-1.45,1.45])box(iron,u,4.22,1.89,.087,2.31,.13)
+rotulo('silencio',0,4.53,2.16,3.82)
+for(let u of [-3,3]){
+ for(let k=-1;k<=1;k++)box(rosa,u+k*.15,1.68,.42,.046,2.52-.23*Math.abs(k),.05)
+}
 vertical('HOTEL',-4.66,6.11,1.03,'#f86277',-.61)
 section('Guardia Santa Lucía',-17.5,0,17.5,pi)
 for(let x of [-1,1]){
@@ -1820,11 +1898,11 @@ const terminal=world.children.filter(m=>m.name.includes('Terminal'))
 const newsstand=world.getObjectByName('Puesto de diarios')
 const busStop=world.getObjectByName('Parada 60')
 for(const name of ['Despacho al paso','Mosaicos del salón','Umbral de la pizzería'])cut.push(world.getObjectByName(name))
-for(const [name,venue] of [['Hotel del Sur','HOTEL  夜'],['Guardia Santa Lucía','SANTA LUCÍA'],['Recepción de archivo','ARCHIVO']]){
+for(const [name,venue] of [['Acceso Silencio','SILENCIO'],['Guardia Santa Lucía','SANTA LUCÍA'],['Recepción de archivo','ARCHIVO']]){
  world.getObjectByName(venue).attach(world.getObjectByName(name))
 }
 landmarks.push([23,23,'LA TERMINAL'])
-barriers.push([-3,16.5,2.55,.54],[16.84,1.55,1.1,1.53],[15.56,2.85,.26,.26],
+barriers.push([.95,16.5,2.55,.54],[16.84,1.55,1.1,1.53],[15.56,2.85,.26,.26],
  [-3,16.05,2.27,.13],[-17.5,16.35,2.26,.14],[-3.52,2.56,1.02,.29],
  [2.58,-2.52,.26,2.14],[17,17,.38,.38])
 for(const x of [-21,-8,2.9,15.7,28])barriers.push([x,15.65,.3,.3])
@@ -1893,8 +1971,8 @@ function plazaTick(t){
 
 construir({grupo:()=>group,T,mat,section,add,box,cyl,part,sign,tex,rnd,pi,spaces,links,cube,lcd,amber,azul,black,brass,cloth,edge,foil,glass,gold,green,iron,ivory,leaf,paint,pane,plaster,red,rosa,rubber,sauce,toast,trim,vino,wine,wood})
 room=spaces.pizza.scene
+// Solo el mapa de color de Tripo. El material PBR recibe la luz y la tinta del juego.
 const heroMesh=asset.scene.getObjectByProperty('isSkinnedMesh',true)
-heroMesh.material.normalScale.setScalar(.38)
 const coatInk=new T.MeshBasicMaterial({color:0x10081a,side:T.BackSide})
 coatInk.onBeforeCompile=s=>{
  s.vertexShader=s.vertexShader.replace('#include <project_vertex>',`

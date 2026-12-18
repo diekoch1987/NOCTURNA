@@ -174,7 +174,7 @@ function combatPose(dt){
  sedPose()
 }
 
-for(const name of ['Kiosco','Escalera','Base holográfica','Cesto de la esquina']){const m=world.getObjectByName(name);if(m)m.visible=false}
+for(const name of ['Escalera','Base holográfica','Cesto de la esquina']){const m=world.getObjectByName(name);if(m)m.visible=false}
 const edgeLight=add(new T.PointLight(0xff2e57,8,7),4.55,2.7,5.55,S)
 // El reloj visual se detiene junto al escenario durante los minijuegos.
 p.actions.wait.stop()

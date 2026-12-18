@@ -28,7 +28,7 @@ export function ink(m,perfil='barrio'){
  ramp=mix(ramp,vec3(1.38,1.15,1.01),lit);
  vec3 tint=clamp(illumination/(lum+.08),.3,1.7);
  shaded=albedo*ramp*mix(vec3(1.),tint,.3)*clamp(.8+.25*lum,.8,1.38);
- shaded+=vec3(.26,.19,.24)*smoothstep(.21,.255,spec)*lit;
+ shaded+=${perfil==='nocturna'?'vec3(.095,.075,.085)':'vec3(.26,.19,.24)'}*smoothstep(.21,.255,spec)*lit;
  float rim=(1.-smoothstep(.09,.45,facing))*smoothstep(-.65,.28,N.y);
  shaded+=mix(vec3(.48,.013,.034),vec3(.12,.23,.55),smoothstep(-.2,.2,N.x))*rim*${perfil==="patrulla"?".48":".94"};
  shaded*=mix(.18,1.,smoothstep(.025,.095,facing));

@@ -27,7 +27,7 @@ document.body.innerHTML=`
 const $=id=>document.getElementById(id)
 const say=text=>$('status').textContent=text
 async function init(){
- const {scene:model}=await new GLTFLoader().loadAsync(new URL('../recursos/personajes/hd/nocturna-urbana.glb',import.meta.url).href)
+ const {scene:model}=await new GLTFLoader().loadAsync(new URL('../recursos/personajes/hd/nocturna-base.glb',import.meta.url).href)
  const mesh=model.getObjectByProperty('isSkinnedMesh',true)
  const picker=new T.Mesh(mesh.geometry,mesh.material) // En reposo, sin recalcular los huesos por cada toque.
  model.updateMatrixWorld(true);picker.matrix.copy(mesh.matrixWorld);picker.matrixAutoUpdate=false;picker.updateMatrixWorld(true)
@@ -40,7 +40,6 @@ async function init(){
  scene.add(model,new T.HemisphereLight(0xffffff,0xffe6ed,1.9))
  const light=new T.DirectionalLight(0xfff2dc,2.1);light.position.set(2,3,4);scene.add(light)
  const fill=new T.DirectionalLight(0xdebfff,1.35);fill.position.set(-2,1,-3);scene.add(fill)
- mesh.material.normalScale.setScalar(.38)
  const orbit=new OrbitControls(cam,canvas)
  orbit.minDistance=.05;orbit.maxDistance=3.4
  const render=()=>renderer.render(scene,cam)

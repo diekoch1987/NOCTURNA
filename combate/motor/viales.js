@@ -2,17 +2,17 @@ import {entintarAccesorios} from '../../motor/tinta.js'
 import {GLTFLoader} from 'loader'
 import * as T from 'three'
 
-// Coordenadas locales del panel exterior de NEW2. +Z sale del antebrazo.
+// Coordenadas locales del panel exterior del antebrazo izquierdo. +Z sale del antebrazo.
 export async function crearViales(root,arm){
  const group=(parent,x=0,y=0,z=0)=>{
   const g=new T.Group();parent.add(g);g.position.set(x,y,z);return g
  }
- const panel=group(arm,-.026,.061,.005)
+ const panel=group(arm,-.018,.073,.001)
  panel.scale.setScalar(.001)
  panel.quaternion.setFromRotationMatrix(new T.Matrix4().makeBasis(
   new T.Vector3(0,-1,0),new T.Vector3(0,0,1),new T.Vector3(-1,0,0)))
  panel.rotateY(-.13)
- panel.rotateX(-.24)
+ panel.rotateX(-.04)
  // Recortar únicamente durante el despliegue, también en la silueta de tinta.
  const inv={value:new T.Matrix4()},opened={value:false}
  const hero=root.getObjectByProperty('isSkinnedMesh',true)

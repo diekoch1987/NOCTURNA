@@ -1,4 +1,3 @@
-import {prepararNocturna} from "./nocturna.js"
 import * as T from 'three'
 import {GLTFLoader} from 'loader'
 import {OrbitControls} from 'orbit'
@@ -28,11 +27,11 @@ document.body.innerHTML=`
 const $=id=>document.getElementById(id)
 const say=text=>$('status').textContent=text
 async function init(){
- const {scene:model}=await new GLTFLoader().loadAsync(new URL('../recursos/personajes/hd/nocturna-v3.glb',import.meta.url).href)
- const mesh=prepararNocturna(model)
+ const {scene:model}=await new GLTFLoader().loadAsync(new URL('../recursos/personajes/hd/nocturna-urbana.glb',import.meta.url).href)
+ const mesh=model.getObjectByProperty('isSkinnedMesh',true)
  const picker=new T.Mesh(mesh.geometry,mesh.material) // En reposo, sin recalcular los huesos por cada toque.
  model.updateMatrixWorld(true);picker.matrix.copy(mesh.matrixWorld);picker.matrixAutoUpdate=false;picker.updateMatrixWorld(true)
- const starts=mesh.userData.partStarts,pos=mesh.geometry.attributes.position
+ const {position:pos,skinIndex,skinWeight}=mesh.geometry.attributes
  const paint=aplicarColores(mesh)
  const renderer=new T.WebGLRenderer({antialias:true,alpha:true})
  const canvas=renderer.domElement
@@ -56,8 +55,32 @@ async function init(){
  function full(){cam.position.set(0,.5,1.85);orbit.target.set(0,.5,0);orbit.update();render()}
  $('full').onclick=full
  $('flip').onclick=()=>{const d=cam.position.clone().sub(orbit.target);d.x*=-1;d.z*=-1;cam.position.copy(orbit.target).add(d);orbit.update()}
- const partNames=['Cabello','Pantalón D','Bolsillo I','Cuello','Bolsillo D','Calzado I','Antebrazo mecánico','Dedos I','Hombro I','Muslo D','Muslo I','Calzado D','Pantalón I','Brazo mecánico','Rostro','Bota D','Bota I','Dedos D','Cinturón','Paliacate','Codo','Correa D','Banda D','Remera','Correa D','Tobillo D','Tobillo I','Banda I','Oreja D','Oreja I','Brazo I','Bota I','Detalle D','Detalle D','Capucha','Hebilla','Bota D','Bota I','Luz del brazo','Aro D','Aro I','Cinturón I','Ojo D','Talón I','Bota D','Brazo tatuado','Luz del brazo','Talón D','Cadera I','Puntera I','Puntera D','Bota D','Correa D','Ojo I','Correa I','Dedo I','Mano I','Dedo I','Dedo D','Paliacate','Nuca','Dedo D','Mano D','Suela I','Suela D']
- starts.slice(0,-1).forEach((_,i)=>$('parts').add(new Option(String(i+1).padStart(2,'0')+' · '+partNames[i],i)))
+ // Agrupar por influencia dominante sin modificar la malla ni los índices guardados.
+ const zones=[],zoneOf=new Uint16Array(pos.count)
+ const names=mesh.skeleton.bones.map(({name})=>{
+  const side=name.includes('Right')?' D':' I'
+  if(/Hand/.test(name))return 'Mano'+side
+  if(/ForeArm/.test(name))return 'Antebrazo'+side
+  if(/Arm|Shoulder/.test(name))return 'Brazo'+side
+  if(/Foot|Toe/.test(name))return 'Calzado'+side
+  if(/Leg/.test(name))return 'Pierna'+side
+  if(/Head/.test(name))return 'Cabeza'
+  if(/Neck/.test(name))return 'Cuello'
+  return /Hips/.test(name)?'Cadera':'Torso'
+ })
+ const groups=new Map()
+ for(let i=0;i<pos.count;i++){
+  let k=0
+  for(let j=1;j<4;j++)if(skinWeight.getComponent(i,j)>skinWeight.getComponent(i,k))k=j
+  const name=names[skinIndex.getComponent(i,k)]
+  if(!groups.has(name)){
+   groups.set(name,zones.length)
+   $('parts').add(new Option(name,zones.length))
+   zones.push([])
+  }
+  zoneOf[i]=groups.get(name)
+  zones[zoneOf[i]].push(i)
+ }
  let part=0,mode='piece',dirty=false,stroke=null,down=null
  const history=[],v=new T.Vector3(),ray=new T.Raycaster()
  function select(i){
@@ -67,7 +90,7 @@ async function init(){
  $('parts').onchange=()=>select(+$('parts').value)
  $('focus').onclick=()=>{
   const box=new T.Box3()
-  for(let i=starts[part];i<starts[part+1];i++)box.expandByPoint(v.fromBufferAttribute(pos,i))
+  for(const i of zones[part])box.expandByPoint(v.fromBufferAttribute(pos,i))
   const dir=cam.position.clone().sub(orbit.target).normalize()
   box.applyMatrix4(mesh.matrixWorld).getCenter(orbit.target)
   cam.position.copy(orbit.target).addScaledVector(dir,Math.max(.1,box.getSize(v).length()*1.9))
@@ -89,14 +112,14 @@ async function init(){
   if(before.size){history.push(before);if(history.length>20)history.shift();changed()}
   $('undo').disabled=!history.length
  }
- function replace(first,last,value){
+ function replace(indices,value){
   const before=new Map()
-  for(let i=first;i<last;i++)if(paint.get(i)!==value){before.set(i,paint.get(i));paint.set(i,value)}
+  for(const i of indices)if(paint.get(i)!==value){before.set(i,paint.get(i));paint.set(i,value)}
   record(before)
  }
- $('apply').onclick=()=>{replace(starts[part],starts[part+1],dye());say('Color aplicado a '+$('parts').selectedOptions[0].text)}
- $('clear').onclick=()=>replace(starts[part],starts[part+1],0)
- $('reset').onclick=()=>{if(confirm('¿Restaurar todos los colores originales?'))replace(0,paint.count,0)}
+ $('apply').onclick=()=>{replace(zones[part],dye());say('Color aplicado a '+$('parts').selectedOptions[0].text)}
+ $('clear').onclick=()=>replace(zones[part],0)
+ $('reset').onclick=()=>{if(confirm('¿Restaurar todos los colores originales?'))replace(zoneOf.keys(),0)}
  $('undo').onclick=()=>{const prev=history.pop();if(prev){prev.forEach((x,i)=>paint.set(i,x));changed()}$('undo').disabled=!history.length}
  $('undo').disabled=true
  function hit(e){
@@ -105,12 +128,12 @@ async function init(){
   const h=ray.intersectObject(picker,false)[0]
   if(!h)return
   picker.worldToLocal(h.point)
-  const i=starts.findIndex(s=>s>h.face.a)-1
+  const i=zoneOf[h.face.a]
   if(mode==='piece')return select(i)
   if(!stroke.size)select(i)
   if(i!==part)return
   const radius=+$('size').value/1000,rgba=mode==='erase'?0:dye()
-  for(let j=starts[i];j<starts[i+1];j++){
+  for(const j of zones[i]){
    if(v.fromBufferAttribute(pos,j).distanceToSquared(h.point)>radius*radius)continue
    if(!stroke.has(j))stroke.set(j,paint.get(j))
    paint.set(j,rgba)
@@ -144,7 +167,7 @@ async function init(){
  }
  $('export').onclick=()=>{
   const link=document.createElement('a')
-  link.href=URL.createObjectURL(new Blob([JSON.stringify({version:2,entries:paint.snapshot()})],{type:'application/json'}))
+  link.href=URL.createObjectURL(new Blob([JSON.stringify({version:3,entries:paint.snapshot()})],{type:'application/json'}))
   link.download='nocturna-colores.json';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),15000)
  }
  $('import').onclick=()=>$('file').click()

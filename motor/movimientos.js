@@ -12,14 +12,13 @@ export async function movimientos(root,model){
  const [bones,clips]=JSON.parse(new TextDecoder().decode(new Uint8Array(data,4,size)))
  const samples=new Int16Array(data,4+size)
  const hip=root.getObjectByName('mixamorigHips').position
- const native=root.userData.retarget
  const stride=1+4*bones.length
  let cursor=0
  const bank=[]
  for(const [name,[label,duration,count]] of Object.entries(clips)){
   const times=Float32Array.from({length:count},(_,i)=>duration*i/(count-1))
   const heights=new Float32Array(count*3)
-  for(let i=0;i<count;i++)heights.set([native?-hip.z:hip.x,samples[cursor+i*stride]/30000,native?hip.x:hip.z],3*i)
+  for(let i=0;i<count;i++)heights.set([hip.x,samples[cursor+i*stride]/30000,hip.z],3*i)
   const tracks=[new T.VectorKeyframeTrack('mixamorigHips.position',times,heights)]
   for(const [j,bone] of bones.entries()){
    const values=new Float32Array(count*4)
@@ -49,12 +48,13 @@ export function montarSed(root,model){
  const sed=model.clone()
  // El centro del mango de Sed v2 está a 0,35 del centro del modelo.
  // Desplazar su eje al hueco entre las falanges y la palma.
- sed.position.set(-.35,-.063,.026)
+ sed.position.set(-.35,-.063,.018)
  mount.scale.setScalar(.575)
  mount.position.copy(middle.position).multiplyScalar(.85)
  const direction=little.position.clone().sub(index.position).normalize()
- mount.quaternion.setFromUnitVectors(new T.Vector3(1,0,0),direction)
- mount.rotateX(Math.PI)
+ const normal=direction.clone().cross(new T.Vector3(0,-1,0)).normalize()
+ const wrist=normal.clone().cross(direction)
+ mount.quaternion.setFromRotationMatrix(new T.Matrix4().makeBasis(direction,wrist,normal))
  mount.add(sed)
  hand.add(mount)
  mount.visible=false

@@ -583,7 +583,7 @@ function inspectActor(a){
   ['Banda de la Corona','Patrulla las calles de Constitución. Se reconoce por sus gafas ámbar.'],
   ['Banda de la Corona','Se ocupa de los cobros del barrio. Lleva la corona bordada en el pasamontañas.']
  ][a.slot+1]
- const status=[a.stunnedTurns&&'Aturdimiento',a.hemorrhageTurns&&'Marca hemática',a.grenadeDebuffTurns&&'Vulnerable',a.defending&&'En guardia'].filter(Boolean).join(' · ')||'En pie'
+ const status=[a.stunnedTurns&&'Aturdimiento',a.hemorrhageTurns&&'Marca hemática',a.hackDebuffTurns&&'Vulnerable',a.defending&&'En guardia'].filter(Boolean).join(' · ')||'En pie'
  $('details').innerHTML='<h2>'+a.name+'</h2><small>AFILIACIÓN / '+profile[0]+'</small>'+bars(a,true)+
   '<p><b>ESTADO</b> '+status+'</p><p><b>DEBILIDAD</b> Sin identificar</p><p>'+profile[1]+'</p>'
  $('dossier').hidden=false
@@ -707,7 +707,7 @@ function start(){
  const level=$('difficulty').value,advantage=$('entry').value
  practice=$('practice').value
  const enemies=CombatLabConfig.encounter({difficulty:level,enemies:+$('countLab').value}).enemies.map((e,i)=>({...e,name:i?'COBRADOR':'MAFIOSO',slot:i,maxHp:e.hp,stun:30,maxStun:30,blood:40,maxBlood:100,bloodVials:2,hemorrhageTurns:0,stunnedTurns:0,combatX:i?594:371,combatY:291}))
- player={name:'NOCTURNA',slot:-1,hp:100,maxHp:100,stun:30,maxStun:30,def:9,spd:15,blood:40,maxBlood:100,items:{hp:2,blood:2},defending:false,stunnedTurns:0,grenadeDebuffTurns:0}
+ player={name:'NOCTURNA',slot:-1,hp:100,maxHp:100,stun:30,maxStun:30,def:9,spd:15,blood:40,maxBlood:100,items:{hp:2,blood:2},defending:false,stunnedTurns:0,hackDebuffTurns:0,hackCooldown:0}
  combatSession.begin(player,enemies,advantage,enemies[0],rollRange)
  skipped=null;portraits.clear();turnStrip.replaceChildren()
  firstTurn=true;stage.reset();setPlayerMenuEnabled(false);opening(advantage)
@@ -828,8 +828,9 @@ function advanceTurnQueue() {
   if(clock<meleeUntil)return setTimeout(advanceTurnQueue,meleeUntil-clock)
   if (checkEndCombat()) return;
   const finishedEntry = combatSession.current();
-  if (finishedEntry && finishedEntry.type === 'PLAYER' && player.grenadeDebuffTurns > 0) {
-    player.grenadeDebuffTurns--;
+  if (finishedEntry?.type === 'PLAYER') {
+    if (player.hackDebuffTurns > 0) player.hackDebuffTurns--;
+    if (player.hackCooldown > 0) player.hackCooldown--;
   }
   skipped=null
   combatSession.advance();
@@ -1203,7 +1204,7 @@ function finishActiveDefense(success) {
 }
 
 function chooseAdaptiveEnemyAttack(enemyActor) {
-  if(practice==='STUN_GRENADE'&&enemyActor.blood<40)return enemyActor.bloodVials?'BLOOD_VIAL':'BATON_STRIKE';return practice || CombatRules.enemyAction(enemyActor, player);
+  if(practice==='HACK'&&enemyActor.blood<40)return enemyActor.bloodVials?'BLOOD_VIAL':'BATON_STRIKE';return practice || CombatRules.enemyAction(enemyActor, player);
 }
 
 function executeEnemyBloodVial(enemyActor) {
@@ -1222,62 +1223,58 @@ function executeEnemyBloodVial(enemyActor) {
   setTimeout(advanceTurnQueue, 700);
 }
 
-function executeEnemyStunGrenade(enemyActor) {
+function executeEnemyHack(enemyActor) {
+  // Ambos rivales esperan los mismos tres turnos de Nocturna.
+  player.hackCooldown = 3;
   if (enemyActor) {
     enemyActor.blood = Math.max(0, (enemyActor.blood || 0) - 40);
-    spawnBodyDamageText(enemyActor, false, '-40', 'BLOOD', 'GRANADA');
+    spawnBodyDamageText(enemyActor, false, '-40', 'BLOOD', 'HACKEO');
     updateCombatUI();
   }
 
-  startGrenadeMistMinigame(enemyActor, function(res) {
-    const defused = !!(res && res.defused);
+  if (player.stunnedTurns > 0) {
+    notice('Aturdida · Hackeo sin bloqueo');
+    react('hurt');
+    resolveHack({blocked:false, speedRatio:0});
+    return;
+  }
+  startHackMinigame(resolveHack);
+
+  function resolveHack(res) {
+    const blocked = !!(res && res.blocked);
     const speedRatio = (res && typeof res.speedRatio === 'number') ? res.speedRatio : 0;
 
-    // La granada SIEMPRE inflige daño de impacto a salud y postura (tanto a Nocturna como a Noemi en Nivel 0)
-    const raw = rollRange(14, 19);
-    let dmg = Math.max(4, raw - Math.floor(player.def * 0.5));
-    let stunDmg = rollRange(11, 15);
-    if (player.defending) {
-      dmg = Math.max(2, Math.floor(dmg * 0.65));
-      stunDmg = Math.max(4, Math.floor(stunDmg * 0.65));
-    }
-    if (player.grenadeDebuffTurns > 0) {
-      dmg = Math.round(dmg * 1.5);
-      stunDmg = Math.round(stunDmg * 1.25);
-    }
+    let {dmg, stunDmg} = CombatRules.hackDamage(speedRatio, player);
 
     if (prologueState.tutorialCombatActive && tutorialCombatState.enemyTurnsTaken >= 3) {
       const extraTutDmg = tutorialCombatState.enemyTurnsTaken === 3 ? 14 : (tutorialCombatState.enemyTurnsTaken === 4 ? 28 : 65);
       dmg += extraTutDmg;
     }
 
-    combatVis.pShake = defused ? 13 : 19;
-    player.hurtTimer = defused ? 20 : 28;
-    triggerCombatImpactBulletTime(defused ? 40 : 56, 305, 290);
+    combatVis.pShake = blocked ? 13 : 19;
+    player.hurtTimer = blocked ? 20 : 28;
+    triggerCombatImpactBulletTime(blocked ? 40 : 56, 305, 290);
     player.hp -= dmg;
 
-    if (defused) {
-      // Desactivación parcial: evita la penalización de los siguientes 2 turnos; cuanto más rápido, menor daño de postura
-      const speedMitigation = Math.round(speedRatio * 4);
-      stunDmg = Math.max(5, stunDmg - speedMitigation);
-      const tag = speedRatio >= 0.55 ? 'DESACT. RÁPIDA' : 'SIN PENALIZACIÓN';
+    if (blocked) {
+      const tag = speedRatio >= 0.55 ? 'BLOQUEO RÁPIDO' : 'SIN PENALIZACIÓN';
       spawnBodyDamageText(player, true, '-' + dmg, 'HP_DMG', tag);
       spawnBodyDamageText(player, true, '-' + stunDmg, 'STUN', '');
       if (player.stunnedTurns === 0) applyStun('PLAYER', stunDmg);
+    } else if (player.stunnedTurns > 0) {
+      spawnBodyDamageText(player, true, '-' + dmg, 'HP_DMG', 'HACKEO · DAÑO TOTAL');
     } else {
-      // Falla la desactivación: sufre daño normal, aturdimiento y penalización por 2 turnos (+50% salud, +25% postura)
-      player.grenadeDebuffTurns = 2;
-      spawnBodyDamageText(player, true, '-' + dmg, 'HP_DMG', 'GRANADA +50% 2T');
-      if (player.stunnedTurns === 0) {
-        const stunDrop = Math.max(stunDmg, player.stun);
-        spawnBodyDamageText(player, true, '-' + stunDrop, 'STUN', 'ATURDIDA');
-        applyStun('PLAYER', stunDrop);
-      }
+      // Solo se aplica vulnerabilidad al fallar el minijuego.
+      player.hackDebuffTurns = 2;
+      spawnBodyDamageText(player, true, '-' + dmg, 'HP_DMG', 'HACKEO +50% 2T');
+      const stunDrop = Math.max(stunDmg, player.stun);
+      spawnBodyDamageText(player, true, '-' + stunDrop, 'STUN', 'ATURDIDA');
+      applyStun('PLAYER', stunDrop);
     }
 
     updateCombatUI();
     if (!checkEndCombat()) setTimeout(advanceTurnQueue, 700);
-  });
+  }
 }
 
 function executeEnemyBatonAttack(enemyActor) {
@@ -1297,8 +1294,8 @@ function executeEnemyBatonAttack(enemyActor) {
         combatVis.effects.push({type:'DEFENSE_PARRY',x:335,y:278,timer:17,maxTimer:17});
       }
 
-      // Penalización activa de Granada de Aturdimiento (+50% daño a salud, +25% a postura)
-      if (player.grenadeDebuffTurns > 0) {
+      // Vulnerabilidad tras el hackeo.
+      if (player.hackDebuffTurns > 0) {
         dmg = Math.round(dmg * 1.5);
         stunDmg = Math.max(1, Math.round(stunDmg * 1.25));
         tag = tag ? (tag + ' +50%') : 'VULNERABLE +50%';
@@ -1421,7 +1418,7 @@ function executeEnemyBurstPistol(enemyActor) {
           player.hurtTimer = 18;
         }
 
-        if (player.grenadeDebuffTurns > 0) {
+        if (player.hackDebuffTurns > 0) {
           dmg = Math.round(dmg * 1.5);
           stunDmg = Math.max(1, Math.round(stunDmg * 1.25));
           tag = tag ? (tag + ' +50%') : '+50%';
@@ -1471,9 +1468,9 @@ function enemyTurn(enemyActor) {
   triggerHaptic(22);
   const chosenAttack = chooseAdaptiveEnemyAttack(enemyActor);
   recoverSed=chosenAttack!=='BLOOD_VIAL'
-  if (chosenAttack === 'STUN_GRENADE') {
-    showBulletTimeBanner('GRANADA CEGADORA', '', '#ffea00', 95, function() {
-      executeEnemyStunGrenade(enemyActor);
+  if (chosenAttack === 'HACK') {
+    showBulletTimeBanner('INTENTO DE HACKEO', '', '#ffea00', 95, function() {
+      executeEnemyHack(enemyActor);
     }, { stackable: true });
   } else if (chosenAttack === 'BLOOD_VIAL') {
     showBulletTimeBanner('🩸 VIAL DE SANGRE', '', '#ff1e4d', 88, function() {
@@ -3053,15 +3050,11 @@ function updateAndDrawBalaceraMinigame() {
   ctx.restore();
 }
 
-// --- MINIJUEGO GRANADA DE ATURDIMIENTO: DESACTIVACIÓN RADIAL (MANTENER DIRECCIÓN + ANIMACIONES ROJAS) ---
-const grenadeMistMG = {
+// Hackeo: tres nodos con un único reloj.
+const hackMG = {
   active: false,
-  attacker: null,
-  phase: 'NONE', // 'THROW' | 'DIAL' | 'CIRCLE_OK' | 'RESOLVE'
+  phase: 'NONE', // 'CONNECT' | 'DIAL' | 'CIRCLE_OK' | 'RESOLVE'
   timer: 0,
-  startX: 520, startY: 260,
-  landX: 425, landY: 255,
-  curX: 520, curY: 260,
   circleIdx: 0,
   totalCircles: 3,
   cx: 425, cy: 250,
@@ -3078,101 +3071,83 @@ const grenadeMistMG = {
   entryDuration: 20,
   totalElapsed: 0,
   totalMaxTime: 1080,
-  defused: false,
+  blocked: false,
   speedRatio: 0,
   okShake: 0,
-  mistParticles: [],
   okWaves: [],
   flashAlpha: 0,
-  blastRingR: 0,
-  resolveRays: 0,
   onComplete: null
 };
 
-function spawnNextGrenadeCircle() {
-  const prevX = grenadeMistMG.cx;
-  const prevY = grenadeMistMG.cy;
+function spawnNextHackCircle() {
+  const prevX = hackMG.cx;
+  const prevY = hackMG.cy;
   let nx = 425, ny = 250;
   for (let attempt = 0; attempt < 24; attempt++) {
     nx = rollRange(220, 630);
     ny = rollRange(222, 296);
-    if (grenadeMistMG.circleIdx === 0 || Math.hypot(nx - prevX, ny - prevY) >= 135) break;
+    if (hackMG.circleIdx === 0 || Math.hypot(nx - prevX, ny - prevY) >= 135) break;
   }
-  grenadeMistMG.cx = nx;
-  grenadeMistMG.cy = ny;
-  grenadeMistMG.targetSlice = Math.floor(Math.random() * 10);
-  grenadeMistMG.hoveredSlice = -1;
-  grenadeMistMG.lastHoveredSlice = -1;
-  grenadeMistMG.isDragging = false;
-  grenadeMistMG.lockHoldTimer = 0;
-  grenadeMistMG.entryTimer = grenadeMistMG.entryDuration;
+  hackMG.cx = nx;
+  hackMG.cy = ny;
+  hackMG.targetSlice = Math.floor(Math.random() * 10);
+  hackMG.hoveredSlice = -1;
+  hackMG.lastHoveredSlice = -1;
+  hackMG.isDragging = false;
+  hackMG.lockHoldTimer = 0;
+  hackMG.entryTimer = hackMG.entryDuration;
 
-  grenadeMistMG.okShake = 0;
-  grenadeMistMG.okWaves = [
+  hackMG.okShake = 0;
+  hackMG.okWaves = [
     { x: nx, y: ny, r: 24, alpha: 0.72, speed: 9.5, color: 'rgba(255, 42, 109, 0.85)' }
   ];
-  grenadeMistMG.phase = 'DIAL';
-  grenadeMistMG.timer = 0;
+  hackMG.phase = 'DIAL';
+  hackMG.timer = 0;
 }
 
-function startGrenadeMistMinigame(enemyActor, callback) {
-  grenadeMistMG.active = true;
-  grenadeMistMG.attacker = enemyActor;
-  grenadeMistMG.phase = 'THROW';
-  grenadeMistMG.timer = 0;
-  grenadeMistMG.startX = enemyActor ? (enemyActor.combatX + 10) : 520;
-  grenadeMistMG.startY = enemyActor ? (enemyActor.combatY - 72) : 265;
-  grenadeMistMG.landX = 425;
-  grenadeMistMG.landY = 258;
-  grenadeMistMG.curX = grenadeMistMG.startX;
-  grenadeMistMG.curY = grenadeMistMG.startY;
-  grenadeMistMG.circleIdx = 0;
-  grenadeMistMG.totalElapsed = 0;
+function startHackMinigame(callback) {
+  hackMG.active = true;
+  hackMG.phase = 'CONNECT';
+  hackMG.timer = 0;
+  hackMG.circleIdx = 0;
+  hackMG.totalElapsed = 0;
 
-  grenadeMistMG.defused = false;
-  grenadeMistMG.speedRatio = 0;
-  grenadeMistMG.isDragging = false;
-  grenadeMistMG.hoveredSlice = -1;
-  grenadeMistMG.lastHoveredSlice = -1;
-  grenadeMistMG.lockHoldTimer = 0;
-  grenadeMistMG.entryTimer = 0;
-  grenadeMistMG.okShake = 0;
-  grenadeMistMG.mistParticles = [];
-  grenadeMistMG.okWaves = [];
-  grenadeMistMG.flashAlpha = 0;
-  grenadeMistMG.blastRingR = 0;
-  grenadeMistMG.resolveRays = 0;
-  grenadeMistMG.onComplete = callback || null;
-
-  if (enemyActor) {
-    enemyActor.batonDuration = 34;
-    enemyActor.batonTimer = 34;
-  }
+  hackMG.blocked = false;
+  hackMG.speedRatio = 0;
+  hackMG.isDragging = false;
+  hackMG.hoveredSlice = -1;
+  hackMG.lastHoveredSlice = -1;
+  hackMG.lockHoldTimer = 0;
+  hackMG.entryTimer = 0;
+  hackMG.okShake = 0;
+  hackMG.okWaves = [];
+  hackMG.flashAlpha = 0;
+  hackMG.onComplete = callback || null;
 }
 
-function handleGrenadeDialDown(px, py) {
-  if (!grenadeMistMG.active || grenadeMistMG.phase !== 'DIAL') return;
-  const dist = Math.hypot(px - grenadeMistMG.cx, py - grenadeMistMG.cy);
-  if (dist <= grenadeMistMG.centerR + 30) {
-    grenadeMistMG.isDragging = true;
-    grenadeMistMG.fingerX = px;
-    grenadeMistMG.fingerY = py;
-    grenadeMistMG.hoveredSlice = -1;
+function handleHackDialDown(px, py) {
+  if (!hackMG.active || hackMG.phase !== 'DIAL') return;
+  const dist = Math.hypot(px - hackMG.cx, py - hackMG.cy);
+  if (dist <= hackMG.centerR + 30) {
+    hackMG.isDragging = true;
+    hackMG.fingerX = px;
+    hackMG.fingerY = py;
+    hackMG.hoveredSlice = -1;
     triggerHaptic(28);
   }
 }
 
-function handleGrenadeDialMove(px, py) {
-  if (!grenadeMistMG.active || grenadeMistMG.phase !== 'DIAL' || !grenadeMistMG.isDragging) return;
-  grenadeMistMG.fingerX = px;
-  grenadeMistMG.fingerY = py;
+function handleHackDialMove(px, py) {
+  if (!hackMG.active || hackMG.phase !== 'DIAL' || !hackMG.isDragging) return;
+  hackMG.fingerX = px;
+  hackMG.fingerY = py;
 
-  const dx = px - grenadeMistMG.cx;
-  const dy = py - grenadeMistMG.cy;
+  const dx = px - hackMG.cx;
+  const dy = py - hackMG.cy;
   const dist = Math.hypot(dx, dy);
 
   if (dist < 22) {
-    grenadeMistMG.hoveredSlice = -1;
+    hackMG.hoveredSlice = -1;
     return;
   }
 
@@ -3180,102 +3155,108 @@ function handleGrenadeDialMove(px, py) {
   const normAng = ((rawAng + Math.PI / 2) + Math.PI * 2) % (Math.PI * 2);
   const sliceIdx = Math.floor((normAng / (Math.PI * 2)) * 10) % 10;
 
-  grenadeMistMG.hoveredSlice = sliceIdx;
-  if (sliceIdx !== grenadeMistMG.lastHoveredSlice) {
-    grenadeMistMG.sectorAt = clock;
-    grenadeMistMG.lastHoveredSlice = sliceIdx;
-    triggerHaptic(sliceIdx === grenadeMistMG.targetSlice ? 34 : 24);
-    const sparkColor = (sliceIdx === grenadeMistMG.targetSlice) ? '#ff1e4d' : '#fff1dc';
+  hackMG.hoveredSlice = sliceIdx;
+  if (sliceIdx !== hackMG.lastHoveredSlice) {
+    hackMG.sectorAt = clock;
+    hackMG.lastHoveredSlice = sliceIdx;
+    triggerHaptic(sliceIdx === hackMG.targetSlice ? 34 : 24);
+    const sparkColor = (sliceIdx === hackMG.targetSlice) ? '#ff1e4d' : '#fff1dc';
     for (let k = 0; k < 4; k++) {
       spawnWallSpark(px, py, (Math.random() - 0.5) * 2.5, sparkColor);
     }
   }
 }
 
-function handleGrenadeDialUp() {
-  if (!grenadeMistMG.active) return;
-  grenadeMistMG.isDragging = false;
-  if (grenadeMistMG.phase === 'DIAL') {
-    grenadeMistMG.hoveredSlice = -1;
+function handleHackDialUp() {
+  if (!hackMG.active) return;
+  hackMG.isDragging = false;
+  if (hackMG.phase === 'DIAL') {
+    hackMG.hoveredSlice = -1;
   }
 }
 
-function confirmGrenadeCircleLock() {
-  grenadeMistMG.isDragging = false;
+function confirmHackCircleLock() {
+  hackMG.isDragging = false;
   react('block')
-  grenadeMistMG.phase = 'CIRCLE_OK';
-  grenadeMistMG.timer = 0;
-  grenadeMistMG.flashAlpha = 0.44;
-  grenadeMistMG.okShake = 14;
-  grenadeMistMG.resolveRays = 24;
+  hackMG.phase = 'CIRCLE_OK';
+  hackMG.timer = 0;
+  hackMG.flashAlpha = 0.44;
+  hackMG.okShake = 14;
   triggerHaptic([45, 24, 95]);
 
   const sliceArc = (Math.PI * 2) / 10;
-  const midAng = -Math.PI / 2 + (grenadeMistMG.targetSlice + 0.5) * sliceArc;
-  const hitArcX = grenadeMistMG.cx + Math.cos(midAng) * grenadeMistMG.outerR;
-  const hitArcY = grenadeMistMG.cy + Math.sin(midAng) * grenadeMistMG.outerR;
+  const midAng = -Math.PI / 2 + (hackMG.targetSlice + 0.5) * sliceArc;
+  const hitArcX = hackMG.cx + Math.cos(midAng) * hackMG.outerR;
+  const hitArcY = hackMG.cy + Math.sin(midAng) * hackMG.outerR;
 
   // Doble onda expansiva en rojo carmesí + destello central
-  grenadeMistMG.okWaves.push({ x: hitArcX, y: hitArcY, r: 12, alpha: 1.0, speed: 7.5, color: '#ff1e4d' });
-  grenadeMistMG.okWaves.push({ x: grenadeMistMG.cx, y: grenadeMistMG.cy, r: grenadeMistMG.outerR * 0.65, alpha: 0.95, speed: 6.2, color: '#ff2a6d' });
-  grenadeMistMG.okWaves.push({ x: grenadeMistMG.cx, y: grenadeMistMG.cy, r: grenadeMistMG.outerR * 0.92, alpha: 0.85, speed: 4.5, color: '#ffffff' });
-
-  for (let k = 0; k < 42; k++) {
-    const ang = midAng + (Math.random() - 0.5) * 1.8;
-    const spd = 2.8 + Math.random() * 7.2;
-    grenadeMistMG.mistParticles.push({
-      x: hitArcX + (Math.random() - 0.5) * 26,
-      y: hitArcY + (Math.random() - 0.5) * 26,
-      vx: Math.cos(ang) * spd,
-      vy: Math.sin(ang) * spd,
-      r: 3.5 + Math.random() * 6.0,
-      alpha: 0.98,
-      color: k % 4 === 0 ? '#ffffff' : (k % 2 === 0 ? '#ff0033' : '#ff2a6d')
-    });
-  }
+  hackMG.okWaves.push({ x: hitArcX, y: hitArcY, r: 12, alpha: 1.0, speed: 7.5, color: '#ff1e4d' });
+  hackMG.okWaves.push({ x: hackMG.cx, y: hackMG.cy, r: hackMG.outerR * 0.65, alpha: 0.95, speed: 6.2, color: '#ff2a6d' });
+  hackMG.okWaves.push({ x: hackMG.cx, y: hackMG.cy, r: hackMG.outerR * 0.92, alpha: 0.85, speed: 4.5, color: '#ffffff' });
 }
 
-function finishGrenadeDialPhase(defused) {
-  if (!grenadeMistMG.active || grenadeMistMG.phase === 'RESOLVE') return;
-  react(defused?'block':'hurt')
-  grenadeMistMG.phase = 'RESOLVE';
-  grenadeMistMG.timer = 0;
-  grenadeMistMG.isDragging = false;
-  grenadeMistMG.defused = !!defused;
-  grenadeMistMG.speedRatio = defused ? Math.max(0, Math.min(1, 1 - (grenadeMistMG.totalElapsed / grenadeMistMG.totalMaxTime))) : 0;
-  grenadeMistMG.blastRingR = 16;
-  grenadeMistMG.resolveRays = defused ? 36 : 0;
-  grenadeMistMG.flashAlpha = defused ? 0.42 : 0.82;
-
-  const gx = grenadeMistMG.landX;
-  const gy = grenadeMistMG.landY;
-  if (defused) {
-    triggerHaptic([38, 25, 85]);
-    for (let k = 0; k < 32; k++) {
-      const ang = (Math.PI * 2 / 32) * k;
-      const spd = 2.4 + Math.random() * 5.2;
-      grenadeMistMG.mistParticles.push({
-        x: gx, y: gy, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd,
-        r: 4 + Math.random() * 6, alpha: 0.92,
-        color: k % 3 === 0 ? '#ffffff' : '#ff1e4d'
-      });
-    }
-  } else {
-    triggerHaptic([140, 45, 190]);
-    for (let k = 0; k < 28; k++) {
-      const ang = Math.random() * Math.PI * 2;
-      const spd = 3.0 + Math.random() * 6.5;
-      grenadeMistMG.mistParticles.push({
-        x: gx, y: gy, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd,
-        r: 5 + Math.random() * 7, alpha: 0.90,
-        color: k % 2 === 0 ? '#fff1dc' : '#ff1e4d'
-      });
-    }
-  }
+function finishHackDialPhase(blocked) {
+  if (!hackMG.active || hackMG.phase === 'RESOLVE') return;
+  react(blocked?'block':'hurt')
+  hackMG.phase = 'RESOLVE';
+  hackMG.timer = 0;
+  hackMG.isDragging = false;
+  hackMG.blocked = !!blocked;
+  hackMG.speedRatio = blocked ? Math.max(0, Math.min(1, 1 - (hackMG.totalElapsed / hackMG.totalMaxTime))) : 0;
+  triggerHaptic(blocked ? [38,25,85] : [140,45,190]);
 }
 
-function drawGrenadeDialCircle(ok){
- const g=grenadeMistMG, r=g.outerR, tau=Math.PI*2
+// Las pistas convergen al conectar y retroceden si se bloqueó el acceso.
+function drawHackSignal(progress, connecting) {
+  const secured = !connecting && hackMG.blocked
+  const t = reduceFX.matches ? 1 : progress
+  const accent = secured ? '#fff1dc' : '#ff1646'
+  ctx.save()
+  ctx.translate(425,240)
+  ctx.fillStyle = '#090815ab'
+  ctx.fillRect(-425-gutter,-240,850+2*gutter,480)
+  for (const side of [-1,1]) {
+    ctx.save()
+    ctx.scale(side,1)
+    for (let i=-3;i<=3;i++) {
+      const y = i*17, bend = 105+Math.abs(i)*36
+      ctx.beginPath()
+      ctx.moveTo(53,y)
+      ctx.lineTo(bend,y)
+      ctx.lineTo(bend+Math.abs(y),2*y)
+      ctx.lineTo(425+gutter,2*y)
+      ctx.strokeStyle = '#a23e5666'
+      ctx.lineWidth = 2
+      ctx.stroke()
+      ctx.save()
+      ctx.setLineDash([48,560+gutter])
+      ctx.lineDashOffset = -(425+gutter)*(secured?t:1-t)-Math.abs(i)*14
+      ctx.strokeStyle = accent
+      ctx.lineWidth = 4
+      ctx.stroke()
+      ctx.restore()
+      ctx.fillStyle = accent
+      ctx.fillRect(bend-3,y-3,6,6)
+    }
+    ctx.restore()
+  }
+  if (connecting) {
+    ctx.strokeStyle = accent
+    ctx.lineWidth = 8
+    ctx.beginPath()
+    ctx.arc(0,-12-12*t,21,Math.PI,2*Math.PI)
+    ctx.lineTo(21,-5-12*t)
+    ctx.stroke()
+    ctx.fillStyle = accent
+    ctx.fillRect(-36,-10,72,52)
+    ctx.fillStyle = '#100818'
+    ctx.fillRect(-4,6,8,19)
+  }
+  ctx.restore()
+}
+
+function drawHackDialCircle(ok){
+ const g=hackMG, r=g.outerR, tau=Math.PI*2
  const found=ok||g.isDragging&&g.hoveredSlice===g.targetSlice
  const progress=ok?1:g.lockHoldTimer/g.lockHoldRequired
  const time=Math.max(0,1-g.totalElapsed/g.totalMaxTime)
@@ -3288,10 +3269,10 @@ function drawGrenadeDialCircle(ok){
  ctx.rotate(-.055)
  ribbon(-144,-74,292,144,ink,32)
  ribbon(-141,-82,212,32,red)
- lettering('GRANADA CEGADORA',-35,-65,19,paper,172)
+ lettering('INTENTO DE HACKEO',-35,-65,19,paper,172)
  const action=ok?'¡LISTO!':found?'MANTENÉ':g.isDragging?'BUSCÁ':'ARRASTRÁ'
  lettering(action,0,-6,53,found?red:paper,235)
- lettering(ok?'DIRECCIÓN FIJADA':found?'SIN SOLTAR':g.isDragging?'GIRÁ HASTA DAR CON EL ROJO':'DESDE EL CENTRO',0,44,17,paper,220)
+ lettering(ok?'NODO PROTEGIDO':found?'SIN SOLTAR':g.isDragging?'GIRÁ HASTA DAR CON EL ROJO':'DESDE EL CENTRO',0,44,17,paper,220)
  for(let i=0;i<g.totalCircles;i++){
   const done=i<g.circleIdx||i===g.circleIdx&&ok
   ribbon(-113+i*75,79,72,32,done?red:i===g.circleIdx?paper:ink)
@@ -3377,12 +3358,11 @@ function drawGrenadeDialCircle(ok){
  ctx.restore()
 }
 
-function updateAndDrawGrenadeMistMinigame() {
-  if (!grenadeMistMG.active) return;
-  grenadeMistMG.timer++;
-  if (grenadeMistMG.entryTimer > 0) grenadeMistMG.entryTimer--;
-  if (grenadeMistMG.okShake > 0) grenadeMistMG.okShake = Math.max(0, grenadeMistMG.okShake - 0.85);
-  if (grenadeMistMG.resolveRays > 0) grenadeMistMG.resolveRays--;
+function updateAndDrawHackMinigame() {
+  if (!hackMG.active) return;
+  hackMG.timer++;
+  if (hackMG.entryTimer > 0) hackMG.entryTimer--;
+  if (hackMG.okShake > 0) hackMG.okShake = Math.max(0, hackMG.okShake - 0.85);
 
   ctx.save();
   ctx.fillStyle='#1008182b'
@@ -3390,161 +3370,77 @@ function updateAndDrawGrenadeMistMinigame() {
   ribbon(-130-gutter,0,355+gutter,480,'#b3073644',190)
   ribbon(624,0,365+gutter,480,'#90072444',190)
   for(let i=0;i<5;i++)ribbon(637+12*i,0,194,480,'#13091544',190)
-  if (grenadeMistMG.phase === 'THROW') {
+  if (hackMG.phase === 'CONNECT') {
     const dur = 22;
-    const p = Math.min(1, grenadeMistMG.timer / dur);
-    const arcH = Math.sin(p * Math.PI) * 115;
-    grenadeMistMG.curX = grenadeMistMG.startX + (grenadeMistMG.landX - grenadeMistMG.startX) * p;
-    grenadeMistMG.curY = grenadeMistMG.startY + (grenadeMistMG.landY - grenadeMistMG.startY) * p - arcH;
-
-    ctx.strokeStyle = 'rgba(255, 241, 220, 0.55)';
-    ctx.lineWidth = 3;
-    ctx.setLineDash([6, 5]);
-    ctx.beginPath();
-    ctx.moveTo(grenadeMistMG.startX, grenadeMistMG.startY);
-    ctx.quadraticCurveTo(
-      (grenadeMistMG.startX + grenadeMistMG.landX) / 2,
-      Math.min(grenadeMistMG.startY, grenadeMistMG.landY) - 130,
-      grenadeMistMG.curX, grenadeMistMG.curY
-    );
-    ctx.stroke();
-    ctx.setLineDash([]);
-
-    ctx.fillStyle = '#2a2f3d';
-    ctx.strokeStyle = '#fff1dc';
-    ctx.lineWidth = 2.5;
-    ctx.beginPath();
-    ctx.arc(grenadeMistMG.curX, grenadeMistMG.curY, 12, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.stroke();
-    ctx.fillStyle = '#ff1e4d';
-    ctx.beginPath();
-    ctx.arc(grenadeMistMG.curX, grenadeMistMG.curY, 5, 0, Math.PI * 2);
-    ctx.fill();
-
-    if (grenadeMistMG.timer >= dur) {
+    drawHackSignal(hackMG.timer / dur, true);
+    if (hackMG.timer >= dur) {
       triggerHaptic(30);
-      spawnNextGrenadeCircle();
+      spawnNextHackCircle();
     }
-  } else if (grenadeMistMG.phase === 'DIAL' || grenadeMistMG.phase === 'CIRCLE_OK') {
-    const isHoldingCorrect = (grenadeMistMG.phase === 'DIAL' && grenadeMistMG.isDragging && grenadeMistMG.hoveredSlice === grenadeMistMG.targetSlice);
+  } else if (hackMG.phase === 'DIAL' || hackMG.phase === 'CIRCLE_OK') {
+    const isHoldingCorrect = (hackMG.phase === 'DIAL' && hackMG.isDragging && hackMG.hoveredSlice === hackMG.targetSlice);
 
-    if (grenadeMistMG.phase === 'DIAL') {
+    if (hackMG.phase === 'DIAL') {
       if (isHoldingCorrect) {
-        grenadeMistMG.lockHoldTimer++;
-        if (grenadeMistMG.lockHoldTimer % 10 === 0) triggerHaptic(28);
+        hackMG.lockHoldTimer++;
+        if (hackMG.lockHoldTimer % 10 === 0) triggerHaptic(28);
         const sliceArc = (Math.PI * 2) / 10;
-        const midAng = -Math.PI / 2 + (grenadeMistMG.targetSlice + 0.5) * sliceArc;
-        const sx = grenadeMistMG.cx + Math.cos(midAng) * grenadeMistMG.outerR;
-        const sy = grenadeMistMG.cy + Math.sin(midAng) * grenadeMistMG.outerR;
+        const midAng = -Math.PI / 2 + (hackMG.targetSlice + 0.5) * sliceArc;
+        const sx = hackMG.cx + Math.cos(midAng) * hackMG.outerR;
+        const sy = hackMG.cy + Math.sin(midAng) * hackMG.outerR;
         if (Math.random() < 0.75) {
           spawnWallSpark(sx + (Math.random() - 0.5) * 18, sy + (Math.random() - 0.5) * 18, (Math.random() - 0.5) * 3, Math.random() > 0.3 ? '#ff1e4d' : '#ffffff');
         }
-        if (grenadeMistMG.lockHoldTimer >= grenadeMistMG.lockHoldRequired) {
-          confirmGrenadeCircleLock();
+        if (hackMG.lockHoldTimer >= hackMG.lockHoldRequired) {
+          confirmHackCircleLock();
         }
       } else {
-        grenadeMistMG.lockHoldTimer = Math.max(0, grenadeMistMG.lockHoldTimer - 2.5);
+        hackMG.lockHoldTimer = Math.max(0, hackMG.lockHoldTimer - 2.5);
       }
     }
 
-    drawGrenadeDialCircle(grenadeMistMG.phase === 'CIRCLE_OK');
+    drawHackDialCircle(hackMG.phase === 'CIRCLE_OK');
 
-    if (grenadeMistMG.flashAlpha > 0.01 && grenadeMistMG.phase === 'CIRCLE_OK') {
-      ctx.fillStyle = 'rgba(255, 18, 62, ' + (reduceFX.matches?0:grenadeMistMG.flashAlpha*.55).toFixed(3) + ')';
+    if (hackMG.flashAlpha > 0.01 && hackMG.phase === 'CIRCLE_OK') {
+      ctx.fillStyle = 'rgba(255, 18, 62, ' + (reduceFX.matches?0:hackMG.flashAlpha*.55).toFixed(3) + ')';
       fillStage();
-      grenadeMistMG.flashAlpha *= 0.84;
+      hackMG.flashAlpha *= 0.84;
     }
 
-    if (grenadeMistMG.phase === 'DIAL') {
-      grenadeMistMG.totalElapsed++;
-      if (grenadeMistMG.totalElapsed >= grenadeMistMG.totalMaxTime) {
-        finishGrenadeDialPhase(false);
+    if (hackMG.phase === 'DIAL') {
+      hackMG.totalElapsed++;
+      if (hackMG.totalElapsed >= hackMG.totalMaxTime) {
+        finishHackDialPhase(false);
       }
-    } else if (grenadeMistMG.phase === 'CIRCLE_OK') {
-      if (grenadeMistMG.timer >= 34) {
-        grenadeMistMG.circleIdx++;
-        if (grenadeMistMG.circleIdx >= grenadeMistMG.totalCircles) {
-          finishGrenadeDialPhase(true);
+    } else if (hackMG.phase === 'CIRCLE_OK') {
+      if (hackMG.timer >= 34) {
+        hackMG.circleIdx++;
+        if (hackMG.circleIdx >= hackMG.totalCircles) {
+          finishHackDialPhase(true);
         } else {
-          spawnNextGrenadeCircle();
+          spawnNextHackCircle();
         }
       }
     }
-  } else if (grenadeMistMG.phase === 'RESOLVE') {
-    const gx = grenadeMistMG.landX;
-    const gy = grenadeMistMG.landY;
-    grenadeMistMG.blastRingR += 9.5;
-
-    if(!grenadeMistMG.defused&&!reduceFX.matches){
-      const t=grenadeMistMG.timer/36
-      const haze=ctx.createRadialGradient(gx,gy,0,gx,gy,120+520*t)
-      haze.addColorStop(0,'rgba(255,239,216,'+(.68*(1-t))+')')
-      haze.addColorStop(1,'rgba(255,215,190,0)')
-      ctx.fillStyle=haze;fillStage()
-    }
-    // Final correcto: 3 anillos energizados convergen antes del fundido.
-    if(grenadeMistMG.defused && grenadeMistMG.timer<29){
-      const t=grenadeMistMG.timer/29;
-      ctx.save();ctx.globalAlpha=Math.max(0,1-t);ctx.imageSmoothingEnabled=false;
-      for(let k=0;k<3;k++){
-        ctx.strokeStyle=k===1?'#ff8fa8':'#db1b44';ctx.lineWidth=3;
-        ctx.beginPath();ctx.arc(gx,gy,110*(1-t)+12+k*7,0,Math.PI*2);ctx.stroke();
-      }
-      ctx.restore();
-    }
-    const ringAlpha = Math.max(0, 1 - grenadeMistMG.timer / 26);
-    ctx.strokeStyle = grenadeMistMG.defused ? 'rgba(255, 30, 77, ' + ringAlpha + ')' : 'rgba(255, 241, 220, ' + ringAlpha + ')';
-    ctx.lineWidth = 6;
-    ctx.beginPath();
-    ctx.arc(gx, gy, grenadeMistMG.blastRingR, 0, Math.PI * 2);
-    ctx.stroke();
-
-    if (grenadeMistMG.flashAlpha > 0.01) {
-      ctx.fillStyle = grenadeMistMG.defused
-        ? 'rgba(255, 22, 68, ' + (reduceFX.matches?0:grenadeMistMG.flashAlpha*.55).toFixed(3) + ')'
-        : 'rgba(255, 248, 220, ' + (reduceFX.matches?0:grenadeMistMG.flashAlpha*.55).toFixed(3) + ')';
-      fillStage();
-      grenadeMistMG.flashAlpha *= 0.84;
-    }
-
-    ctx.textAlign = 'center';
-    if (grenadeMistMG.timer >= 36) {
-      grenadeMistMG.active = false;
-      grenadeMistMG.phase = 'NONE';
-      const resultObj = { defused: grenadeMistMG.defused, speedRatio: grenadeMistMG.speedRatio };
-      const cb = grenadeMistMG.onComplete;
-      grenadeMistMG.onComplete = null;
+  } else if (hackMG.phase === 'RESOLVE') {
+    drawHackSignal(hackMG.timer / 36, false);
+    if (hackMG.timer >= 36) {
+      hackMG.active = false;
+      hackMG.phase = 'NONE';
+      const resultObj = { blocked: hackMG.blocked, speedRatio: hackMG.speedRatio };
+      const cb = hackMG.onComplete;
+      hackMG.onComplete = null;
       if (cb) cb(resultObj);
     }
   }
 
-  // Partículas activas
-  for (let i = grenadeMistMG.mistParticles.length - 1; i >= 0; i--) {
-    const mp = grenadeMistMG.mistParticles[i];
-    mp.x += mp.vx;
-    mp.y += mp.vy;
-    mp.alpha -= 0.025;
-    if (mp.alpha > 0.02) {
-      ctx.save();
-      ctx.globalAlpha = mp.alpha;
-      ctx.fillStyle = mp.color;
-      ctx.beginPath();
-      ctx.arc(mp.x, mp.y, mp.r, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.restore();
-    } else {
-      grenadeMistMG.mistParticles.splice(i, 1);
-    }
-  }
-
-  if(grenadeMistMG.phase==='RESOLVE'){
-    const success=grenadeMistMG.defused
+  if(hackMG.phase==='RESOLVE'){
+    const success=hackMG.blocked
     drawFloatingShimmerBanner({
-      title:success?'¡PENALIZACIÓN ANULADA!':'¡GRANADA DETONADA!',
-      category:success?'DEFENSA':'IMPACTO',
-      sub:success?(grenadeMistMG.speedRatio>=.55?'RÁPIDA · SOLO DAÑO DE IMPACTO':'PARCIAL · SOLO DAÑO DE IMPACTO'):'DAÑO COMPLETO + 2 TURNOS VULNERABLE',
-      start:clock-grenadeMistMG.timer*1000/60,time:600
+      title:success?'ACCESO DENEGADO':'SISTEMA VULNERADO',
+      category:success?'DEFENSA':'HACKEO',
+      sub:success?'DAÑO SEGÚN TIEMPO · SIN VULNERABILIDAD':'ATURDIDA · 2 TURNOS VULNERABLE',
+      start:clock-hackMG.timer*1000/60,time:600
     },240)
 
   }
@@ -3700,8 +3596,8 @@ function drawImpacts(){
 
 }
 function down(pt){
-  if (grenadeMistMG.active) {
-    handleGrenadeDialDown(pt.x, pt.y);
+  if (hackMG.active) {
+    handleHackDialDown(pt.x, pt.y);
     return;
   }
   if (balaceraMinigame.active && qte.active && !qte.resolved) {
@@ -3750,9 +3646,9 @@ function down(pt){
 
 }
 function handlePointerMove(clientX, clientY) {
-  if (grenadeMistMG.active && grenadeMistMG.isDragging) {
+  if (hackMG.active && hackMG.isDragging) {
     const gPt = getCanvasCoords(clientX, clientY);
-    handleGrenadeDialMove(gPt.x, gPt.y);
+    handleHackDialMove(gPt.x, gPt.y);
     return;
   }
   if (!traceMinigame.active || !traceMinigame.isDrawing || traceMinigame.completed) return;
@@ -3809,8 +3705,8 @@ function handlePointerMove(clientX, clientY) {
 }
 
 function handlePointerUp() {
-  if (grenadeMistMG.active) {
-    handleGrenadeDialUp();
+  if (hackMG.active) {
+    handleHackDialUp();
     return;
   }
   if (traceMinigame.active && traceMinigame.isDrawing && !traceMinigame.completed) {
@@ -3852,11 +3748,11 @@ function drawNocturnaCombatFx(type,i,x,y,size,alpha,rotation,flip){
  ctx.restore()
 }
 let pointerId=null,acc=0
-const pads=[traceMinigame,shurikenMinigame,bloodDrainMG,grenadeMistMG,balaceraMinigame]
+const pads=[traceMinigame,shurikenMinigame,bloodDrainMG,hackMG,balaceraMinigame]
 function resetPads(){
  resetSed()
  stage.guard(false);stage.focus('')
- $('challenge').classList.remove('mist')
+ $('challenge').classList.remove('hack')
  $('battle').removeAttribute('data-reaction')
  bloodMeltIntro.active=false;stage.intro?.(0)
  cutinState.active=false;shimmer=null;$('callout').style.cssText='' 
@@ -3900,7 +3796,7 @@ function renderPads(dt){
   $('challenge').hidden=!(active||fx)
   $('challenge').classList.toggle('playing',active)
   $('challenge').classList.toggle('trace',traceMinigame.active)
-  $('challenge').classList.toggle('mist',grenadeMistMG.active)
+  $('challenge').classList.toggle('hack',hackMG.active)
   document.getElementById('challenge').classList.toggle('perfect',cutinState.active)
   document.getElementById('challenge').classList.toggle('burst',balaceraMinigame.active)
   $('timing-container').classList.toggle('pump',bloodDrainMG.active)
@@ -3912,7 +3808,7 @@ function renderPads(dt){
   ctx.translate(gutter,0)
   ctx.save()
   if(traceMinigame.active)updateAndDrawTraceMinigame()
-  else if(grenadeMistMG.active)updateAndDrawGrenadeMistMinigame()
+  else if(hackMG.active)updateAndDrawHackMinigame()
   else if(shurikenMinigame.active)updateAndDrawShurikenMinigame()
   else if(bloodDrainMG.active)updateAndDrawBloodDrainMinigame()
   else if(balaceraMinigame.active)updateAndDrawBalaceraMinigame()

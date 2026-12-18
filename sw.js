@@ -5,7 +5,13 @@ self.addEventListener('install',event=>event.waitUntil((async()=>{
  await c.addAll(['./','./?horizontal=1','motor/horizontal.js','motor/pantalla.js','motor/interfaz.css','motor/inicio.js','manifest.webmanifest','icon192.png','icon512.png'])
  await self.skipWaiting()
 })()))
-self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()))
+self.addEventListener('activate',e=>e.waitUntil((async()=>{
+ const cache=await caches.open(cacheName)
+ const obsolete=(await cache.keys()).filter(req=>
+  /\/recursos\/personajes\/(hd|lite)\/nocturna(-v[23])?\.glb$/.test(new URL(req.url).pathname))
+ await Promise.all(obsolete.map(req=>cache.delete(req)))
+ await self.clients.claim()
+})()))
 self.addEventListener('fetch',e=>{
  const req=e.request
  if(req.method!=='GET'||!req.url.startsWith(self.registration.scope))return

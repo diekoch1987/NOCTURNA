@@ -19,9 +19,19 @@ function hit({target,rawDmg,rawStun,isBloodSkill=false,bonusDmg=0,customTag='',s
  if(target.stunnedTurns>0){dmg*=2;label='CRÍTICO x2';}else if(random()*100<defenseChance(target)){dmg=Math.max(1,Math.floor(dmg*.75));stunDmg=Math.max(1,Math.floor(stunDmg*.75));label='BLOQUEADO';}
  return {dmg,stunDmg,heal,consumeMark,label};
 }
+// El reloj se comparte entre los tres nodos. La guardia reduce ambos daños.
+function hackDamage(remaining,player){
+ const elapsed=player.stunnedTurns>0 ? 1 : 1-Math.max(0,Math.min(1,remaining));
+ const guard=player.defending && !player.stunnedTurns ? .65 : 1;
+ const vulnerable=player.hackDebuffTurns>0;
+ return {
+  dmg:Math.round(Math.max(1,8+12*elapsed-Math.floor(player.def*.5))*guard*(vulnerable?1.5:1)),
+  stunDmg:Math.round((5+13*elapsed)*guard*(vulnerable?1.25:1))
+ };
+}
 function enemyAction(enemy,player,random=Math.random){
  const blood=enemy?.blood??0,vials=enemy?.bloodVials??0;
- if(blood>=40&&player.grenadeDebuffTurns<=0&&random()<.55)return 'STUN_GRENADE';
+ if(blood>=40&&!player.hackCooldown&&!player.hackDebuffTurns&&random()<.20)return 'HACK';
  if(blood<40&&vials>0&&random()<.32)return 'BLOOD_VIAL';
  let weight=.48;if(player.stunnedTurns>0)weight=.18;else if(player.hp<=42)weight=.25;else if(player.stun>=18||player.defending)weight=.68;else if(player.stun<=10)weight=.65;
  return random()<weight?'BURST_PISTOL':'BATON_STRIKE';
@@ -36,5 +46,5 @@ function createSession(){
    activeTarget(){this.selected=targetIndex(this.enemies,this.selected);return this.enemies[this.selected]||this.enemies[0];}
  };
 }
-root.CombatRules=Object.freeze({initiative,nextTurn,targetIndex,posture,defenseChance,hit,enemyAction,result,snapshot,createSession});
+root.CombatRules=Object.freeze({initiative,nextTurn,targetIndex,posture,defenseChance,hit,hackDamage,enemyAction,result,snapshot,createSession});
 })(globalThis);

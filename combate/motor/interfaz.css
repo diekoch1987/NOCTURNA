@@ -356,7 +356,7 @@ body:not(.lab) #battle,[hidden]{display:none!important}
 .combat-scene{transition:filter .23s ease-out,transform .32s ease-out}
 .combat-scene[data-focus="banner"]{filter:blur(2px);transform:scale(1.025)}
 .combat-scene[data-focus="action"]{filter:blur(clamp(3px,.85vh,6px)) saturate(.86);transform:scale(1.055)}
-#challenge.playing.mist{background:radial-gradient(ellipse,#1409180d 16%,#1006158c 98%)}
+#challenge.playing.hack{background:radial-gradient(ellipse,#1409180d 16%,#1006158c 98%)}
 #battle[data-reaction]::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:6;animation:impactEdge .31s ease-out both;background:radial-gradient(ellipse,transparent 54%,var(--rim))}
 #battle[data-reaction="block"]{--rim:#ffe8c69c}
 #battle[data-reaction="hurt"]{--rim:#ff093ca6}

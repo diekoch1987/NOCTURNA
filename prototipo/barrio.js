@@ -1,3 +1,4 @@
+import {charla} from './vicky.js'
 import {vecinos} from './vecinos.js'
 import {barrioNocturno} from './cuadra.js'
 import {pension,alto} from './pension.js'
@@ -133,7 +134,7 @@ field.onlostpointercapture=()=>look=null
 $('north').onclick=()=>{yaw=0;pitch=.55}
 $('full').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{$('hint').textContent='Pantalla completa no disponible';$('hint').hidden=false}}
 $('run').onclick=()=>{fast=!fast;$('run').classList.toggle('on',fast);$('run').textContent=fast?'CAMINAR':'CORRER'}
-onkeydown=e=>{if(!panel.open){keys.add(e.code);if(e.code==='KeyE'&&!e.repeat&&!$('use').hidden)$('use').click()}}
+onkeydown=e=>{if(!dialogo.hidden)return teclado(e);if(mezcla)return;if(!panel.open){keys.add(e.code);if(e.code==='KeyE'&&!e.repeat&&!$('use').hidden)$('use').click()}}
 onkeyup=e=>keys.delete(e.code)
 function reset(){meters=seconds=0}
 function jump(i){
@@ -190,7 +191,61 @@ function height(a,b){
  return 0
 }
 const fonda=pension(scene,places[1],arte),inside=fonda.root
+const vicky=gente.lista[7],dialogo=$('charla'),opciones=$('respuestas')
+let cercaVicky=false,mezcla=0,seleccion=0
+function mostrar(id){
+ clear()
+ dialogo.hidden=!id
+ document.body.classList.toggle('charlando',!!id)
+ if(!id)return
+ const [texto,...rutas]=charla[id]
+ $('linea').textContent=texto
+ opciones.replaceChildren()
+ rutas.forEach(([frase,destino],i)=>{
+  const boton=document.createElement('button')
+  boton.appendChild(document.createElement('span')).textContent=frase
+  boton.onclick=()=>mostrar(destino)
+  boton.onfocus=()=>elegir(i)
+  boton.onpointerenter=e=>{if(e.pointerType==='mouse')elegir(i)}
+  opciones.append(boton)
+ })
+ elegir(0)
+}
+function elegir(i){
+ const botones=[...opciones.children]
+ seleccion=(i+botones.length)%botones.length
+ botones.forEach((b,j)=>b.classList.toggle('activa',j===seleccion))
+}
+function teclado(e){
+ if(e.code==='Tab')return
+ e.preventDefault()
+ if(e.repeat)return
+ if(e.code==='Escape')mostrar(null)
+ if(e.code==='ArrowUp'||e.code==='ArrowDown'){
+  elegir(seleccion+(e.code==='ArrowUp'?-1:1))
+  opciones.children[seleccion].focus()
+ }
+ if(e.code==='Enter'||e.code==='Space')opciones.children[seleccion].click()
+}
+function planoVicky(dt){
+ mezcla=T.MathUtils.clamp(mezcla+(dialogo.hidden?-1:1)*dt*2,0,1)
+ if(!mezcla)return
+ const t=T.MathUtils.smoothstep(mezcla,0,1)
+ for(const n of gente.lista)n.tag.visible=false
+ const vx=vicky.x,vz=vicky.z
+ hero.position.lerp(new T.Vector3(vx-1.32,.09,vz-.94),t)
+ shadow.position.x=hero.position.x
+ shadow.position.z=hero.position.z
+ hero.rotation.y=T.MathUtils.lerp(orientacion,Math.atan2(1.32,.94)+Math.round((orientacion-Math.atan2(1.32,.94))/(2*pi))*2*pi,t)
+ vicky.actor.rotation.y=T.MathUtils.lerp(vicky.actor.rotation.y,pi+Math.atan2(1.32,.94),t)
+ const distancia=3.6*Math.max(1,1.95/cam.aspect)
+ cam.position.lerp(new T.Vector3(vx-.47,1.28,vz-distancia),t)
+ aim.lerp(new T.Vector3(vx-.47,1.38,vz),t)
+ cam.lookAt(aim)
+}
+let orientacion=0
 $('use').onclick=()=>{
+ if(cercaVicky){orientacion=hero.rotation.y;mostrar('inicio');return}
  if(room){const b=places[room];[x,z]=b.spawn;yaw=b.angle;room=0;y=0}
  else if(door===1){room=1;x=places[1].x;z=places[1].z+4.36;yaw=0;pitch=.23;hero.rotation.y=pi}
  else if(door){room=door;x=places[room].x-3;z=places[room].z;yaw=-pi/2}
@@ -203,7 +258,7 @@ function frame(){
  const key=(a,b)=>Number(keys.has(a)||keys.has(b))
  const u=dx+key('KeyD','ArrowRight')-key('KeyA','ArrowLeft'),v=dz+key('KeyS','ArrowDown')-key('KeyW','ArrowUp')
  const running=fast||keys.has('ShiftLeft'),norm=Math.hypot(u,v)
- const step=norm>.13?dt*(running?4.2:1.65)/Math.max(1,norm):0
+ const step=!mezcla&&norm>.13?dt*(running?4.2:1.65)/Math.max(1,norm):0
  const X=(u*Math.cos(yaw)+v*Math.sin(yaw))*step,Z=(v*Math.cos(yaw)-u*Math.sin(yaw))*step
  const ox=x,oz=z
  for(let n=0;n<4;n++){
@@ -225,9 +280,10 @@ function frame(){
  shadow.position.set(x,suelo+(room ? .02 : x>8&&z>8&&z<32 ? .108 : .027),z)
  const near=Math.abs(x-cole.x)<7.5&&Math.abs(z-cole.z)<7.5?cole:places.slice(1).find(q=>Math.hypot(x-q.spawn[0],z-q.spawn[1])<2.1)
  door=!y&&[1,2].includes(near?.i)?near.i:0
- $('use').hidden=!(room||door)
- $('use').textContent=room?'SALIR · E':'ENTRAR · E'
- $('hint').hidden=!!(room||door||meters>5)
+ cercaVicky=!room&&!y&&Math.hypot(x-vicky.x,z-vicky.z)<3.25
+ $('use').hidden=!(room||door||cercaVicky)
+ $('use').textContent=cercaVicky?'HABLAR · E':room?'SALIR · E':'ENTRAR · E'
+ $('hint').hidden=!!(room||door||cercaVicky||meters>5)
  $('zone').textContent=(room===1?(y===0?"Recepción":y<alto?"Escalera":z-places[1].z< -2.5?"Segundo piso":"Habitación 202"):room?names[room]:y>0?y===terraza?'Terraza · Pizza':y===piso?'Sala de juegos':'Escalera':near?names[near.i]:Math.abs(x)<8?'Lima':Math.abs(z)<8?'Juan de Garay':x>8&&z>32&&z<44?'Brasil':x>8&&z>8&&z<32?'Plaza Constitución':x>61?'Gral. Hornos':'Pasaje').toUpperCase()
  $('time').textContent=meters.toFixed(1)+' M  /  '+seconds.toFixed(1)+' S'
  fondo.visible=!room;inside.visible=room===1;salon.visible=room===2;outside.visible=!room
@@ -254,6 +310,7 @@ function frame(){
  actualizarCole(room,ray,aim,r)
  if(room===1)fonda.mostrar(cam,x-places[1].x,y,z-places[1].z)
  if(room===2)recortar(cam)
+ planoVicky(dt)
  renderer.render(scene,cam)
 }
 jump(8);$('load').remove();frame()

@@ -1,10 +1,28 @@
 <!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover"><title>Nocturna · Constitución 02</title>
 <style>
 *{box-sizing:border-box;touch-action:none;user-select:none;-webkit-user-select:none}body{margin:0;background:#101328;color:#fff3dc;font:600 13px system-ui;overflow:hidden}canvas{display:block}button,header,#hint,#use{background:#101123ed;color:inherit;border:none;font:inherit;cursor:pointer}button{min-height:44px;padding:10px 16px}button:active,.on{background:#d71446}header,#tools,#pad,#run,#hint,#use{position:fixed;z-index:2}header{left:3vw;top:4vh;padding:9px 19px 9px 13px;border-left:5px solid #ff244e;clip-path:polygon(0 0,100% 0,95% 100%,0 100%);pointer-events:none}b{font:italic 900 18px Arial;letter-spacing:-.5px}small{display:block;font:700 10px monospace;color:#78ece3;letter-spacing:1px;margin-top:4px}#tools{right:3vw;top:4vh;display:flex;gap:4px}#tools button{border-bottom:2px solid #ff3159}#pad,#run{bottom:7vh;border-radius:50%;background:#12182da6;border:2px solid #fff4da99;display:grid;place-items:center}#pad{left:6vw;width:clamp(96px,26vh,145px);aspect-ratio:1}#stick{width:42%;aspect-ratio:1;background:#fff1d7;border-radius:50%;pointer-events:none}#run{right:6vw;width:84px;height:84px;font:italic 900 14px Arial;border-color:#ff4063}#run.on{background:#df1845}#hint,#use{bottom:5vh;left:50%;transform:translateX(-50%);padding:9px 14px;text-align:center;max-width:47vw}#hint{font-size:12px;pointer-events:none}#use{background:#cd113e}dialog{padding:12px;background:#101124;color:inherit;border:1px solid #686880;max-width:96vw;max-height:96dvh}dialog::backdrop{background:#080a1cce}#map{width:min(88vw,69dvh);margin:auto}#bar{display:flex;justify-content:space-between;align-items:center}#bar button{padding:8px}#note{max-width:370px;font-size:12px;font-weight:400}#load{position:fixed;inset:0;background:#101124;z-index:5;display:grid;place-items:center;color:#ff4264;font:italic 900 22px Arial;text-align:center}#tools button{padding:8px 11px}@media(orientation:portrait){header{top:2vh}#tools{top:12vh}#hint{bottom:26vh}#use{bottom:25vh}}
+body.charlando :is(header,#tools,#run,#pad,#hint,#use){display:none}
+#charla{position:fixed;inset:0;z-index:5;color:#ffebcf;overflow:hidden}
+#charla img{position:absolute;height:115vh;left:-8vw;top:10vh;max-width:42vw;object-fit:cover;object-position:top right;animation:entrada .32s ease-out}
+@keyframes entrada{from{transform:translateX(-12%);opacity:0}}
+#charla aside{position:absolute;top:2vh;left:2vw;border-left:.6vw solid #d20a38;padding:.7vh 1vw;background:linear-gradient(90deg,#100e19ed,transparent);font:italic 900 min(1.8vw,4vh) Arial}
+#texto{position:absolute;bottom:3vh;left:2vw;width:59vw;background:#100e19f7;border:2px solid #c90838;transform:skew(-21deg);min-height:18vh}
+#texto span{display:block;transform:skew(21deg);padding:3vh 3vw;font:600 min(2.34vw,5vh)/1.18 system-ui}
+#texto strong{position:absolute;bottom:94%;left:-1vw;background:#d50939;padding:.5vh 2vw;font:900 min(2.5vw,5vh) Arial}
+#respuestas{position:absolute;right:3.5vw;bottom:5vh;width:31.5vw;display:grid;gap:1.4vh}
+#respuestas button{transform:skew(-22deg);min-height:8vh;border:1px solid #ffe8cfba;background:#0d0c17ed;text-align:left;padding:.7vh .6vw .7vh 2.65vw;font:italic 800 min(1.73vw,3.9vh)/1.12 Arial}
+#respuestas button:nth-last-child(2){margin-left:1vw;margin-right:-1vw}
+#respuestas button:nth-last-child(3){margin-left:2vw;margin-right:-2vw}
+#respuestas span{display:block;transform:skew(22deg)}
+#respuestas .activa{background:#cd0939;outline:none}
+#respuestas .activa span:before{content:'';position:absolute;left:-1.85vw;top:.17em;border-left:.72em solid currentColor;border-block:.38em solid transparent}
 </style>
 <script type="importmap">{"imports":{"three":"../vendor/three.module.min.js","loader":"../vendor/loaders/GLTFLoader.js"}}</script>
 <div id="load">NOCTURNA　/　CONSTITUCIÓN</div>
-<header><b id="zone"></b><small id="time"></small></header>
+<section hidden id="charla" role="dialog" aria-label="Conversación con Vicky">
+<img src="vicky.png" alt=""><aside>PLAZA CONSTITUCIÓN</aside>
+<div id="texto"><strong>VICKY</strong><span id="linea" aria-live="polite"></span></div>
+<div id="respuestas"></div></section><header><b id="zone"></b><small id="time"></small></header>
 <div id="tools"><button id="plan">PLANO</button><button id="north">N ↑</button><button id="full" aria-label="Pantalla completa">⛶</button></div>
 <div id="pad"><div id="stick"></div></div><button id="run">CORRER</button>
 <div id="hint">Movete con el círculo o WASD · Arrastrá para girar</div><button id="use" hidden></button>

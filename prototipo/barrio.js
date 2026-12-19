@@ -1,3 +1,5 @@
+import {vecinos} from './vecinos.js'
+import {barrioNocturno} from './cuadra.js'
 import {pension,alto} from './pension.js'
 import {hotelMarta} from './marta.js'
 import {kiosco} from './fantasma.js'
@@ -19,8 +21,8 @@ function resize(){
  cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()
 }
 window.onresize=resize;resize()
-scene.background=new T.Color(0x0a1417)
-scene.fog=new T.FogExp2(0x243636,.037)
+scene.background=new T.Color(0x101426)
+scene.fog=new T.FogExp2(0x202538,.022)
 const sun=new T.DirectionalLight(0x97b7ae,.72)
 sun.position.set(-20,34,13)
 scene.add(sun,new T.HemisphereLight(0xaacabe,0x77695a,.69))
@@ -31,19 +33,8 @@ function box(g,col,x,y,z,w,h,d){
  if(!mats.has(col))mats.set(col,new T.MeshLambertMaterial({color:col}))
  const o=new T.Mesh(cube,mats.get(col));o.position.set(x,y,z);o.scale.set(w,h,d);g.add(o);return o
 }
-function sign(g,i,w,y,z){
- const a=document.createElement('canvas');a.width=768;a.height=112
- const ctx=a.getContext('2d')
- ctx.fillStyle='#101128';ctx.fillRect(0,0,768,112)
- ctx.fillStyle=accent(i);ctx.fillRect(0,0,107,112)
- ctx.font='italic 900 62px Arial';ctx.textAlign='center';ctx.fillStyle='#16132a'
- ctx.fillText(String(i).padStart(2,'0'),53,78)
- ctx.fillStyle='#fff1dc';ctx.fillText(names[i].toUpperCase(),437,78,625)
- const map=new T.CanvasTexture(a);map.colorSpace=T.SRGBColorSpace
- const o=new T.Mesh(new T.PlaneGeometry(w,w*112/768),new T.MeshBasicMaterial({map}))
- o.position.set(0,y,z);g.add(o)
-}
-const street=0x2d383a,slab=0x737e78,wall=0x89918a,dark=0x293532
+const ciudad=barrioNocturno()
+const street=0x2d383a,slab=0x737e78
 box(scene,street,0,-.26,0,300,.32,300)
 for(let x of [-34.5,34.5])for(let z of [-34.5,34.5])box(scene,slab,x,-.05,z,59,.1,59)
 box(scene,street,35,.005,38,61,.02,7)
@@ -61,15 +52,9 @@ function block(i,x,z,w,d,h,angle=0){
  if(i===1){places[i]=b;b.h=11.55;b.spawn=[x-9.3,z];return}
  if(i===10){places[i]=b;b.spawn=[x,z+9.35];return}
  if(i===6){places[i]=b;b.spawn=[x+13,z];return}
- box(g,i?wall:0x707a74,0,h/2,0,W,h,D)
- box(g,0x929a89,0,h,0,W+.15,.12,D+.15)
- for(let y=3.3;y<h-.4;y+=3.2)box(g,0x4f5e57,0,y,0,W+.07,.15,D+.07)
+ if(i!==2)ciudad.edificio(g,i,W,D,h)
  if(!i)return
  places[i]=b
- box(g,dark,0,1.3,D/2+.02,W*.88,2.6,.08)
- box(g,0x15182c,0,1.19,D/2+.09,1.8,2.38,.1)
- box(g,accent(i),0,2.42,D/2+.18,1.9,.09,.19)
- sign(g,i,Math.min(W*.88,9),3.35,D/2+.13)
  b.spawn=[x+Math.sin(angle)*(D/2+1.8),z+Math.cos(angle)*(D/2+1.8)]
 }
 // Dos manzanas, cada una con nueve bloques y pasajes de cuatro metros.
@@ -92,8 +77,7 @@ for(let s of [-1,1])for(let t of [-1,1]){
 box(scene,0xc2bdaf,34.5,.07,20,53,.04,4)
 box(scene,0xc2bdaf,34.5,.07,20,5,.04,24)
 places[8]={i:8,x:34.5,z:20,w:53,d:24,spawn:[34.5,20],angle:0}
-const plaza=new T.Group();scene.add(plaza);plaza.position.set(10,0,16);plaza.rotation.y=-pi/2
-box(plaza,dark,0,1,0,1,2,.25);sign(plaza,8,6,2,.16)
+const fondo=ciudad.entorno(scene)
 solids.push({x:10,z:16,w:.35,d:1})
 // Escalera junto al lateral norte de la pizzería. Descanso conectado con el techo.
 for(let n=0;n<28;n++){
@@ -108,6 +92,7 @@ const cole=places[13], actualizarCole=await estacion(scene,cole,solids)
 const pizza=places[2]
 pizza.spawn=[7.8,-7.8];pizza.angle=-pi/4
 const {outside,salon,limites,recortar,arriba}=await esquina(scene,pizza,solids)
+const gente=vecinos(scene,places)
 const asset=await new GLTFLoader().loadAsync('../recursos/personajes/lite/nocturna-base.glb')
 const hero=asset.scene,mixer=new T.AnimationMixer(hero),actions={}
 hero.scale.setScalar(1.78*1.13);scene.add(hero)
@@ -155,7 +140,7 @@ function jump(i){
  clear();panel.close();reset();room=0;pitch=.47
  if(i===16){x=10;z=-15.5;y=terraza;yaw=pi/2;pitch=.23}
  else if(i===17){x=14.5;z=-10.5;y=piso;yaw=0;pitch=.26}
- else{[x,z]=places[i].spawn;y=0;yaw=places[i].angle;if(i===2||i===13)pitch=.105;if(i===6||i===10)pitch=.08}
+ else{[x,z]=places[i].spawn;y=0;yaw=places[i].angle;if(i===2||i===13)pitch=.105;if(i===6||i===10)pitch=.08;if(i===8)yaw=pi;if(![1,2,6,10,13].includes(i))pitch=.12}
  hero.rotation.y=yaw+pi
 }
 const map=$('map'),ctx=map.getContext('2d'),px=v=>450+v*6.75
@@ -189,6 +174,7 @@ map.onclick=e=>{
  if(dest)jump(dest.i)
 }
 function height(a,b){
+ if(gente.bloquea(a,b,y,room))return null
  if(Math.abs(a)>65||Math.abs(b)>65)return null
  if(room===1)return fonda.altura(a-places[1].x,b-places[1].z,y)
  if(room===2&&limites.some(([u,v,w,d])=>Math.abs(a-15.5-u)<w&&Math.abs(b+15.5-v)<d))return null
@@ -244,7 +230,7 @@ function frame(){
  $('hint').hidden=!!(room||door||meters>5)
  $('zone').textContent=(room===1?(y===0?"Recepción":y<alto?"Escalera":z-places[1].z< -2.5?"Segundo piso":"Habitación 202"):room?names[room]:y>0?y===terraza?'Terraza · Pizza':y===piso?'Sala de juegos':'Escalera':near?names[near.i]:Math.abs(x)<8?'Lima':Math.abs(z)<8?'Juan de Garay':x>8&&z>32&&z<44?'Brasil':x>8&&z>8&&z<32?'Plaza Constitución':x>61?'Gral. Hornos':'Pasaje').toUpperCase()
  $('time').textContent=meters.toFixed(1)+' M  /  '+seconds.toFixed(1)+' S'
- inside.visible=room===1;salon.visible=room===2;outside.visible=!room
+ fondo.visible=!room;inside.visible=room===1;salon.visible=room===2;outside.visible=!room
 
  const hotel=places[6], foco=room||y?0:1-T.MathUtils.smoothstep(Math.hypot(x-hotel.spawn[0],z-hotel.z),2,8)
  aim.set(x,y+(room?1.63:1.74+foco*1.42),z)
@@ -252,18 +238,22 @@ function frame(){
  aim.y+=cerca*.65
  const marta=room||y?0:(1-T.MathUtils.smoothstep(Math.abs(z-places[1].z),3,11))*(1-T.MathUtils.smoothstep(Math.abs(x-3),5,10))*Math.max(0,-Math.sin(yaw))
  aim.y+=marta*2.64
- const r=room||y>0&&y<terraza?3.85:7.7-2.15*cerca+5.6*marta,tilt=room?Math.max(.18,pitch):pitch
+ const vista=room||y?0:1-T.MathUtils.smoothstep(Math.hypot(x-34.5,z-20),12,24)
+ aim.y+=vista*2.05
+ const r=room||y>0&&y<terraza?3.85:7.7-2.15*cerca+5.6*marta+vista*2.9,tilt=room?Math.max(.18,pitch):pitch
  cam.position.set(Math.sin(yaw)*Math.cos(tilt),Math.sin(tilt),Math.cos(yaw)*Math.cos(tilt)).multiplyScalar(r).add(aim)
  cam.lookAt(aim);ray.origin.copy(aim);ray.direction.subVectors(cam.position,aim).normalize()
  for(const b of buildings){
-  bounds.min.set(b.x-b.w/2-.32,0,b.z-b.d/2-.32);bounds.max.set(b.x+b.w/2+.32,b.h+.15,b.z+b.d/2+.32)
+  const margen=Math.abs(x-b.x)<b.w/2+1.2&&Math.abs(z-b.z)<b.d/2+1.2 ? .25 : 1.1
+  bounds.min.set(b.x-b.w/2-margen,0,b.z-b.d/2-margen);bounds.max.set(b.x+b.w/2+margen,b.h+.15,b.z+b.d/2+margen)
   b.g.visible=!room&&(b===pizza&&y>0||!(ray.intersectBox(bounds,hit)&&hit.distanceTo(aim)<r+.3))
  }
  arriba.actualizar(cam,y)
+ gente.actualizar(x,z,y,room,performance.now()*.001)
  animarHotel(performance.now()*.001)
  actualizarCole(room,ray,aim,r)
  if(room===1)fonda.mostrar(cam,x-places[1].x,y,z-places[1].z)
  if(room===2)recortar(cam)
  renderer.render(scene,cam)
 }
-jump(1);door=1;$('use').click();$('load').remove();frame()
+jump(8);$('load').remove();frame()

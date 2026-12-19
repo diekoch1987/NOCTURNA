@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="es-AR">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#100e14">
+<title>Archivo visual · Nocturna</title>
+<link rel="stylesheet" href="estilo.css">
+<main>
+  <header><strong>NOCTURNA</strong><span>Constitución / Buenos Aires</span></header>
+  <h1>Archivo visual</h1>
+  <nav aria-label="Categorías"></nav>
+  <p id="total" role="status"></p>
+  <section id="grilla" aria-label="Imágenes"></section>
+  <section id="vacio" hidden>
+    <svg width="146" height="146" viewBox="0 0 160 160" fill="none" stroke="currentColor" aria-hidden="true">
+      <circle cx="80" cy="80" r="65" stroke-dasharray="1 4"/>
+      <path d="M80 0V35M80 125V160M0 80H24M136 80H160M80 18L142 80 80 142 18 80Z" opacity=".5"/>
+      <path d="M25 80Q80 22 135 80Q80 138 25 80Z" stroke-width="2"/>
+      <circle cx="80" cy="80" r="26" fill="currentColor"/>
+      <path d="M80 57Q68 80 80 103Q92 80 80 57" fill="#100e14"/>
+    </svg>
+    <h2></h2><p></p>
+  </section>
+</main>
+<dialog aria-labelledby="titulo">
+  <div class="barra"><b id="titulo"></b><a download>↓ Original</a><button id="cerrar" aria-label="Cerrar">×</button></div>
+  <div id="lienzo"><img id="obra" alt=""><span hidden>Imagen no disponible</span></div>
+  <div class="barra">
+    <button id="prev" aria-label="Anterior">‹</button>
+    <button id="menos" aria-label="Alejar">−</button>
+    <button id="ajuste" aria-label="Ajustar a pantalla">100%</button>
+    <button id="mas" aria-label="Acercar">+</button>
+    <button id="sig" aria-label="Siguiente">›</button>
+  </div>
+</dialog>
+<script src="catalogo.js"></script>
+<script src="galeria.js"></script>
+</html>

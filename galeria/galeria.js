@@ -1,7 +1,7 @@
 const categorias = {
   todas: 'Todas', nocturna: 'Nocturna', personajes: 'Personajes y expresiones', escenarios: 'Escenarios y edificios',
   objetos: 'Armas y objetos', interfaces: 'Interfaces', fotogramas: 'Fotogramas y cinemáticas',
-  enemigos: 'Enemigos', autos: 'Autos', referencias: 'Referencias'
+  enemigos: 'Enemigos', autos: 'Autos', 'autos-v2': 'Autos V2', referencias: 'Referencias'
 }
 const $ = selector => document.querySelector(selector)
 const visor = $('dialog')

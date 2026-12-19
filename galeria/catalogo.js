@@ -256,5 +256,29 @@ const catalogo = [
     "categoria": "objetos",
     "original": "arte/objetos/SED.png",
     "miniatura": "mini/objetos/SED.webp"
+  },
+  {
+    "titulo": "Vértice V2 · Frente",
+    "categoria": "autos-v2",
+    "original": "arte/autos-v2/01_Frente.png",
+    "miniatura": "mini/autos-v2/01_Frente.webp"
+  },
+  {
+    "titulo": "Vértice V2 · Perfil izquierdo",
+    "categoria": "autos-v2",
+    "original": "arte/autos-v2/02_Izquierdo.png",
+    "miniatura": "mini/autos-v2/02_Izquierdo.webp"
+  },
+  {
+    "titulo": "Vértice V2 · Trasera",
+    "categoria": "autos-v2",
+    "original": "arte/autos-v2/03_Trasera.png",
+    "miniatura": "mini/autos-v2/03_Trasera.webp"
+  },
+  {
+    "titulo": "Vértice V2 · Perfil derecho",
+    "categoria": "autos-v2",
+    "original": "arte/autos-v2/04_Derecho.png",
+    "miniatura": "mini/autos-v2/04_Derecho.webp"
   }
 ]

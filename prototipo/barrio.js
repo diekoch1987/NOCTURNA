@@ -1,3 +1,5 @@
+import {pension,alto} from './pension.js'
+import {hotelMarta} from './marta.js'
 import {kiosco} from './fantasma.js'
 import {piso,terraza} from './club.js'
 import {silencio} from './silencio.js'
@@ -56,7 +58,8 @@ function block(i,x,z,w,d,h,angle=0){
  const g=new T.Group();scene.add(g);g.position.set(x,0,z);g.rotation.y=angle
  const W=Math.abs(Math.sin(angle))>.5?d:w,D=W===w?d:w
  const b={i,x,z,w,d,h,g,angle};buildings.push(b);solids.push(b)
- if(i===10){places[i]=b;b.spawn=[x-10.6,z];return}
+ if(i===1){places[i]=b;b.h=11.55;b.spawn=[x-9.3,z];return}
+ if(i===10){places[i]=b;b.spawn=[x,z+9.35];return}
  if(i===6){places[i]=b;b.spawn=[x+13,z];return}
  box(g,i?wall:0x707a74,0,h/2,0,W,h,D)
  box(g,0x929a89,0,h,0,W+.15,.12,D+.15)
@@ -74,7 +77,7 @@ for(let [side,ids] of [[-1,[12,0,0,0,7,0,0,0,6]],[1,[0,13,14,1,0,0,2,10,15]]]){
  ids.forEach((i,k)=>{
   const x=side*34.5+19*(k%3-1),z=-53.5+19*Math.floor(k/3)
   if(i===13){places[i]={i,x,z,w:15,d:15,angle:-pi/2,spawn:[x-9,z]}}
-  else if(i===10){block(0,x,z-5,15,5,7);block(i,x,z+2.5,15,10,7.9,-pi/2)}
+  else if(i===10){block(i,x-2.5,z,10,15,7.9);block(0,x+5,z,5,15,7)}
   else if(!i){block(0,x-4,z,7,15,7+k);block(0,x+3.5,z,7.9,15,10+k)}
   else block(i,x,z,15,15,({2:4.8,6:10,13:5,14:18,12:12})[i]||8,i===6?pi/2:[1,2,7,13].includes(i)?-pi/2:0)
  })
@@ -99,6 +102,7 @@ for(let n=0;n<28;n++){
 }
 box(scene,0xfacf85,11,2.4,-24,2,4.8,2)
 
+const {arte,animar:animarHotel}=await hotelMarta(places[1])
 await Promise.all([silencio(places[6]),kiosco(places[10],solids)])
 const cole=places[13], actualizarCole=await estacion(scene,cole,solids)
 const pizza=places[2]
@@ -186,6 +190,7 @@ map.onclick=e=>{
 }
 function height(a,b){
  if(Math.abs(a)>65||Math.abs(b)>65)return null
+ if(room===1)return fonda.altura(a-places[1].x,b-places[1].z,y)
  if(room===2&&limites.some(([u,v,w,d])=>Math.abs(a-15.5-u)<w&&Math.abs(b+15.5-v)<d))return null
  if(room)return Math.abs(a-places[room].x)<6.8&&Math.abs(b-places[room].z)<6.8?0:null
  if(a>=10&&a<=21.8&&b>=-24.8&&b<=-23){
@@ -198,15 +203,10 @@ function height(a,b){
  for(const q of solids)if(!(q===pizza&&a-b<18.4)&&Math.abs(q.x-a)<q.w/2+.32&&Math.abs(q.z-b)<q.d/2+.32)return null
  return 0
 }
-const inside=new T.Group();scene.add(inside)
-box(inside,slab,0,-.06,0,15,.12,15)
-for(const s of [-1,1]){
- box(inside,wall,7.4*s,1.25,0,.2,2.5,15)
- box(inside,wall,0,1.25,7.4*s,15,2.5,.2)
-}
-box(inside,0x54e5e1,-7.27,1.1,0,.08,2.2,2)
+const fonda=pension(scene,places[1],arte),inside=fonda.root
 $('use').onclick=()=>{
- if(room){const b=places[room];[x,z]=b.spawn;yaw=b.angle;room=0}
+ if(room){const b=places[room];[x,z]=b.spawn;yaw=b.angle;room=0;y=0}
+ else if(door===1){room=1;x=places[1].x;z=places[1].z+4.36;yaw=0;pitch=.23;hero.rotation.y=pi}
  else if(door){room=door;x=places[room].x-3;z=places[room].z;yaw=-pi/2}
 }
 const aim=new T.Vector3(),ray=new T.Ray(),bounds=new T.Box3(),hit=new T.Vector3(),clock=new T.Clock()
@@ -230,7 +230,7 @@ function frame(){
   const delta=Math.atan2(X,Z)-hero.rotation.y
   hero.rotation.y+=Math.atan2(Math.sin(delta),Math.cos(delta))*(1-Math.exp(-16*dt))
  }
- const next=ds<.0001?'f0':y>0&&y!==piso&&y!==terraza?'run_upstairs':running?'f8':'f9'
+ const next=ds<.0001?'f0':y>0&&!(room===1&&y===alto)&&y!==piso&&y!==terraza?'run_upstairs':running?'f8':'f9'
  if(next!==state){actions[state].fadeOut(.17);actions[next].reset().fadeIn(.17).play();state=next}
  if(ds>.0001)actions[state].timeScale=Math.min(1.35,ds/dt/(state==='f8'?3.9:1.65))
  const calle=!room&&!y&&(Math.abs(x)<5||Math.abs(z)<5||x>5&&Math.abs(z-38)<3.5)
@@ -242,15 +242,17 @@ function frame(){
  $('use').hidden=!(room||door)
  $('use').textContent=room?'SALIR · E':'ENTRAR · E'
  $('hint').hidden=!!(room||door||meters>5)
- $('zone').textContent=(room?names[room]:y>0?y===terraza?'Terraza · Pizza':y===piso?'Sala de juegos':'Escalera':near?names[near.i]:Math.abs(x)<8?'Lima':Math.abs(z)<8?'Juan de Garay':x>8&&z>32&&z<44?'Brasil':x>8&&z>8&&z<32?'Plaza Constitución':x>61?'Gral. Hornos':'Pasaje').toUpperCase()
+ $('zone').textContent=(room===1?(y===0?"Recepción":y<alto?"Escalera":z-places[1].z< -2.5?"Segundo piso":"Habitación 202"):room?names[room]:y>0?y===terraza?'Terraza · Pizza':y===piso?'Sala de juegos':'Escalera':near?names[near.i]:Math.abs(x)<8?'Lima':Math.abs(z)<8?'Juan de Garay':x>8&&z>32&&z<44?'Brasil':x>8&&z>8&&z<32?'Plaza Constitución':x>61?'Gral. Hornos':'Pasaje').toUpperCase()
  $('time').textContent=meters.toFixed(1)+' M  /  '+seconds.toFixed(1)+' S'
  inside.visible=room===1;salon.visible=room===2;outside.visible=!room
- if(room===1)inside.position.set(places[room].x,0,places[room].z)
+
  const hotel=places[6], foco=room||y?0:1-T.MathUtils.smoothstep(Math.hypot(x-hotel.spawn[0],z-hotel.z),2,8)
  aim.set(x,y+(room?1.63:1.74+foco*1.42),z)
  const cerca=room||y?0:1-T.MathUtils.smoothstep(Math.hypot(x-places[10].spawn[0],z-places[10].spawn[1]),2,5)
  aim.y+=cerca*.65
- const r=room||y>0&&y<terraza?3.85:7.7-2.15*cerca,tilt=room?Math.max(.18,pitch):pitch
+ const marta=room||y?0:(1-T.MathUtils.smoothstep(Math.abs(z-places[1].z),3,11))*(1-T.MathUtils.smoothstep(Math.abs(x-3),5,10))*Math.max(0,-Math.sin(yaw))
+ aim.y+=marta*2.64
+ const r=room||y>0&&y<terraza?3.85:7.7-2.15*cerca+5.6*marta,tilt=room?Math.max(.18,pitch):pitch
  cam.position.set(Math.sin(yaw)*Math.cos(tilt),Math.sin(tilt),Math.cos(yaw)*Math.cos(tilt)).multiplyScalar(r).add(aim)
  cam.lookAt(aim);ray.origin.copy(aim);ray.direction.subVectors(cam.position,aim).normalize()
  for(const b of buildings){
@@ -258,8 +260,10 @@ function frame(){
   b.g.visible=!room&&(b===pizza&&y>0||!(ray.intersectBox(bounds,hit)&&hit.distanceTo(aim)<r+.3))
  }
  arriba.actualizar(cam,y)
+ animarHotel(performance.now()*.001)
  actualizarCole(room,ray,aim,r)
+ if(room===1)fonda.mostrar(cam,x-places[1].x,y,z-places[1].z)
  if(room===2)recortar(cam)
  renderer.render(scene,cam)
 }
-jump(10);z-=1.45;$('load').remove();frame()
+jump(1);door=1;$('use').click();$('load').remove();frame()

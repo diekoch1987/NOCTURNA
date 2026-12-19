@@ -242,6 +242,9 @@ export async function esquina(scene,local,solids){
  s(baldosa,15.5,-.04,-15.5,21,.09,21)
  s(adoquin,16.5,-.04,-25,23,.106,4)
  s(adoquin,25,-.04,-14,4,.106,18)
+ // Vereda de Garay frente a El Fantasma, visible aunque se oculte la fachada.
+ s(baldosa,34.5,-.04,-6.5,15,.09,3)
+ for(let i=0;i<16;i++)s(hormigon,26.5+i,.035,-5,.977,.12,.21)
  for(let k=0;k<21;k++){
   s(hormigon,5,.035,-5.5-k,.21,.12,.977)
   s(hormigon,5.5+k,.035,-5,.977,.12,.21)

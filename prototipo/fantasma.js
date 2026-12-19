@@ -48,7 +48,7 @@ export async function kiosco({g,x,z},solids){
  detalle(626,696,187,116,-1.73,.73,7.56,1.42,.83)
  b(hierro,2.28,.27,7.8,.98,.54,.58)
  detalle(1177,726,177,159,2.28,.48,8.1,1.06,.96)
- solids.push({x:x-7.82,z:z+2.28,w:.62,d:1.1})
+ solids.push({x:x+2.28,z:z+7.82,w:1.1,d:.62})
  const logo=asset.scene.getObjectByProperty('isMesh',true)
  logo.geometry.center();logo.scale.setScalar(4.83)
  logo.material=new T.MeshBasicMaterial({map:logo.material.map,color:new T.Color(1.75,1.75,1.75)})

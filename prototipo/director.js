@@ -7,13 +7,20 @@ const fields={
  side:['Lateral',-4,4,.01], depth:['Fondo',-4,4,.01],
  roll:['Giro',-45,45,1], fov:['FOV',18,90,1], duration:['Segundos',.1,5,.05]
 }
-const base={yaw:0,pitch:0,radius:1,height:0,side:0,depth:0,roll:0,fov:48,duration:.5}
-const defaults={mapa:{...base},interior:{...base},vicky:{...base}}
+const optical={
+ enabled:['Activar',0,1,1],start:['Foco A',0,2,1],startDistance:['Metros A',.1,60,.05],
+ target:['Foco B',0,2,1],distance:['Metros B',.1,60,.05],band:['Nitidez (m)',.1,10,.05],
+ nearBlur:['Cercano',0,12,.25],farBlur:['Lejano',0,12,.25]
+}
+const base={enabled:0,start:1,startDistance:4,target:1,distance:3.6,band:.75,nearBlur:2.5,farBlur:6,yaw:0,pitch:0,radius:1,height:0,side:0,depth:0,roll:0,fov:48,duration:.5}
+const defaults={mapa:{...base},interior:{...base},vicky:{...base,enabled:1,target:2}}
 function validar(data){
  if(data?.tipo!==key)throw Error()
  const result=structuredClone(defaults)
- for(const k in result)for(const [f,[,min,max]] of Object.entries(fields)){
+ for(const k in result)for(const [f,[,min,max]] of Object.entries({...fields,...optical})){
   const v=data.planos[k][f]
+  if(v===undefined&&Object.hasOwn(optical,f))continue
+  if(['enabled','start','target'].includes(f)&&!Number.isInteger(v))throw Error()
   if(!Number.isFinite(v)||v<min||v>max)throw Error()
   result[k][f]=v
  }
@@ -52,6 +59,7 @@ export function directorMapa({abrirVicky,cerrarVicky,limpiar,interior,ubicacione
  <section id="viaje"><div><button id="a">A</button><button id="ida">A → B</button><button id="vuelta">B → A</button><button id="b">B</button><button id="ui">UI</button></div>
  <input type="range" id="tiempo" min="0" max="1" step=".01" aria-label="Transición"></section>
  <footer id="mensaje" role="status"></footer>
+ <details id="optica"><summary style="padding:9px;background:#442334;cursor:pointer">ENFOQUE POR DISTANCIA</summary><section id="foco"></section></details>
  <section id="ajustes"></section>
  <div><button id="guardar">GUARDAR</button><button id="original">Restablecer plano</button></div>
  <div><button id="exportar">Exportar JSON</button><button id="importar">Importar</button></div>
@@ -66,6 +74,31 @@ export function directorMapa({abrirVicky,cerrarVicky,limpiar,interior,ubicacione
   el('modo').value=mode==='vicky'?'vicky':'actual'
   el('viaje').hidden=mode!=='vicky'
   el('ajustes').replaceChildren()
+  el('foco').replaceChildren()
+  const c=draft[mode],dialogue=mode==='vicky'
+  for(const [f,[name,min,max,step]] of Object.entries(optical)){
+   if(!dialogue&&['start','startDistance'].includes(f))continue
+   const label=document.createElement('label')
+   label.textContent=dialogue?name:name.replace(' B','')
+   if(['enabled','start','target'].includes(f)){
+    const sel=document.createElement('select')
+    sel.style.gridColumn='2/4'
+    const choices=f==='enabled'?['Apagado',dialogue?'Encendido':'Solo director']:['Manual','Nocturna','Vicky']
+    choices.forEach((text,i)=>sel.add(new Option(text,i)))
+    sel.value=c[f]
+    sel.onchange=()=>{c[f]=Number(sel.value);redraw();msg('Borrador · sin guardar')}
+    label.append(sel)
+   }else{
+    if((f==='distance'&&c.target)||(f==='startDistance'&&c.start))continue
+    const input=document.createElement('input'),out=document.createElement('output')
+    Object.assign(input,{type:'range',min,max,step,value:c[f]})
+    out.value=input.value
+    input.oninput=()=>{c[f]=input.valueAsNumber;out.value=input.value;msg('Borrador · sin guardar')}
+    label.append(input,out)
+   }
+   el('foco').append(label)
+   if(!c.enabled)break
+  }
   msg(mode==='vicky'?'A · llegada libre / B · diálogo':mode==='mapa'?'Exterior · todo el barrio':'Interior · hotel y pizzería')
   for(const [field,[name,min,max,step]] of Object.entries(fields)){
    if(field==='duration'&&mode!=='vicky')continue
@@ -117,7 +150,7 @@ export function directorMapa({abrirVicky,cerrarVicky,limpiar,interior,ubicacione
  el("lado").onclick=()=>{article.style.left=article.style.left?"":"1vw"}
  el('fin').onclick=exit
  el('fs').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{msg('Pantalla completa no disponible')}}
- el('original').onclick=()=>{draft[mode]={...base};redraw();msg('Plano original · sin guardar')}
+ el('original').onclick=()=>{draft[mode]={...defaults[mode]};redraw();msg('Plano original · sin guardar')}
  el('guardar').onclick=()=>{
   try{localStorage.setItem(key,data());saved=structuredClone(draft);msg('Guardado en este navegador')}
   catch{msg('No se pudo guardar. Exportá el JSON.')}
@@ -151,7 +184,9 @@ export function directorMapa({abrirVicky,cerrarVicky,limpiar,interior,ubicacione
   cam.position.lerp(end,t);aim.lerp(focus,t);cam.lookAt(aim)
  }
  const axisX=new T.Vector3(1,0,0),axisY=new T.Vector3(0,1,0)
- return {open,exit,dialog,get active(){return active},get duration(){return config('vicky').duration},
+ return {open,exit,dialog,
+  focus(dialogue){return dialogue?config('vicky'):active?config(mode):null},
+  get active(){return active},get duration(){return config('vicky').duration},
   exterior(aim,yaw){
    const c=config(interior()?'interior':'mapa')
    offset(aim,c,yaw);return c

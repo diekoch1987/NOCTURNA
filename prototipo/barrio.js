@@ -1,3 +1,4 @@
+import {crearEnfoque} from './enfoque.js'
 import {directorMapa} from './director.js'
 import {crearGuion} from './vicky.js'
 import {vecinos} from './vecinos.js'
@@ -17,6 +18,7 @@ const $=id=>document.getElementById(id), pi=Math.PI
 const scene=new T.Scene(), cam=new T.PerspectiveCamera(48,1,.05,260)
 const renderer=new T.WebGLRenderer({antialias:true})
 document.body.append(renderer.domElement)
+const renderMapa=crearEnfoque(renderer)
 function resize(){
  renderer.setPixelRatio(Math.min(devicePixelRatio,1.45))
  renderer.setSize(innerWidth,innerHeight)
@@ -317,8 +319,9 @@ function frame(){
  if(room===1)fonda.mostrar(cam,x-places[1].x,y,z-places[1].z)
  if(room===2)recortar(cam)
  planoVicky(dt)
- director.lens(cam,ajuste,T.MathUtils.smoothstep(mezcla,0,1))
- renderer.render(scene,cam)
+ const t=T.MathUtils.smoothstep(mezcla,0,1),enCharla=mezcla>0||!dialogo.hidden
+ director.lens(cam,ajuste,t)
+ renderMapa(scene,cam,hero,vicky,director.focus(enCharla),t,enCharla)
 }
 let retorno=null
 const editor=crearGuion(id=>{

@@ -259,26 +259,86 @@ const catalogo = [
   },
   {
     "titulo": "Vértice V2 · Frente",
-    "categoria": "autos-v2",
+    "categoria": "autos",
     "original": "arte/autos-v2/01_Frente.png",
     "miniatura": "mini/autos-v2/01_Frente.webp"
   },
   {
     "titulo": "Vértice V2 · Perfil izquierdo",
-    "categoria": "autos-v2",
+    "categoria": "autos",
     "original": "arte/autos-v2/02_Izquierdo.png",
     "miniatura": "mini/autos-v2/02_Izquierdo.webp"
   },
   {
     "titulo": "Vértice V2 · Trasera",
-    "categoria": "autos-v2",
+    "categoria": "autos",
     "original": "arte/autos-v2/03_Trasera.png",
     "miniatura": "mini/autos-v2/03_Trasera.webp"
   },
   {
     "titulo": "Vértice V2 · Perfil derecho",
-    "categoria": "autos-v2",
+    "categoria": "autos",
     "original": "arte/autos-v2/04_Derecho.png",
     "miniatura": "mini/autos-v2/04_Derecho.webp"
+  },
+  {
+    "titulo": "Vértice V4 · Frente",
+    "categoria": "autos",
+    "original": "arte/v4/v4 (1).png",
+    "miniatura": "mini/v4/v4 (1).webp"
+  },
+  {
+    "titulo": "Vértice V4 · Perfil izquierdo",
+    "categoria": "autos",
+    "original": "arte/v4/v4 (2).png",
+    "miniatura": "mini/v4/v4 (2).webp"
+  },
+  {
+    "titulo": "Vértice V4 · Trasera",
+    "categoria": "autos",
+    "original": "arte/v4/v4 (3).png",
+    "miniatura": "mini/v4/v4 (3).webp"
+  },
+  {
+    "titulo": "Vértice V4 · Perfil derecho",
+    "categoria": "autos",
+    "original": "arte/v4/v4 (4).png",
+    "miniatura": "mini/v4/v4 (4).webp"
+  },
+  {
+    "titulo": "Solid Pizza",
+    "categoria": "carteles",
+    "original": "arte/carteles/1797548266486.png",
+    "miniatura": "mini/carteles/1797548266486.webp"
+  },
+  {
+    "titulo": "El Kiosco Fantasma",
+    "categoria": "carteles",
+    "original": "arte/carteles/1797549307911.png",
+    "miniatura": "mini/carteles/1797549307911.webp"
+  },
+  {
+    "titulo": "Neón vertical",
+    "categoria": "referencias",
+    "original": "arte/referencias/7cbae8f5219a084aef38d01e4634b67d.jpg",
+    "miniatura": "mini/referencias/7cbae8f5219a084aef38d01e4634b67d.webp"
+  },
+  {
+    "titulo": "Calle bajo la lluvia",
+    "categoria": "referencias",
+    "original": "arte/referencias/8ad73e6f21d577a106974ceac066bba6.jpg",
+    "miniatura": "mini/referencias/8ad73e6f21d577a106974ceac066bba6.webp"
+  },
+  {
+    "titulo": "Pasaje comercial",
+    "categoria": "referencias",
+    "original": "arte/referencias/b0c32a31ecc54c429e7ec4e02f96ba6e.jpg",
+    "miniatura": "mini/referencias/b0c32a31ecc54c429e7ec4e02f96ba6e.webp"
+  },
+  {
+    "titulo": "Fachada con neón rosa",
+    "categoria": "referencias",
+    "original": "arte/referencias/d80cff51e24717a07db752d2b709a364.jpg",
+    "miniatura": "mini/referencias/d80cff51e24717a07db752d2b709a364.webp"
   }
 ]

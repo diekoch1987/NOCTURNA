@@ -1,7 +1,7 @@
 const categorias = {
   todas: 'Todas', nocturna: 'Nocturna', personajes: 'Personajes y expresiones', escenarios: 'Escenarios y edificios',
   objetos: 'Armas y objetos', interfaces: 'Interfaces', fotogramas: 'Fotogramas y cinemáticas',
-  enemigos: 'Enemigos', autos: 'Autos', 'autos-v2': 'Autos V2', referencias: 'Referencias'
+  enemigos: 'Enemigos', autos: 'Autos', carteles: 'Carteles', referencias: 'Referencias'
 }
 const $ = selector => document.querySelector(selector)
 const visor = $('dialog')
@@ -86,7 +86,7 @@ for (const [clave, nombre] of Object.entries(categorias)) {
 }
 function mostrarCategoria() {
   if (visor.open) visor.close()
-  const clave = location.hash.slice(1)
+  const clave = location.hash === '#autos-v2' ? 'autos' : location.hash.slice(1)
   filtrar(Object.hasOwn(categorias, clave) ? clave : 'todas')
 }
 window.addEventListener('hashchange', mostrarCategoria)

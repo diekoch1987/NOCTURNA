@@ -1,3 +1,4 @@
+import {ink} from '../motor/tinta.js'
 import * as T from 'three'
 import {mergeGeometries} from '../vendor/utils/BufferGeometryUtils.js'
 
@@ -17,7 +18,8 @@ const fichas=[null,
  ['Padre Julio',0x252233,0x90867d,1.79,'sotana'],
  ['El Loco Morales',0x315377,0x242033,1.75,'mecanico'],
  ['Zuhair',0x39303c,0x201a22,2.12,'seguridad'],seco]
-const material=new T.MeshBasicMaterial({vertexColors:true})
+const material=new T.MeshStandardMaterial({vertexColors:true,roughness:.9})
+ink(material,'patrulla')
 function figura([nombre,ropa,pelo,h,tipo]){
  const piel=tipo==='seguridad'?0xb57254:0xe1a17c,botas=0x1b1925,pantalon=0x303142
  const partes=[]
@@ -25,8 +27,7 @@ function figura([nombre,ropa,pelo,h,tipo]){
   geo.rotateZ(rz)
   const n=geo.attributes.normal,arr=new Float32Array(n.count*3),c=new T.Color(color)
   for(let i=0;i<n.count;i++){
-   const l=.75+.24*n.getY(i)+.14*n.getX(i)
-   arr.set([c.r*l,c.g*l,c.b*l],3*i)
+   arr.set([c.r,c.g,c.b],3*i)
   }
   geo.setAttribute('color',new T.BufferAttribute(arr,3))
   partes.push(geo.translate(x,y,z))

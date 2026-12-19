@@ -1,7 +1,7 @@
 # NOCTURNA
 GAME
 
-[Enciclopedia Nocturna · Lore oficial](enciclopedia/README.md)
+[Enciclopedia Nocturna · Lore oficial](enciclopedia/README.md) · [Plano de Constitución](diseno/Constitucion-02.png) · [PDF](diseno/Constitucion-02.pdf)
 
 ## Distrito 11 · Constitución
 

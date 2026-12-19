@@ -32,6 +32,10 @@ Detective privada y cazarrecompensas. Es vampira y aparenta unos 25 años. Su ba
 
 ## El barrio
 
+[![Plano de Constitución con las 15 ubicaciones numeradas](../diseno/Constitucion-02.png)](../diseno/Constitucion-02.png)
+
+[Ver plano en PDF](../diseno/Constitucion-02.pdf) · Distribución provisoria, sin escala. Los números corresponden a la tabla del barrio.
+
 La plaza y la estación se enfrentan a ambos lados de Brasil. Lima, Hornos y Juan de Garay sirven de referencia para orientarse. El barrio reúne **15 lugares y 14 personajes**. Ledesma tiene dos puestos.
 
 | ID | Lugar | Personaje | Detalle confirmado |

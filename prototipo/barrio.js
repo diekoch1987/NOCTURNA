@@ -1,5 +1,5 @@
 import {directorMapa} from './director.js'
-import {charla} from './vicky.js'
+import {crearGuion} from './vicky.js'
 import {vecinos} from './vecinos.js'
 import {barrioNocturno} from './cuadra.js'
 import {pension,alto} from './pension.js'
@@ -135,7 +135,7 @@ field.onlostpointercapture=()=>look=null
 $('north').onclick=()=>{yaw=0;pitch=.55}
 $('full').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{$('hint').textContent='Pantalla completa no disponible';$('hint').hidden=false}}
 $('run').onclick=()=>{fast=!fast;$('run').classList.toggle('on',fast);$('run').textContent=fast?'CAMINAR':'CORRER'}
-onkeydown=e=>{if(director.active){if(e.code==="Escape")director.exit();return}if(!dialogo.hidden)return teclado(e);if(mezcla)return;if(!panel.open){keys.add(e.code);if(e.code==='KeyE'&&!e.repeat&&!$('use').hidden)$('use').click()}}
+onkeydown=e=>{if(editor.panel.open)return;if(director.active){if(e.code==="Escape")director.exit();return}if(!dialogo.hidden)return teclado(e);if(mezcla)return;if(!panel.open){keys.add(e.code);if(e.code==='KeyE'&&!e.repeat&&!$('use').hidden)$('use').click()}}
 onkeyup=e=>keys.delete(e.code)
 function reset(){meters=seconds=0}
 function jump(i){
@@ -198,8 +198,14 @@ function mostrar(id){
  clear()
  dialogo.hidden=!id
  document.body.classList.toggle('charlando',!!id)
- if(!id)return
- const [texto,...rutas]=charla[id]
+ if(!id){
+  if(retorno){
+   ;[x,y,z,yaw,pitch,room,hero.rotation.y,meters,seconds]=retorno
+   retorno=null;mezcla=0;editor.terminar()
+  }
+  return
+ }
+ const [texto,...rutas]=editor.leer(id,director.active)
  $('linea').textContent=texto
  opciones.replaceChildren()
  rutas.forEach(([frase,destino],i)=>{
@@ -243,7 +249,7 @@ function planoVicky(dt){
 }
 let orientacion=0
 $('use').onclick=()=>{
- if(cercaVicky){orientacion=hero.rotation.y;mostrar('inicio');return}
+ if(cercaVicky){orientacion=hero.rotation.y;mostrar(editor.inicio());return}
  if(room){const b=places[room];[x,z]=b.spawn;yaw=b.angle;room=0;y=0}
  else if(door===1){room=1;x=places[1].x;z=places[1].z+4.36;yaw=0;pitch=.23;hero.rotation.y=pi}
  else if(door){room=door;x=places[room].x-3;z=places[room].z;yaw=-pi/2}
@@ -252,7 +258,7 @@ const aim=new T.Vector3(),ray=new T.Ray(),bounds=new T.Box3(),hit=new T.Vector3(
 function frame(){
  requestAnimationFrame(frame)
  const dt=Math.min(clock.getDelta(),.09)
- if(panel.open)return
+ if(panel.open||editor.panel.open)return
  const key=(a,b)=>Number(keys.has(a)||keys.has(b))
  const u=dx+key('KeyD','ArrowRight')-key('KeyA','ArrowLeft'),v=dz+key('KeyS','ArrowDown')-key('KeyW','ArrowUp')
  const running=fast||keys.has('ShiftLeft'),norm=Math.hypot(u,v)
@@ -314,6 +320,12 @@ function frame(){
  director.lens(cam,ajuste,T.MathUtils.smoothstep(mezcla,0,1))
  renderer.render(scene,cam)
 }
+let retorno=null
+const editor=crearGuion(id=>{
+ retorno=[x,y,z,yaw,pitch,room,hero.rotation.y,meters,seconds]
+ jump(8);orientacion=hero.rotation.y;mostrar(id)
+})
+$('guiones').onclick=()=>{panel.close();clear();editor.abrir()}
 const director=directorMapa({
  limpiar:clear,interior:()=>!!room,
  ubicaciones:[...names,'Terraza','Billar'],ir:jump,
@@ -326,5 +338,6 @@ const director=directorMapa({
 $('editar').onclick=()=>{panel.close();director.open()}
 jump(8);$('load').remove()
 const params=new URLSearchParams(location.search)
-if(params.has('director'))director.open(params.get('director')==='vicky')
+if(params.has('dialogos'))editor.abrir()
+else if(params.has('director'))director.open(params.get('director')==='vicky')
 frame()

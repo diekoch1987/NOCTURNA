@@ -346,5 +346,11 @@ const catalogo = [
     "categoria": "escenarios",
     "original": "../diseno/Constitucion-02.png",
     "miniatura": "mini/plano.webp"
+  },
+  {
+    "titulo": "Estación de Energía COLE",
+    "categoria": "carteles",
+    "original": "arte/carteles/COLE.png",
+    "miniatura": "mini/carteles/COLE.webp"
   }
 ]

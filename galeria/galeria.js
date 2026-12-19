@@ -1,5 +1,5 @@
 const categorias = {
-  todas: 'Todas', personajes: 'Personajes y expresiones', escenarios: 'Escenarios y edificios',
+  todas: 'Todas', nocturna: 'Nocturna', personajes: 'Personajes y expresiones', escenarios: 'Escenarios y edificios',
   objetos: 'Armas y objetos', interfaces: 'Interfaces', fotogramas: 'Fotogramas y cinemáticas',
   enemigos: 'Enemigos', autos: 'Autos', referencias: 'Referencias'
 }
@@ -12,7 +12,9 @@ let lista, indice, escala
 function filtrar(clave) {
   for (const boton of $('nav').children)
     boton.setAttribute('aria-pressed', boton.value === clave)
-  lista = catalogo.filter(item => clave === 'todas' || item.categoria === clave)
+  lista = catalogo.filter(item => clave === 'nocturna'
+    ? item.original.startsWith('arte/nocturna/')
+    : clave === 'todas' || item.categoria === clave)
   $('#total').textContent = lista.length === 1 ? '1 imagen' : lista.length + ' imágenes'
   $('#vacio').hidden = lista.length > 0
   $('#vacio h2').textContent = catalogo.length ? 'Categoría vacía' : 'El archivo está vacío'
@@ -79,7 +81,13 @@ for (const [clave, nombre] of Object.entries(categorias)) {
   const boton = document.createElement('button')
   boton.value = clave
   boton.textContent = nombre
-  boton.onclick = () => filtrar(clave)
+  boton.onclick = () => { location.hash = clave }
   $('nav').append(boton)
 }
-filtrar('todas')
+function mostrarCategoria() {
+  if (visor.open) visor.close()
+  const clave = location.hash.slice(1)
+  filtrar(Object.hasOwn(categorias, clave) ? clave : 'todas')
+}
+window.addEventListener('hashchange', mostrarCategoria)
+mostrarCategoria()

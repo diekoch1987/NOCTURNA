@@ -1,6 +1,8 @@
 # NOCTURNA
 GAME
 
+[Enciclopedia Nocturna · Lore oficial](enciclopedia/README.md)
+
 ## Distrito 11 · Constitución
 
 [Jugar en el navegador](https://diekoch1987.github.io/NOCTURNA/)

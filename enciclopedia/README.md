@@ -1,0 +1,120 @@
+# Enciclopedia Nocturna
+
+**Distrito 11 · Constitución · Buenos Aires · Futuro próximo**
+
+A las ocho de la noche, en pleno turno vampiro, una detective espera frente a la Estación de Energía COLE. Su clienta quiere saber con quién se ve su marido.
+
+[El mundo](#el-mundo) · [Nocturna](#nocturna) · [El barrio](#el-barrio) · [Los casos](#los-casos) · [Voz narrativa](#voz-narrativa) · [Archivo visual](#archivo-visual) · [Preguntas abiertas](#preguntas-abiertas)
+
+## El mundo
+
+### Dos turnos
+
+En Constitución, los humanos hacen su vida principalmente de día y los vampiros de noche. La fotosensibilidad vampírica es leve y manejable. El Estado raciona la sangre. En la Comisaría 16, el cabo Ledesma ya muestra síntomas de abstinencia.
+
+**Sangre licuada** es el nombre que recibe el mestizaje por el que las nuevas generaciones toleran mejor el sol y presentan cada vez menos rasgos vampíricos.
+
+### El régimen
+
+Un león ensangrentado simboliza al régimen autoritario. TELEDERECHA es un medio vinculado al poder y tiene una sede en el barrio. La Buenos Aires de esta historia combina arquitectura gótica, tecnología cibernética y el deterioro cotidiano de Constitución.
+
+## Nocturna
+
+Detective privada y cazarrecompensas. Es vampira y aparenta unos 25 años. Su base en Constitución es una habitación del Hotel de Doña Marta.
+
+**Rasgos.** Ojos rojos, colmillos, pelo negro corto con flequillo recto y un mechón blanco del lado derecho. De ese lado lleva un pendiente de cruz. El pelo le cubre la oreja izquierda. Usa anteojos redondos de cristales rojos.
+
+**Brazos.** El derecho es humano y lleva el tatuaje rojo de un dragón desde el hombro hasta la muñeca. La prótesis izquierda comienza por encima del codo. Tiene una articulación circular y una luz roja longitudinal en el antebrazo.
+
+**Sed.** Su katana de plata reforjada es un legado de su madre. La hoja conserva la cicatriz de la hoja anterior. La empuñadura combina negro y rojo. Una línea roja recorre la vaina negra. Durante sus recorridos por el barrio, Nocturna no lleva la espada a la vista.
+
+[Ver las láminas de Nocturna](https://diekoch1987.github.io/NOCTURNA/galeria/#nocturna) · [Ver Sed y su vaina](https://diekoch1987.github.io/NOCTURNA/galeria/#objetos)
+
+## El barrio
+
+La plaza y la estación se enfrentan a ambos lados de Brasil. Lima, Hornos y Juan de Garay sirven de referencia para orientarse. El barrio reúne **15 lugares y 14 personajes**. Ledesma tiene dos puestos.
+
+| ID | Lugar | Personaje | Detalle confirmado |
+|---|---|---|---|
+| 01 | Hotel de Doña Marta | Doña Marta | Conserje cibernética y veterana. La habitación de Nocturna es su base de operaciones. |
+| 02 | Solid Pizza | La Rusa | Exespía que trabaja en la pizzería. |
+| 03 | Mega Drive-Thru | Cajita | Vinculada al local. |
+| 04 | Galería Shinra | La Tana Cid | Personaje clave de la galería. |
+| 05 | Farmacia Hierba Verde | Lic. Claire | Atiende la farmacia. |
+| 06 | Hotel Silencio | La Rubia | Hotel alojamiento del seguimiento inicial. |
+| 07 | Club Polybius | Nati Zero | Local de realidad virtual. |
+| 08 | Plaza Constitución | Vicky | Conspiranoica, residente de la plaza. |
+| 09 | Estación Constitución | Cabo Ledesma «Seco» | Ubicación secundaria. Participa en el control de la estación. |
+| 10 | Kiosco El Fantasma | El Flaco Renzo | Vinculado al kiosco. |
+| 11 | Bar El Revachol | Harrier | Vinculado al bar. |
+| 12 | Capilla Belmont | Padre Julio | Sacerdote a cargo de la capilla. |
+| 13 | Estación de Energía COLE | El Loco Morales | Trabaja en la estación. Allí empieza el seguimiento. |
+| 14 | Sede de TELEDERECHA | Zuhair | Guardia de seguridad exclusivamente en esta sede. Gigante, zurdo y fanático del gimnasio en «volumen eterno». |
+| 15 | Comisaría 16 | Cabo Ledesma «Seco» | Ubicación principal. Policía vampiro con síntomas de abstinencia de sangre. |
+
+### Del mostrador a la terraza
+
+Doña Marta mantiene relativamente limpio su hotel pese a la antigüedad del edificio. La habitación de Nocturna queda en el segundo piso. El **Hotel Silencio** es otro establecimiento.
+
+En la esquina de **Solid Pizza** trabaja La Rusa. Encima de la pizzería hay una sala de juegos y, más arriba, una terraza. Cerca de allí, el kiosco El Fantasma da a la calle.
+
+### Música y vehículos
+
+**Final Rat** es una banda de rock. Su emblema aparece en el encendedor plateado y gastado de Nocturna.
+
+El archivo de vehículos reúne al **Kensei**, el furgón **Pampa** y los **Vértice V2 y V4**. [Consultar las vistas de los autos](https://diekoch1987.github.io/NOCTURNA/galeria/#autos).
+
+## Los casos
+
+### El 7 y el 17
+
+Un asesino en serie ataca los días **7 y 17 de cada mes**. Ese patrón marca el calendario de la investigación central de Nocturna en Constitución. La relación entre estos ataques y el encargo inicial sigue abierta.
+
+### El encargo de la clienta
+
+**Día 1 · 20:00.** Una mujer sospecha que su marido le es infiel. Nocturna lo espera a la salida de su trabajo en COLE y lo sigue a pie entre la gente hasta el Hotel Silencio. Cuando él entra, ella sube por una escalera de servicio del edificio de enfrente y prepara la cámara.
+
+<details>
+<summary>Spoiler · Lo que ve Nocturna y lo que dicen las noticias</summary>
+
+**Día 1 · Desde el visor.** El empleado se encuentra con otro hombre. Mientras Nocturna toma fotografías, un tercero irrumpe en la habitación, mata de un disparo al empleado y secuestra a su acompañante. El sicario no ve a Nocturna.
+
+Nocturna decide quedarse en Constitución para investigar. Conoce a Doña Marta y consigue una habitación económica que se convierte en su base.
+
+**Día 2 · La noticia.** Según la versión oficial, encontraron al empleado muerto en un callejón tras un supuesto asalto. Nocturna sabe que lo mataron en el hotel. La contradicción la lleva a prolongar su estadía. Qué contarle a la viuda es una decisión clave.
+
+</details>
+
+<details>
+<summary>Spoiler mayor · Identidad del secuestrado y motivo del crimen</summary>
+
+El hombre secuestrado es el amante secreto del presidente. Al empleado de COLE lo mandaron a matar por celos. Esta información se revela más adelante. Nocturna desconoce ese trasfondo durante el seguimiento.
+
+</details>
+
+## Voz narrativa
+
+Una sola voz externa cuenta la historia. Habla con corrección y hace comentarios ácidos y mordaces. Nocturna no la oye. Puede haber rupturas ocasionales de la cuarta pared.
+
+## Archivo visual
+
+[Galería oficial](https://diekoch1987.github.io/NOCTURNA/galeria/) · [Enemigos](https://diekoch1987.github.io/NOCTURNA/galeria/#enemigos) · [Carteles](https://diekoch1987.github.io/NOCTURNA/galeria/#carteles)
+
+Las fichas del Cobrador y los dos Mafiosos documentan sus diseños. Sus historias y sus vínculos con los casos quedan por definir.
+
+---
+
+## Preguntas abiertas
+
+*Fuera del canon confirmado.*
+
+- ¿Qué historia personal tiene Nocturna y qué vínculo previo la une a Constitución?
+- ¿Quién conoce el patrón del 7 y el 17? ¿Qué relación hay, si la hay, con el Hotel Silencio?
+- ¿Qué papel cumple la clienta y qué consecuencias tendrá lo que decida contarle Nocturna?
+- ¿Quién narra la historia?
+
+## Registro editorial
+
+Solo se incorporan al canon decisiones confirmadas. Las propuestas y los diálogos de prueba quedan fuera. Al confirmar un cambio, actualizar la entrada y sus menciones relacionadas, retirar la pregunta resuelta y registrar el acuerdo aquí.
+
+**01 · Fundación del archivo.** Mundo, protagonista, barrio, casos y arte oficial. Para consultar apuntes anteriores, Hotel Silencio reemplazó a Kamuro y COLE a Redline. La Rubia y El Loco Morales conservaron sus puestos.

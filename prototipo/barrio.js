@@ -1,3 +1,4 @@
+import {directorMapa} from './director.js'
 import {charla} from './vicky.js'
 import {vecinos} from './vecinos.js'
 import {barrioNocturno} from './cuadra.js'
@@ -134,7 +135,7 @@ field.onlostpointercapture=()=>look=null
 $('north').onclick=()=>{yaw=0;pitch=.55}
 $('full').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{$('hint').textContent='Pantalla completa no disponible';$('hint').hidden=false}}
 $('run').onclick=()=>{fast=!fast;$('run').classList.toggle('on',fast);$('run').textContent=fast?'CAMINAR':'CORRER'}
-onkeydown=e=>{if(!dialogo.hidden)return teclado(e);if(mezcla)return;if(!panel.open){keys.add(e.code);if(e.code==='KeyE'&&!e.repeat&&!$('use').hidden)$('use').click()}}
+onkeydown=e=>{if(director.active){if(e.code==="Escape")director.exit();return}if(!dialogo.hidden)return teclado(e);if(mezcla)return;if(!panel.open){keys.add(e.code);if(e.code==='KeyE'&&!e.repeat&&!$('use').hidden)$('use').click()}}
 onkeyup=e=>keys.delete(e.code)
 function reset(){meters=seconds=0}
 function jump(i){
@@ -228,7 +229,7 @@ function teclado(e){
  if(e.code==='Enter'||e.code==='Space')opciones.children[seleccion].click()
 }
 function planoVicky(dt){
- mezcla=T.MathUtils.clamp(mezcla+(dialogo.hidden?-1:1)*dt*2,0,1)
+ mezcla=director.active?director.preview(dt):T.MathUtils.clamp(mezcla+(dialogo.hidden?-1:1)*dt/director.duration,0,1)
  if(!mezcla)return
  const t=T.MathUtils.smoothstep(mezcla,0,1)
  for(const n of gente.lista)n.tag.visible=false
@@ -238,10 +239,7 @@ function planoVicky(dt){
  shadow.position.z=hero.position.z
  hero.rotation.y=T.MathUtils.lerp(orientacion,Math.atan2(1.32,.94)+Math.round((orientacion-Math.atan2(1.32,.94))/(2*pi))*2*pi,t)
  vicky.actor.rotation.y=T.MathUtils.lerp(vicky.actor.rotation.y,pi+Math.atan2(1.32,.94),t)
- const distancia=3.6*Math.max(1,1.95/cam.aspect)
- cam.position.lerp(new T.Vector3(vx-.47,1.28,vz-distancia),t)
- aim.lerp(new T.Vector3(vx-.47,1.38,vz),t)
- cam.lookAt(aim)
+ director.dialog(cam,aim,vx,vz,t)
 }
 let orientacion=0
 $('use').onclick=()=>{
@@ -296,8 +294,10 @@ function frame(){
  aim.y+=marta*2.64
  const vista=room||y?0:1-T.MathUtils.smoothstep(Math.hypot(x-34.5,z-20),12,24)
  aim.y+=vista*2.05
- const r=room||y>0&&y<terraza?3.85:7.7-2.15*cerca+5.6*marta+vista*2.9,tilt=room?Math.max(.18,pitch):pitch
- cam.position.set(Math.sin(yaw)*Math.cos(tilt),Math.sin(tilt),Math.cos(yaw)*Math.cos(tilt)).multiplyScalar(r).add(aim)
+ const ajuste=director.exterior(aim,yaw),angulo=yaw+ajuste.yaw*pi/180
+ const r=(room||y>0&&y<terraza?3.85:7.7-2.15*cerca+5.6*marta+vista*2.9)*ajuste.radius
+ const tilt=T.MathUtils.clamp((room?Math.max(.18,pitch):pitch)+ajuste.pitch*pi/180,-1.5,1.5)
+ cam.position.set(Math.sin(angulo)*Math.cos(tilt),Math.sin(tilt),Math.cos(angulo)*Math.cos(tilt)).multiplyScalar(r).add(aim)
  cam.lookAt(aim);ray.origin.copy(aim);ray.direction.subVectors(cam.position,aim).normalize()
  for(const b of buildings){
   const margen=Math.abs(x-b.x)<b.w/2+1.2&&Math.abs(z-b.z)<b.d/2+1.2 ? .25 : 1.1
@@ -311,6 +311,20 @@ function frame(){
  if(room===1)fonda.mostrar(cam,x-places[1].x,y,z-places[1].z)
  if(room===2)recortar(cam)
  planoVicky(dt)
+ director.lens(cam,ajuste,T.MathUtils.smoothstep(mezcla,0,1))
  renderer.render(scene,cam)
 }
-jump(8);$('load').remove();frame()
+const director=directorMapa({
+ limpiar:clear,interior:()=>!!room,
+ ubicaciones:[...names,'Terraza','Billar'],ir:jump,
+ abrirVicky(){
+  if(room||y||Math.hypot(x-vicky.x,z-vicky.z)>3.25)jump(8)
+  orientacion=hero.rotation.y;mostrar('inicio')
+ },
+ cerrarVicky(){mostrar(null);mezcla=0;hero.rotation.y=orientacion}
+})
+$('editar').onclick=()=>{panel.close();director.open()}
+jump(8);$('load').remove()
+const params=new URLSearchParams(location.search)
+if(params.has('director'))director.open(params.get('director')==='vicky')
+frame()

@@ -340,5 +340,11 @@ const catalogo = [
     "categoria": "referencias",
     "original": "arte/referencias/d80cff51e24717a07db752d2b709a364.jpg",
     "miniatura": "mini/referencias/d80cff51e24717a07db752d2b709a364.webp"
+  },
+  {
+    "titulo": "Constitución · Plano provisional del barrio",
+    "categoria": "escenarios",
+    "original": "../diseno/Constitucion-02.png",
+    "miniatura": "mini/plano.webp"
   }
 ]

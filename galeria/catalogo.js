@@ -1,5 +1,17 @@
 const catalogo = [
   {
+    "titulo": "La Rusa · Diseño y expresiones",
+    "categoria": "personajes",
+    "original": "arte/personajes/LA-RUSA.png",
+    "miniatura": "mini/personajes/LA-RUSA.webp"
+  },
+  {
+    "titulo": "El Kiosco Fantasma y Solid Pizza · Vista nocturna",
+    "categoria": "escenarios",
+    "original": "arte/escenarios/KIOSCO-FANTASMA-SOLID-PIZZA.png",
+    "miniatura": "mini/escenarios/KIOSCO-FANTASMA-SOLID-PIZZA.webp"
+  },
+  {
     "titulo": "Doña Marta · Diseño y expresiones",
     "categoria": "personajes",
     "original": "arte/personajes/DONA-MARTA.png",

@@ -1,5 +1,17 @@
 const catalogo = [
   {
+    "titulo": "Doña Marta · Diseño y expresiones",
+    "categoria": "personajes",
+    "original": "arte/personajes/DONA-MARTA.png",
+    "miniatura": "mini/personajes/DONA-MARTA.webp"
+  },
+  {
+    "titulo": "Nati · Diseño y expresiones",
+    "categoria": "personajes",
+    "original": "arte/personajes/NATI.png",
+    "miniatura": "mini/personajes/NATI.webp"
+  },
+  {
     "titulo": "NOE · Local de tarot en Constitución",
     "categoria": "personajes",
     "original": "arte/personajes/NOE.png",

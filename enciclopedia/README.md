@@ -2,17 +2,21 @@
 
 **Distrito 11 · Constitución · Buenos Aires · Futuro próximo**
 
-A las ocho de la noche, en pleno turno vampiro, una detective espera frente a la Estación de Energía COLE. Su clienta quiere saber con quién se ve su marido.
+Entre la medianoche y la madrugada, una detective espera frente a la Estación de Energía COLE. Su clienta quiere saber con quién se ve su marido.
 
 [El mundo](#el-mundo) · [Nocturna](#nocturna) · [El barrio](#el-barrio) · [Los casos](#los-casos) · [Voz narrativa](#voz-narrativa) · [Archivo visual](#archivo-visual) · [Preguntas abiertas](#preguntas-abiertas)
 
 [Guion y escaletas de trabajo](../guion/README.md)
 
+## Principio narrativo fundamental
+
+Los personajes construyen la historia; la historia no fuerza a los personajes. Este es el eje principal de la construcción del universo: los acontecimientos surgen de las personalidades, motivaciones, convicciones y circunstancias de sus habitantes. Las instituciones tienen intereses propios y el mundo evoluciona independientemente del jugador. Ningún personaje actúa contra su naturaleza solo por conveniencia argumental.
+
 ## El mundo
 
 ### Dos turnos
 
-En Constitución, los humanos hacen su vida principalmente de día y los vampiros de noche. La fotosensibilidad vampírica es leve y manejable. El Estado raciona la sangre. En la Comisaría 16, el cabo Ledesma ya muestra síntomas de abstinencia.
+Humanos y vampiros conviven durante las 24 horas. Los humanos concentran mayoritariamente sus actividades de día y los vampiros de noche, sin separación estricta ni exclusividad horaria. La fotosensibilidad vampírica es leve y manejable. El Estado raciona la sangre. En la Comisaría 16, el cabo Ledesma ya muestra síntomas de abstinencia.
 
 **Sangre licuada** es el nombre que recibe el mestizaje por el que las nuevas generaciones toleran mejor el sol y presentan cada vez menos rasgos vampíricos.
 
@@ -29,6 +33,8 @@ Detective privada y cazarrecompensas. Es vampira y aparenta unos 25 años. Su ba
 Nocturna es inteligente, mordaz, ocurrente, sincera y confiable. Es reservada en los primeros encuentros, pero simpática; no está siempre de buen humor ni es amargada. Piensa sus respuestas para que sean sencillas e ingeniosas y quiere tener la última palabra. Disfruta de ser vampira. Es consciente de su atractivo, independiente y establece sus propios límites en sus relaciones personales.
 
 Es de izquierda y tiene una marcada sensibilidad social. Se opone al Gobierno por su autoritarismo, no por su carácter vampírico.
+
+Nocturna tiene una mirada pesimista sobre la sociedad, pero conserva la esperanza en las personas. Desconfía de la policía y considera extendida la corrupción institucional, aunque reconoce excepciones y mantiene buenas relaciones con algunos agentes. Al comienzo no tiene contactos policiales en Constitución.
 
 ### Trayectoria y motivación profesional
 
@@ -100,14 +106,14 @@ Un asesino en serie ataca los días **7 y 17 de cada mes**. Ese patrón forma pa
 
 ### El encargo de la clienta
 
-**Día 1 · 20:00.** Una mujer sospecha que su marido le es infiel. Nocturna lo espera a la salida de su trabajo en COLE y lo sigue a pie entre la gente hasta el Hotel Silencio. La secuencia continúa en Solid Pizza, frente al hotel, y culmina en la terraza. Allí Nocturna documenta el encuentro.
+**Día 1 · Entre medianoche y madrugada (hora exacta pendiente).** Una mujer sospecha que su marido le es infiel. Nocturna lo espera a la salida de su trabajo en COLE y lo sigue a pie entre la gente hasta el Hotel Silencio. La secuencia continúa en Solid Pizza, frente al hotel, y culmina en la terraza. Allí Nocturna documenta el encuentro.
 
 <details>
 <summary>Spoiler · Lo que ve Nocturna y lo que dicen las noticias</summary>
 
 **Día 1 · Desde el visor.** El empleado se encuentra con otro hombre. Mientras Nocturna toma fotografías, un tercero irrumpe en la habitación, mata de un disparo al empleado y secuestra a su acompañante. El desconocido está enmascarado y no ve a Nocturna. Una fotografía registra un tatuaje distintivo sin revelar su identidad.
 
-Nocturna decide quedarse inicialmente por curiosidad y perseverancia profesional, cerca del lugar del caso. Se aloja en el Hotel de Doña Marta; su estadía se prolonga por nuevos acontecimientos y encargos, y más adelante por las implicaciones políticas que descubre. No planea desde el inicio una estadía prolongada.
+Nocturna intenta continuar la investigación, pero al bajar de la terraza encuentra a la policía llegando. La intervención policial la obliga a interrumpir sus averiguaciones. No llama a la policía ni contacta inmediatamente a su clienta: aún no comprende lo ocurrido y el encargo original era otro. Nocturna decide quedarse inicialmente por curiosidad y perseverancia profesional, cerca del lugar del caso. Se aloja en el Hotel de Doña Marta; su estadía se prolonga por nuevos acontecimientos y encargos, y más adelante por las implicaciones políticas que descubre. No planea desde el inicio una estadía prolongada. El recorrido al hotel de Marta es breve y lineal, con exposición adicional. La jornada termina tranquilamente tras revisar las evidencias, sin un nuevo descubrimiento.
 
 **Día 2 · La noticia.** Según la versión oficial, encontraron al empleado muerto en un callejón tras un supuesto asalto. Nocturna sabe que lo mataron en el hotel. La contradicción la lleva a prolongar su estadía. Qué contarle a la viuda es la primera decisión trascendental del jugador y un nudo argumental clave. Las opciones concretas y sus consecuencias, potencialmente graves, permanecen abiertas. La muerte del empleado es un acontecimiento inmutable.
 
@@ -138,6 +144,7 @@ Las fichas del Cobrador y los dos Mafiosos documentan sus diseños. Sus historia
 
 *Fuera del canon confirmado.*
 
+- ¿Cuál es la hora exacta de apertura? Las fechas concretas se definirán posteriormente.
 - ¿Qué historia personal tiene Nocturna y qué relaciones personales previas, si las hay, mantiene en Constitución?
 - ¿Quién conoce el patrón del 7 y el 17? ¿Qué relación hay, si la hay, con el Hotel Silencio? ¿Cuál será la trama predominante?
 - ¿Qué papel cumple la clienta y qué consecuencias tendrá lo que decida contarle Nocturna?
@@ -157,3 +164,5 @@ Solo se incorporan al canon decisiones confirmadas. Las propuestas y los diálog
 **03 · 20/12/2026 — Vínculos, Constitución y estructura argumental.** Se confirma la relación profesional previa con el barrio, la visión afectiva de Nocturna, la coexistencia de las dos investigaciones y la importancia de la decisión sobre la viuda. Se mantienen abiertas las consecuencias y la jerarquía de las tramas.
 
 **04 · 20/12/2026 — Hotel Silencio, trayectoria profesional y Doña Marta.** Se incorporan la pista del tatuaje, la revelación gradual, la motivación de la estadía, la reputación de Nocturna y la importancia afectiva de Marta. Los desenlaces no confirmados se reservan al guion.
+
+**05 · 20/12/2026 — Principio rector y cierre del Día 1.** Se confirma el principio narrativo fundamental, la convivencia horaria no exclusiva, la visión de Nocturna sobre la policía, la apertura de madrugada, la interrupción policial y el cierre tranquilo de la primera jornada.

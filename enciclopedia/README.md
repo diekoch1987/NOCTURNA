@@ -6,6 +6,8 @@ A las ocho de la noche, en pleno turno vampiro, una detective espera frente a la
 
 [El mundo](#el-mundo) · [Nocturna](#nocturna) · [El barrio](#el-barrio) · [Los casos](#los-casos) · [Voz narrativa](#voz-narrativa) · [Archivo visual](#archivo-visual) · [Preguntas abiertas](#preguntas-abiertas)
 
+[Guion y escaletas de trabajo](../guion/README.md)
+
 ## El mundo
 
 ### Dos turnos
@@ -21,6 +23,14 @@ Un león ensangrentado simboliza al régimen autoritario. TELEDERECHA es un medi
 ## Nocturna
 
 Detective privada y cazarrecompensas. Es vampira y aparenta unos 25 años. Su base en Constitución es una habitación del Hotel de Doña Marta.
+
+### Personalidad e ideología
+
+Nocturna es inteligente, mordaz, ocurrente, sincera y confiable. Es reservada en los primeros encuentros, pero simpática; no está siempre de buen humor ni es amargada. Piensa sus respuestas para que sean sencillas e ingeniosas y quiere tener la última palabra. Disfruta de ser vampira. Es consciente de su atractivo, independiente y establece sus propios límites en sus relaciones personales.
+
+Es de izquierda y tiene una marcada sensibilidad social. Se opone al Gobierno por su autoritarismo, no por su carácter vampírico.
+
+### Apariencia y equipo
 
 **Rasgos.** Ojos rojos, colmillos, pelo negro corto con flequillo recto y un mechón blanco del lado derecho. De ese lado lleva un pendiente de cruz. El pelo le cubre la oreja izquierda. Usa anteojos redondos de cristales rojos.
 
@@ -98,7 +108,9 @@ El hombre secuestrado es el amante secreto del presidente. Al empleado de COLE l
 
 ## Voz narrativa
 
-Una sola voz externa cuenta la historia. Habla con corrección y hace comentarios ácidos y mordaces. Nocturna no la oye. Puede haber rupturas ocasionales de la cuarta pared.
+Una sola voz externa omnisciente cuenta la historia. Habla con corrección y hace comentarios ácidos y mordaces. Conoce los pensamientos de Nocturna, pero no los verbaliza en nombre de ella. Nocturna no la oye. Puede haber rupturas ocasionales de la cuarta pared. La posible relevancia argumental de su identidad queda abierta.
+
+La apertura combina presentación cinematográfica e interacción desde el comienzo. Su escaleta y las decisiones de puesta en escena se desarrollan en el [archivo de guion](../guion/README.md).
 
 ## Archivo visual
 
@@ -115,10 +127,13 @@ Las fichas del Cobrador y los dos Mafiosos documentan sus diseños. Sus historia
 - ¿Qué historia personal tiene Nocturna y qué vínculo previo la une a Constitución?
 - ¿Quién conoce el patrón del 7 y el 17? ¿Qué relación hay, si la hay, con el Hotel Silencio?
 - ¿Qué papel cumple la clienta y qué consecuencias tendrá lo que decida contarle Nocturna?
-- ¿Quién narra la historia?
+- ¿Quién narra la historia? ¿Qué relevancia, motivaciones y fiabilidad tiene esa voz?
+- ¿Cuál es el código moral de Nocturna, cuáles son sus vulnerabilidades y cómo evoluciona su posición personal y política?
 
 ## Registro editorial
 
 Solo se incorporan al canon decisiones confirmadas. Las propuestas y los diálogos de prueba quedan fuera. Al confirmar un cambio, actualizar la entrada y sus menciones relacionadas, retirar la pregunta resuelta y registrar el acuerdo aquí.
 
 **01 · Fundación del archivo.** Mundo, protagonista, barrio, casos y arte oficial. Para consultar apuntes anteriores, Hotel Silencio reemplazó a Kamuro y COLE a Redline. La Rubia y El Loco Morales conservaron sus puestos.
+
+**02 · 20/12/2026 — Personalidad, ideología y voz narrativa.** Se incorporan los rasgos confirmados de Nocturna, su sensibilidad social y oposición al autoritarismo, y la omnisciencia del narrador. Se separa el desarrollo del guion en `guion/README.md`; las propuestas y los diálogos de prueba permanecen fuera del canon.

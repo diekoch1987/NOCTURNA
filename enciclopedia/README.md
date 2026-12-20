@@ -30,6 +30,12 @@ Nocturna es inteligente, mordaz, ocurrente, sincera y confiable. Es reservada en
 
 Es de izquierda y tiene una marcada sensibilidad social. Se opone al Gobierno por su autoritarismo, no por su carácter vampírico.
 
+### Vínculos afectivos y relación con Constitución
+
+Ha tenido relaciones afectivas, pero nunca ha experimentado lo que considera estar verdaderamente enamorada. Distingue la intimidad del amor, comprende la traición a los acuerdos de pareja y no juzga las debilidades humanas. Mantiene una mirada comprensiva hacia los demás.
+
+Conoce Constitución por trabajos anteriores, sin vínculo emocional previo con el barrio.
+
 ### Apariencia y equipo
 
 **Rasgos.** Ojos rojos, colmillos, pelo negro corto con flequillo recto y un mechón blanco del lado derecho. De ese lado lleva un pendiente de cruz. El pelo le cubre la oreja izquierda. Usa anteojos redondos de cristales rojos.
@@ -82,7 +88,7 @@ El archivo de vehículos reúne al **Kensei**, el furgón **Pampa** y los **Vér
 
 ### El 7 y el 17
 
-Un asesino en serie ataca los días **7 y 17 de cada mes**. Ese patrón marca el calendario de la investigación central de Nocturna en Constitución. La relación entre estos ataques y el encargo inicial sigue abierta.
+Un asesino en serie ataca los días **7 y 17 de cada mes**. Ese patrón forma parte del calendario narrativo. Esta investigación y el caso del Hotel Silencio coexisten; no se ha definido cuál será predominante ni si existe una conexión entre ambas. NOCTURNA reúne múltiples historias con una trama de mayor importancia todavía por determinar.
 
 ### El encargo de la clienta
 
@@ -95,7 +101,7 @@ Un asesino en serie ataca los días **7 y 17 de cada mes**. Ese patrón marca el
 
 Nocturna decide quedarse en Constitución para investigar. Conoce a Doña Marta y consigue una habitación económica que se convierte en su base.
 
-**Día 2 · La noticia.** Según la versión oficial, encontraron al empleado muerto en un callejón tras un supuesto asalto. Nocturna sabe que lo mataron en el hotel. La contradicción la lleva a prolongar su estadía. Qué contarle a la viuda es una decisión clave.
+**Día 2 · La noticia.** Según la versión oficial, encontraron al empleado muerto en un callejón tras un supuesto asalto. Nocturna sabe que lo mataron en el hotel. La contradicción la lleva a prolongar su estadía. Qué contarle a la viuda es la primera decisión trascendental del jugador y un nudo argumental clave. Las opciones concretas y sus consecuencias, potencialmente graves, permanecen abiertas. La muerte del empleado es un acontecimiento inmutable.
 
 </details>
 
@@ -124,8 +130,8 @@ Las fichas del Cobrador y los dos Mafiosos documentan sus diseños. Sus historia
 
 *Fuera del canon confirmado.*
 
-- ¿Qué historia personal tiene Nocturna y qué vínculo previo la une a Constitución?
-- ¿Quién conoce el patrón del 7 y el 17? ¿Qué relación hay, si la hay, con el Hotel Silencio?
+- ¿Qué historia personal tiene Nocturna y qué relaciones personales previas, si las hay, mantiene en Constitución?
+- ¿Quién conoce el patrón del 7 y el 17? ¿Qué relación hay, si la hay, con el Hotel Silencio? ¿Cuál será la trama predominante?
 - ¿Qué papel cumple la clienta y qué consecuencias tendrá lo que decida contarle Nocturna?
 - ¿Quién narra la historia? ¿Qué relevancia, motivaciones y fiabilidad tiene esa voz?
 - ¿Cuál es el código moral de Nocturna, cuáles son sus vulnerabilidades y cómo evoluciona su posición personal y política?
@@ -137,3 +143,5 @@ Solo se incorporan al canon decisiones confirmadas. Las propuestas y los diálog
 **01 · Fundación del archivo.** Mundo, protagonista, barrio, casos y arte oficial. Para consultar apuntes anteriores, Hotel Silencio reemplazó a Kamuro y COLE a Redline. La Rubia y El Loco Morales conservaron sus puestos.
 
 **02 · 20/12/2026 — Personalidad, ideología y voz narrativa.** Se incorporan los rasgos confirmados de Nocturna, su sensibilidad social y oposición al autoritarismo, y la omnisciencia del narrador. Se separa el desarrollo del guion en `guion/README.md`; las propuestas y los diálogos de prueba permanecen fuera del canon.
+
+**03 · 20/12/2026 — Vínculos, Constitución y estructura argumental.** Se confirma la relación profesional previa con el barrio, la visión afectiva de Nocturna, la coexistencia de las dos investigaciones y la importancia de la decisión sobre la viuda. Se mantienen abiertas las consecuencias y la jerarquía de las tramas.

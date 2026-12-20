@@ -1,15 +1,45 @@
 const catalogo = [
   {
+    "titulo": "Nocturna · Diseño y poses",
+    "categoria": "personajes",
+    "original": "arte/nocturna/final-1.png",
+    "miniatura": "mini/nocturna/final-1.webp"
+  },
+  {
+    "titulo": "Nocturna · Expresiones 1",
+    "categoria": "personajes",
+    "original": "arte/nocturna/final-2.png",
+    "miniatura": "mini/nocturna/final-2.webp"
+  },
+  {
+    "titulo": "Nocturna · Expresiones 1.1",
+    "categoria": "personajes",
+    "original": "arte/nocturna/final-3.png",
+    "miniatura": "mini/nocturna/final-3.webp"
+  },
+  {
+    "titulo": "Nocturna · Risa y escucha",
+    "categoria": "personajes",
+    "original": "arte/nocturna/final-4.png",
+    "miniatura": "mini/nocturna/final-4.webp"
+  },
+  {
+    "titulo": "Nocturna · Expresiones 3",
+    "categoria": "personajes",
+    "original": "arte/nocturna/final-5.png",
+    "miniatura": "mini/nocturna/final-5.webp"
+  },
+  {
+    "titulo": "Nocturna · Expresiones 4",
+    "categoria": "personajes",
+    "original": "arte/nocturna/final-6.png",
+    "miniatura": "mini/nocturna/final-6.webp"
+  },
+  {
     "titulo": "La Rusa · Diseño y expresiones",
     "categoria": "personajes",
     "original": "arte/personajes/LA-RUSA.png",
     "miniatura": "mini/personajes/LA-RUSA.webp"
-  },
-  {
-    "titulo": "El Kiosco Fantasma y Solid Pizza · Vista nocturna",
-    "categoria": "escenarios",
-    "original": "arte/escenarios/KIOSCO-FANTASMA-SOLID-PIZZA.png",
-    "miniatura": "mini/escenarios/KIOSCO-FANTASMA-SOLID-PIZZA.webp"
   },
   {
     "titulo": "Doña Marta · Diseño y expresiones",
@@ -34,90 +64,6 @@ const catalogo = [
     "categoria": "personajes",
     "original": "arte/personajes/ZUHAIR.png",
     "miniatura": "mini/personajes/ZUHAIR.webp"
-  },
-  {
-    "titulo": "Nocturna · Diseño y poses",
-    "categoria": "personajes",
-    "original": "arte/nocturna/Imagen de ChatGPT 18 dic 2026, 12_49_31 p.m.png",
-    "miniatura": "mini/nocturna/03.webp"
-  },
-  {
-    "titulo": "Nocturna · Vistas del personaje",
-    "categoria": "personajes",
-    "original": "arte/nocturna/Imagen de ChatGPT 18 dic 2026, 12_49_10 p.m.png",
-    "miniatura": "mini/nocturna/02.webp"
-  },
-  {
-    "titulo": "Nocturna · Poses de exploración",
-    "categoria": "personajes",
-    "original": "arte/nocturna/descarga (1).png",
-    "miniatura": "mini/nocturna/11.webp"
-  },
-  {
-    "titulo": "Nocturna · Poses con Sed",
-    "categoria": "personajes",
-    "original": "arte/nocturna/descarga2.png",
-    "miniatura": "mini/nocturna/00.webp"
-  },
-  {
-    "titulo": "Nocturna · Expresiones de diálogo",
-    "categoria": "personajes",
-    "original": "arte/nocturna/NN.png",
-    "miniatura": "mini/nocturna/05.webp"
-  },
-  {
-    "titulo": "Nocturna · Expresiones y ángulos",
-    "categoria": "personajes",
-    "original": "arte/nocturna/NN2.png",
-    "miniatura": "mini/nocturna/06.webp"
-  },
-  {
-    "titulo": "Nocturna · Peinado",
-    "categoria": "personajes",
-    "original": "arte/nocturna/NN3.png",
-    "miniatura": "mini/nocturna/07.webp"
-  },
-  {
-    "titulo": "Nocturna · Mirada con paliacate",
-    "categoria": "personajes",
-    "original": "arte/nocturna/nocturna (1).png",
-    "miniatura": "mini/nocturna/08.webp"
-  },
-  {
-    "titulo": "Nocturna · Pose T de frente",
-    "categoria": "personajes",
-    "original": "arte/nocturna/FRENTE.png",
-    "miniatura": "mini/nocturna/01.webp"
-  },
-  {
-    "titulo": "Nocturna · Perfil izquierdo en T",
-    "categoria": "personajes",
-    "original": "arte/nocturna/IZQ.png",
-    "miniatura": "mini/nocturna/04.webp"
-  },
-  {
-    "titulo": "Nocturna · Pose T de espaldas",
-    "categoria": "personajes",
-    "original": "arte/nocturna/TRASERA.png",
-    "miniatura": "mini/nocturna/09.webp"
-  },
-  {
-    "titulo": "Nocturna · Perfil derecho en T",
-    "categoria": "personajes",
-    "original": "arte/nocturna/DERECHA.png",
-    "miniatura": "mini/nocturna/10.webp"
-  },
-  {
-    "titulo": "Nocturna · Brazo izquierdo",
-    "categoria": "personajes",
-    "original": "arte/nocturna/nocturna (6).png",
-    "miniatura": "mini/nocturna/12.webp"
-  },
-  {
-    "titulo": "Nocturna · Ficha de Sed",
-    "categoria": "objetos",
-    "original": "arte/nocturna/nocturna (7).png",
-    "miniatura": "mini/nocturna/13.webp"
   },
   {
     "titulo": "Mafioso · Disparo",

@@ -691,6 +691,7 @@ function checkEndCombat(){
  const result=CombatRules.result(player,combatSession.enemies)
  if(result==='ACTIVE')return false
  stage.guard(false);stage.focus('')
+ musica.pause()
  done=true;queue=[];setPlayerMenuEnabled(false)
  $('callout').hidden=true;$('timing-container').className=''
  $('result').dataset.end=result
@@ -698,7 +699,19 @@ function checkEndCombat(){
  $('start').textContent='Otra ronda';$('pause').hidden=true
  return true
 }
+const musica=new Audio()
+musica.preload='none'
+musica.src=new URL('../pinas.mp3',import.meta.url).href
+musica.loop=true
+musica.volume=0.55
+function reproducirMusica(){
+ musica.play().catch(error=>{
+  if(error.name!=='AbortError')console.warn('No se pudo reproducir Piñas',error)
+ })
+}
 function start(){
+ musica.currentTime=0
+ reproducirMusica()
  closeInfo();picked=null
  delete $('result').dataset.end
  $('battle').classList.remove('announcing')
@@ -716,9 +729,11 @@ $('start').onclick=start
 function pause(){
  if(done)return
  paused=!paused;$('paused').hidden=!paused
+ if(paused)musica.pause()
+ else reproducirMusica()
 }
 $('pause').onclick=pause;$('resume').onclick=pause
-$('quit').onclick=()=>{panel.hidden=true;shot=null;done=true;paused=false;queue=[];resetPads();qte.active=false
+$('quit').onclick=()=>{musica.pause();panel.hidden=true;shot=null;done=true;paused=false;queue=[];resetPads();qte.active=false
  for(const id of ['paused','pause','commands','challenge','callout'])$(id).hidden=true
  $('timing-container').className='';$('config').hidden=false;$('result').textContent='COMBATE'}
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&!paused&&!done)pause()})

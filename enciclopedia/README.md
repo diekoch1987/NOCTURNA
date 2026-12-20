@@ -30,6 +30,10 @@ Nocturna es inteligente, mordaz, ocurrente, sincera y confiable. Es reservada en
 
 Es de izquierda y tiene una marcada sensibilidad social. Se opone al Gobierno por su autoritarismo, no por su carácter vampírico.
 
+### Trayectoria y motivación profesional
+
+Nocturna tiene experiencia previa y una reputación moderada en el ambiente nocturno y el mundo del hampa. Algunas personas conocen su trabajo, pero no es una figura pública y puede pasar desapercibida. No deja fácilmente un caso sin resolver. Su perseverancia puede ser tanto una virtud como un defecto.
+
 ### Vínculos afectivos y relación con Constitución
 
 Ha tenido relaciones afectivas, pero nunca ha experimentado lo que considera estar verdaderamente enamorada. Distingue la intimidad del amor, comprende la traición a los acuerdos de pareja y no juzga las debilidades humanas. Mantiene una mirada comprensiva hacia los demás.
@@ -78,6 +82,10 @@ Doña Marta mantiene relativamente limpio su hotel pese a la antigüedad del edi
 
 En la esquina de **Solid Pizza** trabaja La Rusa. Encima de la pizzería hay una sala de juegos y, más arriba, una terraza. Cerca de allí, el kiosco El Fantasma da a la calle.
 
+### Doña Marta
+
+Mujer veterana con modificaciones cibernéticas, amable, entrañable, generosa y de gran corazón. Tiene fuertes convicciones anticapitalistas. Su edad exacta, naturaleza humana o vampírica y pasado quedan abiertos. Su amistad con Nocturna se convierte progresivamente en uno de los vínculos afectivos más importantes del juego. El hotel funciona como base y refugio emocional. Marta tiene vida y preocupaciones propias.
+
 ### Música y vehículos
 
 **Final Rat** es una banda de rock. Su emblema aparece en el encendedor plateado y gastado de Nocturna.
@@ -92,14 +100,14 @@ Un asesino en serie ataca los días **7 y 17 de cada mes**. Ese patrón forma pa
 
 ### El encargo de la clienta
 
-**Día 1 · 20:00.** Una mujer sospecha que su marido le es infiel. Nocturna lo espera a la salida de su trabajo en COLE y lo sigue a pie entre la gente hasta el Hotel Silencio. Cuando él entra, ella sube por una escalera de servicio del edificio de enfrente y prepara la cámara.
+**Día 1 · 20:00.** Una mujer sospecha que su marido le es infiel. Nocturna lo espera a la salida de su trabajo en COLE y lo sigue a pie entre la gente hasta el Hotel Silencio. La secuencia continúa en Solid Pizza, frente al hotel, y culmina en la terraza. Allí Nocturna documenta el encuentro.
 
 <details>
 <summary>Spoiler · Lo que ve Nocturna y lo que dicen las noticias</summary>
 
-**Día 1 · Desde el visor.** El empleado se encuentra con otro hombre. Mientras Nocturna toma fotografías, un tercero irrumpe en la habitación, mata de un disparo al empleado y secuestra a su acompañante. El sicario no ve a Nocturna.
+**Día 1 · Desde el visor.** El empleado se encuentra con otro hombre. Mientras Nocturna toma fotografías, un tercero irrumpe en la habitación, mata de un disparo al empleado y secuestra a su acompañante. El desconocido está enmascarado y no ve a Nocturna. Una fotografía registra un tatuaje distintivo sin revelar su identidad.
 
-Nocturna decide quedarse en Constitución para investigar. Conoce a Doña Marta y consigue una habitación económica que se convierte en su base.
+Nocturna decide quedarse inicialmente por curiosidad y perseverancia profesional, cerca del lugar del caso. Se aloja en el Hotel de Doña Marta; su estadía se prolonga por nuevos acontecimientos y encargos, y más adelante por las implicaciones políticas que descubre. No planea desde el inicio una estadía prolongada.
 
 **Día 2 · La noticia.** Según la versión oficial, encontraron al empleado muerto en un callejón tras un supuesto asalto. Nocturna sabe que lo mataron en el hotel. La contradicción la lleva a prolongar su estadía. Qué contarle a la viuda es la primera decisión trascendental del jugador y un nudo argumental clave. Las opciones concretas y sus consecuencias, potencialmente graves, permanecen abiertas. La muerte del empleado es un acontecimiento inmutable.
 
@@ -108,7 +116,7 @@ Nocturna decide quedarse en Constitución para investigar. Conoce a Doña Marta 
 <details>
 <summary>Spoiler mayor · Identidad del secuestrado y motivo del crimen</summary>
 
-El hombre secuestrado es el amante secreto del presidente. Al empleado de COLE lo mandaron a matar por celos. Esta información se revela más adelante. Nocturna desconoce ese trasfondo durante el seguimiento.
+El hombre secuestrado es el amante secreto del presidente. Al empleado de COLE lo mandaron a matar por celos. Esta información se revela más adelante. Nocturna desconoce ese trasfondo durante el seguimiento. Más adelante reconoce el tatuaje del desconocido al ver en televisión a un integrante de la seguridad presidencial. Esto despierta sospechas, no constituye por sí solo certeza sobre la participación del presidente. El diseño del tatuaje y el momento exacto quedan pendientes.
 
 </details>
 
@@ -133,6 +141,8 @@ Las fichas del Cobrador y los dos Mafiosos documentan sus diseños. Sus historia
 - ¿Qué historia personal tiene Nocturna y qué relaciones personales previas, si las hay, mantiene en Constitución?
 - ¿Quién conoce el patrón del 7 y el 17? ¿Qué relación hay, si la hay, con el Hotel Silencio? ¿Cuál será la trama predominante?
 - ¿Qué papel cumple la clienta y qué consecuencias tendrá lo que decida contarle Nocturna?
+- ¿Cuál es el pasado de Doña Marta, su edad y naturaleza? ¿Cuál es el origen exacto de su relación con Nocturna?
+- ¿Cómo es el tatuaje y cuándo ocurre el reconocimiento televisivo?
 - ¿Quién narra la historia? ¿Qué relevancia, motivaciones y fiabilidad tiene esa voz?
 - ¿Cuál es el código moral de Nocturna, cuáles son sus vulnerabilidades y cómo evoluciona su posición personal y política?
 
@@ -145,3 +155,5 @@ Solo se incorporan al canon decisiones confirmadas. Las propuestas y los diálog
 **02 · 20/12/2026 — Personalidad, ideología y voz narrativa.** Se incorporan los rasgos confirmados de Nocturna, su sensibilidad social y oposición al autoritarismo, y la omnisciencia del narrador. Se separa el desarrollo del guion en `guion/README.md`; las propuestas y los diálogos de prueba permanecen fuera del canon.
 
 **03 · 20/12/2026 — Vínculos, Constitución y estructura argumental.** Se confirma la relación profesional previa con el barrio, la visión afectiva de Nocturna, la coexistencia de las dos investigaciones y la importancia de la decisión sobre la viuda. Se mantienen abiertas las consecuencias y la jerarquía de las tramas.
+
+**04 · 20/12/2026 — Hotel Silencio, trayectoria profesional y Doña Marta.** Se incorporan la pista del tatuaje, la revelación gradual, la motivación de la estadía, la reputación de Nocturna y la importancia afectiva de Marta. Los desenlaces no confirmados se reservan al guion.

@@ -8,6 +8,10 @@ Documento de trabajo narrativo. La enciclopedia conserva el canon; aquí se desa
 
 Estructura argumental → capítulos → secuencias → escenas → beats → guion definitivo. Cada escena distingue narrativa, jugabilidad y dirección audiovisual. No hay diálogos definitivos todavía.
 
+## Principio narrativo fundamental
+
+**Los personajes construyen la historia. La historia no fuerza a los personajes.** Es el eje principal del universo. Los acontecimientos surgen de personalidades, motivaciones, convicciones y circunstancias; las instituciones tienen intereses propios y el mundo evoluciona independientemente del jugador. Las contradicciones requieren justificación narrativa o psicológica, no conveniencia argumental.
+
 ## Principios acordados
 
 Apertura híbrida: presentación cinematográfica con participación del jugador desde el inicio. La interacción no se limita al combate: también comunica carácter, atmósfera y vida cotidiana. Se prevén minijuegos variados.
@@ -36,7 +40,7 @@ El calendario permite alternar investigaciones, introducir acontecimientos indep
 
 ## Día 1 — Secuencia inicial
 
-**20:00 · Constitución · Estación de Energía COLE.** Título provisional: Un trabajo cualquiera.
+**Entre medianoche y madrugada (hora exacta pendiente) · Constitución · Estación de Energía COLE.** Título provisional: Un trabajo cualquiera.
 
 | Beat | Narrativa y dirección | Interacción |
 |---|---|---|
@@ -50,7 +54,7 @@ El calendario permite alternar investigaciones, introducir acontecimientos indep
 
 El recorrido es una introducción atmosférica lineal desde COLE hasta el Hotel Silencio. Combina exposición mediante el narrador, pensamientos expresados por Nocturna y narrativa ambiental. La protagonista conoce el barrio por trabajos anteriores, sin vínculo emocional previo. Se preservan espacios de silencio y no se exige un incidente adicional. El narrador conoce sus pensamientos, pero no los verbaliza por ella. Nocturna no lo oye.
 
-## Día 1 — Organización provisional
+## Día 1 — Organización acordada
 
 1. Media hora: apertura en COLE.
 2. Una noche en Constitución: recorrido lineal atmosférico.
@@ -58,7 +62,7 @@ El recorrido es una introducción atmosférica lineal desde COLE hasta el Hotel 
 4. Un trabajo complicado: consecuencias inmediatas.
 5. Una habitación para la noche: Hotel de Doña Marta.
 
-Los títulos, duración, división exacta y beats no aprobados son provisionales.
+El Día 1 es lineal. Los títulos de trabajo, duración y detalles de puesta en escena pueden revisarse. No se fijan fechas todavía. Humanos y vampiros conviven a toda hora, con predominio diurno y nocturno respectivamente, sin separación estricta.
 
 ## Día 1 — Secuencia 03: Hotel Silencio
 
@@ -80,13 +84,15 @@ La pista del tatuaje adquiere significado más adelante mediante una aparición 
 
 ## Día 1 — Secuencia 04: Consecuencias inmediatas
 
+Tras el crimen, Nocturna intenta localizar al desconocido y baja de la terraza. Al llegar a la calle encuentra a la policía llegando; su intervención impide continuar las averiguaciones. Nocturna no abandona voluntariamente el caso. No llama a la policía: desconfía de la institución, aunque reconoce excepciones y conoce algunos agentes fuera del distrito. Su visión pesimista de la sociedad no elimina su esperanza en las personas. Tampoco contacta inmediatamente a su clienta, porque aún no comprende lo sucedido y el encargo original era investigar una posible infidelidad.
+
 La motivación inicial de Nocturna es profesional: quiere saber qué ocurrió y no abandona fácilmente un caso. Decide quedarse una noche más, no una estadía prolongada desde el comienzo. La conveniencia del alojamiento, la contradicción de la versión oficial, nuevos encargos y las implicaciones políticas descubiertas después justifican que prolongue su permanencia. La implicación personal posterior puede evolucionar con las decisiones del jugador. No se fijan días exactos.
 
 ## Día 1 — Secuencia 05: Hotel de Doña Marta
 
-Escaleta de trabajo: llegada al hotel, primera conversación con Marta, acuerdo de alojamiento, presentación de la habitación, revisión de evidencias, reflexión y cierre de jornada. La tarifa reducida puede llegar posteriormente cuando Marta descubre que Nocturna ayudó a alguien que conoce; la relación previa exacta sigue abierta.
+Escena 01: recorrido breve, lineal y jugable hacia el hotel, con exposición adicional mediante narrador, pensamientos y entorno; tono introspectivo y posible profundización en su visión de la policía. Escena 02: primera conversación con Marta, acuerdo de alojamiento y contraste cálido con el exterior, sin forzar intimidad inmediata. Escena 03: presentación de la habitación, revisión de evidencias, reflexión y cierre tranquilo de jornada, sin descubrimiento adicional ni giro forzado. La tarifa reducida puede llegar posteriormente cuando Marta descubre que Nocturna ayudó a alguien que conoce; la relación previa exacta sigue abierta.
 
-La habitación es base de operaciones y posible espacio para revisar evidencias, consultar noticias, organizar casos, recibir mensajes y finalizar jornadas. Su evolución visual es una propuesta de puesta en escena.
+La habitación es base de operaciones y permite revisar evidencias; es un posible espacio para consultar noticias, organizar casos, recibir mensajes y finalizar jornadas. Su evolución visual es una propuesta de puesta en escena.
 
 Marta es amable, generosa, entrañable y fuertemente anticapitalista. El hotel ofrece un contraste cálido con el entorno. Su relación con Nocturna se desarrolla hasta convertirse en uno de los vínculos más importantes del juego. Al regresar al hotel, el jugador podrá optar por conversar con ella cuando haya conversaciones disponibles: acontecimientos del día, noticias, política, anécdotas, preocupaciones o humor cotidiano. No todas las conversaciones aportan pistas. Marta tiene vida propia y no existe solo para cumplir una función argumental.
 
@@ -114,10 +120,10 @@ Alternativas de trabajo no aprobadas: revelar toda la información conocida, rev
 - Música, sonido, duración y transición de la apertura.
 - Reglas y accesibilidad de las interacciones.
 - Distribución de pensamientos y narración; diálogos definitivos.
-- Desarrollo detallado de las secuencias 03 a 05 y diálogos.
+- Escaletas detalladas, duración y diálogos de las cinco secuencias; hora exacta de apertura.
 - Diseño de minijuegos, tatuaje y momento del reconocimiento televisivo.
 - Pasado de Marta, origen de su relación con Nocturna y posible desenlace.
-- Funciones definitivas de la habitación y conversaciones opcionales.
+- Implementación de la revisión de evidencias, otras funciones definitivas de la habitación y conversaciones opcionales.
 - Código moral, defectos, vulnerabilidades y evolución de Nocturna.
 - Identidad, motivaciones y fiabilidad del narrador.
 
@@ -128,3 +134,5 @@ Alternativas de trabajo no aprobadas: revelar toda la información conocida, rev
 20/12/2026 — Se incorporan la agencia del jugador, estructura multitrama, calendario, reserva de la revelación política, recorrido lineal atmosférico y primera decisión trascendental. Se mantienen pendientes las consecuencias y los detalles de puesta en escena.
 
 20/12/2026 — Se consolidan Hotel Silencio, fotografía obligatoria, evidencias opcionales, motivación profesional, reputación, vínculo con Marta y variedad tonal. Se registra su posible desenlace como spoiler no confirmado.
+
+20/12/2026 — Se establece el principio rector, se corrige el horario de apertura, se confirma la convivencia horaria no exclusiva y se consolida la escaleta general del Día 1: interrupción policial, recorrido final lineal y breve, presentación de Marta, revisión de evidencias y cierre tranquilo. No se avanza al Día 2.

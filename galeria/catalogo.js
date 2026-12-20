@@ -1,11 +1,5 @@
 const catalogo = [
   {
-    "titulo": "Nocturna · Diseño y poses",
-    "categoria": "personajes",
-    "original": "arte/nocturna/final-1.png",
-    "miniatura": "mini/nocturna/final-1.webp"
-  },
-  {
     "titulo": "Nocturna · Expresiones 1",
     "categoria": "personajes",
     "original": "arte/nocturna/final-2.png",
@@ -298,6 +292,12 @@ const catalogo = [
     "categoria": "carteles",
     "original": "arte/carteles/1797549307911.png",
     "miniatura": "mini/carteles/1797549307911.webp"
+  },
+  {
+    "titulo": "El Kiosco Fantasma y Solid Pizza · Vista nocturna",
+    "categoria": "referencias",
+    "original": "arte/referencias/KIOSCO-FANTASMA-SOLID-PIZZA.png",
+    "miniatura": "mini/referencias/KIOSCO-FANTASMA-SOLID-PIZZA.webp"
   },
   {
     "titulo": "Neón vertical",

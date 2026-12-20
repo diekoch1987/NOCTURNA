@@ -60,6 +60,47 @@ El recorrido es una introducción atmosférica lineal desde COLE hasta el Hotel 
 
 Los títulos, duración, división exacta y beats no aprobados son provisionales.
 
+## Día 1 — Secuencia 03: Hotel Silencio
+
+Localizaciones: Hotel Silencio y Solid Pizza. El encargo rutinario se transforma en un misterio criminal. Alternancia de control del jugador y cinemáticas.
+
+| Beat | Narrativa | Jugabilidad |
+|---|---|---|
+| 01 | Llegada al hotel y presentación de Solid Pizza. | Transición cinematográfica. |
+| 02 | Acceso a la terraza condicionado por una reja electrónica. | Introducción al rompecabezas ficticio de desbloqueo. |
+| 03 | Presentación de la terraza. | Breve desplazamiento jugable. |
+| 04 | Encuentro de los dos hombres. | Tutorial de fotografía y capturas del jugador. |
+| 05 | El encuentro se convierte en un crimen y secuestro. | Cinemática. |
+| 06 | Se registra el tatuaje del desconocido enmascarado. | Fotografía automática del sistema. |
+| 07 | El caso cambia de naturaleza. | Transición narrativa. |
+
+El desbloqueo electrónico será una mecánica ficticia reutilizable; algunas puertas no podrán desbloquearse. La fotografía también será reutilizable. Se distinguen evidencias obligatorias, necesarias para sostener la trama, y opcionales, que amplían posibilidades. La foto del criminal es obligatoria y no depende de la habilidad del jugador. Diseño de interfaz, reglas, accesibilidad y dificultad pendientes.
+
+La pista del tatuaje adquiere significado más adelante mediante una aparición televisiva de un integrante de seguridad presidencial. El reconocimiento genera sospechas graduales; no revela de inmediato la dimensión del caso.
+
+## Día 1 — Secuencia 04: Consecuencias inmediatas
+
+La motivación inicial de Nocturna es profesional: quiere saber qué ocurrió y no abandona fácilmente un caso. Decide quedarse una noche más, no una estadía prolongada desde el comienzo. La conveniencia del alojamiento, la contradicción de la versión oficial, nuevos encargos y las implicaciones políticas descubiertas después justifican que prolongue su permanencia. La implicación personal posterior puede evolucionar con las decisiones del jugador. No se fijan días exactos.
+
+## Día 1 — Secuencia 05: Hotel de Doña Marta
+
+Escaleta de trabajo: llegada al hotel, primera conversación con Marta, acuerdo de alojamiento, presentación de la habitación, revisión de evidencias, reflexión y cierre de jornada. La tarifa reducida puede llegar posteriormente cuando Marta descubre que Nocturna ayudó a alguien que conoce; la relación previa exacta sigue abierta.
+
+La habitación es base de operaciones y posible espacio para revisar evidencias, consultar noticias, organizar casos, recibir mensajes y finalizar jornadas. Su evolución visual es una propuesta de puesta en escena.
+
+Marta es amable, generosa, entrañable y fuertemente anticapitalista. El hotel ofrece un contraste cálido con el entorno. Su relación con Nocturna se desarrolla hasta convertirse en uno de los vínculos más importantes del juego. Al regresar al hotel, el jugador podrá optar por conversar con ella cuando haya conversaciones disponibles: acontecimientos del día, noticias, política, anécdotas, preocupaciones o humor cotidiano. No todas las conversaciones aportan pistas. Marta tiene vida propia y no existe solo para cumplir una función argumental.
+
+<details>
+<summary>Spoiler mayor de guion — posible desenlace de Doña Marta (no confirmado)</summary>
+
+Se contempla la muerte de Marta hacia el tramo final del juego, después de construir un vínculo afectivo genuino con Nocturna y el jugador. No se ha decidido si ocurrirá, en qué circunstancias ni si será un acontecimiento inmutable o dependerá de decisiones. No construir el personaje exclusivamente en función de esa posible pérdida.
+
+</details>
+
+## Misiones secundarias y variedad tonal
+
+Los encargos profesionales justifican ingresos y parte de la permanencia en Constitución. Las historias secundarias pueden ser cotidianas, humorísticas, personales, profesionales, sociales o dramáticas. No todas deben conectar con las grandes tramas ni terminar en tragedia. Las historias sencillas y los momentos leves contrastan con los conflictos mayores.
+
 ## Día 2 — Decisión trascendental: la viuda
 
 Primera decisión de peso del jugador. Nocturna conoce la contradicción entre lo que presenció y la versión oficial. El jugador decide qué comunicarle a la viuda; el hecho de la muerte no cambia. Las consecuencias pueden ser graves y se definirán más adelante. No se establece aún si la viuda será recurrente.
@@ -73,7 +114,10 @@ Alternativas de trabajo no aprobadas: revelar toda la información conocida, rev
 - Música, sonido, duración y transición de la apertura.
 - Reglas y accesibilidad de las interacciones.
 - Distribución de pensamientos y narración; diálogos definitivos.
-- Escaleta posterior a la llegada al Hotel Silencio.
+- Desarrollo detallado de las secuencias 03 a 05 y diálogos.
+- Diseño de minijuegos, tatuaje y momento del reconocimiento televisivo.
+- Pasado de Marta, origen de su relación con Nocturna y posible desenlace.
+- Funciones definitivas de la habitación y conversaciones opcionales.
 - Código moral, defectos, vulnerabilidades y evolución de Nocturna.
 - Identidad, motivaciones y fiabilidad del narrador.
 
@@ -82,3 +126,5 @@ Alternativas de trabajo no aprobadas: revelar toda la información conocida, rev
 20/12/2026 — Fundación del archivo de guion. Apertura híbrida y escaleta inicial; sin diálogos definitivos.
 
 20/12/2026 — Se incorporan la agencia del jugador, estructura multitrama, calendario, reserva de la revelación política, recorrido lineal atmosférico y primera decisión trascendental. Se mantienen pendientes las consecuencias y los detalles de puesta en escena.
+
+20/12/2026 — Se consolidan Hotel Silencio, fotografía obligatoria, evidencias opcionales, motivación profesional, reputación, vínculo con Marta y variedad tonal. Se registra su posible desenlace como spoiler no confirmado.

@@ -1,5 +1,17 @@
 const catalogo = [
   {
+    "titulo": "NOE · Local de tarot en Constitución",
+    "categoria": "personajes",
+    "original": "arte/personajes/NOE.png",
+    "miniatura": "mini/personajes/NOE.webp"
+  },
+  {
+    "titulo": "Zuhair · Diseño y expresiones",
+    "categoria": "personajes",
+    "original": "arte/personajes/ZUHAIR.png",
+    "miniatura": "mini/personajes/ZUHAIR.webp"
+  },
+  {
     "titulo": "Nocturna · Diseño y poses",
     "categoria": "personajes",
     "original": "arte/nocturna/Imagen de ChatGPT 18 dic 2026, 12_49_31 p.m.png",

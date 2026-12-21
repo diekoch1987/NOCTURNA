@@ -30,6 +30,24 @@ const catalogo = [
     "miniatura": "mini/nocturna/final-6.webp"
   },
   {
+    "titulo": "Nocturna · De pie y en cuclillas",
+    "categoria": "personajes",
+    "original": "arte/nocturna/oficial-5.png",
+    "miniatura": "mini/nocturna/oficial-5.webp"
+  },
+  {
+    "titulo": "Nocturna · Expresiones y perfiles",
+    "categoria": "personajes",
+    "original": "arte/nocturna/oficial-6.png",
+    "miniatura": "mini/nocturna/oficial-6.webp"
+  },
+  {
+    "titulo": "Nocturna · Carrera",
+    "categoria": "personajes",
+    "original": "arte/nocturna/oficial-7.png",
+    "miniatura": "mini/nocturna/oficial-7.webp"
+  },
+  {
     "titulo": "La Rusa · Diseño y expresiones",
     "categoria": "personajes",
     "original": "arte/personajes/LA-RUSA.png",

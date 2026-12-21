@@ -48,6 +48,24 @@ const catalogo = [
     "miniatura": "mini/nocturna/oficial-7.webp"
   },
   {
+    "titulo": "Nocturna · Caminata y carrera",
+    "categoria": "personajes",
+    "original": "arte/nocturna/cuerpo-entero.png",
+    "miniatura": "mini/nocturna/cuerpo-entero.webp"
+  },
+  {
+    "titulo": "Nocturna · Brazo biónico",
+    "categoria": "personajes",
+    "original": "arte/nocturna/brazo-bionico.png",
+    "miniatura": "mini/nocturna/brazo-bionico.webp"
+  },
+  {
+    "titulo": "Nocturna · Zapatillas",
+    "categoria": "personajes",
+    "original": "arte/nocturna/zapatillas.png",
+    "miniatura": "mini/nocturna/zapatillas.webp"
+  },
+  {
     "titulo": "La Rusa · Diseño y expresiones",
     "categoria": "personajes",
     "original": "arte/personajes/LA-RUSA.png",

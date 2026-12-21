@@ -66,6 +66,12 @@ const catalogo = [
     "miniatura": "mini/nocturna/zapatillas.webp"
   },
   {
+    "titulo": "Nocturna · Tatuaje",
+    "categoria": "personajes",
+    "original": "arte/nocturna/tatuaje.png",
+    "miniatura": "mini/nocturna/tatuaje.webp"
+  },
+  {
     "titulo": "La Rusa · Diseño y expresiones",
     "categoria": "personajes",
     "original": "arte/personajes/LA-RUSA.png",
@@ -98,8 +104,8 @@ const catalogo = [
   {
     "titulo": "Abel · Constitución",
     "categoria": "personajes",
-    "original": "arte/personajes/ABEL.png",
-    "miniatura": "mini/personajes/ABEL.webp"
+    "original": "arte/personajes/ABEL.png?v=2",
+    "miniatura": "mini/personajes/ABEL.webp?v=2"
   },
   {
     "titulo": "Inés · Constitución",

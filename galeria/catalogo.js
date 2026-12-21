@@ -96,6 +96,48 @@ const catalogo = [
     "miniatura": "mini/personajes/ZUHAIR.webp"
   },
   {
+    "titulo": "Abel · Constitución",
+    "categoria": "personajes",
+    "original": "arte/personajes/ABEL.png",
+    "miniatura": "mini/personajes/ABEL.webp"
+  },
+  {
+    "titulo": "Inés · Constitución",
+    "categoria": "personajes",
+    "original": "arte/personajes/INES.png",
+    "miniatura": "mini/personajes/INES.webp"
+  },
+  {
+    "titulo": "Rolo · Constitución",
+    "categoria": "personajes",
+    "original": "arte/personajes/ROLO.png",
+    "miniatura": "mini/personajes/ROLO.webp"
+  },
+  {
+    "titulo": "Tami · Constitución",
+    "categoria": "personajes",
+    "original": "arte/personajes/TAMI.png",
+    "miniatura": "mini/personajes/TAMI.webp"
+  },
+  {
+    "titulo": "NOCTURNA · Videojuego",
+    "categoria": "logos",
+    "original": "arte/logos/NOCTURNA.png",
+    "miniatura": "mini/logos/NOCTURNA.webp"
+  },
+  {
+    "titulo": "PVN · Partido Vampírico Nacional",
+    "categoria": "logos",
+    "original": "arte/logos/pvn.jpg",
+    "miniatura": "mini/logos/pvn.webp"
+  },
+  {
+    "titulo": "Policía de la Ciudad",
+    "categoria": "logos",
+    "original": "arte/logos/POLICIA.jpg",
+    "miniatura": "mini/logos/POLICIA.webp"
+  },
+  {
     "titulo": "Mafioso · Disparo",
     "categoria": "enemigos",
     "original": "arte/enemigos/MAFIOSO.png",

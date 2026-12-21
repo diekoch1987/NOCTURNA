@@ -1,5 +1,5 @@
 const categorias = {
-  todas: 'Todas', nocturna: 'Nocturna', personajes: 'Personajes y expresiones', escenarios: 'Escenarios y edificios',
+  todas: 'Todas', nocturna: 'Nocturna', personajes: 'Personajes y expresiones', logos: 'Logos', escenarios: 'Escenarios y edificios',
   objetos: 'Armas y objetos', interfaces: 'Interfaces', fotogramas: 'Fotogramas y cinemáticas',
   enemigos: 'Enemigos', autos: 'Autos', carteles: 'Carteles', referencias: 'Referencias'
 }

@@ -4,7 +4,7 @@
 
 Entre la medianoche y la madrugada, una detective espera frente a la Estación de Energía COLE. Su clienta quiere saber con quién se ve su marido.
 
-[El mundo](#el-mundo) · [Nocturna](#nocturna) · [El barrio](#el-barrio) · [Los casos](#los-casos) · [Voz narrativa](#voz-narrativa) · [Archivo visual](#archivo-visual) · [Preguntas abiertas](#preguntas-abiertas)
+[El mundo](#el-mundo) · [Biología vampírica](#biología-vampírica) · [Archivo de guion ⚠️ Spoilers](#archivo-de-guion) · [Nocturna](#nocturna) · [El barrio](#el-barrio) · [Los casos](#los-casos) · [Voz narrativa](#voz-narrativa) · [Archivo visual](#archivo-visual) · [Preguntas abiertas](#preguntas-abiertas)
 
 [Guion y escaletas de trabajo](../guion/README.md)
 
@@ -23,6 +23,46 @@ Humanos y vampiros conviven durante las 24 horas. Los humanos concentran mayorit
 ### El régimen
 
 Un león ensangrentado simboliza al régimen autoritario. TELEDERECHA es un medio vinculado al poder y tiene una sede en el barrio. La Buenos Aires de esta historia combina arquitectura gótica, tecnología cibernética y el deterioro cotidiano de Constitución.
+
+### Orden, hedonismo y apoyo humano
+
+Tras más de setenta años de convivencia pública, compartir el barrio, el trabajo o la familia con vampiros es cotidiano. El Partido Vampírico Nacional (PVN) promete convivencia y orden. Esa promesa deja abierta la cuestión de la igualdad. Su lema es «Orden y sangre».
+
+El régimen impone un orden casi militar y da amplio margen a la vida privada. La actividad nocturna sostiene empleos, comercios, transporte y entretenimiento para adultos. El hedonismo forma parte del atractivo de la ciudad. Para un comerciante humano que ahora puede trabajar de madrugada y volver tranquilo a casa, la mejora es concreta. Eso ayuda a entender su voto incluso si desconfía de la policía.
+
+La propaganda presenta esos beneficios como universales. La experiencia depende de quién seas y de lo que hagas. Organizarse políticamente, protestar o investigar al poder puede traer represalias.
+
+### La sangre en la vida cotidiana
+
+La producción industrial de sangre sintética ayudó a estabilizar la convivencia. Se vende como un producto cotidiano y cubre las necesidades básicas de los vampiros. El Estado mantiene el racionamiento. La sangre humana auténtica es diferente y su venta está prohibida, incluso cuando una persona quiere vender la suya. La postura pública del régimen es proteger a los humanos y desalentar el consumo de sangre auténtica.
+
+## Biología vampírica
+
+### Herencia y conversión
+
+El mestizaje comenzó siglos antes de la convivencia pública. Humanos y vampiros pueden tener descendencia que combina rasgos de ambos. La «sangre licuada» atenúa tanto los poderes como las vulnerabilidades. Hay diferencias entre individuos y aun los linajes actuales más puros quedan por debajo de los antiguos.
+
+La conversión ancestral existió y era completa. Un humano convertido adquiría los poderes y las debilidades de un vampiro de su época. Esa facultad se perdió. **Hoy el vampirismo se transmite únicamente por herencia.**
+
+### Alimentación, desarrollo y recuperación
+
+Los vampiros comen alimentos comunes y necesitan mucha menos sangre que sus antepasados. El esfuerzo extraordinario y la regeneración aumentan el consumo. La sangre repone reservas. El potencial de cada vampiro queda fijado al nacer y el entrenamiento permite aprovecharlo mejor.
+
+Alcanzan la plenitud física alrededor de los 25 años. A partir de entonces envejecen más despacio y pueden morir de vejez. Su capacidad de recuperación acelera el cierre de heridas y la reparación de tejidos, pero una extremidad perdida no vuelve a crecer.
+
+| Factor | Efecto confirmado |
+|---|---|
+| Sol | Antes podía matarlos. Hoy causa molestias manejables. Pueden vivir de día y suelen preferir la noche por comodidad. |
+| Plata | Arde al contacto y puede quemar si la exposición se prolonga. En una herida inhibe temporalmente la regeneración local. Esta propiedad conserva la relevancia de Sed. |
+| Fuego | El tejido quemado se recupera con dificultad. Pueden quedar cicatrices permanentes. |
+| Heridas convencionales | Una lesión crítica en un órgano vital puede causar la muerte. La decapitación es irreversible. |
+| Estacas | Su peligrosidad depende del daño físico. La madera carece de propiedades especiales. |
+| Cruces, agua bendita y ajo | Carecen de efectos sobrenaturales. El ajo sobrevive como superstición y motivo de bromas. |
+| Espejos y cámaras | Los vampiros se reflejan y aparecen en fotografías con normalidad. |
+
+### Sentidos e investigación
+
+El olfato distingue sangre y rastros recientes. El oído capta latidos cercanos, respiraciones y voces amortiguadas. La visión nocturna necesita algo de luz. Un destello repentino o un ruido muy intenso puede desorientarlos. Las señales requieren interpretación. Un pulso acelerado admite explicaciones tan distintas como miedo, ansiedad o engaño.
 
 ## Nocturna
 
@@ -153,6 +193,52 @@ Las fichas del Cobrador y los dos Mafiosos documentan sus diseños. Sus historia
 - ¿Quién narra la historia? ¿Qué relevancia, motivaciones y fiabilidad tiene esa voz?
 - ¿Cuál es el código moral de Nocturna, cuáles son sus vulnerabilidades y cómo evoluciona su posición personal y política?
 
+## Archivo de guion
+
+> [!WARNING]
+> **Spoilers de trama y secretos de personajes.** El contenido desplegable incluye hechos que Nocturna y el jugador pueden desconocer al comienzo. Las hipótesis se indican por separado.
+
+<details>
+<summary>Mostrar el canon secreto y las decisiones pendientes</summary>
+
+### El mercado clandestino
+
+La sangre humana auténtica es cara. Entre sus compradores figuran aristócratas, grandes fortunas y funcionarios que sostienen la prohibición. Los humanos que venden por necesidad se exponen al castigo mientras los compradores poderosos gozan de protección. La aplicación selectiva de la ley sostiene una mentira que el régimen considera necesaria para conservar la confianza humana. Comprar sangre auténtica por gusto y adherir al animalismo son cuestiones distintas.
+
+### El presidente y el animalismo
+
+Ciertos sectores de la élite creen que la convivencia y la alimentación industrial domesticaron a los vampiros. Según esta doctrina clandestina, retomar las prácticas ancestrales y alimentarse directamente de humanos durante un período prolongado podría despertar facultades perdidas.
+
+El presidente cree en el animalismo y lo oculta. Considera la conversión completa un don divino y desea recuperarlo. En su visión supremacista, convertir a un humano lo eleva y el mestizaje diluye la herencia vampírica. Sabe cuánto necesita a la población humana y mantiene la convivencia como bandera pública. Su convicción privada no puede atribuirse a todo el PVN.
+
+### La familia de Nocturna
+
+Ambos padres eran vampiros antiguos. El padre tiene gran importancia narrativa. Nocturna desconoce la excepcional pureza de su sangre y atribuye su fuerza, velocidad, recuperación y agudeza sensorial al talento y la disciplina. Su ascendencia explica esas ventajas sin imponerle un destino.
+
+Nocturna probó sangre humana auténtica alguna vez. Su brazo biónico izquierdo da cuenta de una trayectoria peligrosa anterior al caso de Constitución. Su regeneración excepcional está sujeta al mismo límite que la de los demás vampiros.
+
+### Dones ancestrales y progresión
+
+La memoria sanguínea permite acceder, al consumir sangre, a fragmentos de recuerdos, experiencias o acontecimientos vividos por la persona de la que proviene. La existencia de esta facultad está confirmada. Su disponibilidad para la protagonista sigue abierta.
+
+Nocturna comienza con mayor sensibilidad y puede desarrollarla más que el promedio. La progresión jugable abarca tanto percibir señales como aprender a interpretarlas. Por ejemplo, podría pasar de oír un pulso a reconocer ante qué pregunta se altera. El ejemplo ilustra la dirección de diseño. Los niveles y desbloqueos quedan por diseñar.
+
+### Referencias provisorias
+
+- **Edad.** Se ensaya un ritmo de envejecimiento cercano a la mitad del humano después de los 25 años. El intervalo de 130 a 160 años de vida es orientativo. Para Nocturna se barajan unos 40 años cronológicos y una apariencia de 25 a 30.
+- **Marca.** HEMA es el nombre propuesto para una marca masiva de sangre sintética. «La sangre de una nueva generación» es un posible lema.
+
+### Preguntas abiertas
+
+- ¿Cómo se distribuyen los rasgos entre hermanos? ¿Cuánta sangre se necesita y cómo se organiza el racionamiento junto a la venta cotidiana? ¿Qué diferencias de sabor, saciedad y recuperación hay entre sangre humana y sintética?
+- ¿Sobreviven vampiros ancestrales? ¿Funciona el animalismo? ¿Lo practica el presidente? ¿Quién comparte su agenda y existen investigaciones clandestinas?
+- ¿Quién es el padre, dónde está y qué papel cumple? ¿Qué sabía la madre y qué decidió contarle? ¿Conoce el presidente ese linaje?
+- ¿Cómo perdió Nocturna el brazo? ¿En qué circunstancias probó sangre humana y qué postura tiene al respecto?
+- ¿Su linaje aumenta la sensibilidad al sol o a la plata y la necesidad de sangre? ¿Qué restricciones legales tiene la plata?
+- ¿Cómo se activa la memoria sanguínea, cuánto abarca y qué costo tiene? ¿Podrá desarrollarla Nocturna? Los demás poderes ancestrales quedan para otra etapa.
+
+</details>
+
 ## Registro editorial
 
 Solo se incorporan al canon decisiones confirmadas. Las propuestas y los diálogos de prueba quedan fuera. Al confirmar un cambio, actualizar la entrada y sus menciones relacionadas, retirar la pregunta resuelta y registrar el acuerdo aquí.
@@ -166,3 +252,6 @@ Solo se incorporan al canon decisiones confirmadas. Las propuestas y los diálog
 **04 · 20/12/2026 — Hotel Silencio, trayectoria profesional y Doña Marta.** Se incorporan la pista del tatuaje, la revelación gradual, la motivación de la estadía, la reputación de Nocturna y la importancia afectiva de Marta. Los desenlaces no confirmados se reservan al guion.
 
 **05 · 20/12/2026 — Principio rector y cierre del Día 1.** Se confirma el principio narrativo fundamental, la convivencia horaria no exclusiva, la visión de Nocturna sobre la policía, la apertura de madrugada, la interrupción policial y el cierre tranquilo de la primera jornada.
+
+
+**06 · 22/12/2026 — Convivencia y biología vampírica.** Se documentan el apoyo humano al PVN, la sangre sintética, la herencia, las vulnerabilidades y los sentidos. El archivo de guion separa los secretos de trama de las referencias provisorias y preguntas abiertas.

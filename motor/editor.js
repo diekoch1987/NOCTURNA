@@ -1,7 +1,7 @@
 import * as T from 'three'
 import {GLTFLoader} from 'loader'
 import {OrbitControls} from 'orbit'
-import {aplicarColores,guardar,validar} from './colores.js'
+import {aplicarColores,guardar,validar,version} from './colores.js'
 document.querySelectorAll('link[rel=stylesheet]').forEach(l=>l.remove())
 const css=document.createElement('link')
 css.rel='stylesheet';css.href=new URL('./editor.css',import.meta.url);document.head.append(css)
@@ -27,7 +27,7 @@ document.body.innerHTML=`
 const $=id=>document.getElementById(id)
 const say=text=>$('status').textContent=text
 async function init(){
- const {scene:model}=await new GLTFLoader().loadAsync(new URL('../recursos/personajes/hd/nocturna-base.glb',import.meta.url).href)
+ const {scene:model}=await new GLTFLoader().loadAsync(new URL('../recursos/personajes/hd/nocturna-v4.glb',import.meta.url).href)
  const mesh=model.getObjectByProperty('isSkinnedMesh',true)
  const picker=new T.Mesh(mesh.geometry,mesh.material) // En reposo, sin recalcular los huesos por cada toque.
  model.updateMatrixWorld(true);picker.matrix.copy(mesh.matrixWorld);picker.matrixAutoUpdate=false;picker.updateMatrixWorld(true)
@@ -166,7 +166,7 @@ async function init(){
  }
  $('export').onclick=()=>{
   const link=document.createElement('a')
-  link.href=URL.createObjectURL(new Blob([JSON.stringify({version:3,entries:paint.snapshot()})],{type:'application/json'}))
+  link.href=URL.createObjectURL(new Blob([JSON.stringify({version,entries:paint.snapshot()})],{type:'application/json'}))
   link.download='nocturna-colores.json';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),15000)
  }
  $('import').onclick=()=>$('file').click()

@@ -23,7 +23,7 @@ El sitio se publica desde la raíz de la rama main. Para probar una copia local,
 
 - motor/ contiene el inicio, los controles, el juego, el sombreado y la carga de vehículos.
 - escenarios/ contiene los interiores y sus conexiones.
-- recursos/ contiene los modelos GLB y los niveles de detalle. Nocturna conserva los 96.340 triángulos y las tres texturas 2K en ambas calidades. La versión liviana usa JPEG en el mapa de normales y la completa conserva el PNG original.
+- recursos/ contiene los modelos GLB y los niveles de detalle. Nocturna usa la malla de NEWNEWNOCT de 97.434 triángulos con 65 huesos Mixamo. Los mapas de color, normales y rugosidad/metal se conservan a 2048 × 2048 en HD y a 1024 × 1024 en Liviana. Los colores del editor se guardan por vértice en la versión 4.
 - vendor/ contiene Three.js y sus complementos bajo la licencia MIT incluida.
 - sw.js conserva los recursos descargados en el navegador. Al cambiar un modelo o una dependencia, actualizá la URL correspondiente o la versión de caché. El navegador puede liberar el almacenamiento local.
 

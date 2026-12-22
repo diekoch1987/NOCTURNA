@@ -7,11 +7,13 @@ export async function crearViales(root,arm){
  const group=(parent,x=0,y=0,z=0)=>{
   const g=new T.Group();parent.add(g);g.position.set(x,y,z);return g
  }
- const panel=group(arm,-.018,.073,.001)
+ // Centrar entre la bisagra y la muñeca, dejando libre el puño de la prótesis.
+ const largo=root.getObjectByName('mixamorigLeftHand').position.length()
+ const panel=group(arm,-.0205,largo*.57,-.001)
  panel.scale.setScalar(.001)
  panel.quaternion.setFromRotationMatrix(new T.Matrix4().makeBasis(
   new T.Vector3(0,-1,0),new T.Vector3(0,0,1),new T.Vector3(-1,0,0)))
- panel.rotateY(-.13)
+ panel.rotateY(-.16)
  panel.rotateX(-.04)
  // Recortar únicamente durante el despliegue, también en la silueta de tinta.
  const inv={value:new T.Matrix4()},opened={value:false}

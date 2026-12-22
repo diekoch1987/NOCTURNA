@@ -600,7 +600,7 @@ $('menu').onclick=()=>{$('panel').hidden=!$('panel').hidden;$('menu').classList.
 setTimeout(()=>$('info').hidden=true,5500)
 // Mallas locales, un lote por articulación
 const add=(o,x,y,z,g=S)=>{g.add(o);o.position.set(x,y,z);return o}
-const asset=await new GLTFLoader().loadAsync(new URL('../recursos/personajes/'+quality+'/nocturna-base.glb',import.meta.url).href)
+const asset=await new GLTFLoader().loadAsync(new URL('../recursos/personajes/'+quality+'/nocturna-v4.glb',import.meta.url).href)
 await cargarPosturas(asset)
 asset.animations.push(...await movimientos(asset.scene,"nocturna"),...await movimientos(asset.scene,"cobertura18"))
 // La pausa conserva la orientación del último paso, incluso al soltar el joystick.
@@ -669,27 +669,20 @@ function actor(x,z){
  g.add(root);root.scale.setScalar(1.78*1.13)
  root.traverse(m=>{if(m.isSkinnedMesh){m.castShadow=true;m.frustumCulled=false;m.receiveShadow=true}})
  const mix=new T.AnimationMixer(root),actions={},lengths={}
- const feet=['LeftFoot','RightFoot','LeftToeBase','RightToeBase'].map(n=>root.getObjectByName('mixamorig'+n)),v=new T.Vector3()
+ // El GLB ya corrige el contacto de las suelas. Aquí solo medimos el paso.
+ const foot=root.getObjectByName('mixamorigLeftFoot'),v=new T.Vector3()
  for(const clip of asset.animations){
-  const hip=clip.tracks.find(t=>t.name.endsWith('Hips.position'))
-  if(hip){
-   const u=hip.values
-   for(let i=0;i<u.length;i+=3){
-    if(clip.name==='run'){u[i]=.028694;u[i+2]=.001913}
-    if(clip.name==='run_upstairs')u[i+1]-=.2763389*i/(u.length-3)
-   }
-  }
   const a=actions[clip.name]=mix.clipAction(clip)
-  if(!['walk','wait','run','run_upstairs'].includes(clip.name))continue
+  if(!['walk','run','run_upstairs'].includes(clip.name))continue
   a.play()
-  let total=0,last,min=Infinity
+  let total=0,last
   for(let i=0;i<=48;i++){
    mix.setTime(clip.duration*i/48)
-   feet.forEach((f,j)=>{f.getWorldPosition(v);if(j>=2)min=Math.min(min,v.y);if(!j){if(i)total+=Math.abs(v.z-last);last=v.z}})
+   foot.getWorldPosition(v)
+   if(i)total+=Math.abs(v.z-last)
+   last=v.z
   }
   lengths[clip.name]=total*.98
-  if(clip.name==='walk')lengths.base=min
-  else if(hip)for(let j=1;j<hip.values.length;j+=3)hip.values[j]+=(lengths.base-min)/root.scale.x
   a.stop()
  }
  Object.assign(lengths,{f9:1.62,f8:2.64,f3:2.41,f6:2.41,f2:1.82,f5:1.82,m2:1.34,m3:1.24,coverL:1.34,coverR:1.34,sneak:.846})

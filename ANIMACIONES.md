@@ -91,6 +91,8 @@ Al detenerse en cobertura se conserva el primer cuadro del último lado elegido.
 
 ## Recursos del juego
 
-Los cuatro bancos de `recursos/movimientos` contienen curvas adaptadas a las proporciones de cada GLB. La altura de pelvis y las rotaciones de 52 huesos se muestrearon a unos 15 cuadros por segundo (30 en `cobertura18.bin`), con interpolación durante la reproducción. El movimiento horizontal queda a cargo del juego. No se incluyen los FBX originales ni los ZIP.
+Las dos calidades de `nocturna-v4.glb` usan el esqueleto de NEWNEWNOCT y comparten 11 clips integrados. El juego carga 34 clips adicionales para Nocturna desde `nocturna.bin`, `cobertura18.bin`, `impactos-nocturna.bin` y `cobertura.json`. La escena del GLB incluye la conversión de ejes por hueso (`retarget`), la escala de pelvis (`hipScale`) y las correcciones de apoyo por fotograma (`footOffsets`). Si cambia la pose de enlace o la malla, hay que volver a calcular estos datos. Si se remuestrea una pista, hay que actualizar sus correcciones de apoyo.
+
+Los bancos de `recursos/movimientos` contienen las curvas de los personajes. La altura de pelvis y las rotaciones de 52 huesos se muestrearon a unos 15 cuadros por segundo (30 en `cobertura18.bin`), con interpolación durante la reproducción. El movimiento horizontal queda a cargo del juego. No se incluyen los FBX originales ni los ZIP.
 
 Los cuatro fondos transparentes de `combate/banners` comparten paleta y reciben el texto en tiempo de ejecución. El dragón identifica a Nocturna y la victoria, la corona a los rivales, la gota a las habilidades de sangre y el eclipse roto a la derrota. Tajo Carmesí mantiene el primer plano aprobado de los ojos.

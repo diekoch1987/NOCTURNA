@@ -1,11 +1,13 @@
 import * as T from 'three'
 
-const key='nocturna.colores.v3'
+// Los índices de pintura pertenecen a la topología de NEWNEWNOCT.
+export const version=4
+const key='nocturna.colores.v'+version
 export function guardar(entries){
- localStorage.setItem(key,JSON.stringify({version:3,entries}))
+ localStorage.setItem(key,JSON.stringify({version,entries}))
 }
 export function validar(data,count){
- if(data?.version!==3||!Array.isArray(data.entries)||data.entries.length>count)throw Error()
+ if(data?.version!==version||!Array.isArray(data.entries)||data.entries.length>count)throw Error()
  for(const e of data.entries){
   if(!Array.isArray(e)||e.length!==2||!Number.isInteger(e[0])||e[0]<0||e[0]>=count||
      !Number.isInteger(e[1])||e[1]<0||e[1]>0xffffffff)throw Error()

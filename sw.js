@@ -8,7 +8,7 @@ self.addEventListener('install',event=>event.waitUntil((async()=>{
 self.addEventListener('activate',e=>e.waitUntil((async()=>{
  const cache=await caches.open(cacheName)
  const obsolete=(await cache.keys()).filter(req=>
-  /\/recursos\/personajes\/(hd|lite)\/nocturna(-v[23]|-urbana)?\.glb$/.test(new URL(req.url).pathname))
+  /\/recursos\/personajes\/(hd|lite)\/nocturna(-v[23]|-urbana|-base)?\.glb$/.test(new URL(req.url).pathname))
  await Promise.all(obsolete.map(req=>cache.delete(req)))
  await self.clients.claim()
 })()))

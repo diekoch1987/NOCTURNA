@@ -29,7 +29,7 @@ export async function movimientos(root,model){
    tracks.push(new T.QuaternionKeyframeTrack('mixamorig'+bone+'.quaternion',times,values))
   }
   cursor+=count*stride
-  adaptarPistas(root,tracks)
+  adaptarPistas(root,tracks,name)
   const clip=new T.AnimationClip(name,duration,tracks)
   clip.label=label
   bank.push(clip)
@@ -52,7 +52,8 @@ export function montarSed(root,model){
  mount.scale.setScalar(.575)
  mount.position.copy(middle.position).multiplyScalar(.85)
  const direction=little.position.clone().sub(index.position).normalize()
- const normal=direction.clone().cross(new T.Vector3(0,-1,0)).normalize()
+ // El eje local de la muñeca varía entre rigs. Obtener la normal de la palma en reposo.
+ const normal=middle.position.clone().cross(direction).normalize()
  const wrist=normal.clone().cross(direction)
  mount.quaternion.setFromRotationMatrix(new T.Matrix4().makeBasis(direction,wrist,normal))
  mount.add(sed)

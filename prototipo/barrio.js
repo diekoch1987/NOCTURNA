@@ -97,16 +97,12 @@ const pizza=places[2]
 pizza.spawn=[7.8,-7.8];pizza.angle=-pi/4
 const {outside,salon,limites,recortar,arriba}=await esquina(scene,pizza,solids)
 const gente=vecinos(scene,places)
-const asset=await new GLTFLoader().loadAsync('../recursos/personajes/lite/nocturna-base.glb')
+const asset=await new GLTFLoader().loadAsync('../recursos/personajes/lite/nocturna-v4.glb')
 const hero=asset.scene,mixer=new T.AnimationMixer(hero),actions={}
 hero.scale.setScalar(1.78*1.13);scene.add(hero)
 hero.traverse(o=>{if(o.isSkinnedMesh){o.frustumCulled=false;ink(o.material,'nocturna')}})
 for(const clip of [...asset.animations,...await movimientos(hero,'nocturna')]){
  if(!['f0','f8','f9','run_upstairs'].includes(clip.name))continue
- if(clip.name==='run_upstairs'){
-  const hip=clip.tracks.find(t=>t.name.endsWith('Hips.position')).values
-  for(let i=0;i<hip.length;i+=3)hip[i+1]-=.2763389*i/(hip.length-3)
- }
  actions[clip.name]=mixer.clipAction(clip)
 }
 let state='f0';actions.f0.play();mixer.update(0)

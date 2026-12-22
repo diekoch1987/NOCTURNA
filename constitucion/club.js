@@ -9,6 +9,23 @@ export function club(root,{metal,ladrillo,hormigon,iron}){
  const oro=mat(0xb37c43),luz=mat(0xffcb76),paño=mat(0x126457),madera=mat(0x593728),negro=mat(0x141719),rojo=mat(0x742e2c)
  const {b,pon,fin}=taller(sala),paredes=[],limites=[]
  function obst(x,z,w,d){limites.push([x,z,w/2+.31,d/2+.31])}
+ // El vidrio iluminado solo se ve desde la calle. Desde el billar se ve el barrio.
+ const cristal=dibujo(384,192,(c,w,h)=>{
+  const luz=c.createLinearGradient(0,0,0,h)
+  luz.addColorStop(0,'#492239');luz.addColorStop(.42,'#ce7036');luz.addColorStop(1,'#462035')
+  c.fillStyle=luz;c.fillRect(0,0,w,h)
+  for(const x of [85,288]){
+   const brillo=c.createRadialGradient(x,90,3,x,90,90)
+   brillo.addColorStop(0,'#ffeda1');brillo.addColorStop(1,'#ff8d1800')
+   c.fillStyle=brillo;c.fillRect(x-90,0,180,h)
+   c.fillStyle='#241b2d';c.fillRect(x-2,0,4,62)
+   c.beginPath();c.ellipse(x,67,28,13,0,Math.PI,2*Math.PI);c.fill()
+   c.fillStyle='#fff0a1';c.fillRect(x-25,67,50,5)
+  }
+  c.fillStyle='#1e192a';c.fillRect(0,135,w,6)
+  for(let i=0;i<12;i++)c.fillRect(i*32,135,5,57)
+  c.fillRect(0,0,w,9);c.fillRect(0,h-9,w,9)
+ })
  // Cerramientos recortables desde el interior
  for(const [x,z,a,w,visible] of [[8,-17,-Math.PI/2,12,p=>p.x>8.4],[17,-8,0,12,p=>p.z< -8.4],[9.5,-9.5,-Math.PI/4,4.24,p=>p.x-p.z>19.5],[23,-15.5,Math.PI/2,15,p=>p.x<22.6],[17.5,-23,Math.PI,11,p=>p.z> -22.6],[9,-23,Math.PI,2,p=>p.z> -22.6]]){
   const g=new T.Group();sala.add(g);paredes.push([g,visible])
@@ -19,7 +36,11 @@ export function club(root,{metal,ladrillo,hormigon,iron}){
   v(oro,0,2.91,0,w,.05,.32)
   if(a>0)v(ladrillo,0,1.96,0,w,1.84,.25)
   else{
-   for(let i=0;i<=12;i++)v(negro,w*(i/12-.5),1.97,0,.065,1.9,.14)
+   const tramos=w<5?1:3
+   for(let i=0;i<tramos;i++){
+    wall.pon(new T.PlaneGeometry(w/tramos,1.8),cristal,w*((i+.5)/tramos-.5),1.97,0)
+   }
+   for(let i=0;i<=4*tramos;i++)v(negro,w*(i/(4*tramos)-.5),1.97,0,i%4===0?.18:.065,1.9,.14)
    v(negro,0,2.49,0,w,.055,.14)
    v(placa(w<5?'BILLAR':'SALA DE JUEGOS','#ffcc78','#271e1a'),0,3.25,.16,Math.min(5,w-.4),.54,.06)
    for(const s of [-1,1])v(luz,s*w*.45,3.21,.16,.12,.4,.09)

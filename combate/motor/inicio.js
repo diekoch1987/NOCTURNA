@@ -5,7 +5,7 @@ async function iniciar(modo){
  document.querySelectorAll('[data-modo]').forEach(b=>b.disabled=true)
  mensaje.textContent='Cargando a Nocturna…'
  try{
-  await import('../../motor/juego.js')
+  await import('./escena.js')
  }catch(error){
   console.error(error)
   mensaje.textContent='Falló la carga. Revisá tu conexión y WebGL 2.'

@@ -4,7 +4,7 @@ Los 59 FBX contienen 57 animaciones y dos modelos de referencia llamados `X Bot.
 
 ## Cómo probarlos
 
-En [Exploración](https://diekoch1987.github.io/NOCTURNA/) elegí **Retrato** y después el personaje y la animación en el selector. **Volver** restaura la escena. Hay 28 opciones de Nocturna y 26 para cada rival. Las vistas previas en bucle muestran los movimientos sin trasladar al personaje por el mapa. No habilitan por sí mismas saltos, ataques ni otras acciones.
+En [Exploración](https://diekoch1987.github.io/NOCTURNA/) podés probar el reposo, la caminata, la carrera y la subida de escaleras. Las tablas también documentan animaciones del banco que no están activas en Constitución.
 
 En [Combate](https://diekoch1987.github.io/NOCTURNA/combate/) elegí ventaja de Nocturna para probar Katana o Defensa. La guardia combina animación y ajustes del brazo. Los ataques conservan sus ventanas de entrada y daño.
 

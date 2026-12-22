@@ -1,19 +1,9 @@
-const mensaje=document.querySelector('#mensaje')
-async function iniciar(modo){
- if(document.body.dataset.quality)return
- document.body.dataset.quality=modo
- document.querySelectorAll('[data-modo]').forEach(b=>b.disabled=true)
- mensaje.textContent='Cargando a Nocturna…'
- try{
-  await import('./juego.js')
- }catch(error){
-  console.error(error)
-  mensaje.textContent='Falló la carga. Revisá tu conexión y WebGL 2.'
-  const boton=document.createElement('button')
-  boton.textContent='Reintentar'
-  boton.onclick=()=>location.reload()
-  mensaje.after(boton)
- }
+if('serviceWorker' in navigator)navigator.serviceWorker.register(new URL('../sw.js',import.meta.url)).catch(console.warn)
+try{
+ if(new URL(location.href).searchParams.has('editor'))await import('./editor.js')
+ else await import('../constitucion/barrio.js')
+}catch(error){
+ console.error(error)
+ const aviso=document.getElementById('load')||document.getElementById('status')
+ if(aviso)aviso.textContent='No se pudo cargar Constitución. Recargá la página para reintentar.'
 }
-for(const b of document.querySelectorAll('[data-modo]'))b.onclick=()=>iniciar(b.dataset.modo)
-if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(console.warn)

@@ -1,15 +1,12 @@
 // Los modelos se conservan por URL. Usar un nombre nuevo al reemplazar un GLB.
-const cacheName='nocturna-06'
+const cacheName='nocturna-constitucion-1'
 self.addEventListener('install',event=>event.waitUntil((async()=>{
  const c=await caches.open(cacheName)
- await c.addAll(['./','./?horizontal=1','motor/horizontal.js','motor/pantalla.js','motor/interfaz.css','motor/inicio.js','manifest.webmanifest','icon192.png','icon512.png'])
+ await c.addAll(['./','constitucion/barrio.css','constitucion/barrio.js','constitucion/mapa.js','motor/inicio.js','manifest.webmanifest','icon192.png','icon512.png'])
  await self.skipWaiting()
 })()))
 self.addEventListener('activate',e=>e.waitUntil((async()=>{
- const cache=await caches.open(cacheName)
- const obsolete=(await cache.keys()).filter(req=>
-  /\/recursos\/personajes\/(hd|lite)\/nocturna(-v[23]|-urbana|-base)?\.glb$/.test(new URL(req.url).pathname))
- await Promise.all(obsolete.map(req=>cache.delete(req)))
+ await caches.delete('nocturna-06')
  await self.clients.claim()
 })()))
 self.addEventListener('fetch',e=>{

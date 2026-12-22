@@ -1,10 +1,11 @@
+import {huella} from './suelo.js'
 import * as T from 'three'
 import {GLTFLoader} from 'loader'
 import {ink} from './tinta.js'
-export const catalog=[],vehicleNames=['Vértice V2','Vértice V4','Kensei Hikari','Pampa Furgón 12']
+const vehicleNames=['Vértice V2','Vértice V4','Kensei Hikari','Pampa Furgón 12']
 function bytes64(b){let s=atob(b),a=new Uint8Array(s.length);for(let i=0;i<s.length;i++)a[i]=s.charCodeAt(i);return a.buffer}
 // Superficies en coordenadas locales del V2. Un solo lote para las dos puertas
-// de cada lado y la luneta, compartido por la calle y el visor.
+// de cada lado y la luneta, compartido por la calle y el combate.
 function cristalesV2(shell,model){
  const glass=new T.MeshStandardMaterial({name:'Ahumado V2',color:0x24384c,roughness:.2,metalness:.16,
   emissive:0x0e1724,transparent:true,opacity:.57,depthWrite:false,side:T.DoubleSide})
@@ -34,33 +35,35 @@ function cristalesV2(shell,model){
  panes.name='Ventanillas y luneta'
  shell.add(panes)
 }
-export async function loadFleet(quality,parking=placements){
- const files=['v2','v4','kensei','pampa']
+async function loadFleet(quality,parking){
+ const catalog=[],files=['v2','v4','kensei','pampa']
  const loader=new GLTFLoader()
  const ids=[...new Set(parking.map(([id])=>id))]
  for(const [index,i] of ids.entries()){
- const file=files[i]
- document.getElementById('mensaje').textContent='NOCTURNA  /  '+vehicleNames[i]+' · '+(index+1)+' de '+ids.length
- const [asset,lods]=await Promise.all([
-   loader.loadAsync(new URL('../recursos/autos/'+quality+'/'+file+'.glb',import.meta.url).href),
-   fetch(new URL('../recursos/autos/lod/'+file+'.json',import.meta.url)).then(r=>r.json())
- ])
- const model=asset.scene
- let shell;model.traverse(o=>{if(o.isMesh&&!o.material.transparent)shell=o})
- if(i===0)cristalesV2(shell,model)
- const full=shell.geometry
- const shapes=[full,...lods.map(([remap,idx])=>{
- let g=new T.BufferGeometry(),a=new Uint16Array(bytes64(remap)),v=full.attributes.position.array,b=new Float32Array(v.length)
- a.forEach((k,j)=>b.set(v.subarray(3*k,3*k+3),j*3))
- g.setAttribute('position',new T.BufferAttribute(b,3))
- for(let k of ['uv','normal'])g.setAttribute(k,full.attributes[k])
- g.setIndex(new T.BufferAttribute(new Uint16Array(bytes64(idx)),1))
- return g
- })]
- catalog[i]={model,shapes}
+  const file=files[i]
+  const aviso=document.getElementById('mensaje')||document.getElementById('load')
+  if(aviso)aviso.textContent='NOCTURNA  /  '+vehicleNames[i]+' · '+(index+1)+' de '+ids.length
+  const [asset,lods]=await Promise.all([
+    loader.loadAsync(new URL('../recursos/autos/'+quality+'/'+file+'.glb',import.meta.url).href),
+    fetch(new URL('../recursos/autos/lod/'+file+'.json',import.meta.url)).then(r=>r.json())
+  ])
+  const model=asset.scene
+  let shell;model.traverse(o=>{if(o.isMesh&&!o.material.transparent)shell=o})
+  if(i===0)cristalesV2(shell,model)
+  const full=shell.geometry
+  const shapes=[full,...lods.map(([remap,idx])=>{
+  let g=new T.BufferGeometry(),a=new Uint16Array(bytes64(remap)),v=full.attributes.position.array,b=new Float32Array(v.length)
+  a.forEach((k,j)=>b.set(v.subarray(3*k,3*k+3),j*3))
+  g.setAttribute('position',new T.BufferAttribute(b,3))
+  for(let k of ['uv','normal'])g.setAttribute(k,full.attributes[k])
+  g.setIndex(new T.BufferAttribute(new Uint16Array(bytes64(idx)),1))
+  return g
+  })]
+  catalog[i]={model,shapes}
  }
+ return catalog
 }
-export function carFinish(m,id,control){
+function carFinish(m,id,control){
  m.metalness=.46;m.roughness=.87;m.normalScale.setScalar(.52)
  ink(m)
  const compile=m.onBeforeCompile
@@ -83,12 +86,75 @@ export function carFinish(m,id,control){
  if(respray.r>0.)diffuseColor.rgb=mix(orig,respray*max(max(orig.r,orig.g),orig.b)*(kind>1.5&&kind<2.5?2.8:1.2),mask);
  float beam=step(.404,z)*step(.085,a)*step(.09,h)*step(h,.27)*smoothstep(.055,.39,orig.b)*smoothstep(.06,.36,orig.g);
  float tail=step(z,-.404)*step(.105,h)*smoothstep(.028,.21,orig.r-orig.g)*smoothstep(.025,.12,orig.r-orig.b);
- if(kind==1.)tail*=step(.125,a)+step(abs(h-.162),.006);
+ // No iluminar la chapa amarilla ni el paragolpes rojo como si fueran ópticas.
+ tail*=1.-smoothstep(.105,.21,orig.g/max(.01,orig.r));
+ if(kind==1.)tail*=max(step(.125,a),step(abs(h-.162),.006))*step(.142,h);
  `).replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
  totalEmissiveRadiance+=diffuseColor.rgb*.18+lamps*(beam*vec3(.67,1.7,2.4)+tail*vec3(1.55,.018,.012));`)
  }
 }
-// El sexto campo marca los estacionamientos junto a la arena.
-export const placements=[
- [0,-3.04,5.77,1,0,true],[1,-10,5.82,1,0],[2,5.85,-1.2,0,0,true],[3,-31,5.8,1,0],
- [1,-20,-41.8,-1,1],[2,-41.8,-9,0,3],[0,5.8,-30,0,4],[3,-41.8,-30,2,5],[1,-15,6,-1,4]]
+
+// Modelo, X, Z, orientación en cuartos de vuelta, pintura opcional.
+// Las sendas en Lima y Garay ocupan hasta 8,15 m desde el cruce.
+const plazas=[
+ [0,3.62,-10.98,2], [2,3.7,-17.65,2], [3,3.63,-31.6,2],
+ [1,11.35,-3.69,-1], [0,18.6,-3.57,-1,0x266f89], [2,35,-3.72,-1],
+ [1,-3.68,-19.3,0,0x79314d], [0,-3.58,-25.7,0,0xb6aaa2],
+ [2,-13.9,-3.64,-1,0x476872], [3,-26.7,3.66,1],
+ [1,16.75,3.7,1,0x415674], [0,39,3.55,1],
+ [3,-3.66,21.8,0,0x867967], [2,3.67,12.1,2],
+ [1,3.65,25.6,2], [0,-3.59,50,0,0x457988],
+ [2,18.5,35.87,-1], [3,49,40.1,1]
+]
+const medidas=[[2.22,1.53,4.08],[2.05,1.53,4.64],[2.08,1.48,4.62],[2.12,2.11,4.36]]
+export async function estacionar(parent,quality,solids,combate){
+ const parking=plazas.filter(([,x,z])=>!combate||Math.hypot(x,z)<28)
+ const catalog=await loadFleet(quality,parking)
+ parent.updateWorldMatrix(true,false)
+ return parking.map(([id,x,z,rot,tint=0],i)=>{
+  const {model,shapes}=catalog[id],root=model.clone()
+  const [width,height,length]=medidas[id],size=new T.Box3().setFromObject(root).getSize(new T.Vector3())
+  const control={cutCar:{value:0},kind:{value:id},lamps:{value:i%3===0?1:0},respray:{value:new T.Color(tint)}}
+  root.name=vehicleNames[id]
+  root.scale.set(width/size.x,height/size.y,length/size.z)
+  root.rotation.y=rot*Math.PI/2
+  const box=new T.Box3().setFromObject(root),center=box.getCenter(new T.Vector3())
+  const y=z>32&&x>5?.015:-.096
+  root.position.set(x-center.x,y-box.min.y,z-center.z)
+  const mesh=root.getObjectByProperty('geometry',shapes[0])
+  mesh.material=mesh.material.clone()
+  carFinish(mesh.material,id,control)
+  parent.add(root)
+  solids.push({x,z,w:rot%2?length:width,d:rot%2?width:length})
+  const shadow=huella(parent,x,z,0,width*1.66,length*1.33,y+.014)
+  shadow.rotation.order='YXZ';shadow.rotation.y=root.rotation.y
+  const pools=[]
+  if(control.lamps.value)for(const side of [-1,1]){
+   const shift=side*(length/2+.45)
+   const pool=huella(parent,x+Math.sin(root.rotation.y)*shift,z+Math.cos(root.rotation.y)*shift,
+    side>0?0x49bbff:0xff1642,2.6,side>0?3:1.8,y+.019)
+   pool.rotation.order='YXZ';pool.rotation.y=root.rotation.y;pool.material.opacity=.23
+   pools.push(pool)
+  }
+  const bounds=new T.Box3().setFromObject(root).expandByScalar(.09)
+  return {root,mesh,shapes,shadow,pools,control,bounds,center:bounds.getCenter(center)}
+ })
+}
+const ray=new T.Ray(),hit=new T.Vector3(),aim=new T.Vector3()
+export function actualizarAutos(fleet,cam,actors,interior=false){
+ ray.origin.copy(cam.position)
+ for(const car of fleet){
+  const {root,shadow,pools,bounds,mesh,shapes,control,center}=car
+  const dist=center.distanceTo(ray.origin)
+  root.visible=shadow.visible=!interior&&dist<62&&!bounds.containsPoint(ray.origin)
+  const blocked=root.visible&&actors.some(actor=>{
+   if(!actor.visible)return false
+   aim.copy(actor.position);aim.y+=.89
+   ray.direction.subVectors(aim,ray.origin).normalize()
+   return ray.intersectBox(bounds,hit)&&hit.distanceToSquared(ray.origin)<aim.distanceToSquared(ray.origin)
+  })
+  control.cutCar.value=Number(blocked)
+  for(const pool of pools)pool.visible=root.visible&&!blocked
+  mesh.geometry=shapes[dist<20?0:dist<37?1:2]
+ }
+}

@@ -3,7 +3,7 @@ import {taller,dibujo} from './solid.js'
 import {biblioteca} from './materiales.js'
 
 export async function hotelMarta({g}){
- const mapa=await new T.TextureLoader().loadAsync('../recursos/carteles/marta.png')
+ const mapa=await new T.TextureLoader().loadAsync(new URL('../recursos/carteles/marta.png',import.meta.url).href)
  mapa.colorSpace=T.SRGBColorSpace
  mapa.anisotropy=4
  const arte=new T.MeshBasicMaterial({map:mapa,color:0xdcd9dc})

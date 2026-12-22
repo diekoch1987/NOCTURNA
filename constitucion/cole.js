@@ -36,7 +36,7 @@ export async function estacion(scene,lote,solids){
    t(white,x,3.85,z,1.15,.04,.5)
   }
  }
- const glb=await new GLTFLoader().loadAsync('../recursos/carteles/cole.glb')
+ const glb=await new GLTFLoader().loadAsync(new URL('../recursos/carteles/cole.glb',import.meta.url).href)
  const logo=glb.scene.getObjectByProperty('isMesh',true)
  logo.geometry.center();logo.geometry.computeBoundingBox()
  const size=logo.geometry.boundingBox.getSize(new T.Vector3())

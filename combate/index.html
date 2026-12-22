@@ -1,10 +1,11 @@
 <!doctype html><html lang=es><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Nocturna • Combate 3D</title>
 <meta name="theme-color" content="#110e1c">
+<link rel="icon" href="../icon192.png">
 <link rel="manifest" href="../manifest.webmanifest">
 <link rel="stylesheet" href="motor/interfaz.css">
 <link rel="stylesheet" href="motor/director.css">
 <script type="importmap">{"imports":{"three":"../vendor/three.module.min.js","loader":"../vendor/loaders/GLTFLoader.js","orbit":"../vendor/controls/OrbitControls.js","merge":"../vendor/utils/BufferGeometryUtils.js"}}</script>
-<body><img hidden id="guard0" src="shuriken-mafioso.png" alt=""><img hidden id="guard1" src="shuriken-cobrador.png" alt=""><img hidden id="art2" src="parry.png" alt=""><img hidden id="art0" src="MAFIOSO.png" alt=""><img hidden id="art1" src="COBRADOR.png" alt=""><img hidden id="rotuloOriginal" src="que_sangren.png" alt=""><div id="aviso" role="status" hidden>El enemigo te vio</div>
+<body><img hidden id="guard0" src="shuriken-mafioso.png" alt=""><img hidden id="guard1" src="shuriken-cobrador.png" alt=""><img hidden id="art2" src="parry.png" alt=""><img hidden id="art0" src="MAFIOSO.png" alt=""><img hidden id="art1" src="COBRADOR.png" alt=""><img hidden id="rotuloOriginal" src="que_sangren.png" alt="">
 <div id="battle"><div id="viñeta" hidden aria-hidden="true"><img src="01.webp" alt=""><img src="02.webp" alt=""></div>
 <div id="dossier" hidden><article role="dialog" aria-label="Ficha de combate"><button id="backInfo">‹ Volver</button><div id="details"></div></article></div><div id="order" role="img" aria-live="polite"></div><div id="targets"></div>
 <button id="pause" hidden>Ⅱ</button>
@@ -35,27 +36,9 @@
 </section></div>
 <div id="paused" hidden class="screen"><section><h2>PAUSA</h2><p>Al perder la postura, el personaje queda aturdido y pierde su próximo turno. Combiná la marca con Tajo carmesí o Absorber para romper la postura rival.</p><button id="resume">Continuar</button> <button class="openDirector">Modo director</button> <button id="quit">Salir al laboratorio</button></section></div>
 </div>
-<header><strong>NOCTURNA</strong><small>CONSTITUCIÓN　 /　 DISTRITO  /  11</small></header>
-<nav><button id=third aria-pressed="false" title="Tercera persona (V)">3ª persona</button><button id=home>Ochava</button><button id=roof>Terraza</button><button id=cars>Autos</button><button id=road>Calle</button><button id=turn>60</button><button id=menu>Ajustes</button><button id=save>Plano</button></nav>
-<aside hidden id=panel>AMBIENTE · 03:24
-<label>Nocturna · <output id=percent>113 %</output><input type=range id=esc min=100 max=120 value=113></label><label>Cel shading<input id=ink type=range min=0 max=100 value=100></label><button id=audio>Activar sonido</button><label>Claridad de la noche<input id=moon type=range min=4 max=130 value=33></label>
-<label>Luz de los locales<input id=power type=range min=0 max=140 value=77></label>
-<label>Lluvia<input id=rain type=range min=0 max=100 value=42></label>
-<button id=traffic>Pausar colectivo</button><button id=blackout>Apagón</button><p>Verde marca accesos. E para usar una puerta, R si también hay una pista. Buscá los rombos dorados en el plano. Empezá por Radio Sur y terminá en la plaza. Movete con la palanca o WASD. Q junto a una pared para cubrirte. Tocá fuera para salir. Shift para correr. C alterna sigilo y F centra a Nocturna. Un dedo para girar. Con dos podés acercarte y desplazar la cámara. Tocá 60 para repetir la curva. El triángulo señala la dirección de avance en el plano. Naranja indica la pizzería y rojo la plaza.</p></aside><div id=info>WASD · E Puertas · C Sigilo · F Seguir</div>
+<div id=loading><section id="inicio"><small>BUENOS AIRES　/　COMBATE 3D</small><h1>NOCTURNA</h1>
+<p>SOLID PIZZA　 ·　 LIMA Y GARAY</p><button data-modo="lite">Liviana <span>Texturas 1K</span></button>
+<button data-modo="hd">Completa <span>Texturas 2K</span></button><a href="?editor=1" target="_top" style="display:inline-block;color:#ffe4d0;padding:9px;border-bottom:2px solid #fa244d;font:bold 13px system-ui;letter-spacing:1px">EDITOR DE NOCTURNA ↗</a><p id="mensaje">Laboratorio 3D · Jugá en horizontal</p></section></div>
 
-<div id=stick><div id=nub></div></div><div id=actions><button id=sprint>Correr</button><button id=quiet>Sigilo</button><button id=focus>Seguir</button></div><div id=hint></div><script>document.querySelector('header').insertAdjacentHTML('beforeend','<small id=status></small><div id=meter></div>')</script>
-
-<button hidden id=wall>Cobertura · Q</button><button id=door hidden>Entrar</button><div id=veil></div>
-<script>document.querySelector('#actions').insertAdjacentHTML('afterbegin','<button id="closeup">Retrato</button>')</script>
-
-<canvas id=map width=260 height=260></canvas><div id=loading><section id="inicio"><small>BUENOS AIRES　/　COMBATE 3D</small><h1>NOCTURNA</h1>
-<p>CONSTITUCIÓN　 ·　 03:24</p><button data-modo="lite">Liviana <span>≈ 14 MB</span></button>
-<button data-modo="hd">Completa <span>≈ 32 MB</span></button><a href="?editor=1" target="_top" style="display:inline-block;color:#ffe4d0;padding:9px;border-bottom:2px solid #fa244d;font:bold 13px system-ui;letter-spacing:1px">EDITOR DE NOCTURNA ↗</a><p id="mensaje">Laboratorio 3D · Jugá en horizontal</p></section></div>
-
-
-<button id="sedView" aria-pressed="false">SED · Sin funda</button>
-<select id=clips aria-label="Animación"><option value=wait>Reposo</option><option value=walk>Caminar</option><option value=run>Correr</option><option value=run_upstairs>Escaleras</option><option value=sit>Sentarse</option><option value=afraid>Miedo</option><option value=climb>Trepar</option><option value=agachada>Agachada</option><option value=sigilo>Paso sigiloso</option><option value=pared>Apoyada</option><option value=lateral>Paso lateral</option></select>
-<article id=story hidden><button id=dismiss aria-label=Cerrar>×</button><div id=storyHeadline></div><p id=words></p><div id=count></div></article>
-<button id=access hidden></button><div id=visor hidden><b id=brand></b><div><button id=prev>‹</button><button id=paintCar>Pintura</button><button id=lampsCar>Faros</button><button id=next>›</button><button id=backCar>Volver</button></div></div>
 
 <script type="module" src="../motor/horizontal.js"></script></body></html>

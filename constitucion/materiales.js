@@ -8,7 +8,9 @@ export const fichas={
  metal:['#526370',2,8], asfalto:['#373645',4,22],
  baldosa:['#443f50',1.6,12], adoquin:['#373344',2.4,15]
 }
+const texturas=new Map()
 export function textura(tipo){
+ if(texturas.has(tipo))return texturas.get(tipo)
  const a=document.createElement('canvas'),N=512
  a.width=a.height=N
  const c=a.getContext('2d'),[base,metros,grano]=fichas[tipo]
@@ -87,6 +89,7 @@ export function textura(tipo){
  const map=new T.CanvasTexture(a)
  map.name=tipo;map.colorSpace=T.SRGBColorSpace;map.wrapS=map.wrapT=T.RepeatWrapping;map.anisotropy=4
  map.userData.metros=metros
+ texturas.set(tipo,map)
  return map
 }
 export function biblioteca(){
@@ -94,4 +97,20 @@ export function biblioteca(){
   map:textura(k),roughness:k==='metal'?.5:k==='azulejo'?.39:k==='asfalto'?.56:.93,
   metalness:k==='metal'?.35:0
  })]))
+}
+
+// Una sola imagen para vidrieras de Solid Pizza, el kiosco y las ventanas del hotel.
+// Cada recorte conserva un margen interior para evitar que se filtre la textura contigua.
+let atlas
+export async function vidrieras(){
+ atlas??=new T.TextureLoader().loadAsync(new URL('../recursos/carteles/vidrieras.webp',import.meta.url).href)
+ const source=await atlas
+ source.colorSpace=T.SRGBColorSpace
+ source.anisotropy=4
+ return (id,desde=0,hasta=1)=>{
+  const map=source.clone()
+  map.repeat.set(.49*(hasta-desde),.487)
+  map.offset.set((id%2)*.5+.005+desde*.49,id<2?.507:.007)
+  return new T.MeshBasicMaterial({map})
+ }
 }

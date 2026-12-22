@@ -2,14 +2,11 @@ import {crearEnfoque} from './enfoque.js'
 import {directorMapa} from './director.js'
 import {crearGuion} from './vicky.js'
 import {vecinos} from './vecinos.js'
-import {barrioNocturno} from './cuadra.js'
+import {crearConstitucion} from './mapa.js'
+import {aplicarColores} from '../motor/colores.js'
+import {actualizarAutos} from '../motor/vehiculos.js'
 import {pension,alto} from './pension.js'
-import {hotelMarta} from './marta.js'
-import {kiosco} from './fantasma.js'
 import {piso,terraza} from './club.js'
-import {silencio} from './silencio.js'
-import {estacion} from './cole.js'
-import {esquina} from './solid.js'
 import * as T from 'three'
 import {GLTFLoader} from 'loader'
 import {movimientos} from '../motor/movimientos.js'
@@ -25,82 +22,16 @@ function resize(){
  cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()
 }
 window.onresize=resize;resize()
-scene.background=new T.Color(0x101426)
-scene.fog=new T.FogExp2(0x202538,.022)
-const sun=new T.DirectionalLight(0x97b7ae,.72)
-sun.position.set(-20,34,13)
-scene.add(sun,new T.HemisphereLight(0xaacabe,0x77695a,.69))
 const names=['','Doña Marta','Solid Pizza','Mega Drive-Thru','Galería Shinra','Hierba Verde','Silencio','Polybius','Plaza Constitución','Estación','El Fantasma','El Revachol','Belmont','COLE','Telederecha','Comisaría 16']
 const provisional=[7,10,12,14,15],accent=i=>provisional.includes(i)?'#ffcb78':'#66f2e3'
-const cube=new T.BoxGeometry(),mats=new Map(),solids=[],places=[],buildings=[]
-function box(g,col,x,y,z,w,h,d){
- if(!mats.has(col))mats.set(col,new T.MeshLambertMaterial({color:col}))
- const o=new T.Mesh(cube,mats.get(col));o.position.set(x,y,z);o.scale.set(w,h,d);g.add(o);return o
-}
-const ciudad=barrioNocturno()
-const street=0x2d383a,slab=0x737e78
-box(scene,street,0,-.26,0,300,.32,300)
-for(let x of [-34.5,34.5])for(let z of [-34.5,34.5])box(scene,slab,x,-.05,z,59,.1,59)
-box(scene,street,35,.005,38,61,.02,7)
-for(let t=-63;t<65;t+=5){
- box(scene,0xb4a990,t,-.089,0,2,.02,.13)
- box(scene,0xb4a990,0,-.089,t,.13,.02,2)
-}
-for(let a of [-7,7])for(let t=-4;t<=4;t++){
- box(scene,0x979987,t,-.08,a,.56,.02,2.3);box(scene,0x979987,a,-.08,t,2.3,.02,.56)
-}
-function block(i,x,z,w,d,h,angle=0){
- const g=new T.Group();scene.add(g);g.position.set(x,0,z);g.rotation.y=angle
- const W=Math.abs(Math.sin(angle))>.5?d:w,D=W===w?d:w
- const b={i,x,z,w,d,h,g,angle};buildings.push(b);solids.push(b)
- if(i===1){places[i]=b;b.h=11.55;b.spawn=[x-9.3,z];return}
- if(i===10){places[i]=b;b.spawn=[x,z+9.35];return}
- if(i===6){places[i]=b;b.spawn=[x+13,z];return}
- if(i!==2)ciudad.edificio(g,i,W,D,h)
- if(!i)return
- places[i]=b
- b.spawn=[x+Math.sin(angle)*(D/2+1.8),z+Math.cos(angle)*(D/2+1.8)]
-}
-// Dos manzanas, cada una con nueve bloques y pasajes de cuatro metros.
-for(let [side,ids] of [[-1,[12,0,0,0,7,0,0,0,6]],[1,[0,13,14,1,0,0,2,10,15]]]){
- ids.forEach((i,k)=>{
-  const x=side*34.5+19*(k%3-1),z=-53.5+19*Math.floor(k/3)
-  if(i===13){places[i]={i,x,z,w:15,d:15,angle:-pi/2,spawn:[x-9,z]}}
-  else if(i===10){block(i,x-2.5,z,10,15,7.9);block(0,x+5,z,5,15,7)}
-  else if(!i){block(0,x-4,z,7,15,7+k);block(0,x+3.5,z,7.9,15,10+k)}
-  else block(i,x,z,15,15,({2:4.8,6:10,13:5,14:18,12:12})[i]||8,i===6?pi/2:[1,2,7,13].includes(i)?-pi/2:0)
- })
-}
-for(let [j,i] of [3,5,4,11].entries())block(i,-34.5,14.25+j*13.5,53,12.5,[5,8,10,6][j],pi/2)
-block(9,34.5,53,53,16,13,pi)
-box(scene,0x527773,34.5,.02,20,53,.05,24)
-for(let s of [-1,1])for(let t of [-1,1]){
- const x=34.5+s*14,z=20+t*6
- box(scene,0x305659,x,.42,z,19,.8,7);solids.push({x,z,w:19,d:7})
-}
-box(scene,0xc2bdaf,34.5,.07,20,53,.04,4)
-box(scene,0xc2bdaf,34.5,.07,20,5,.04,24)
-places[8]={i:8,x:34.5,z:20,w:53,d:24,spawn:[34.5,20],angle:0}
-const fondo=ciudad.entorno(scene)
-solids.push({x:10,z:16,w:.35,d:1})
-// Escalera junto al lateral norte de la pizzería. Descanso conectado con el techo.
-for(let n=0;n<28;n++){
- const h=4.8*(n+1)/28
- box(scene,n%2?0xd7b581:0xfacf85,21.8-(n+.5)*.35,h/2,-24, .35,h,2)
-}
-box(scene,0xfacf85,11,2.4,-24,2,4.8,2)
-
-const {arte,animar:animarHotel}=await hotelMarta(places[1])
-await Promise.all([silencio(places[6]),kiosco(places[10],solids)])
-const cole=places[13], actualizarCole=await estacion(scene,cole,solids)
-const pizza=places[2]
-pizza.spawn=[7.8,-7.8];pizza.angle=-pi/4
-const {outside,salon,limites,recortar,arriba}=await esquina(scene,pizza,solids)
+const quality=new URLSearchParams(location.search).get('calidad')==='hd'?'hd':'lite'
+const {solids,places,buildings,cole,pizza,fondo,arte,animarHotel,actualizarCole,
+ outside,salon,limites,recortar,arriba,fleet}=await crearConstitucion(scene,quality)
 const gente=vecinos(scene,places)
-const asset=await new GLTFLoader().loadAsync('../recursos/personajes/lite/nocturna-v4.glb')
+const asset=await new GLTFLoader().loadAsync(new URL(`../recursos/personajes/${quality}/nocturna-v4.glb`,import.meta.url).href)
 const hero=asset.scene,mixer=new T.AnimationMixer(hero),actions={}
 hero.scale.setScalar(1.78*1.13);scene.add(hero)
-hero.traverse(o=>{if(o.isSkinnedMesh){o.frustumCulled=false;ink(o.material,'nocturna')}})
+hero.traverse(o=>{if(o.isSkinnedMesh){o.frustumCulled=false;ink(o.material,'nocturna');aplicarColores(o)}})
 for(const clip of [...asset.animations,...await movimientos(hero,'nocturna')]){
  if(!['f0','f8','f9','run_upstairs'].includes(clip.name))continue
  actions[clip.name]=mixer.clipAction(clip)
@@ -276,8 +207,8 @@ function frame(){
  const next=ds<.0001?'f0':y>0&&!(room===1&&y===alto)&&y!==piso&&y!==terraza?'run_upstairs':running?'f8':'f9'
  if(next!==state){actions[state].fadeOut(.17);actions[next].reset().fadeIn(.17).play();state=next}
  if(ds>.0001)actions[state].timeScale=Math.min(1.35,ds/dt/(state==='f8'?3.9:1.65))
- const calle=!room&&!y&&(Math.abs(x)<5||Math.abs(z)<5||x>5&&Math.abs(z-38)<3.5)
- const suelo=calle?-.09:y
+ const calle=!room&&!y&&(Math.abs(x)<5||Math.abs(z)<5)
+ const suelo=calle?-.09:!room&&x>5&&Math.abs(z-38)<3.5 ? .015 : y
  mixer.update(dt);hero.position.set(x,suelo,z)
  shadow.position.set(x,suelo+(room ? .02 : x>8&&z>8&&z<32 ? .108 : .027),z)
  const near=Math.abs(x-cole.x)<7.5&&Math.abs(z-cole.z)<7.5?cole:places.slice(1).find(q=>Math.hypot(x-q.spawn[0],z-q.spawn[1])<2.1)
@@ -291,22 +222,24 @@ function frame(){
  fondo.visible=!room;inside.visible=room===1;salon.visible=room===2;outside.visible=!room
 
  const hotel=places[6], foco=room||y?0:1-T.MathUtils.smoothstep(Math.hypot(x-hotel.spawn[0],z-hotel.z),2,8)
- aim.set(x,y+(room?1.63:1.74+foco*1.42),z)
+ aim.set(x,y+(room?1.63:1.74+foco*2.35),z)
  const cerca=room||y?0:1-T.MathUtils.smoothstep(Math.hypot(x-places[10].spawn[0],z-places[10].spawn[1]),2,5)
- aim.y+=cerca*.65
+ aim.y+=cerca*.86
  const marta=room||y?0:(1-T.MathUtils.smoothstep(Math.abs(z-places[1].z),3,11))*(1-T.MathUtils.smoothstep(Math.abs(x-3),5,10))*Math.max(0,-Math.sin(yaw))
  aim.y+=marta*2.64
  const vista=room||y?0:1-T.MathUtils.smoothstep(Math.hypot(x-34.5,z-20),12,24)
  aim.y+=vista*2.05
  const ajuste=director.exterior(aim,yaw),angulo=yaw+ajuste.yaw*pi/180
- const r=(room||y>0&&y<terraza?3.85:7.7-2.15*cerca+5.6*marta+vista*2.9)*ajuste.radius
+ const r=(room||y>0&&y<terraza?3.85:7.7-1.15*cerca+3.7*foco+5.6*marta+vista*2.9)*ajuste.radius
  const tilt=T.MathUtils.clamp((room?Math.max(.18,pitch):pitch)+ajuste.pitch*pi/180,-1.5,1.5)
  cam.position.set(Math.sin(angulo)*Math.cos(tilt),Math.sin(tilt),Math.cos(angulo)*Math.cos(tilt)).multiplyScalar(r).add(aim)
  cam.lookAt(aim);ray.origin.copy(aim);ray.direction.subVectors(cam.position,aim).normalize()
  for(const b of buildings){
   const margen=Math.abs(x-b.x)<b.w/2+1.2&&Math.abs(z-b.z)<b.d/2+1.2 ? .25 : 1.1
   bounds.min.set(b.x-b.w/2-margen,0,b.z-b.d/2-margen);bounds.max.set(b.x+b.w/2+margen,b.h+.15,b.z+b.d/2+margen)
-  b.g.visible=!room&&(b===pizza&&y>0||!(ray.intersectBox(bounds,hit)&&hit.distanceTo(aim)<r+.3))
+  // La caja del lote también contiene la vereda frente a la puerta diagonal.
+  const enOchava=b===pizza&&Math.max(aim.x-aim.z,cam.position.x-cam.position.z)<18.9
+  b.g.visible=!room&&(enOchava||b===pizza&&y>0||!(ray.intersectBox(bounds,hit)&&hit.distanceTo(aim)<r+.3))
  }
  arriba.actualizar(cam,y)
  gente.actualizar(x,z,y,room,performance.now()*.001)
@@ -317,6 +250,7 @@ function frame(){
  planoVicky(dt)
  const t=T.MathUtils.smoothstep(mezcla,0,1),enCharla=mezcla>0||!dialogo.hidden
  director.lens(cam,ajuste,t)
+ actualizarAutos(fleet,cam,[hero],!!room)
  renderMapa(scene,cam,hero,vicky,director.focus(enCharla),t,enCharla)
 }
 let retorno=null

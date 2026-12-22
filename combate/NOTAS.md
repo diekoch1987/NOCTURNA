@@ -43,7 +43,7 @@ El fondo 3D queda quieto durante las pruebas de precisión. La versión descarga
 
 ## Decisiones pendientes
 
-- ¿El primer encuentro al ser vista empieza con iniciativa neutra o con ventaja enemiga? ¿La aproximación en sigilo permite elegir iniciar el encuentro? Distrito 11 sigue con su aviso original.
+- Queda por definir cómo se inicia el primer encuentro desde Constitución. Por ahora se prueba desde el laboratorio.
 - ¿Diferenciamos la IA y las estadísticas de los dos rivales? Comparten los perfiles originales del laboratorio. En normal cada uno tiene 77 de vida.
 - ¿Se distingue bien el sector al arrastrar en el teléfono? ¿Cómo se siente la velocidad del tercer pulso en tu teléfono?
 - ¿Qué acciones merecen una ilustración propia? Se usa temporalmente el perfil de Nocturna para la apertura, los poderes de sangre y la devolución. Faltan arte final, sonidos y animaciones específicas de cada acción. Las reacciones son provisionales.

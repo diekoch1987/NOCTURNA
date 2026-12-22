@@ -1,15 +1,16 @@
+import {actualizarAutos} from '../../motor/vehiculos.js'
+import * as T from 'three'
 import {crearViales} from './viales.js'
 import {movimientos} from '../../motor/movimientos.js'
 import {createDirector,menuShots,inspections} from './director.js'
 import {combate} from './legado.js'
-export async function iniciarCombate({T,$,S,R,world,ctl,p,patrullas,playerRing,bus,moving,holo,cyanPool,rings,asset,sedInHand,sedRoot,sedPose,pi,add,tex,animate,steam,aura,fleet}){
+const $=id=>document.getElementById(id)
+export async function iniciarCombate({S,R,p,rivals,asset,sedInHand,sedRoot,sedPose,tex,aura,fleet}){
 S.fog.density=.024
 document.body.classList.add('lab')
-ctl.enabled=false
 window.onkeyup=null
 R.shadowMap.enabled=false
 const lens=new T.PerspectiveCamera(40,innerWidth/innerHeight,.05,49)
-const rivals=patrullas.guards
 const persons=[p.g,...rivals.map(g=>g.body)]
 const streetOffset=new T.Vector3(2.15,0,2.15)
 const origins=[[3.35,5.37],[1.68,2.94],[3.44,1.64]].map(([x,z])=>new T.Vector3(x,.018,z).add(streetOffset))
@@ -18,7 +19,7 @@ let menuStarted=false,reversing=false,afterReturn=null,pendingMenu=null
 let menuTime=0,menuShot=null,target=1,hitFade=0,attack=null,visualClock=0,advance,previous=performance.now(),lastRender=0
 const flinches=[-10,-10,-10]
 const labRing=new T.Mesh(new T.RingGeometry(.49,.54,64),new T.MeshBasicMaterial({color:0xff103c,side:T.DoubleSide}))
-labRing.rotation.x=-pi/2;S.add(labRing)
+labRing.rotation.x=-Math.PI/2;S.add(labRing)
 let marked=null,markedAt=0,inspectedSlot=null,subject=0,inspectZoom=0
 const halo=new T.Sprite(new T.SpriteMaterial({map:tex(c=>{
  const glow=c.createRadialGradient(256,256,0,256,256,256)
@@ -89,14 +90,10 @@ function frameCast(dt){
   bar.style.left=Math.max(6,Math.min(innerWidth-bw-6,edge))-x+w/2+'px'
  }
 }
-playerRing.visible=false;bus.visible=false;moving.visible=false
-holo.visible=false;cyanPool.visible=false;rings.forEach(m=>m.visible=false)
-
 rivals.forEach((guard,i)=>{
  const look=i?guard.actions.look_around:guard.actions.e8
  look.reset().setLoop(T.LoopRepeat,Infinity).setEffectiveWeight(1).setEffectiveTimeScale(i ? .92 : 1.12).play()
  look.time=look.getClip().duration*(i ? .53 : .12)
- guard.icon.visible=false
 })
 // La pose armada es el último fotograma de Desenfundar SED.
 const chest=asset.scene.getObjectByName('mixamorigSpine2')
@@ -174,8 +171,8 @@ function combatPose(dt){
  sedPose()
 }
 
-for(const name of ['Escalera','Base holográfica','Cesto de la esquina']){const m=world.getObjectByName(name);if(m)m.visible=false}
-const edgeLight=add(new T.PointLight(0xff2e57,8,7),4.55,2.7,5.55,S)
+const edgeLight=new T.PointLight(0xff2e57,8,7)
+edgeLight.position.set(4.55,2.7,5.55);S.add(edgeLight)
 // El reloj visual se detiene junto al escenario durante los minijuegos.
 p.actions.wait.stop()
 
@@ -380,31 +377,8 @@ combate({
 // Ensayo independiente. Al salir, stopAllAction recupera la pose del mezclador real.
 const rehearsal=[p.mix,...rivals.map(g=>g.mixer)].map(m=>new T.AnimationMixer(m.getRoot()))
 let restoreScene,blurTarget,liveBlur=0
-// Comprobar el segmento hasta cada personaje, también al mover la cámara en Director.
-const parked=fleet.map(car=>({
- car,bounds:new T.Box3().setFromObject(car.root).expandByScalar(.12)
-}))
-const ray=new T.Ray(),hit=new T.Vector3(),aim=new T.Vector3()
-function updateParking(){
- ray.origin.copy(lens.position)
- for(const {car,bounds} of parked){
-  const inside=bounds.containsPoint(ray.origin)
-  car.root.visible=!inside
-  car.shadow.visible=!inside
-  const blocked=inside||persons.some(actor=>{
-   if(!actor.visible)return false
-   aim.copy(actor.position);aim.y+=.85
-   ray.direction.subVectors(aim,ray.origin).normalize()
-   return ray.intersectBox(bounds,hit)&&ray.origin.distanceToSquared(hit)<ray.origin.distanceToSquared(aim)
-  })
-  car.control.cutCar.value=Number(blocked)
-  for(const pool of car.pools)pool.visible=!blocked
-  // La arena solo carga los dos autos del encuadre. Evitar saltos de detalle al mover la cámara.
-  car.mesh.geometry=car.shapes[0]
- }
-}
 function renderShot(blur){
- updateParking()
+ actualizarAutos(fleet,lens,persons)
  if(blur<.1)return R.render(S,lens)
  const size=R.getDrawingBufferSize(new T.Vector2()).divideScalar(1+blur).floor()
  if(!blurTarget){
@@ -511,7 +485,6 @@ function drawLab(t){
  if(t-lastRender<32&&!(initialDraw&&sedMode==='draw')&&!redrawPose)return
  const dt=Math.min(.1,(t-lastRender)/1000);lastRender=t
  visualClock+=dt
- animate(dt)
  const jump=attack?displacement(attack,attack.elapsed):0
  if(defending&&inspectedSlot===null&&sedMode==='stored')guardTime=Math.min(raiseTime,guardTime+dt)
  else if(!defending)guardTime=Math.max(0,guardTime-dt*4)
@@ -539,7 +512,6 @@ function drawLab(t){
  const aspect=innerWidth/innerHeight
  lens.aspect=aspect
  frameCast(dt)
- steam.forEach(sprite=>{sprite.visible=false})
  renderShot(liveBlur)
 }
 $('loading').remove()

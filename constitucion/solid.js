@@ -2,7 +2,7 @@ import {club} from './club.js'
 import * as T from 'three'
 import {GLTFLoader} from 'loader'
 import {mergeGeometries} from '../vendor/utils/BufferGeometryUtils.js'
-import {biblioteca} from './materiales.js'
+import {biblioteca,vidrieras} from './materiales.js'
 const pi=Math.PI
 // Un lote de geometría por material y conjunto visible.
 export function taller(root){
@@ -49,53 +49,10 @@ export function placa(s,fg='#ffe4ac',bg='#241e18'){
   c.font='bold 71px Georgia,serif';c.textAlign='center';c.fillStyle=fg;c.fillText(s,w/2,84,w-50)
  })
 }
-function vidriera(i){
- return dibujo(768,384,(c,w,h)=>{
-  const g=c.createLinearGradient(0,0,0,h)
-  for(const [y,k] of [[0,'#141914'],[.47,'#b57e38'],[.73,'#895325'],[1,'#121a17']])g.addColorStop(y,k)
-  c.fillStyle=g;c.fillRect(0,0,w,h)
-  const rect=(x,y,u,v,k)=>{c.fillStyle=k;c.fillRect(x,y,u,v)}
-  for(let j=0;j<7;j++){
-   rect(j*122,0,8,h,'#79212c');rect(j*122,82,122,8,'#96362a')
-  }
-  if(i%2){
-   for(let j=0;j<3;j++){
-    rect(0,131+j*43,w,6,'#59182c')
-    for(let k=0;k<29;k++){
-     const x=k*26,y=128+j*43
-     rect(x,y-22,13,23,k%4?'#582332':'#96422d');rect(x+4,y-29,5,10,'#552333');rect(x+1,y-16,11,8,'#f4b563')
-    }
-   }
-  }else{
-   for(let j=0;j<3;j++){
-    const x=37+j*246
-    rect(x,108,206,79,'#482135');rect(x+5,113,196,69,'#375058')
-    c.fillStyle='#ffdd90';c.font='bold 23px serif';c.textAlign='center'
-    c.fillText(['MUZZA','FUGAZZA','FAINÁ'][j],x+103,145)
-    c.fillRect(x+34,155,138,2)
-   }
-  }
-  rect(0,245,w,139,'#42142a');rect(0,243,w,9,'#ffb766');rect(0,258,w,5,'#c24e3a')
-  for(let j=0;j<8;j++){rect(15+j*99,272,84,13,'#230f22');rect(47+j*99,282,14,96,'#201426')}
-  for(let j=0;j<4;j++){
-   const x=88+j*196,y=73+(j%2)*12
-   rect(x,0,4,y,'#291327')
-   c.shadowColor='#ffbf53';c.shadowBlur=37;rect(x-26,y,55,15,'#fff4b3');c.shadowBlur=0
-   c.beginPath();c.moveTo(x-37,y+3);c.lineTo(x-10,y-19);c.lineTo(x+10,y-19);c.lineTo(x+37,y+3);c.fillStyle='#421426';c.fill()
-  }
-  // Reflejo verdoso y suciedad adherida en el borde del vidrio.
-  rect(0,0,w,h,'#11221dbc')
-  for(let j=0;j<3;j++)rect(31+j*266,47,171,6,'#c1dd9b')
-  for(let k=0;k<125;k++)rect(k*53%768,0,1+k%3,30+k*103%321,'#19211b40')
-  for(let x of [48,99,466,575]){
-   c.fillStyle='#ffdfc425';c.beginPath();c.moveTo(x,0);c.lineTo(x+40,0);c.lineTo(x-100,h);c.lineTo(x-140,h);c.fill()
-  }
- })
-}
-export async function esquina(scene,local,solids){
+export async function esquina(scene,local,solids,combate=false){
  const loader=new GLTFLoader()
  const [circle,long]=await Promise.all(['../recursos/carteles/circular.glb','../recursos/carteles/largo.glb'].map(async url=>{
-  const {scene}=await loader.loadAsync(url),o=scene.getObjectByProperty('isMesh',true)
+  const {scene}=await loader.loadAsync(new URL(url,import.meta.url).href),o=scene.getObjectByProperty('isMesh',true)
   o.geometry.center();o.geometry.deleteAttribute('tangent')
   o.material.emissiveMap=o.material.map;o.material.emissive.setScalar(.85);o.material.metalness=.05;o.material.roughness=.72
   return o
@@ -104,15 +61,17 @@ export async function esquina(scene,local,solids){
  const outside=new T.Group(),salon=new T.Group();scene.add(outside,salon)
  salon.position.set(15.5,0,-15.5)
  const {revoque,hormigon,metal,azulejo,ladrillo,adoquin,baldosa,asfalto}=biblioteca()
- // Revoque ahumado, cerámica de botella y acero pavonado.
- revoque.color.set(0x9f9c7d);azulejo.color.set(0x899373)
- ladrillo.color.set(0xa39377);baldosa.color.set(0x9faaa1)
- metal.color.set(0x788879)
- const oliva=mate(0x49503b),tubo=tinta(0xb7dfba),cobre=mate(0x925337)
- const cream=mate(0xbaa775),wine=mate(0x56352a),iron=mate(0x141f1d),wood=mate(0x49372a)
- const lamp=tinta(0xffbd65),pink=tinta(0xff294f),aqua=tinta(0xa5c7a6),gold=mate(0x98744a)
- const windows=[vidriera(0),vidriera(1)]
- const {b,eje,fin}=taller(shell)
+ // Piedra azul grisácea y toldos añil frente a la luz cálida de los hornos.
+ revoque.color.set(0x6282b3);azulejo.color.set(0xa5bbe0)
+ ladrillo.color.set(0x8793be);baldosa.color.set(0x9caaca)
+ metal.color.set(0x8095bd)
+ const oliva=mate(0x243b75),tubo=tinta(0xffd297),cobre=mate(0x925337)
+ const cream=mate(0x8e9ab5),wine=mate(0x56352a),iron=mate(0x10172e),wood=mate(0x182444)
+ const lamp=tinta(0xffbd65),pink=tinta(0xff294f),aqua=tinta(0x81ecff),gold=mate(0x98744a)
+ const vidrio=await vidrieras()
+ const windows=[vidrio(0),vidrio(1)]
+ const puertas=[vidrio(1,.21,.5),vidrio(1,.5,.79)]
+ const {b,eje,fin,pon}=taller(shell)
  function logo(model,x,z,a,w,y){
   const o=model.clone();o.scale.setScalar(w)
   o.rotation.y=a;o.position.set(x,y,z);shell.add(o)
@@ -159,7 +118,7 @@ export async function esquina(scene,local,solids){
   if(door){
    b(wood,0,1.35,.11,2.85,2.7,.19)
    for(let side of [-1,1]){
-    b(windows[0],side*.65,1.54,.22,1.16,1.85,.05)
+    b(puertas[side<0?0:1],side*.65,1.54,.22,1.16,1.85,.05)
     b(iron,side*.65,.38,.24,1.17,.39,.08)
     b(gold,side*.15,1.19,.31,.045,.58,.07)
     b(iron,side*1.66,2.2,.38,.32,.69,.31)
@@ -171,11 +130,11 @@ export async function esquina(scene,local,solids){
    b(placaEntrada,0,2.76,.38,3.14,.29,.045)
    b(horario,.66,1.81,.28,.94,.21,.04)
    b(hormigon,0,.06,.49,3.08,.12,.59)
-   logo(circle,x+Math.sin(a)*.71,z+Math.cos(a)*.71,a,1.94,3.98)
+   logo(circle,x+Math.sin(a)*.71,z+Math.cos(a)*.71,a,2.64,4.02)
   }else{
    for(let j=-1;j<=1;j++){
     const u=j*4
-    b(windows[j===0?1:0],u,1.7,.11,3.6,1.95,.06)
+    b(windows[j===0||a===0?1:0],u,1.7,.11,3.6,1.95,.06)
     for(let k of [-1,0,1])b(wood,u+k*1.11,1.69,.18,.058,1.93,.07)
     for(let y of [.7,2.24,2.62])b(wood,u,y,.2,3.59,.074,.09)
     b(cream,u,.71,.23,3.7,.12,.29)
@@ -187,7 +146,7 @@ export async function esquina(scene,local,solids){
     b(iron,u,2.4,.94,2.4,.09,.14)
     b(j===1?lamp:tubo,u,2.37,1.02,2.13,.05,.055)
     // La persiana del fondo está casi baja, la de la esquina queda abierta.
-    const n=j===(a===0?1:-1)?17:j===0?4:1
+    const n=j===(a===0?1:-1)?17:j===0?2:1
     for(let k=0;k<n;k++){
      b(k%4===0?iron:metal,u,2.35-k*.082,.27,3.54,.079,.085)
      b(iron,u,2.31-k*.082,.315,3.54,.009,.012)
@@ -199,10 +158,10 @@ export async function esquina(scene,local,solids){
    }
    b(carta,0,1.54,.37,1.02,1.57,.04)
    for(let k of [-1,1]){
-    b(iron,k*4.2,3.7,.25,3,1.09,.12)
+    b(iron,k*4.48,3.7,.25,3,1.09,.12)
     for(let n=0;n<5;n++)b(gold,k*(3.22+.46*n),3.7,.32,.045,.91,.05)
    }
-   logo(long,x+Math.sin(a)*.56,z+Math.cos(a)*.56,a,4.17,3.72)
+   logo(long,x+Math.sin(a)*.56,z+Math.cos(a)*.56,a,5.54,3.72)
   }
  }
  frente(8,-17,-pi/2,12,false);frente(17,-8,0,12,false)
@@ -236,10 +195,17 @@ export async function esquina(scene,local,solids){
  eje(23.02,-13,pi/2)
  for(let j=0;j<3;j++)b(posters,j*1.1,1.74+.1*(j%2),.02,.98,1.5,.02,0,.02*(j-1))
  eje(0,0)
+ // Los cables se recortan con la fachada cuando la cámara mira hacia Silencio.
+ for(let j=0;j<3;j++){
+  const line=new T.CatmullRomCurve3([[5.43,4,-9.32],[5.41,3.48,-12],[5.48,4,-20],[9,4.2,-23]].map(([x,y,z])=>new T.Vector3(x+.09*j,y+j*.08,z)))
+  pon(new T.TubeGeometry(line,36,.014,4),iron,0,0,0)
+ }
  fin()
- asfalto.emissiveMap=asfalto.map;asfalto.emissive.setRGB(.14,.19,.16)
+ asfalto.emissiveMap=asfalto.map;asfalto.emissive.setRGB(.10,.14,.22);asfalto.roughness=.36
  s(asfalto,0,-.146,0,132,.1,132)
  s(baldosa,15.5,-.04,-15.5,21,.09,21)
+ s(baldosa,-6.5,-.04,-15.5,3,.09,21)
+ for(let i=0;i<21;i++)s(hormigon,-5,.035,-5.5-i,.21,.12,.977)
  s(adoquin,16.5,-.04,-25,23,.106,4)
  s(adoquin,25,-.04,-14,4,.106,18)
  // Vereda de Garay frente a El Fantasma, visible aunque se oculte la fachada.
@@ -267,10 +233,6 @@ export async function esquina(scene,local,solids){
   s(iron,x,.44,-5.36,.16,.9,.16);s(cream,x,.74,-5.36,.17,.08,.17)
   solids.push({x,z:-5.36,w:.18,d:.18})
  }
- for(let j=0;j<3;j++){
-  const line=new T.CatmullRomCurve3([[5.43,4,-9.32],[5.41,3.48,-12],[5.48,4,-20],[9,4.2,-23]].map(([x,y,z])=>new T.Vector3(x+.09*j,y+j*.08,z)))
-  street.pon(new T.TubeGeometry(line,36,.014,4),iron,0,0,0)
- }
  for(const [x,z] of [[6.4,-20.6],[20.82,-6.46]]){
   s(metal,x,.57,z,.71,1.12,.71)
   for(let k=0;k<5;k++)s(iron,x,.18+k*.185,z,.73,.032,.73)
@@ -296,15 +258,20 @@ export async function esquina(scene,local,solids){
  }
  for(const [x,y,z] of [[5.43,3.74,-9.32],[5.48,3.74,-20],[21,3.74,-5.45],[7.7,2.2,-10.3],[10.3,2.2,-7.7]])halo(x,y,z,1.95,1.95,0xffb753,.44)
  for(const [x,z] of [[8.66,-8.66],[6.95,-17],[17,-6.95]]){
-  halo(x,3.75,z,5,3.4,0xef6d28,.23)
-  halo(x,.036,z,8,8,0xdf7c24,.28,true)
+  halo(x,3.75,z,5,3.4,0xff4730,.19)
+  halo(x,.036,z,8,8,0xff862b,.4,true)
  }
  // Una sola superficie de reflejos quebrados, sin segunda cámara.
  const brillo=dibujo(512,512,(c,w,h)=>{
-  for(let i=0;i<440;i++){
-   const u=(i*163%509)/509,v=(i*257%2579)/2579
-   c.fillStyle='rgba(255,'+(82+i%120)+',56,'+(.29*(1-v))+')'
-   c.fillRect(w*(.2+.55*u),h*v,3+i%78,1+i%4)
+  let seed=1911
+  const rand=()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296)
+  for(const [axis,col] of [[.22,'73,191,255'],[.38,'255,79,43'],[.55,'255,171,73'],[.74,'255,102,41']]){
+   for(let i=0;i<1550;i++){
+    const v=rand(),u=rand()+rand()+rand()-1.5
+    const a=(1-v)*(.04+.38*rand())*Math.max(0,1-u*u)
+    c.fillStyle='rgba('+col+','+a+')'
+    c.fillRect(w*(axis+u*(.11+.08*v)),h*v,1+rand()*17,1+rand()*2)
+   }
   }
  })
  brillo.transparent=true;brillo.depthWrite=false;brillo.blending=T.AdditiveBlending
@@ -318,9 +285,11 @@ export async function esquina(scene,local,solids){
   g.add(o);o.position.set(x,y,z)
  }
  light(outside,7,3.25,-7,0xff983f,21,10)
- light(outside,6,2.9,-16,0x8ad9b4,14,10)
+ light(outside,6,2.9,-16,0x72bfff,14,10)
  light(outside,16,3.1,-6,0xf9a856,15,10)
  light(outside,16,4,-25,0x74a9aa,12,11)
+ salon.visible=false
+ if(combate)return {outside,arriba}
  // Salón de prueba. Las mesas y el mostrador comparten límites con la navegación.
  const room=taller(salon),r=room.b,limites=[],paredes=[]
  r(azulejo,0,-.044,0,15,.1,15)

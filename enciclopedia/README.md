@@ -36,6 +36,10 @@ La propaganda presenta esos beneficios como universales. La experiencia depende 
 
 La producción industrial de sangre sintética ayudó a estabilizar la convivencia. Se vende como un producto cotidiano y cubre las necesidades básicas de los vampiros. El Estado mantiene el racionamiento. La sangre humana auténtica es diferente y su venta está prohibida, incluso cuando una persona quiere vender la suya. La postura pública del régimen es proteger a los humanos y desalentar el consumo de sangre auténtica.
 
+### Cipay
+
+Servicio financiero digital del mundo de NOCTURNA. Permite abrir una cuenta de manera sencilla y gratuita para enviar y recibir transferencias. Sus características técnicas, identidad comercial y funcionamiento detallado quedan por definir.
+
 ## Biología vampírica
 
 ### Herencia y conversión
@@ -113,7 +117,7 @@ La plaza y la estación se enfrentan a ambos lados de Brasil. Lima, Hornos y Jua
 | 05 | Farmacia Hierba Verde | Lic. Claire | Atiende la farmacia. |
 | 06 | Hotel Silencio | La Rubia | Hotel alojamiento del seguimiento inicial. |
 | 07 | Club Polybius | Nati Zero | Local de realidad virtual. |
-| 08 | Plaza Constitución | Vicky | Conspiranoica, residente de la plaza. |
+| 08 | Plaza Constitución | [Vicky](#vicky) | Humana de 35 años en situación de calle. Simpática, conspiranoica y observadora. |
 | 09 | Estación Constitución | Cabo Ledesma «Seco» | Ubicación secundaria. Participa en el control de la estación. |
 | 10 | Kiosco El Fantasma | El Flaco Renzo | Vinculado al kiosco. |
 | 11 | Bar El Revachol | Harrier | Vinculado al bar. |
@@ -131,6 +135,18 @@ En la esquina de **Solid Pizza** trabaja La Rusa. Encima de la pizzería hay una
 ### Doña Marta
 
 Mujer veterana con modificaciones cibernéticas, amable, entrañable, generosa y de gran corazón. Tiene fuertes convicciones anticapitalistas. Su edad exacta, naturaleza humana o vampírica y pasado quedan abiertos. Su amistad con Nocturna se convierte progresivamente en uno de los vínculos afectivos más importantes del juego. El hotel funciona como base y refugio emocional. Marta tiene vida y preocupaciones propias.
+
+### Vicky
+
+Humana de 35 años, en situación de calle. Vive en Plaza Constitución y pide dinero para subsistir. Es simpática, fanática del rock nacional y conspiranoica. Al comienzo no conoce a Nocturna.
+
+El consumo de drogas afecta en parte su percepción y comportamiento. Se expresa con sorprendente corrección y con un vocabulario que sugiere cierto grado de instrucción, aunque su formación y su pasado no están definidos. Reconoce que algunas de sus teorías pueden ser disparatadas, mientras que sostiene otras con absoluta convicción.
+
+Pasa prácticamente todo el día en la plaza, caminando entre distintos puntos y sentándose a observar. Desde hace años ve a las personas pasar, llegar a sus trabajos y cumplir sus rutinas. Conoce sus costumbres, pequeños detalles y cambios cotidianos. Observa cómo avanzan las vidas ajenas mientras siente que la suya permanece en el mismo lugar.
+
+Su conocimiento del barrio y su capacidad de observación son genuinos, aunque puede interpretar erróneamente lo que percibe. Puede aportar información relevante a la trama principal y protagonizar misiones secundarias independientes. Su apariencia definitiva y su participación específica en la trama principal quedan pendientes.
+
+La premisa de su primera investigación secundaria se documenta en [La desaparición de Roberto](#la-desaparición-de-roberto).
 
 ### Música y vehículos
 
@@ -166,6 +182,14 @@ El hombre secuestrado es el amante secreto del presidente. Al empleado de COLE l
 
 </details>
 
+### La desaparición de Roberto
+
+**Premisa confirmada de una misión secundaria.** Roberto y Ana eran una pareja de personas mayores que compartía conversaciones ocasionales con Vicky en la plaza. No eran amigos íntimos, pero la miraban, le hablaban y todos los jueves le daban algo de dinero. Si ese día no pasaban por la plaza, cumplían su compromiso enviándole una transferencia a su cuenta de Cipay.
+
+Ana falleció dos años antes de los acontecimientos del videojuego y Roberto mantuvo rigurosamente ese compromiso. De pronto deja de aparecer y las transferencias se interrumpen. Vicky teme lo peor.
+
+El paradero de Roberto, las circunstancias de su desaparición, el desarrollo y la resolución de la misión permanecen abiertos. Los diálogos de prueba, sus ramificaciones e hipótesis no forman parte del canon.
+
 ## Voz narrativa
 
 Una sola voz externa omnisciente cuenta la historia. Habla con corrección y hace comentarios ácidos y mordaces. Conoce los pensamientos de Nocturna, pero no los verbaliza en nombre de ella. Nocturna no la oye. Puede haber rupturas ocasionales de la cuarta pared. La posible relevancia argumental de su identidad queda abierta.
@@ -192,6 +216,9 @@ Las fichas del Cobrador y los dos Mafiosos documentan sus diseños. Sus historia
 - ¿Cómo es el tatuaje y cuándo ocurre el reconocimiento televisivo?
 - ¿Quién narra la historia? ¿Qué relevancia, motivaciones y fiabilidad tiene esa voz?
 - ¿Cuál es el código moral de Nocturna, cuáles son sus vulnerabilidades y cómo evoluciona su posición personal y política?
+
+- ¿Cuál es el pasado de Vicky y su apariencia definitiva? ¿Qué ocurrió con Roberto y cómo se desarrolla su misión secundaria? ¿Cuál será su participación específica en la trama principal?
+- ¿Cómo funciona Cipay en detalle y cuál será su identidad comercial?
 
 ## Archivo de guion
 
@@ -255,3 +282,5 @@ Solo se incorporan al canon decisiones confirmadas. Las propuestas y los diálog
 
 
 **06 · 22/12/2026 — Convivencia y biología vampírica.** Se documentan el apoyo humano al PVN, la sangre sintética, la herencia, las vulnerabilidades y los sentidos. El archivo de guion separa los secretos de trama de las referencias provisorias y preguntas abiertas.
+
+**07 · 26/12/2026 — Vicky, Cipay y la desaparición de Roberto.** Se incorporan la personalidad, situación, hábitos y capacidad de observación de Vicky, su papel narrativo general, Cipay y la premisa confirmada de la misión secundaria. Los diálogos de prueba, sus hipótesis y el desenlace permanecen fuera del canon.

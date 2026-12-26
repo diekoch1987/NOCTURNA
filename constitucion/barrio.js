@@ -1,3 +1,4 @@
+import {controlesCamara} from './camara.js'
 import {crearEnfoque} from './enfoque.js'
 import {directorMapa} from './director.js'
 import {crearGuion} from './vicky.js'
@@ -12,14 +13,15 @@ import {GLTFLoader} from 'loader'
 import {movimientos} from '../motor/movimientos.js'
 import {ink} from '../motor/tinta.js'
 const $=id=>document.getElementById(id), pi=Math.PI
-const scene=new T.Scene(), cam=new T.PerspectiveCamera(48,1,.05,260)
+const scene=new T.Scene(), perspectiva=new T.PerspectiveCamera(48,1,.05,260)
+let cam=perspectiva
 const renderer=new T.WebGLRenderer({antialias:true})
 document.body.append(renderer.domElement)
 const renderMapa=crearEnfoque(renderer)
 function resize(){
  renderer.setPixelRatio(Math.min(devicePixelRatio,1.45))
  renderer.setSize(innerWidth,innerHeight)
- cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()
+ perspectiva.aspect=innerWidth/innerHeight;perspectiva.updateProjectionMatrix()
 }
 window.onresize=resize;resize()
 const names=['','Doña Marta','Solid Pizza','Mega Drive-Thru','Galería Shinra','Hierba Verde','Silencio','Polybius','Plaza Constitución','Estación','El Fantasma','El Revachol','Belmont','COLE','Telederecha','Comisaría 16']
@@ -41,8 +43,8 @@ const shadow=new T.Mesh(new T.CircleGeometry(.52,28),new T.MeshBasicMaterial({co
 shadow.rotation.x=-pi/2;scene.add(shadow)
 const panel=$('panel'),keys=new Set(),pad=$('pad'),stick=$('stick')
 let x,z,y=0,yaw=0,pitch=.47,meters=0,seconds=0,fast=false,dx=0,dz=0,room=0,door=0
-let finger,look
-function clear(){keys.clear();dx=dz=0;finger=look=null;stick.style.transform=''}
+let finger
+function clear(){keys.clear();dx=dz=0;finger=null;control.cancelar();stick.style.transform=''}
 window.onblur=clear
 pad.onpointerdown=e=>{pad.setPointerCapture(e.pointerId);finger=e.pointerId;pad.onpointermove(e)}
 pad.onpointermove=e=>{
@@ -53,18 +55,35 @@ pad.onpointermove=e=>{
  stick.style.transform='translate('+dx*r+'px,'+dz*r+'px)'
 }
 pad.onlostpointercapture=()=>{finger=null;dx=dz=0;stick.style.transform=''}
-const field=renderer.domElement
-field.onpointerdown=e=>{field.setPointerCapture(e.pointerId);look=e}
-field.onpointermove=e=>{
- if(look?.pointerId!==e.pointerId)return
- yaw-=(e.clientX-look.clientX)*.008
- pitch=T.MathUtils.clamp(pitch+(e.clientY-look.clientY)*.006,.08,1.35);look=e
+const control=controlesCamara(renderer.domElement,(giro,inclinacion)=>{
+ yaw+=giro
+ pitch=T.MathUtils.clamp(pitch+inclinacion,control.iso ? .2 : .04,1.43)
+},()=>!director.active&&!panel.open&&!editor.panel.open&&dialogo.hidden&&!mezcla)
+function seguir(){
+ control.centrar(true)
+ yaw=control.iso ? .68 : hero.rotation.y+pi
+ pitch=control.iso ? .61 : .32
 }
-field.onlostpointercapture=()=>look=null
-$('north').onclick=()=>{yaw=0;pitch=.55}
+$('focus').onclick=seguir
+$('third').onclick=()=>{
+ control.alternar()
+ $('third').textContent=control.iso?'3ª PERSONA':'VISTA ISO'
+ seguir()
+}
+$('north').onclick=()=>{control.centrar();yaw=0;pitch=.55}
 $('full').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{$('hint').textContent='Pantalla completa no disponible';$('hint').hidden=false}}
 $('run').onclick=()=>{fast=!fast;$('run').classList.toggle('on',fast);$('run').textContent=fast?'CAMINAR':'CORRER'}
-onkeydown=e=>{if(editor.panel.open)return;if(director.active){if(e.code==="Escape")director.exit();return}if(!dialogo.hidden)return teclado(e);if(mezcla)return;if(!panel.open){keys.add(e.code);if(e.code==='KeyE'&&!e.repeat&&!$('use').hidden)$('use').click()}}
+onkeydown=e=>{
+ if(editor.panel.open)return
+ if(director.active){if(e.code==='Escape')director.exit();return}
+ if(!dialogo.hidden)return teclado(e)
+ if(mezcla||panel.open||e.ctrlKey||e.metaKey||e.altKey)return
+ keys.add(e.code)
+ if(e.repeat)return
+ if(e.code==='KeyE'&&!$('use').hidden)$('use').click()
+ if(e.code==='KeyV')$('third').click()
+ if(e.code==='KeyF')seguir()
+}
 onkeyup=e=>keys.delete(e.code)
 function reset(){meters=seconds=0}
 function jump(i){
@@ -73,6 +92,8 @@ function jump(i){
  else if(i===17){x=14.5;z=-10.5;y=piso;yaw=0;pitch=.26}
  else{[x,z]=places[i].spawn;y=0;yaw=places[i].angle;if(i===2||i===13)pitch=.105;if(i===6||i===10)pitch=.08;if(i===8)yaw=pi;if(![1,2,6,10,13].includes(i))pitch=.12}
  hero.rotation.y=yaw+pi
+ if(!retorno)control.centrar()
+ if(control.iso&&!director.active&&!retorno)pitch=.61
 }
 const map=$('map'),ctx=map.getContext('2d'),px=v=>450+v*6.75
 function drawMap(){
@@ -179,9 +200,11 @@ function planoVicky(dt){
 let orientacion=0
 $('use').onclick=()=>{
  if(cercaVicky){orientacion=hero.rotation.y;mostrar(editor.inicio());return}
+ control.centrar()
  if(room){const b=places[room];[x,z]=b.spawn;yaw=b.angle;room=0;y=0}
  else if(door===1){room=1;x=places[1].x;z=places[1].z+4.36;yaw=0;pitch=.23;hero.rotation.y=pi}
  else if(door){room=door;x=places[room].x-3;z=places[room].z;yaw=-pi/2}
+ if(control.iso)pitch=.61
 }
 const aim=new T.Vector3(),ray=new T.Ray(),bounds=new T.Box3(),hit=new T.Vector3(),clock=new T.Clock()
 function frame(){
@@ -230,8 +253,12 @@ function frame(){
  const vista=room||y?0:1-T.MathUtils.smoothstep(Math.hypot(x-34.5,z-20),12,24)
  aim.y+=vista*2.05
  const ajuste=director.exterior(aim,yaw),angulo=yaw+ajuste.yaw*pi/180
- const r=(room||y>0&&y<terraza?3.85:7.7-1.15*cerca+3.7*foco+5.6*marta+vista*2.9)*ajuste.radius
- const tilt=T.MathUtils.clamp((room?Math.max(.18,pitch):pitch)+ajuste.pitch*pi/180,-1.5,1.5)
+ const radio=(room||y>0&&y<terraza?3.85:7.7-1.15*cerca+3.7*foco+5.6*marta+vista*2.9)*ajuste.radius
+ const libre=!director.active&&dialogo.hidden&&!mezcla
+ const vistaCam=control.encuadrar(perspectiva,aim,hero.position,radio,angulo,room||y>0&&y<terraza,libre)
+ cam=vistaCam.cam
+ const r=vistaCam.radio
+ const tilt=cam.isOrthographicCamera?T.MathUtils.clamp(pitch,.2,1.43):T.MathUtils.clamp((room?Math.max(.18,pitch):pitch)+ajuste.pitch*pi/180,-1.5,1.5)
  cam.position.set(Math.sin(angulo)*Math.cos(tilt),Math.sin(tilt),Math.cos(angulo)*Math.cos(tilt)).multiplyScalar(r).add(aim)
  cam.lookAt(aim);ray.origin.copy(aim);ray.direction.subVectors(cam.position,aim).normalize()
  for(const b of buildings){
@@ -249,7 +276,7 @@ function frame(){
  if(room===2)recortar(cam)
  planoVicky(dt)
  const t=T.MathUtils.smoothstep(mezcla,0,1),enCharla=mezcla>0||!dialogo.hidden
- director.lens(cam,ajuste,t)
+ if(cam.isPerspectiveCamera)director.lens(cam,ajuste,t)
  actualizarAutos(fleet,cam,[hero],!!room)
  renderMapa(scene,cam,hero,vicky,director.focus(enCharla),t,enCharla)
 }

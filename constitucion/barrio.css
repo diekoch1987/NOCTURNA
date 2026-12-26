@@ -17,3 +17,17 @@ body.charlando :is(header,#tools,#run,#pad,#hint,#use){display:none}
 #respuestas .activa span:before{content:'';position:absolute;left:-1.85vw;top:.17em;border-left:.72em solid currentColor;border-block:.38em solid transparent}
 #bar{flex-wrap:wrap}#texto span,#respuestas span{overflow-wrap:anywhere}
 #texto span{max-height:43vh;overflow:auto;touch-action:pan-y;user-select:text}
+
+@media(max-width:760px){
+ #tools{gap:3px}
+ #tools button{font-size:11px;padding:6px 8px}
+}
+@media(orientation:portrait){
+ #tools{top:max(82px,11vh);left:3vw;justify-content:flex-end}
+ #tools button{flex:auto;padding:6px 3px}
+}
+@media(orientation:landscape) and (max-width:660px){
+ header{max-width:36vw;padding:7px 10px}
+ header b{font-size:14px}
+ #tools{max-width:56vw;flex-wrap:wrap;justify-content:flex-end}
+}

@@ -498,6 +498,36 @@ const catalogo = [
     "miniatura": "mini/escenarios/solid-pizza-26dic.webp"
   },
   {
+    "titulo": "Estación de Energía COLE · Arte conceptual",
+    "categoria": "escenarios",
+    "original": "arte/escenarios/estacion-de-energia-cole-26dic.png",
+    "miniatura": "mini/escenarios/estacion-de-energia-cole-26dic.webp"
+  },
+  {
+    "titulo": "Farmacia Hierba Verde · Arte conceptual",
+    "categoria": "escenarios",
+    "original": "arte/escenarios/farmacia-hierba-verde-26dic.png",
+    "miniatura": "mini/escenarios/farmacia-hierba-verde-26dic.webp"
+  },
+  {
+    "titulo": "Capilla Belmont · Arte conceptual",
+    "categoria": "escenarios",
+    "original": "arte/escenarios/capilla-belmont-26dic.png",
+    "miniatura": "mini/escenarios/capilla-belmont-26dic.webp"
+  },
+  {
+    "titulo": "Comisaría 16 · Arte conceptual",
+    "categoria": "escenarios",
+    "original": "arte/escenarios/comisaria-16-26dic.png",
+    "miniatura": "mini/escenarios/comisaria-16-26dic.webp"
+  },
+  {
+    "titulo": "Bar El Revachol · Arte conceptual",
+    "categoria": "escenarios",
+    "original": "arte/escenarios/bar-el-revachol-26dic.png",
+    "miniatura": "mini/escenarios/bar-el-revachol-26dic.webp"
+  },
+  {
     "titulo": "Constitución · Plano provisional del barrio",
     "categoria": "escenarios",
     "original": "../diseno/Constitucion-02.png",

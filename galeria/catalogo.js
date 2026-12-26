@@ -30,10 +30,82 @@ const catalogo = [
     "miniatura": "mini/nocturna/final-6.webp"
   },
   {
-    "titulo": "Nocturna · De pie y en cuclillas",
+    "titulo": "Nocturna · De espaldas",
     "categoria": "personajes",
-    "original": "arte/nocturna/oficial-5.png",
-    "miniatura": "mini/nocturna/oficial-5.webp"
+    "original": "arte/nocturna/de-espaldas-26dic.png",
+    "miniatura": "mini/nocturna/de-espaldas-26dic.webp"
+  },
+  {
+    "titulo": "Nocturna · En cuclillas",
+    "categoria": "personajes",
+    "original": "arte/nocturna/en-cuclillas-26dic.png",
+    "miniatura": "mini/nocturna/en-cuclillas-26dic.webp"
+  },
+  {
+    "titulo": "Nocturna · Frente",
+    "categoria": "personajes",
+    "original": "arte/nocturna/frente-26dic.png",
+    "miniatura": "mini/nocturna/frente-26dic.webp"
+  },
+  {
+    "titulo": "Nocturna · Perfil derecho",
+    "categoria": "personajes",
+    "original": "arte/nocturna/perfil-derecho-26dic.png",
+    "miniatura": "mini/nocturna/perfil-derecho-26dic.webp"
+  },
+  {
+    "titulo": "Nocturna · Espalda",
+    "categoria": "personajes",
+    "original": "arte/nocturna/espalda-26dic.png",
+    "miniatura": "mini/nocturna/espalda-26dic.webp"
+  },
+  {
+    "titulo": "Nocturna · Perfil izquierdo",
+    "categoria": "personajes",
+    "original": "arte/nocturna/perfil-izquierdo-26dic.png",
+    "miniatura": "mini/nocturna/perfil-izquierdo-26dic.webp"
+  },
+  {
+    "titulo": "Nocturna · Frente · Pose T",
+    "categoria": "personajes",
+    "original": "arte/nocturna/frente-pose-t-26dic.png",
+    "miniatura": "mini/nocturna/frente-pose-t-26dic.webp"
+  },
+  {
+    "titulo": "Nocturna · Perfil derecho · Pose T",
+    "categoria": "personajes",
+    "original": "arte/nocturna/perfil-derecho-pose-t-26dic.png",
+    "miniatura": "mini/nocturna/perfil-derecho-pose-t-26dic.webp"
+  },
+  {
+    "titulo": "Nocturna · Espalda · Pose T",
+    "categoria": "personajes",
+    "original": "arte/nocturna/espalda-pose-t-26dic.png",
+    "miniatura": "mini/nocturna/espalda-pose-t-26dic.webp"
+  },
+  {
+    "titulo": "Nocturna · Perfil izquierdo · Pose T",
+    "categoria": "personajes",
+    "original": "arte/nocturna/perfil-izquierdo-pose-t-26dic.png",
+    "miniatura": "mini/nocturna/perfil-izquierdo-pose-t-26dic.webp"
+  },
+  {
+    "titulo": "Nocturna · Frente con anteojos",
+    "categoria": "personajes",
+    "original": "arte/nocturna/frente-con-anteojos-26dic.png",
+    "miniatura": "mini/nocturna/frente-con-anteojos-26dic.webp"
+  },
+  {
+    "titulo": "Nocturna · Perfil izquierdo con anteojos",
+    "categoria": "personajes",
+    "original": "arte/nocturna/perfil-izquierdo-con-anteojos-26dic.png",
+    "miniatura": "mini/nocturna/perfil-izquierdo-con-anteojos-26dic.webp"
+  },
+  {
+    "titulo": "Nocturna · Perfil derecho con anteojos",
+    "categoria": "personajes",
+    "original": "arte/nocturna/perfil-derecho-con-anteojos-26dic.png",
+    "miniatura": "mini/nocturna/perfil-derecho-con-anteojos-26dic.webp"
   },
   {
     "titulo": "Nocturna · Expresiones y perfiles",
@@ -406,6 +478,24 @@ const catalogo = [
     "categoria": "referencias",
     "original": "arte/referencias/d80cff51e24717a07db752d2b709a364.jpg",
     "miniatura": "mini/referencias/d80cff51e24717a07db752d2b709a364.webp"
+  },
+  {
+    "titulo": "Hotel Silencio · Arte conceptual",
+    "categoria": "escenarios",
+    "original": "arte/escenarios/hotel-silencio-26dic.png",
+    "miniatura": "mini/escenarios/hotel-silencio-26dic.webp"
+  },
+  {
+    "titulo": "Kiosco El Fantasma · Arte conceptual",
+    "categoria": "escenarios",
+    "original": "arte/escenarios/kiosco-el-fantasma-26dic.png",
+    "miniatura": "mini/escenarios/kiosco-el-fantasma-26dic.webp"
+  },
+  {
+    "titulo": "Solid Pizza · Arte conceptual",
+    "categoria": "escenarios",
+    "original": "arte/escenarios/solid-pizza-26dic.png",
+    "miniatura": "mini/escenarios/solid-pizza-26dic.webp"
   },
   {
     "titulo": "Constitución · Plano provisional del barrio",

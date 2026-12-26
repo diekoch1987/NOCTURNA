@@ -150,6 +150,18 @@ const catalogo = [
     "miniatura": "mini/personajes/LA-RUSA.webp"
   },
   {
+    "titulo": "Vicky · Diseño y expresiones",
+    "categoria": "personajes",
+    "original": "arte/personajes/VICKY.png",
+    "miniatura": "mini/personajes/VICKY.webp"
+  },
+  {
+    "titulo": "Policía de la Ciudad · Uniforme",
+    "categoria": "personajes",
+    "original": "arte/personajes/POLICIA-UNIFORME.png",
+    "miniatura": "mini/personajes/POLICIA-UNIFORME.webp"
+  },
+  {
     "titulo": "Doña Marta · Diseño y expresiones",
     "categoria": "personajes",
     "original": "arte/personajes/DONA-MARTA.png",
@@ -526,6 +538,12 @@ const catalogo = [
     "categoria": "escenarios",
     "original": "arte/escenarios/bar-el-revachol-26dic.png",
     "miniatura": "mini/escenarios/bar-el-revachol-26dic.webp"
+  },
+  {
+    "titulo": "Plaza Constitución · Arte conceptual",
+    "categoria": "escenarios",
+    "original": "arte/escenarios/PLAZA-CONSTITUCION.png",
+    "miniatura": "mini/escenarios/PLAZA-CONSTITUCION.webp"
   },
   {
     "titulo": "Constitución · Plano provisional del barrio",

@@ -1,3 +1,4 @@
+import {opcionesBreves,responder} from '../ui/respuestas.js'
 import {alAlcance,calle as domicilioCalle} from './envios.js'
 import {crearResonancia} from './resonancia.js'
 import {comisaria} from './guardia.js'
@@ -206,9 +207,9 @@ function mostrar(pagina){
  dialogo.setAttribute('aria-label',conNoe?'Conversación con Noe':'Conversación con Vicky')
  $('salirCharla').hidden=!conNoe
  interferencia.mostrar(pagina,{npc:conNoe?'NOE':'VICKY',lugar:conNoe?'Capilla Belmont':'Plaza Constitución',errorGuardado:guion.errorGuardado})
- pintarRespuestas(opciones,rutas,{seleccionar:elegir,activar:i=>{
+ pintarRespuestas(opciones,opcionesBreves(rutas),{seleccionar:elegir,activar:i=>{
   const antes=conNoe?null:editor.mision().estado
-  mostrar(guion.avanzar(i))
+  mostrar(responder(pagina,i,guion))
   if(!conNoe&&!dialogo.hidden&&antes!=='aceptada'&&editor.mision().estado==='aceptada')
    interferencia.notificar('Nueva misión secundaria',editor.mision().nombre)
  }})

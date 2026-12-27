@@ -1,0 +1,97 @@
+# Originales revisados
+
+Ver [inventario](inventario.md) para los IDs. Se conservan los originales sin hornear las láminas sobre edificios.
+
+- [Constitución · Plano provisional del barrio](../Constitucion-02.png) · trazado
+- [Vértice V2 · Frente](../../galeria/arte/autos-v2/01_Frente.png) · flota en calle
+- [Vértice V2 · Perfil izquierdo](../../galeria/arte/autos-v2/02_Izquierdo.png) · flota en calle
+- [Vértice V2 · Trasera](../../galeria/arte/autos-v2/03_Trasera.png) · flota en calle
+- [Vértice V2 · Perfil derecho](../../galeria/arte/autos-v2/04_Derecho.png) · flota en calle
+- [Kensei · Perfil izquierdo](../../galeria/arte/autos/kensei%20%281%29.png) · flota en calle
+- [Kensei · Atrás](../../galeria/arte/autos/kensei%20%282%29.png) · flota en calle
+- [Kensei · Perfil derecho](../../galeria/arte/autos/kensei%20%283%29.png) · flota en calle
+- [Kensei · Frente](../../galeria/arte/autos/kensei%20%284%29.png) · flota en calle
+- [Pampa · Perfil derecho](../../galeria/arte/autos/pampa%20%281%29.png) · flota en calle
+- [Pampa · Frente](../../galeria/arte/autos/pampa%20%282%29.png) · flota en calle
+- [Pampa · Perfil izquierdo](../../galeria/arte/autos/pampa%20%283%29.png) · flota en calle
+- [Pampa · Atrás](../../galeria/arte/autos/pampa%20%284%29.png) · flota en calle
+- [Solid Pizza](../../galeria/arte/carteles/1797548266486.png) · marca del local del mismo nombre
+- [El Kiosco Fantasma](../../galeria/arte/carteles/1797549307911.png) · marca del local del mismo nombre
+- [Estación de Energía COLE](../../galeria/arte/carteles/COLE.png) · marca del local del mismo nombre
+- [Mafioso · Disparo](../../galeria/arte/enemigos/MAFIOSO.png) · combate 02
+- [Cobrador · Disparo](../../galeria/arte/enemigos/cobrador%20%281%29.png) · combate 02
+- [Cobrador · Frente](../../galeria/arte/enemigos/cobrador%20%282%29.png) · combate 02
+- [Cobrador · Perfil izquierdo](../../galeria/arte/enemigos/cobrador%20%283%29.png) · combate 02
+- [Cobrador · Espalda](../../galeria/arte/enemigos/cobrador%20%284%29.png) · combate 02
+- [Cobrador · Perfil derecho](../../galeria/arte/enemigos/cobrador%20%285%29.png) · combate 02
+- [Cobrador · Ficha de personaje](../../galeria/arte/enemigos/cobrador.png) · combate 02
+- [Mafioso · Ficha de personaje](../../galeria/arte/enemigos/mafioso%20%281%29.png) · combate 02
+- [Mafioso · Frente](../../galeria/arte/enemigos/mafioso%20%282%29.png) · combate 02
+- [Mafioso · Perfil derecho](../../galeria/arte/enemigos/mafioso%20%283%29.png) · combate 02
+- [Mafioso · Espalda](../../galeria/arte/enemigos/mafioso%20%284%29.png) · combate 02
+- [Mafioso · Perfil izquierdo](../../galeria/arte/enemigos/mafioso%20%285%29.png) · combate 02
+- [Mafioso · Retrato](../../galeria/arte/enemigos/mafioso%20%286%29.png) · combate 02
+- [Mafioso 2 · Ficha de personaje](../../galeria/arte/enemigos/mafioso%202%20%281%29.png) · combate 02
+- [Mafioso 2 · Frente](../../galeria/arte/enemigos/mafioso%202%20%282%29.png) · combate 02
+- [Mafioso 2 · Perfil derecho](../../galeria/arte/enemigos/mafioso%202%20%283%29.png) · combate 02
+- [Mafioso 2 · Espalda](../../galeria/arte/enemigos/mafioso%202%20%284%29.png) · combate 02
+- [Mafioso 2 · Perfil izquierdo](../../galeria/arte/enemigos/mafioso%202%20%285%29.png) · combate 02
+- [Mafioso 2 · Retrato](../../galeria/arte/enemigos/mafioso%202%20%286%29.png) · combate 02
+- [Plaza Constitución · Arte conceptual](../../galeria/arte/escenarios/PLAZA-CONSTITUCION.png) · hito del mismo nombre
+- [Bar El Revachol · Arte conceptual](../../galeria/arte/escenarios/bar-el-revachol-26dic.png) · hito del mismo nombre
+- [Capilla Belmont · Arte conceptual](../../galeria/arte/escenarios/capilla-belmont-26dic.png) · hito del mismo nombre
+- [Comisaría 16 · Arte conceptual](../../galeria/arte/escenarios/comisaria-16-26dic.png) · hito del mismo nombre
+- [Estación de Energía COLE · Arte conceptual](../../galeria/arte/escenarios/estacion-de-energia-cole-26dic.png) · hito del mismo nombre
+- [Farmacia Hierba Verde · Arte conceptual](../../galeria/arte/escenarios/farmacia-hierba-verde-26dic.png) · hito del mismo nombre
+- [Hotel Silencio · Arte conceptual](../../galeria/arte/escenarios/hotel-silencio-26dic.png) · hito del mismo nombre
+- [Kiosco El Fantasma · Arte conceptual](../../galeria/arte/escenarios/kiosco-el-fantasma-26dic.png) · hito del mismo nombre
+- [Solid Pizza · Arte conceptual](../../galeria/arte/escenarios/solid-pizza-26dic.png) · hito del mismo nombre
+- [NOCTURNA · Videojuego](../../galeria/arte/logos/NOCTURNA.png) · identidad gráfica
+- [Policía de la Ciudad](../../galeria/arte/logos/POLICIA.jpg) · escudo en 15
+- [PVN · Partido Vampírico Nacional](../../galeria/arte/logos/pvn.jpg) · afiche en 14, ubicación propuesta
+- [Nocturna · Brazo biónico](../../galeria/arte/nocturna/brazo-bionico.png) · protagonista, escala y paleta
+- [Nocturna · Caminata y carrera](../../galeria/arte/nocturna/cuerpo-entero.png) · protagonista, escala y paleta
+- [Nocturna · De espaldas](../../galeria/arte/nocturna/de-espaldas-26dic.png) · protagonista, escala y paleta
+- [Nocturna · En cuclillas](../../galeria/arte/nocturna/en-cuclillas-26dic.png) · protagonista, escala y paleta
+- [Nocturna · Espalda](../../galeria/arte/nocturna/espalda-26dic.png) · protagonista, escala y paleta
+- [Nocturna · Espalda · Pose T](../../galeria/arte/nocturna/espalda-pose-t-26dic.png) · protagonista, escala y paleta
+- [Nocturna · Expresiones 1](../../galeria/arte/nocturna/final-2.png) · protagonista, escala y paleta
+- [Nocturna · Expresiones 1.1](../../galeria/arte/nocturna/final-3.png) · protagonista, escala y paleta
+- [Nocturna · Risa y escucha](../../galeria/arte/nocturna/final-4.png) · protagonista, escala y paleta
+- [Nocturna · Expresiones 3](../../galeria/arte/nocturna/final-5.png) · protagonista, escala y paleta
+- [Nocturna · Expresiones 4](../../galeria/arte/nocturna/final-6.png) · protagonista, escala y paleta
+- [Nocturna · Frente](../../galeria/arte/nocturna/frente-26dic.png) · protagonista, escala y paleta
+- [Nocturna · Frente con anteojos](../../galeria/arte/nocturna/frente-con-anteojos-26dic.png) · protagonista, escala y paleta
+- [Nocturna · Frente · Pose T](../../galeria/arte/nocturna/frente-pose-t-26dic.png) · protagonista, escala y paleta
+- [Nocturna · Expresiones y perfiles](../../galeria/arte/nocturna/oficial-6.png) · protagonista, escala y paleta
+- [Nocturna · Carrera](../../galeria/arte/nocturna/oficial-7.png) · protagonista, escala y paleta
+- [Nocturna · Perfil derecho](../../galeria/arte/nocturna/perfil-derecho-26dic.png) · protagonista, escala y paleta
+- [Nocturna · Perfil derecho con anteojos](../../galeria/arte/nocturna/perfil-derecho-con-anteojos-26dic.png) · protagonista, escala y paleta
+- [Nocturna · Perfil derecho · Pose T](../../galeria/arte/nocturna/perfil-derecho-pose-t-26dic.png) · protagonista, escala y paleta
+- [Nocturna · Perfil izquierdo](../../galeria/arte/nocturna/perfil-izquierdo-26dic.png) · protagonista, escala y paleta
+- [Nocturna · Perfil izquierdo con anteojos](../../galeria/arte/nocturna/perfil-izquierdo-con-anteojos-26dic.png) · protagonista, escala y paleta
+- [Nocturna · Perfil izquierdo · Pose T](../../galeria/arte/nocturna/perfil-izquierdo-pose-t-26dic.png) · protagonista, escala y paleta
+- [Nocturna · Tatuaje](../../galeria/arte/nocturna/tatuaje.png) · protagonista, escala y paleta
+- [Nocturna · Zapatillas](../../galeria/arte/nocturna/zapatillas.png) · protagonista, escala y paleta
+- [Sed · Envainada](../../galeria/arte/objetos/SED.png) · equipo, sin equipar en calle
+- [Sed · Desenvainada](../../galeria/arte/objetos/SED2.png) · equipo, sin equipar en calle
+- [Abel · Constitución](../../galeria/arte/personajes/ABEL.png) · reparto y escala humana
+- [Doña Marta · Diseño y expresiones](../../galeria/arte/personajes/DONA-MARTA.png) · reparto y escala humana
+- [Inés · Constitución](../../galeria/arte/personajes/INES.png) · reparto y escala humana
+- [La Rusa · Diseño y expresiones](../../galeria/arte/personajes/LA-RUSA.png) · reparto y escala humana
+- [Nati · Diseño y expresiones](../../galeria/arte/personajes/NATI.png) · reparto y escala humana
+- [NOE · Local de tarot en Constitución](../../galeria/arte/personajes/NOE.png) · reparto y escala humana
+- [Policía de la Ciudad · Uniforme](../../galeria/arte/personajes/POLICIA-UNIFORME.png) · reparto y escala humana
+- [Rolo · Constitución](../../galeria/arte/personajes/ROLO.png) · reparto y escala humana
+- [Tami · Constitución](../../galeria/arte/personajes/TAMI.png) · reparto y escala humana
+- [Vicky · Diseño y expresiones](../../galeria/arte/personajes/VICKY.png) · reparto y escala humana
+- [Zuhair · Diseño y expresiones](../../galeria/arte/personajes/ZUHAIR.png) · reparto y escala humana
+- [Neón vertical](../../galeria/arte/referencias/7cbae8f5219a084aef38d01e4634b67d.jpg) · atmósfera, sin copiar comercios externos
+- [Calle bajo la lluvia](../../galeria/arte/referencias/8ad73e6f21d577a106974ceac066bba6.jpg) · atmósfera, sin copiar comercios externos
+- [El Kiosco Fantasma y Solid Pizza · Vista nocturna](../../galeria/arte/referencias/KIOSCO-FANTASMA-SOLID-PIZZA.png) · atmósfera, sin copiar comercios externos
+- [Pasaje comercial](../../galeria/arte/referencias/b0c32a31ecc54c429e7ec4e02f96ba6e.jpg) · atmósfera, sin copiar comercios externos
+- [Fachada con neón rosa](../../galeria/arte/referencias/d80cff51e24717a07db752d2b709a364.jpg) · atmósfera, sin copiar comercios externos
+- [Vértice V4 · Frente](../../galeria/arte/v4/v4%20%281%29.png) · flota en calle
+- [Vértice V4 · Perfil izquierdo](../../galeria/arte/v4/v4%20%282%29.png) · flota en calle
+- [Vértice V4 · Trasera](../../galeria/arte/v4/v4%20%283%29.png) · flota en calle
+- [Vértice V4 · Perfil derecho](../../galeria/arte/v4/v4%20%284%29.png) · flota en calle

@@ -94,7 +94,7 @@ export function textura(tipo){
 }
 export function biblioteca(){
  return Object.fromEntries(Object.keys(fichas).map(k=>[k,new T.MeshStandardMaterial({
-  map:textura(k),roughness:k==='metal'?.5:k==='azulejo'?.39:k==='asfalto'?.56:.93,
+  map:textura(k),roughnessMap:['metal','asfalto','baldosa'].includes(k)?textura(k):null,roughness:k==='metal'?.5:k==='azulejo'?.39:k==='asfalto'?.56:.93,
   metalness:k==='metal'?.35:0
  })]))
 }

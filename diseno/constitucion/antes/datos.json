@@ -1,0 +1,541 @@
+{
+ "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+ "sitios": [
+  [
+   1,
+   15.5,
+   -34.5,
+   15,
+   15,
+   11.55,
+   -1.5707963267948966,
+   6.199999999999999,
+   -34.5
+  ],
+  [
+   2,
+   15.5,
+   -15.5,
+   15,
+   15,
+   4.8,
+   -0.7853981633974483,
+   7.8,
+   -7.8
+  ],
+  [
+   3,
+   -34.5,
+   14.25,
+   53,
+   12.5,
+   5,
+   1.5707963267948966,
+   -6.199999999999999,
+   14.250000000000002
+  ],
+  [
+   4,
+   -34.5,
+   41.25,
+   53,
+   12.5,
+   10,
+   1.5707963267948966,
+   -6.199999999999999,
+   41.25
+  ],
+  [
+   5,
+   -34.5,
+   27.75,
+   53,
+   12.5,
+   8,
+   1.5707963267948966,
+   -6.199999999999999,
+   27.75
+  ],
+  [
+   6,
+   -15.5,
+   -15.5,
+   15,
+   15,
+   10,
+   1.5707963267948966,
+   -2.5,
+   -15.5
+  ],
+  [
+   7,
+   -34.5,
+   -34.5,
+   15,
+   15,
+   8,
+   -1.5707963267948966,
+   -43.8,
+   -34.5
+  ],
+  [
+   8,
+   34.5,
+   20,
+   53,
+   24,
+   null,
+   0,
+   34.5,
+   20
+  ],
+  [
+   9,
+   34.5,
+   53,
+   53,
+   16,
+   13,
+   3.141592653589793,
+   34.5,
+   43.2
+  ],
+  [
+   10,
+   32,
+   -15.5,
+   10,
+   15,
+   7.9,
+   0,
+   32,
+   -6.15
+  ],
+  [
+   11,
+   -34.5,
+   54.75,
+   53,
+   12.5,
+   6,
+   1.5707963267948966,
+   -6.199999999999999,
+   54.75
+  ],
+  [
+   12,
+   -53.5,
+   -53.5,
+   15,
+   15,
+   12,
+   0,
+   -53.5,
+   -44.2
+  ],
+  [
+   13,
+   34.5,
+   -53.5,
+   15,
+   15,
+   null,
+   -1.5707963267948966,
+   25.5,
+   -53.5
+  ],
+  [
+   14,
+   53.5,
+   -53.5,
+   15,
+   15,
+   18,
+   0,
+   53.5,
+   -44.2
+  ],
+  [
+   15,
+   53.5,
+   -15.5,
+   15,
+   15,
+   8,
+   0,
+   53.5,
+   -6.199999999999999
+  ]
+ ],
+ "ms": 1912.300000000745,
+ "pizza": {
+  "tiempos": [
+   747.3,
+   762.4,
+   757.5,
+   693,
+   683,
+   747.4,
+   714.9,
+   761.9
+  ],
+  "mat": 176,
+  "luces": [
+   "DirectionalLight",
+   "HemisphereLight",
+   "PointLight",
+   "PointLight",
+   "PointLight",
+   "PointLight"
+  ],
+  "draw": 237,
+  "tri": 423108,
+  "geometries": 181,
+  "textures": 65,
+  "heap": 63361351,
+  "bytes": 30424918
+ },
+ "plaza": {
+  "tiempos": [
+   364.5,
+   331.4,
+   312.7,
+   291.8,
+   275.8,
+   246.4,
+   274.5,
+   271.5
+  ],
+  "mat": 179,
+  "luces": [
+   "DirectionalLight",
+   "HemisphereLight",
+   "PointLight",
+   "PointLight",
+   "PointLight",
+   "PointLight"
+  ],
+  "draw": 36,
+  "tri": 136586,
+  "geometries": 195,
+  "textures": 66,
+  "heap": 65092136,
+  "bytes": 30424918
+ },
+ "cole": {
+  "tiempos": [],
+  "mat": 159,
+  "luces": [
+   "DirectionalLight",
+   "HemisphereLight",
+   "PointLight",
+   "PointLight",
+   "PointLight",
+   "PointLight"
+  ],
+  "draw": 51,
+  "tri": 164878,
+  "geometries": 197,
+  "textures": 67,
+  "heap": 48018936,
+  "bytes": 30424918
+ },
+ "silencio": {
+  "tiempos": [],
+  "mat": 139,
+  "luces": [
+   "DirectionalLight",
+   "HemisphereLight",
+   "PointLight",
+   "PointLight",
+   "PointLight",
+   "PointLight"
+  ],
+  "draw": 113,
+  "tri": 297778,
+  "geometries": 249,
+  "textures": 74,
+  "heap": 36952641,
+  "bytes": 30424918
+ },
+ "kiosco": {
+  "tiempos": [],
+  "mat": 179,
+  "luces": [
+   "DirectionalLight",
+   "HemisphereLight",
+   "PointLight",
+   "PointLight",
+   "PointLight",
+   "PointLight"
+  ],
+  "draw": 165,
+  "tri": 237854,
+  "geometries": 253,
+  "textures": 75,
+  "heap": 37222384,
+  "bytes": 30424918
+ },
+ "policia": {
+  "tiempos": [],
+  "mat": 167,
+  "luces": [
+   "DirectionalLight",
+   "HemisphereLight",
+   "PointLight",
+   "PointLight",
+   "PointLight",
+   "PointLight"
+  ],
+  "draw": 66,
+  "tri": 168402,
+  "geometries": 254,
+  "textures": 76,
+  "heap": 37402131,
+  "bytes": 30424918
+ },
+ "marta": {
+  "tiempos": [],
+  "mat": 170,
+  "luces": [
+   "DirectionalLight",
+   "HemisphereLight",
+   "PointLight",
+   "PointLight",
+   "PointLight",
+   "PointLight"
+  ],
+  "draw": 186,
+  "tri": 244974,
+  "geometries": 259,
+  "textures": 76,
+  "heap": 37710090,
+  "bytes": 30424918
+ },
+ "club": {
+  "tiempos": [],
+  "mat": 177,
+  "luces": [
+   "DirectionalLight",
+   "HemisphereLight",
+   "PointLight",
+   "PointLight",
+   "PointLight",
+   "PointLight"
+  ],
+  "draw": 186,
+  "tri": 290476,
+  "geometries": 261,
+  "textures": 76,
+  "heap": 37935777,
+  "bytes": 30424918
+ },
+ "azotea": {
+  "tiempos": [],
+  "mat": 172,
+  "luces": [
+   "DirectionalLight",
+   "HemisphereLight",
+   "PointLight",
+   "PointLight",
+   "PointLight",
+   "PointLight"
+  ],
+  "draw": 207,
+  "tri": 332321,
+  "geometries": 265,
+  "textures": 77,
+  "heap": 38173748,
+  "bytes": 30424918
+ },
+ "belmont": {
+  "tiempos": [],
+  "mat": 147,
+  "luces": [
+   "DirectionalLight",
+   "HemisphereLight",
+   "PointLight",
+   "PointLight",
+   "PointLight",
+   "PointLight"
+  ],
+  "draw": 17,
+  "tri": 120346,
+  "geometries": 266,
+  "textures": 78,
+  "heap": 38358387,
+  "bytes": 30424918
+ },
+ "farmacia": {
+  "tiempos": [],
+  "mat": 179,
+  "luces": [
+   "DirectionalLight",
+   "HemisphereLight",
+   "PointLight",
+   "PointLight",
+   "PointLight",
+   "PointLight"
+  ],
+  "draw": 44,
+  "tri": 168238,
+  "geometries": 272,
+  "textures": 79,
+  "heap": 38647598,
+  "bytes": 30424918
+ },
+ "bar": {
+  "tiempos": [],
+  "mat": 161,
+  "luces": [
+   "DirectionalLight",
+   "HemisphereLight",
+   "PointLight",
+   "PointLight",
+   "PointLight",
+   "PointLight"
+  ],
+  "draw": 31,
+  "tri": 155874,
+  "geometries": 275,
+  "textures": 80,
+  "heap": 38919965,
+  "bytes": 30424918
+ },
+ "estacion": {
+  "tiempos": [],
+  "mat": 165,
+  "luces": [
+   "DirectionalLight",
+   "HemisphereLight",
+   "PointLight",
+   "PointLight",
+   "PointLight",
+   "PointLight"
+  ],
+  "draw": 17,
+  "tri": 118178,
+  "geometries": 275,
+  "textures": 81,
+  "heap": 39121668,
+  "bytes": 30424918
+ },
+ "cancha": {
+  "tiempos": [],
+  "mat": 179,
+  "luces": [
+   "DirectionalLight",
+   "HemisphereLight",
+   "PointLight",
+   "PointLight",
+   "PointLight",
+   "PointLight"
+  ],
+  "draw": 51,
+  "tri": 180606,
+  "geometries": 278,
+  "textures": 82,
+  "heap": 39364683,
+  "bytes": 30424918
+ },
+ "galeria": {
+  "tiempos": [],
+  "mat": 175,
+  "luces": [
+   "DirectionalLight",
+   "HemisphereLight",
+   "PointLight",
+   "PointLight",
+   "PointLight",
+   "PointLight"
+  ],
+  "draw": 32,
+  "tri": 128586,
+  "geometries": 279,
+  "textures": 83,
+  "heap": 39576122,
+  "bytes": 30424918
+ },
+ "vr": {
+  "tiempos": [],
+  "mat": 151,
+  "luces": [
+   "DirectionalLight",
+   "HemisphereLight",
+   "PointLight",
+   "PointLight",
+   "PointLight",
+   "PointLight"
+  ],
+  "draw": 337,
+  "tri": 353970,
+  "geometries": 282,
+  "textures": 84,
+  "heap": 39906821,
+  "bytes": 30424918
+ },
+ "tv": {
+  "tiempos": [],
+  "mat": 157,
+  "luces": [
+   "DirectionalLight",
+   "HemisphereLight",
+   "PointLight",
+   "PointLight",
+   "PointLight",
+   "PointLight"
+  ],
+  "draw": 25,
+  "tri": 120392,
+  "geometries": 282,
+  "textures": 85,
+  "heap": 40104572,
+  "bytes": 30424918
+ },
+ "salon": {
+  "tiempos": [],
+  "mat": 30,
+  "luces": [
+   "DirectionalLight",
+   "HemisphereLight",
+   "PointLight",
+   "PointLight",
+   "PointLight",
+   "PointLight"
+  ],
+  "draw": 75,
+  "tri": 103200,
+  "geometries": 313,
+  "textures": 88,
+  "heap": 40429772,
+  "bytes": 30424918
+ },
+ "recepcion": {
+  "tiempos": [],
+  "mat": 28,
+  "luces": [
+   "DirectionalLight",
+   "HemisphereLight"
+  ],
+  "draw": 56,
+  "tri": 103216,
+  "geometries": 344,
+  "textures": 94,
+  "heap": 46609002,
+  "bytes": 30424918
+ },
+ "cuarto": {
+  "tiempos": [],
+  "mat": 27,
+  "luces": [
+   "DirectionalLight",
+   "HemisphereLight"
+  ],
+  "draw": 152,
+  "tri": 100540,
+  "geometries": 382,
+  "textures": 95,
+  "heap": 46913841,
+  "bytes": 30424918
+ }
+}

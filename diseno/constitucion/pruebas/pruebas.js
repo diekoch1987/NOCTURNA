@@ -1,0 +1,1 @@
+()=>controlQA.probar()

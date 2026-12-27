@@ -1,3 +1,4 @@
+import {recreativas,instalaciones} from './garay.js'
 import * as T from 'three'
 import {taller,placa,dibujo} from './solid.js'
 
@@ -47,7 +48,9 @@ export function club(root,{metal,ladrillo,hormigon,iron}){
   }
   wall.fin()
  }
- b(negro,15.5,.015,-15.5,14.5,.025,8)
+ const sueloClub=hormigon.clone()
+ sueloClub.color.setHex(0x77494b)
+ b(sueloClub,15.5,.015,-15.5,14.5,.025,8)
  const halo=dibujo(128,128,c=>{
   const grad=c.createRadialGradient(64,64,0,64,64,64)
   grad.addColorStop(0,'#ffe09a90');grad.addColorStop(1,'#e4974500')
@@ -80,6 +83,9 @@ export function club(root,{metal,ladrillo,hormigon,iron}){
   b(luz,21,1.34,z,.16,.25,.16)
  }
  b(placa('SOLID   /   CLUB DE BARRIO'),15,2.21,-22.82,4.5,.56,.05)
+ const juegos=new T.Group();sala.add(juegos)
+ recreativas(juegos,obst)
+ instalaciones(techo)
  // Segundo tramo, sube hacia el este.
  for(let i=0;i<24;i++)b(madera,13+(i+.5)/3,(i+1)*.075,-21.55,1/3,(i+1)*.15,2.1)
  for(let i=0;i<24;i++)b(oro,13+i/3,(i+1)*.15,-21.55,.04,.035,2.1)
@@ -110,13 +116,18 @@ export function club(root,{metal,ladrillo,hormigon,iron}){
    const h=x>=21?terraza:piso+(x-13)*.45
    return Math.abs(h-y)<.22?h:null
   }
-  if(y>terraza-.22)return x>15.8&&x<20.2&&Math.abs(z+19)<.98?null:terraza
+  if(y>terraza-.22){
+   if(x>15.8&&x<20.2&&Math.abs(z+19)<.98)return null
+   if((x>19.54&&Math.abs(z+11)<1.47)||(x>21.58&&z> -15.5)||(x>11.3&&x<14.7&&z> -9.28))return null
+   return terraza
+  }
   if(Math.abs(y-piso)>.22||limites.some(([a,b,w,d])=>Math.abs(x-a)<w&&Math.abs(z-b)<d))return null
   return piso
  }
  function actualizar(cam,y){
   const dentro=y>0&&y<terraza
   techo.visible=!dentro
+  juegos.visible=!dentro||cam.position.z< -9.85||cam.position.x<13||cam.position.x>18.5
   for(const [g,ver] of paredes)g.visible=!dentro||ver(cam.position)
  }
  return {altura,actualizar}

@@ -1,3 +1,4 @@
+import {comisaria} from './guardia.js'
 import {controlesCamara} from './camara.js'
 import {crearEnfoque} from './enfoque.js'
 import {directorMapa} from './director.js'
@@ -5,7 +6,7 @@ import {crearGuion} from './vicky.js'
 import {vecinos} from './vecinos.js'
 import {crearConstitucion} from './mapa.js'
 import {aplicarColores} from '../motor/colores.js'
-import {actualizarAutos} from '../motor/vehiculos.js'
+import {actualizarAutos,avanzarGaray} from '../motor/vehiculos.js'
 import {pension,alto} from './pension.js'
 import {piso,terraza} from './club.js'
 import * as T from 'three'
@@ -28,7 +29,7 @@ const names=['','Doña Marta','Solid Pizza','Mega Drive-Thru','Galería Shinra',
 const provisional=[7,10,12,14,15],accent=i=>provisional.includes(i)?'#ffcb78':'#66f2e3'
 const quality=new URLSearchParams(location.search).get('calidad')==='hd'?'hd':'lite'
 const {solids,places,buildings,cole,pizza,fondo,arte,animarHotel,actualizarCole,
- outside,salon,limites,recortar,arriba,fleet}=await crearConstitucion(scene,quality)
+ outside,salon,limites,recortar,arriba,fleet,arboles,actualizarLuces}=await crearConstitucion(scene,quality)
 const gente=vecinos(scene,places)
 const asset=await new GLTFLoader().loadAsync(new URL(`../recursos/personajes/${quality}/nocturna-v4.glb`,import.meta.url).href)
 const hero=asset.scene,mixer=new T.AnimationMixer(hero),actions={}
@@ -128,6 +129,7 @@ map.onclick=e=>{
 function height(a,b){
  if(gente.bloquea(a,b,y,room))return null
  if(Math.abs(a)>65||Math.abs(b)>65)return null
+ if(room===15)return guardia.altura(a-places[15].x,b-places[15].z)
  if(room===1)return fonda.altura(a-places[1].x,b-places[1].z,y)
  if(room===2&&limites.some(([u,v,w,d])=>Math.abs(a-15.5-u)<w&&Math.abs(b+15.5-v)<d))return null
  if(room)return Math.abs(a-places[room].x)<6.8&&Math.abs(b-places[room].z)<6.8?0:null
@@ -141,6 +143,7 @@ function height(a,b){
  for(const q of solids)if(!(q===pizza&&a-b<18.4)&&Math.abs(q.x-a)<q.w/2+.32&&Math.abs(q.z-b)<q.d/2+.32)return null
  return 0
 }
+const guardia=comisaria(scene,places[15])
 const fonda=pension(scene,places[1],arte),inside=fonda.root
 const vicky=gente.lista[7],dialogo=$('charla'),opciones=$('respuestas')
 let cercaVicky=false,mezcla=0,seleccion=0
@@ -202,6 +205,7 @@ $('use').onclick=()=>{
  if(cercaVicky){orientacion=hero.rotation.y;mostrar(editor.inicio());return}
  control.centrar()
  if(room){const b=places[room];[x,z]=b.spawn;yaw=b.angle;room=0;y=0}
+ else if(door===15){room=15;x=places[15].x;z=places[15].z+4.9;yaw=0;pitch=.23;hero.rotation.y=pi}
  else if(door===1){room=1;x=places[1].x;z=places[1].z+4.36;yaw=0;pitch=.23;hero.rotation.y=pi}
  else if(door){room=door;x=places[room].x-3;z=places[room].z;yaw=-pi/2}
  if(control.iso)pitch=.61
@@ -216,6 +220,7 @@ function frame(){
  const running=fast||keys.has('ShiftLeft'),norm=Math.hypot(u,v)
  const step=!mezcla&&norm>.13?dt*(running?4.2:1.65)/Math.max(1,norm):0
  const X=(u*Math.cos(yaw)+v*Math.sin(yaw))*step,Z=(v*Math.cos(yaw)-u*Math.sin(yaw))*step
+ avanzarGaray(fleet,dt,x,z,!room&&!y)
  const ox=x,oz=z
  for(let n=0;n<4;n++){
   let h=height(x+X/4,z);if(h!==null){x+=X/4;y=h}
@@ -231,11 +236,15 @@ function frame(){
  if(next!==state){actions[state].fadeOut(.17);actions[next].reset().fadeIn(.17).play();state=next}
  if(ds>.0001)actions[state].timeScale=Math.min(1.35,ds/dt/(state==='f8'?3.9:1.65))
  const calle=!room&&!y&&(Math.abs(x)<5||Math.abs(z)<5)
- const suelo=calle?-.09:!room&&x>5&&Math.abs(z-38)<3.5 ? .015 : y
+ const parque=!room&&x>8&&x<61&&z>8&&z<32
+ let suelo=y
+ if(calle)suelo=-.09
+ else if(parque)suelo=Math.abs(x-34.5)<2.5||Math.abs(z-20)<2 ? .09 : .045
+ else if(!room&&x>5&&Math.abs(z-38)<3.5)suelo=.016
  mixer.update(dt);hero.position.set(x,suelo,z)
- shadow.position.set(x,suelo+(room ? .02 : x>8&&z>8&&z<32 ? .108 : .027),z)
+ shadow.position.set(x,suelo+(room ? .02 : .027),z)
  const near=Math.abs(x-cole.x)<7.5&&Math.abs(z-cole.z)<7.5?cole:places.slice(1).find(q=>Math.hypot(x-q.spawn[0],z-q.spawn[1])<2.1)
- door=!y&&[1,2].includes(near?.i)?near.i:0
+ door=!y&&[1,2,15].includes(near?.i)?near.i:0
  cercaVicky=!room&&!y&&Math.hypot(x-vicky.x,z-vicky.z)<3.25
  $('use').hidden=!(room||door||cercaVicky)
  $('use').textContent=cercaVicky?'HABLAR · E':room?'SALIR · E':'ENTRAR · E'
@@ -252,8 +261,16 @@ function frame(){
  aim.y+=marta*2.64
  const vista=room||y?0:1-T.MathUtils.smoothstep(Math.hypot(x-34.5,z-20),12,24)
  aim.y+=vista*2.05
+ // Levantar la mirada en los hitos altos, conservando el giro y la cámara al hombro.
+ let fachada=0
+ if(!room&&!y)for(const i of [3,4,5,7,9,11,12,14,15]){
+  const q=places[i]
+  const peso=(1-T.MathUtils.smoothstep(Math.hypot(x-q.spawn[0],z-q.spawn[1]),2,7))*Math.max(0,Math.cos(yaw-q.angle))
+  fachada=Math.max(fachada,peso*(i===9||i===12?3.3:i===15?2.05:1.13))
+ }
+ aim.y+=fachada
  const ajuste=director.exterior(aim,yaw),angulo=yaw+ajuste.yaw*pi/180
- const radio=(room||y>0&&y<terraza?3.85:7.7-1.15*cerca+3.7*foco+5.6*marta+vista*2.9)*ajuste.radius
+ const radio=(room||y>0&&y<terraza?3.85:7.7+fachada*1.72-1.15*cerca+3.7*foco+5.6*marta+vista*2.9)*ajuste.radius
  const libre=!director.active&&dialogo.hidden&&!mezcla
  const vistaCam=control.encuadrar(perspectiva,aim,hero.position,radio,angulo,room||y>0&&y<terraza,libre)
  cam=vistaCam.cam
@@ -262,21 +279,28 @@ function frame(){
  cam.position.set(Math.sin(angulo)*Math.cos(tilt),Math.sin(tilt),Math.cos(angulo)*Math.cos(tilt)).multiplyScalar(r).add(aim)
  cam.lookAt(aim);ray.origin.copy(aim);ray.direction.subVectors(cam.position,aim).normalize()
  for(const b of buildings){
+  const distancia=Math.hypot(Math.max(0,Math.abs(cam.position.x-b.x)-b.w/2),Math.max(0,Math.abs(cam.position.z-b.z)-b.d/2))
+  if(room||distancia>73){b.g.visible=false;continue}
+  for(const o of b.g.children)if(o.userData.detalle)o.visible=distancia<28
   const margen=Math.abs(x-b.x)<b.w/2+1.2&&Math.abs(z-b.z)<b.d/2+1.2 ? .25 : 1.1
   bounds.min.set(b.x-b.w/2-margen,0,b.z-b.d/2-margen);bounds.max.set(b.x+b.w/2+margen,b.h+.15,b.z+b.d/2+margen)
   // La caja del lote también contiene la vereda frente a la puerta diagonal.
   const enOchava=b===pizza&&Math.max(aim.x-aim.z,cam.position.x-cam.position.z)<18.9
   b.g.visible=!room&&(enOchava||b===pizza&&y>0||!(ray.intersectBox(bounds,hit)&&hit.distanceTo(aim)<r+.3))
  }
+ actualizarLuces(x,z)
  arriba.actualizar(cam,y)
  gente.actualizar(x,z,y,room,performance.now()*.001)
  animarHotel(performance.now()*.001)
  actualizarCole(room,ray,aim,r)
  if(room===1)fonda.mostrar(cam,x-places[1].x,y,z-places[1].z)
+ guardia.root.visible=room===15
+ if(room===15)guardia.mostrar(cam)
  if(room===2)recortar(cam)
  planoVicky(dt)
  const t=T.MathUtils.smoothstep(mezcla,0,1),enCharla=mezcla>0||!dialogo.hidden
  if(cam.isPerspectiveCamera)director.lens(cam,ajuste,t)
+ if(!room)arboles(cam,hero.position)
  actualizarAutos(fleet,cam,[hero],!!room)
  renderMapa(scene,cam,hero,vicky,director.focus(enCharla),t,enCharla)
 }

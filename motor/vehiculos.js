@@ -104,11 +104,13 @@ const plazas=[
  [1,16.75,3.7,1,0x415674], [0,39,3.55,1],
  [3,-3.66,21.8,0,0x867967], [2,3.67,12.1,2],
  [1,3.65,25.6,2], [0,-3.59,50,0,0x457988],
+ [2,52,-3.68,-1,0x24334a],
  [2,18.5,35.87,-1], [3,49,40.1,1]
 ]
 const medidas=[[2.22,1.53,4.08],[2.05,1.53,4.64],[2.08,1.48,4.62],[2.12,2.11,4.36]]
 export async function estacionar(parent,quality,solids,combate){
  const parking=plazas.filter(([,x,z])=>!combate||Math.hypot(x,z)<28)
+ if(!combate)parking.push([1,-18,1.17,1])
  const catalog=await loadFleet(quality,parking)
  parent.updateWorldMatrix(true,false)
  return parking.map(([id,x,z,rot,tint=0],i)=>{
@@ -125,7 +127,10 @@ export async function estacionar(parent,quality,solids,combate){
   mesh.material=mesh.material.clone()
   carFinish(mesh.material,id,control)
   parent.add(root)
-  solids.push({x,z,w:rot%2?length:width,d:rot%2?width:length})
+  const collider={x,z,w:rot%2?length:width,d:rot%2?width:length}
+  solids.push(collider)
+  const transito=!combate&&i===parking.length-1
+  if(transito)control.lamps.value=1
   const shadow=huella(parent,x,z,0,width*1.66,length*1.33,y+.014)
   shadow.rotation.order='YXZ';shadow.rotation.y=root.rotation.y
   const pools=[]
@@ -137,7 +142,7 @@ export async function estacionar(parent,quality,solids,combate){
    pools.push(pool)
   }
   const bounds=new T.Box3().setFromObject(root).expandByScalar(.09)
-  return {root,mesh,shapes,shadow,pools,control,bounds,center:bounds.getCenter(center)}
+  return {collider,transito,velocidad:4.8,root,mesh,shapes,shadow,pools,control,bounds,center:bounds.getCenter(center)}
  })
 }
 const ray=new T.Ray(),hit=new T.Vector3(),aim=new T.Vector3()
@@ -146,7 +151,7 @@ export function actualizarAutos(fleet,cam,actors,interior=false){
  for(const car of fleet){
   const {root,shadow,pools,bounds,mesh,shapes,control,center}=car
   const dist=center.distanceTo(ray.origin)
-  root.visible=shadow.visible=!interior&&dist<62&&!bounds.containsPoint(ray.origin)
+  root.visible=shadow.visible=!interior&&dist<49&&!bounds.containsPoint(ray.origin)
   const blocked=root.visible&&actors.some(actor=>{
    if(!actor.visible)return false
    aim.copy(actor.position);aim.y+=.89
@@ -155,6 +160,22 @@ export function actualizarAutos(fleet,cam,actors,interior=false){
   })
   control.cutCar.value=Number(blocked)
   for(const pool of pools)pool.visible=root.visible&&!blocked
-  mesh.geometry=shapes[dist<20?0:dist<37?1:2]
+  mesh.geometry=shapes[dist<10?0:dist<23?1:2]
  }
+}
+
+// Tránsito ambiental en el carril de Garay hacia Hornos. El vehículo frena
+// antes de alcanzar al peatón y todo el conjunto se recicla fuera del mapa.
+export function avanzarGaray(fleet,dt,x,z,calle){
+ const auto=fleet.find(o=>o.transito)
+ if(!auto)return
+ const {collider:q,root,shadow,pools,bounds,center}=auto
+ const distancia=x-q.x
+ const ceder=calle&&Math.abs(z-q.z)<2.05&&distancia>0&&distancia<7.3
+ auto.velocidad=Math.max(0,Math.min(4.8,auto.velocidad+(ceder?-9:1.9)*dt))
+ let paso=Math.min(auto.velocidad*dt,ceder?Math.max(0,distancia-q.w/2-.55):Infinity)
+ if(q.x>84)paso=-168
+ q.x+=paso
+ for(const o of [root,shadow,...pools])o.position.x+=paso
+ bounds.min.x+=paso;bounds.max.x+=paso;center.x+=paso
 }

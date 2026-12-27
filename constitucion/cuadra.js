@@ -1,3 +1,6 @@
+import {plaza} from './paseo.js'
+import {luces} from './noche.js'
+import {frente,medianeras} from './frentes.js'
 import * as T from 'three'
 import {mergeGeometries} from '../vendor/utils/BufferGeometryUtils.js'
 
@@ -79,52 +82,22 @@ export function barrioNocturno(){
   rect(0,0,256,256,tinta);c.fillStyle='#ffe2ad';c.beginPath();c.arc(128,128,116,0,Math.PI*2);c.fill()
   c.translate(128,128)
   for(let j=0;j<12;j++){rect(-3,-106,6,16,tinta);c.rotate(Math.PI/6)}
-  c.rotate(.55);rect(-4,-82,8,87,tinta);c.rotate(-2.68);rect(-6,-63,12,68,tinta)
+  rect(-4,-105,8,110,tinta);c.rotate(-2.094);rect(-6,-63,12,68,tinta)
  })
- tile(58,()=>{
-  rect(0,0,256,256,tinta)
-  for(let y=0;y<256;y+=10)rect(4,y,248,7,'#4d535d')
-  texto('16',167,110,'#d4d5d5')
- })
- tile(59,()=>{
-  rect(0,0,256,256,'#441827');texto('ORDEN',61,53,'#ffdeba');texto('01',166,90,'#ffcba6');texto('Y PROGRESO',227,30,'#ffdeba')
- })
- // Vidrieras específicas de los destinos del plano.
- const escaparate={3:1,4:2,5:6,7:10,9:13,11:60,12:61,14:62,15:63}
- for(const [key,idx] of Object.entries(escaparate))tile(idx,()=>{
-  const id=+key,col=hitos[id][1]
-  rect(0,0,256,256,'#151221')
-  for(let j=0;j<75;j++)rect(10,12+j*3,236,3,col+Math.floor(115-j).toString(16))
-  if(id===5){
-   for(let j=0;j<4;j++){
-    for(let k=0;k<12;k++){
-     const x=16+k*19,y=64+j*49
-     rect(x,y-32,15,31,'#dde8d5');rect(x,y-18,15,7,pick([col,'#348893','#db7052']))
-    }
-    rect(10,64+j*49,236,5,tinta)
+ // Los emblemas proceden de las fichas de identidad, no de una reinterpretación.
+ const marcas=Promise.all([['POLICIA',58,225,500,741,916],['pvn',59,364,359,792,1055]].map(async ([nombre,id,u,v,w,h])=>{
+  const img=await new T.ImageLoader().loadAsync(new URL('../galeria/arte/logos/'+nombre+'.jpg',import.meta.url).href)
+  const x=id%8*256,y=Math.floor(id/8)*256
+  c.drawImage(img,u,v,w,h,x,y,256,256)
+  if(id===58){
+   const data=c.getImageData(x,y,256,256)
+   for(let i=0;i<data.data.length;i+=4){
+    if(data.data[i]>215&&data.data[i+2]>201)data.data.set([157,142,124],i)
    }
-  }else if(id===3){
-   for(let j=0;j<3;j++){
-    rect(16+j*76,34,70,79,tinta)
-    for(let k=0;k<4;k++)rect(24+j*76,48+k*14,48-k*3,4,col)
-   }
-   rect(6,166,244,90,cobre);texto('RETIRO',212,31,'#ffdab3')
-  }else if(id===7||id===4){
-   for(let k=0;k<7;k++){c.strokeStyle=col;c.lineWidth=2;c.strokeRect(15+k*15,16+k*14,226-k*30,240-k*27)}
-   rect(82,80,92,125,tinta);texto(id===7?'VR':'◇',161,54,col)
-  }else if(id===9||id===14||id===15){
-   rect(18,52,220,81,tinta);texto(id===9?'ROCA':id===15?'GUARDIA':'EN VIVO',103,33,col)
-   for(let k=0;k<4;k++){rect(24+k*58,167,30,89,'#272933');rect(25+k*58,173,28,7,col)}
-  }else{
-   for(let k=0;k<5;k++){
-    rect(26+k*46,8,5,223,tinta)
-    rect(13+k*46,115,29,51,pick([oro,'#8e3b32','#da8956']))
-   }
-   rect(8,171,240,85,'#2a1920')
-   if(id===11)texto('CAFÉ',217,32,oro)
+   c.putImageData(data,x,y)
   }
-  rect(8,7,240,6,col)
- })
+  atlas.needsUpdate=true
+ }))
  let negocio=0
  const pi=Math.PI
  function lote(root){
@@ -152,21 +125,50 @@ export function barrioNocturno(){
  function edificio(g,id,W,D,H,lejano=false){
   const {b,panel,eje,fin,add}=lote(g)
   const pared=pick(['#705452','#665a50','#59474d','#435362','#52515c','#735e49'])
+  const tipo=Math.abs(Math.round(g.position.x*3+g.position.z+H))%4
+  if(!lejano){
+   if(id){
+    const {foco,fin}=luces(g),color={5:0x4effad,14:0xbc83ff,7:0xa082fa,15:0xc3dfff}[id]||0xffa24b
+    foco(0,3.56,D/2+1.05,W*.91,3.11,color,.28,0)
+    for(const s of [-1,1]){
+     foco(s*W*.26,.034,D/2+1.54,5.44,5.22,color,.48)
+     foco(s*W*.26,2.24,D/2+.88,4.92,4.12,color,.28,0)
+    }
+    fin()
+   }
+   if(id!==12)medianeras(g,W,D,H,tipo,id?[1,2,3]:[0,1,2,3])
+  }
   const base=id===14?'#283042':id===9?'#796355':pared
-  b(base,0,H/2,0,W,H,D)
-  b(tinta,0,H,0,W+.26,.26,D+.26)
-  b(piedra,0,H-.28,0,W+.19,.14,D+.19)
+  if(id===12){
+   b(base,0,2.5,0,W,5,D)
+   b('#623837',0,5.75,0,7.55,2.26,D)
+   for(const s of [-1,1])add(new T.BoxGeometry(5.41,.39,D+.09).rotateZ(-s*.69),s*1.91,7.63,0,tinta)
+   b(piedra,0,9.16,-4,2.36,4.66,2.36)
+   add(new T.CylinderGeometry(.06,2,1.78,4).rotateY(pi/4),0,11.98,-4,tinta)
+   frente(g,id,W,D,H,hitos[id],panel);fin();return
+  }
+  if(!lejano&&!id&&tipo===0){
+   // Vivienda profunda, dos cuerpos y patio de aire y luz.
+   for(const s of [-1,1]){
+    b(base,0,H*.5,s*(D*.25+1),W,H,D*.5-2)
+    b(base,s*(W*.5-.64),H*.5,0,1.28,H,4)
+   }
+   b(tinta,0,.085,0,W,.17,D)
+  }else b(base,0,H/2,0,W,H,D)
+  for(const s of [-1,1]){
+   b(tinta,0,H,s*D*.5,W+.18,.26,.26)
+   b(piedra,s*W*.5,H-.12,0,.19,.21,D+.19)
+  }
   if(!id&&rand()<.66){
-   const u=W*.19
-   b(tinta,u,H+.52,0,1.7,1,1.7)
-   add(new T.CylinderGeometry(1,1,1.55,10),u,H+1.65,0,'#3b383d')
-   add(new T.CylinderGeometry(.16,1.12,.4,10),u,H+2.62,0,tinta)
+   const u=W*.19,v=tipo===0?D*.28:0
+   b(tinta,u,H+.52,v,1.7,1,1.7)
+   add(new T.CylinderGeometry(1,1,1.55,10),u,H+1.65,v,'#3b383d')
+   add(new T.CylinderGeometry(.16,1.12,.4,10),u,H+2.62,v,tinta)
   }
   for(let side=0;side<(lejano?1:4);side++){
    const w=side%2?D:W,d=(side%2?W:D)/2,ang=side*pi/2
    eje(Math.sin(ang)*d,Math.cos(ang)*d,ang)
-   const col=hitos[id]?.[1]
-   const principal=id&&side===0, station=principal&&id===9
+   if(id&&side===0){frente(g,id,W,D,H,hitos[id],panel);continue}
    const pisos=Math.max(0,Math.floor((H-3.65)/2.65)),h=(H-3.65)/Math.max(1,pisos)
    const cols=Math.max(1,Math.round(w/3)),cw=w/cols
    for(let j=0;j<pisos;j++){
@@ -174,12 +176,15 @@ export function barrioNocturno(){
     b(tinta,0,y-h/2,.04,w,.13,.16)
     for(let k=0;k<cols;k++){
      const x=(k+.5)*cw-w/2
-     if(station&&Math.abs(x)<8)continue
      if(id===14){
       b(tinta,x,y,.05,cw-.1,h-.13,.1)
       for(let f of [-1,0,1])b(pick(['#385370','#1f2735','#1e2634','#cea776']),x+f*cw*.31,y,.115,cw*.29,h-.4,.04)
      }else{
       panel(40+Math.floor(rand()*15),x,y,.016,cw-.035,h-.16,base)
+      if(!lejano){
+       for(const s of [-1,1])b(tinta,x+s*cw*.32,y,.076,.074,h*.73,.14)
+       b(piedra,x,y-h*.375,.099,cw*.72,.086,.23)
+      }
       if(!lejano&&j===0&&k%2===0){
        b(tinta,x,y-h*.37,.28,cw*.81,.13,.65)
        b(tinta,x,y-h*.37+.76,.57,cw*.81,.06,.05)
@@ -188,104 +193,38 @@ export function barrioNocturno(){
      }
     }
    }
-   const bays=principal&&!station?3:Math.max(1,Math.round(w/5.6)),u=w/bays
+   const bays=Math.max(1,Math.round(w/5.6)),u=w/bays
    for(let k=0;k<bays;k++){
     const x=(k+.5)*u-w/2
-    if(principal&&(id!==9||Math.abs(x)<9)){
-     b(tinta,x,1.6,.035,u-.08,3.2,.09)
-     for(let s of [-1,1]){
-      b(id===12?'#a65439':'#334250',x+s*u*.21,1.45,.1,u*.39,2.74,.05)
-      b(hitos[id][1],x+s*u*.21,2.55,.14,u*.36,.06,.03)
-      b(oro,x+s*.23,1.19,.16,.044,.46,.06)
-     }
-     if(k!==Math.floor(bays/2)){
-      panel(escaparate[id],x,1.39,.195,u*.93,2.65)
-      b(tinta,x,.18,.24,u*.96,.31,.46)
-      b(col,x,.37,.29,u*.94,.036,.08)
-     }else for(const s of [-1,1]){
-      b(tinta,x+s*u*.24,1.75,.17,u*.31,1.42,.06)
-      b(col,x+s*u*.24,1.84,.205,u*.27,.07,.03)
-     }
-    }else{
-     const puerta=rand()<.24
-     panel(puerta?56:16+((negocio++*7)%24),x,1.67,.035,u-.17,3.32,'#dbc5b5')
-     if(!puerta&&!lejano){
+    const puerta=rand()<.24
+    panel(puerta?56:16+((negocio++*7)%24),x,1.67,.035,u-.17,3.32,'#dbc5b5')
+    if(!puerta&&!lejano){
       const col=pick([cobre,'#24524f','#30384b'])
       b(col,x,2.49,.39,u-.19,.1,.82,.19)
       b(col,x,2.32,.78,u-.19,.22,.06)
       b(oro,x,2.22,.79,u-.18,.04,.05)
      }
-    }
     b(base,x-u/2+.1,1.76,.09,.21,3.5,.2)
    }
    b(tinta,0,3.55,.1,w,.24,.32)
-   if(!principal)continue
-   if(id===3||id===11)for(let j=0;j<24;j++)b(j%2?cobre:'#d3b48d',(j-11.5)*w/24,2.8,.67,w/24,.09,1.07,.21)
-   b(tinta,0,3.53,.62,station?24:w, .27,1.53)
-   b(col,0,3.42,1.4,station?24:w,.06,.06)
-   const ancho=Math.min(w*.8,station?11:8)
-   b(tinta,0,3.5,1.41,ancho+.1,1.44,.12)
-   panel(id,0,3.5,1.49,ancho,1.39)
-   if(station||id===12){
-    const r=station?6:2.9
-    b(base,0,H*.57,.29,2*r+1,H*.85,.54)
-    for(let i=-10;i<=10;i++){
-     const h=1.35+r*Math.sqrt(1-(i/10)**2)
-     b(i%4?'#976949':'#d4a465',i*r*.095,4.3+h/2,.63,r*.084,h,.12)
-    }
-    for(const s of [-1,1]){
-     b(base,s*(r+1),H*.55,.6,1.5,H*1.1,1.32)
-     b(tinta,s*(r+1),H*1.1,.6,1.9,.39,1.62)
-     add(new T.CylinderGeometry(.08,1.3,2,4).rotateY(pi/4),s*(r+1),H*1.1+1,.6,tinta)
-    }
-    if(station)panel(57,0,9.5,.78,2.8,2.8)
-    else{b(oro,0,8.3,.81,.21,3.8,.12);b(oro,0,9,.81,2,.22,.13)}
-   }
-   if(id===5){
-    b(col,0,5.6,.7,2.06,.64,.32);b(col,0,5.6,.7,.64,2.06,.32)
-   }
-   if(id===14){
-    panel(14,0,H-1.9,.3,13,2.5)
-    for(let s of [-1,1]){
-     panel(59,s*5.6,7,.32,3,5)
-     b(tinta,s*5,H+2,0,.16,4,.15);b(col,s*5,H+4,0,.2,.2,.2)
-    }
-   }
-   if([3,4,7,11,15].includes(id))for(const s of [-1,1]){
-    b(col,s*(w/2-.27),H/2,.26,.11,H-.25,.16)
-    if(id===7||id===4)for(let n=0;n<4;n++)b(col,s*(w/2-.66-n*.32),5.8,.22,.08,2.85,.12)
-   }
   }
   fin()
  }
  function entorno(scene){
   const exterior=new T.Group();scene.add(exterior)
-  const {b,panel,add,fin,eje}=lote(exterior)
-  for(const s of [-1,1])for(const t of [-1,1]){
-   const x=34.5+s*14,z=20+t*6
-   b('#263f37',x,.83,z,18.98,.12,6.94)
-   for(const j of [-1,0,1]){
-    const u=x+j*6+rand(),v=z+rand()*2-1,h=3+rand()*2
-    add(new T.CylinderGeometry(.14,.3,h,7),u,h/2+.8,v,'#423238')
-    for(let k=-1;k<=1;k++){
-     const geo=new T.DodecahedronGeometry(1).scale(1.55,1.6+rand(),1.6)
-     geo.setIndex([...Array(geo.attributes.position.count).keys()])
-     add(geo,u+k*1.33,h+1-Math.abs(k)*.68,v+rand(),pick(['#233d3c','#344e41','#423650','#29483d']))
-    }
-   }
-   for(const k of [-1,1]){
-    const v=z-t*2.84,u=x+k*4.45
-    b(cobre,u,1.02,v,2.9,.15,.55);b(cobre,u,1.37,v+t*.24,2.9,.56,.12)
-    for(const q of [-1,1])b(tinta,u+q,1.1,v,.1,.55,.48)
-   }
-   b(tinta,x-s*8.8,2.24,z-t*2.95,.13,4.5,.13)
-   b(oro,x-s*8.8,4.46,z-t*2.95,.72,.22,.72)
-   b('#ffe6af',x-s*8.8,4.22,z-t*2.95,.43,.45,.43)
-  }
+  const {b,panel,fin,eje}=lote(exterior)
+  const parque=new T.Group();exterior.add(parque);plaza(parque)
+  parque.name='Plaza'
   eje(10,16,-pi/2);b(tinta,0,1.23,0,.13,2.45,.13);b(tinta,0,2,0,3,.83,.15);panel(8,0,2,.09,2.95,.78)
   for(let i=0;i<4;i++){
    const a=i*pi/2
    eje(-Math.sin(a)*64,-Math.cos(a)*64,a)
+   // Fin de las perspectivas de las avenidas, más allá del área jugable.
+   b('#213048',0,3.77,-27,16,7.54,8)
+   for(let j=-4;j<=4;j++){
+    b('#292b38',j*1.52,3.86,-22.95,1.39,5.52,.16)
+    if(j%3)b('#a57d55',j*1.52,4.68,-22.84,.91,1.68,.09)
+   }
    for(let j=-5;j<=5;j++){
     if(j===0)continue
     const x=j*11.9,h=10+rand()*16
@@ -302,5 +241,5 @@ export function barrioNocturno(){
   fin()
   return exterior
  }
- return {edificio,entorno}
+ return {edificio,entorno,marcas}
 }

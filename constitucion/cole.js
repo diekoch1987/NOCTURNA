@@ -1,10 +1,11 @@
+import {lote as modulos,gondola} from './modulos.js'
 import * as T from 'three'
 import {GLTFLoader} from 'loader'
 import {taller,placa,dibujo} from './solid.js'
 import {biblioteca} from './materiales.js'
 
 // La fachada mira al oeste. En coordenadas del lote +Z apunta al pasaje.
-export async function estacion(scene,lote,solids){
+export async function estacion(scene,lote,solids,carpeta){
  const root=new T.Group(),roof=new T.Group(),office=new T.Group()
  scene.add(root);root.add(roof,office)
  root.position.set(lote.x,0,lote.z);root.rotation.y=lote.angle
@@ -36,7 +37,7 @@ export async function estacion(scene,lote,solids){
    t(white,x,3.85,z,1.15,.04,.5)
   }
  }
- const glb=await new GLTFLoader().loadAsync(new URL('../recursos/carteles/cole.glb',import.meta.url).href)
+ const glb=await new GLTFLoader().loadAsync(new URL(carpeta+'cole.glb',import.meta.url).href)
  const logo=glb.scene.getObjectByProperty('isMesh',true)
  logo.geometry.center();logo.geometry.computeBoundingBox()
  const size=logo.geometry.boundingBox.getSize(new T.Vector3())
@@ -46,7 +47,7 @@ export async function estacion(scene,lote,solids){
  for(const s of [-1,1]){
   const copy=logo.clone();copy.rotation.y=s*Math.PI/2;copy.position.set(s*7.46,4.73,3);roof.add(copy)
  }
- const marca=dibujo(768,180,(ctx,w,h)=>{ctx.fillStyle='#151d2c';ctx.fillRect(0,0,w,h);ctx.fillStyle='#24dcff';ctx.font='italic 1000 178px Arial';ctx.textAlign='center';ctx.fillText('COLE',384,155,720)})
+ const marca=dibujo(768,180,(ctx,w,h)=>{ctx.fillStyle='#151d2c';ctx.fillRect(0,0,w,h);ctx.fillStyle='#ffba38';ctx.font='italic 1000 178px Arial';ctx.textAlign='center';ctx.fillText('COLE',384,155,720)})
  t(marca,.42,4.73,7.25,4.12,.83,.045)
  const pool=dibujo(128,128,ctx=>{const grad=ctx.createRadialGradient(64,64,0,64,64,64);grad.addColorStop(0,'#74dfff66');grad.addColorStop(1,'#408fff00');ctx.fillStyle=grad;ctx.fillRect(0,0,128,128)})
  pool.transparent=true;pool.depthWrite=false;pool.blending=T.AdditiveBlending
@@ -97,9 +98,26 @@ export async function estacion(scene,lote,solids){
   c(warm,0,3,2.58,4.85,.04,.05)
  }
  shop.eje(0,0)
- c(placa('CAJA   /   24 HS'),4.5,3.31,2.84,2.52,.4,.05)
+ c(placa('COLE 24    /    CAJA'),4.5,3.31,2.84,2.52,.4,.05)
  c(steel,6.26,1.43,2.91,1.09,2.86,.09)
  c(glass,6.26,1.89,2.97,.92,1.58,.04);c(warm,5.89,1.22,3,.05,.37,.06)
+ const vitrina=modulos(office,'COLE 24 · autoservicio')
+ for(const x of [2.72,4.28])gondola(vitrina,x,1.21,2.96,1.4,4)
+ vitrina.fin()
+ const servicio=modulos(root,'COLE · suministro')
+ for(const x of [-2.9,3.7]){
+  for(const s of [-1,1]){
+   servicio.b(0x797989,x+s*.75,2.78,-1,.37,2.84,.48,-s*.59)
+   servicio.b(0xffb51a,x+s*.75,2.78,-.74,.065,2.84,.04,-s*.59)
+  }
+ }
+ for(const x of [-5.9,-4.49]){
+  obst(x,-6.4,1.32,1.38)
+  servicio.b(0x3a4a5c,x,1.34,-6.4,1.32,2.68,1.38)
+  servicio.cartel('ALTA TENSIÓN',x,1.69,-5.69,1.07,.28)
+  for(let j=0;j<6;j++)servicio.b(0x151524,x,.41+j*.12,-5.69,.87,.06,.07)
+ }
+ servicio.fin()
  base.fin();shop.fin();top.fin()
  const hit=new T.Vector3()
  const bounds=(x,z,w,d,y,h)=>new T.Box3(new T.Vector3(lote.x-z-d/2,y,lote.z+x-w/2),new T.Vector3(lote.x-z+d/2,h,lote.z+x+w/2))

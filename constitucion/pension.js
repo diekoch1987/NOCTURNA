@@ -1,3 +1,4 @@
+import {lote as modulos} from './modulos.js'
 import * as T from 'three'
 import {taller,dibujo,placa} from './solid.js'
 import {biblioteca} from './materiales.js'
@@ -112,6 +113,16 @@ export function pension(scene,lote,arte){
  for(const x of [2.77,4.75])cartel.b(oscuro,x,3.4,2.6,.028,.4,.028)
  bajo.pon(new T.PlaneGeometry(7.5,11.5).rotateX(pi/2),oscuro,-1.25,3.59,-.25)
  cartel.fin()
+ const plantas=modulos(bajo.g,'Recepción · plantas y cartelera')
+ for(const z of [-1.21,3.23]){
+  plantas.maceta(-4.43,0,z,.53)
+  bloque(bajo,-4.43,z,.79,.79)
+ }
+ plantas.eje(-4.77,.87,pi/2)
+ plantas.b(0x694633,0,1.93,0,2.22,1.41,.12)
+ for(let i=-2;i<=2;i++)plantas.b(i%2?0xcda160:0xd4c8a4,i*.39,2+.19*Math.sin(i*8),.08,.38,.49,.04,.13*Math.cos(i))
+ plantas.cartel('AVISOS',0,2.46,.09,1.01,.27)
+ plantas.fin()
  bajo.fin()
  // Escalera a la derecha de recepción. El borde del descanso coincide con el último peldaño.
  const e=escalera.b
@@ -157,6 +168,23 @@ export function pension(scene,lote,arte){
  r(roble,-4.38,1.36,-1.18,1.09,2.72,2.1);bloque(pieza,-4.38,-1.18,1.09,2.1)
  r(laton,-3.82,1.29,-1.18,.045,.38,.05)
  pieza.pon(new T.PlaneGeometry(10,11.5).rotateX(pi/2),oscuro,0,3.59,-.25)
+ // Cuaderno, cámara compacta y herramientas sobre el escritorio existente.
+ const equipo=modulos(pieza.g,'202 · mesa de trabajo')
+ equipo.b(0x1e2234,1.64,1.12,-.29,.22,.26,.36)
+ equipo.eje(1.51,-.29,-pi/2)
+ equipo.tubo(0x99958d,0,1.14,0,.13,.032)
+ equipo.b(0x131321,0,1.12,.034,.17,.17,.08)
+ equipo.b(0x488ba0,0,1.12,.083,.112,.11,.021)
+ equipo.eje(0,0)
+ equipo.b(0xe9ceaa,1.54,1.013,1.77,.34,.04,.46)
+ equipo.b(0x843b36,1.54,1.036,1.77,.32,.014,.43)
+ for(let j=0;j<3;j++){
+  equipo.b(0xa3968a,1.49+j*.083,1.017,2.22,.026,.022,.31)
+  equipo.b(0x912733,1.49+j*.083,1.019,2.31,.049,.045,.13)
+ }
+ equipo.tubo(0x483b43,2,1.07,1.98,.21,.15)
+ for(let j=0;j<3;j++)equipo.tubo(0xc99773,2,1.16+j*.034,1.98,.2,.023)
+ equipo.fin()
  pieza.fin()
  function altura(x,z,y){
   if(x< -4.65||x>4.65||z>5.15||z< -5.65)return null

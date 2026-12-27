@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="es-AR">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nocturna · Recorrido por Constitución</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;background:#0e1019;color:#fbefdb;font:16px system-ui,sans-serif;max-width:1340px;padding:clamp(14px,3vw,38px)}header,nav,footer{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+header{border-bottom:1px solid #423848;margin-bottom:24px;padding-bottom:18px}b{letter-spacing:.16em;font-size:12px;color:#ebbb83}h1{margin:6px 0 0;font:italic 900 clamp(20px,3.3vw,43px) Arial;border-left:7px solid #df1248;padding-left:14px}select,button{font:inherit;padding:10px;border:1px solid #61515e;border-radius:4px;background:#20202e;color:inherit;max-width:100%}button{cursor:pointer;min-width:44px}button:hover,button:focus{background:#b10737}p,footer{color:#c0b3ad;font-size:14px;line-height:1.6}main{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,450px),1fr));gap:12px}figure{margin:0}img{display:block;width:100%;height:auto;background:black;aspect-ratio:16/9}figcaption{padding:9px 0;font-size:13px;font-weight:bold;letter-spacing:.13em}nav{justify-content:start}section{display:flex;gap:8px}footer{border-top:1px solid #51404e;padding-top:16px;margin-top:18px}strong{color:#f4c792}
+</style>
+<header><div><b>NOCTURNA　/　DISTRITO 11</b><h1>Constitución de madrugada</h1></div><b id="pos"></b></header>
+<nav><select aria-label="Lugar" id="lugar"></select><section><button aria-label="Anterior" id="ant">←</button><button aria-label="Siguiente" id="sig">→</button></section></nav>
+<p id="nota"></p>
+<main id="vistas"></main>
+<footer>Capturas del juego en Chromium · 640 × 360 · Calidad liviana <span>Usá el selector o las flechas para recorrer el barrio.</span></footer>
+<script>
+const titulos={pizza:'Solid Pizza',esquina:'Lima y Garay',combate:'Combate',salon:'Salón de la pizzería',club:'Billar',fichines:'Fichines',subida:'Escalera de servicio',azotea:'Terraza',tanque:'Tanque y antena',observacion:'Vista hacia Silencio',silencio:'Hotel Silencio',kiosco:'El Fantasma',kioscoCalle:'Kiosco desde Garay',marta:'Hotel de Doña Marta',recepcion:'Recepción de Marta',cuarto:'Habitación 202',cole:'Estación de energía COLE',ruta:'Pasaje desde COLE',calle:'Pasaje de la escalera',cruce:'Lima de madrugada',plaza:'Plaza Constitución',ancha:'Sendero de la plaza',estacion:'Estación Constitución',brasil:'Brasil',policia:'Comisaría 16',guardia:'Guardia de la comisaría',farmacia:'Hierba Verde',bar:'El Revachol',belmont:'Capilla Belmont',cancha:'Mega Drive-Thru',galeria:'Galería Shinra',vr:'Club Polybius',tv:'TELEDERECHA',trafico:'Tránsito en Garay · 1',garay:'Tránsito en Garay · 2',barrio:'Panorámica desde la terraza'}
+const antes='pizza plaza cole silencio kiosco policia marta club azotea belmont farmacia bar estacion cancha galeria vr tv salon recepcion cuarto'.split(' ')
+const archivos={}
+const ids=Object.keys(titulos),$=id=>document.getElementById(id)
+for(const k of ids)$('lugar').add(new Option(titulos[k],k))
+function mostrar(indice){
+ indice=(indice+ids.length)%ids.length
+ const k=ids[indice], par=antes.includes(k)
+ $('lugar').value=k
+ $('pos').textContent=String(indice+1).padStart(2,'0')+' / '+ids.length
+ $('nota').textContent=par?'Comparación desde el mismo punto del mapa. El encuadre cambia en las fachadas donde se ajustó la cámara.':'Vista del escenario actualizado.'
+ $('vistas').replaceChildren()
+ for(const version of par?['antes','despues']:['despues']){
+  const f=document.createElement('figure'),img=new Image(),cap=document.createElement('figcaption')
+  const path=version+'/'+k+'.jpg'
+  img.src=archivos[path]||path
+  img.alt=titulos[k]
+  cap.textContent=version==='antes'?'ANTES  /  e4ed167':'ACTUAL  /  '+titulos[k].toUpperCase()
+  f.append(cap,img);$('vistas').append(f)
+ }
+}
+$('lugar').onchange=()=>mostrar($('lugar').selectedIndex)
+$('ant').onclick=()=>mostrar($('lugar').selectedIndex-1)
+$('sig').onclick=()=>mostrar($('lugar').selectedIndex+1)
+document.addEventListener('keydown',e=>{
+ if(e.target===$('lugar'))return
+ if(e.key==='ArrowLeft')$('ant').click()
+ if(e.key==='ArrowRight')$('sig').click()
+})
+mostrar(0)
+</script>
+</html>

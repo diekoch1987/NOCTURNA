@@ -1,11 +1,12 @@
+import {almacen} from './garay.js'
 import * as T from 'three'
 import {GLTFLoader} from 'loader'
 import {taller,dibujo} from './solid.js'
 import {biblioteca,vidrieras} from './materiales.js'
 
-export async function kiosco({g,x,z},solids){
+export async function kiosco({g,x,z},solids,carpeta){
  const [asset,atlas]=await Promise.all([
-  new GLTFLoader().loadAsync(new URL('../recursos/carteles/fantasma.glb',import.meta.url).href),
+  new GLTFLoader().loadAsync(new URL(carpeta+'fantasma.glb',import.meta.url).href),
   new T.TextureLoader().loadAsync(new URL('../recursos/carteles/fantasma-local.png',import.meta.url).href)
  ])
  atlas.colorSpace=T.SRGBColorSpace
@@ -36,6 +37,7 @@ export async function kiosco({g,x,z},solids){
  for(let j=-1;j<=1;j++)detalle(842,718,310,131,j*2,.54,7.51,2,1.08)
  b(metal,0,1.1,7.4,6.1,.11,.66)
  b(laton,0,1.13,7.74,6,.025,.02)
+ almacen(g)
  b(vidrio(2),0,1.9,6.88,5.98,1.64,.06)
  b(toldo,0,3.15,7.95,6.35,.09,1.11,.31)
  b(toldo,0,2.93,8.47,6.38,.19,.075)

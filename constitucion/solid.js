@@ -1,9 +1,12 @@
+import {vidrierasGaray} from './garay.js'
 import {club} from './club.js'
 import * as T from 'three'
 import {GLTFLoader} from 'loader'
 import {mergeGeometries} from '../vendor/utils/BufferGeometryUtils.js'
 import {biblioteca,vidrieras} from './materiales.js'
 const pi=Math.PI
+const colores=new T.MeshBasicMaterial({vertexColors:true})
+const pintado=new T.MeshLambertMaterial({vertexColors:true})
 // Un lote de geometría por material y conjunto visible.
 export function taller(root){
  const batch=new Map()
@@ -11,6 +14,12 @@ export function taller(root){
  function eje(x,z,angle=0){x0=x;z0=z;a=angle}
  function pon(g,m,x,y,z){
   g.translate(x,y,z);g.rotateY(a);g.translate(x0,0,z0)
+  if(!m.map&&!m.transparent&&(m.isMeshBasicMaterial||m.isMeshLambertMaterial)){
+   const rgb=new Float32Array(g.attributes.position.count*3)
+   for(let i=0;i<rgb.length;i+=3)m.color.toArray(rgb,i)
+   g.setAttribute('color',new T.BufferAttribute(rgb,3))
+   m=m.isMeshBasicMaterial?colores:pintado
+  }
   if(!batch.has(m))batch.set(m,[])
   batch.get(m).push(g)
  }
@@ -49,9 +58,9 @@ export function placa(s,fg='#ffe4ac',bg='#241e18'){
   c.font='bold 71px Georgia,serif';c.textAlign='center';c.fillStyle=fg;c.fillText(s,w/2,84,w-50)
  })
 }
-export async function esquina(scene,local,solids,combate=false){
+export async function esquina(scene,local,solids,combate=false,carpeta){
  const loader=new GLTFLoader()
- const [circle,long]=await Promise.all(['../recursos/carteles/circular.glb','../recursos/carteles/largo.glb'].map(async url=>{
+ const [circle,long]=await Promise.all([carpeta+'circular.glb',carpeta+'largo.glb'].map(async url=>{
   const {scene}=await loader.loadAsync(new URL(url,import.meta.url).href),o=scene.getObjectByProperty('isMesh',true)
   o.geometry.center();o.geometry.deleteAttribute('tangent')
   o.material.emissiveMap=o.material.map;o.material.emissive.setScalar(.85);o.material.metalness=.05;o.material.roughness=.72
@@ -70,7 +79,7 @@ export async function esquina(scene,local,solids,combate=false){
  const lamp=tinta(0xffbd65),pink=tinta(0xff294f),aqua=tinta(0x81ecff),gold=mate(0x98744a)
  const vidrio=await vidrieras()
  const windows=[vidrio(0),vidrio(1)]
- const puertas=[vidrio(1,.21,.5),vidrio(1,.5,.79)]
+ const cristal=new T.MeshBasicMaterial({color:0x997766,transparent:true,opacity:.12,depthWrite:false})
  const {b,eje,fin,pon}=taller(shell)
  function logo(model,x,z,a,w,y){
   const o=model.clone();o.scale.setScalar(w)
@@ -99,8 +108,10 @@ export async function esquina(scene,local,solids,combate=false){
  // Las coordenadas locales de cada frente avanzan hacia la calle en +Z.
  function frente(x,z,a,w,door){
   eje(x,z,a)
-  b(revoque,0,2.36,-.17,w,4.72,.32)
-  b(azulejo,0,.49,.025,w,.98,.08)
+  b(revoque,0,3.69,-.17,w,2.06,.32)
+  if(!door)b(revoque,0,.35,-.17,w,.7,.32)
+  else for(const s of [-1,1])b(revoque,s*1.73,1.33,-.17,.78,2.66,.32)
+  if(!door)b(azulejo,0,.37,.025,w,.74,.08)
   b(hormigon,0,.12,.1,w,.24,.24)
   b(oliva,0,3.66,.07,w,1.43,.26)
   for(const [y,h,d,m] of [[2.91,.16,.42,wood],[3.03,.06,.49,gold],[4.36,.14,.45,cream],[4.51,.19,.56,hormigon],[4.68,.12,.62,iron]]){
@@ -116,9 +127,12 @@ export async function esquina(scene,local,solids,combate=false){
    for(let y of [.3,.55,2.74,2.93])b(hormigon,u,y,.19,.55,.13,.53)
   }
   if(door){
-   b(wood,0,1.35,.11,2.85,2.7,.19)
+   b(wood,0,2.58,.11,2.85,.21,.19)
+   for(const j of [-1,0,1])b(wood,j*1.28,1.33,.11,.12,2.66,.19)
    for(let side of [-1,1]){
-    b(puertas[side<0?0:1],side*.65,1.54,.22,1.16,1.85,.05)
+    const hoja=new T.Mesh(new T.BoxGeometry(1.16,1.85,.05),cristal)
+    hoja.name='Puerta de Solid Pizza'
+    hoja.rotation.y=a;hoja.position.set(x+side*.65*Math.cos(a)+.22*Math.sin(a),1.54,z-side*.65*Math.sin(a)+.22*Math.cos(a));shell.add(hoja)
     b(iron,side*.65,.38,.24,1.17,.39,.08)
     b(gold,side*.15,1.19,.31,.045,.58,.07)
     b(iron,side*1.66,2.2,.38,.32,.69,.31)
@@ -134,7 +148,7 @@ export async function esquina(scene,local,solids,combate=false){
   }else{
    for(let j=-1;j<=1;j++){
     const u=j*4
-    b(windows[j===0||a===0?1:0],u,1.7,.11,3.6,1.95,.06)
+
     for(let k of [-1,0,1])b(wood,u+k*1.11,1.69,.18,.058,1.93,.07)
     for(let y of [.7,2.24,2.62])b(wood,u,y,.2,3.59,.074,.09)
     b(cream,u,.71,.23,3.7,.12,.29)
@@ -164,6 +178,7 @@ export async function esquina(scene,local,solids,combate=false){
    logo(long,x+Math.sin(a)*.56,z+Math.cos(a)*.56,a,5.54,3.72)
   }
  }
+ vidrierasGaray(shell)
  frente(8,-17,-pi/2,12,false);frente(17,-8,0,12,false)
  frente(9.5,-9.5,-pi/4,Math.sqrt(18),true)
  eje(0,0)
@@ -202,7 +217,9 @@ export async function esquina(scene,local,solids,combate=false){
  }
  fin()
  asfalto.emissiveMap=asfalto.map;asfalto.emissive.setRGB(.10,.14,.22);asfalto.roughness=.36
- s(asfalto,0,-.146,0,132,.1,132)
+ // Reservar el material reflectante para las dos calzadas visibles.
+ s(asfalto,0,-.146,0,10,.1,132)
+ for(const lado of [-1,1])s(asfalto,lado*35.5,-.146,0,61,.1,10)
  s(baldosa,15.5,-.04,-15.5,21,.09,21)
  s(baldosa,-6.5,-.04,-15.5,3,.09,21)
  for(let i=0;i<21;i++)s(hormigon,-5,.035,-5.5-i,.21,.12,.977)
@@ -244,6 +261,7 @@ export async function esquina(scene,local,solids,combate=false){
   for(let k=-4;k<=4;k++)s(metal,x+k*.132,-.042,z,.047,.034,.62)
  }
  street.fin()
+ for(const m of outside.children)if(m.material===asfalto)m.renderOrder=2
  const glow=dibujo(256,256,c=>{
   const gradient=c.createRadialGradient(128,128,0,128,128,127)
   gradient.addColorStop(0,'#ffffff');gradient.addColorStop(.3,'#ffffff60');gradient.addColorStop(1,'#ffffff00')
@@ -290,7 +308,12 @@ export async function esquina(scene,local,solids,combate=false){
  light(outside,16,4,-25,0x74a9aa,12,11)
  salon.visible=false
  if(combate)return {outside,arriba}
- // Salón de prueba. Las mesas y el mostrador comparten límites con la navegación.
+ const luces=outside.children.filter(o=>o.isPointLight)
+ function actualizarLuces(a,b){
+  const activo=Math.hypot(a-12,b+12)<25
+  for(const l of luces)l.visible=activo
+ }
+ // Salón transitable. Las mesas y el mostrador comparten límites con la navegación.
  const room=taller(salon),r=room.b,limites=[],paredes=[]
  r(azulejo,0,-.044,0,15,.1,15)
  for(let i=0;i<4;i++){
@@ -300,7 +323,11 @@ export async function esquina(scene,local,solids,combate=false){
   panel.eje(0,0,i*pi/2)
   r(ladrillo,0,2,-7.36,15,4,.2);r(wood,0,.63,-7.18,15,1.26,.25)
   r(cream,0,1.28,-7,15,.09,.23)
-  for(const x of [-5,0,5])r(windows[i%2],x,2.33,-7.2,3.72,1.85,.07)
+  if(i===1||i===2)for(const x of [-5,0,5]){
+   r(windows[i%2],x,2.33,-7.2,3.72,1.85,.07)
+   for(const s of [-1,0,1])r(wood,x+s*1.82,2.31,-7.13,.082,2,.11)
+   r(cream,x,1.37,-7.11,3.88,.097,.23)
+  }
   panel.fin()
  }
  room.eje(0,0,-pi/2)
@@ -352,6 +379,10 @@ export async function esquina(scene,local,solids,combate=false){
   }
  }
  room.fin()
+ // Mismas mesas, cocina y mostrador a través de la puerta. Compartir buffers.
+ const vista=new T.Group();vista.position.copy(salon.position);shell.add(vista)
+ for(const o of salon.children)if(o.isMesh&&o.material!==azulejo)vista.add(o.clone())
+ vista.name='Interior visible';vista.userData.detalle=true
  for(const z of [-4,0,4])light(salon,.1,3.07,z,z===0?0x9ed2a1:0xffac51,11,7)
  light(salon,5.72,2.03,.55,0xff681b,19,6)
  function recortar(cam){
@@ -359,5 +390,5 @@ export async function esquina(scene,local,solids,combate=false){
   paredes[0].visible=v> -7;paredes[1].visible=u> -7
   paredes[2].visible=v<7;paredes[3].visible=u<7
  }
- return {outside,salon,limites,recortar,arriba}
+ return {outside,salon,limites,recortar,arriba,actualizarLuces}
 }

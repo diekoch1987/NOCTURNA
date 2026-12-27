@@ -4,7 +4,7 @@ import {taller,placa,dibujo} from './solid.js'
 import {biblioteca,vidrieras} from './materiales.js'
 
 // Frente sobre Lima. La habitación superior derecha mira a la terraza de Solid Pizza.
-export async function silencio(lote){
+export async function silencio(lote,carpeta){
  const {g}=lote,{b,pon,fin}=taller(g)
  const {revoque,ladrillo,azulejo}=biblioteca()
  const m=color=>new T.MeshBasicMaterial({color})
@@ -95,7 +95,7 @@ export async function silencio(lote){
  pon(new T.PlaneGeometry(7,4.2),halo,0,5.5,7.72)
  pon(new T.PlaneGeometry(7,7).rotateX(-Math.PI/2),halo,0,.035,9)
  fin()
- const glb=await new GLTFLoader().loadAsync(new URL('../recursos/carteles/silencio.glb',import.meta.url).href)
+ const glb=await new GLTFLoader().loadAsync(new URL(carpeta+'silencio.glb',import.meta.url).href)
  const logo=glb.scene.getObjectByProperty('isMesh',true)
  logo.geometry.center()
  logo.material=new T.MeshBasicMaterial({map:logo.material.map,color:new T.Color(2,2,2)})

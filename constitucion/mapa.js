@@ -1,9 +1,15 @@
+import {acceso} from './garay.js'
+import {hoteles} from './frentes.js'
+import {biblioteca} from './materiales.js'
+import {mobiliario} from './paseo.js'
+import {madrugada} from './noche.js'
+import {calzada} from './calle.js'
 import {barrioNocturno} from './cuadra.js'
 import {hotelMarta} from './marta.js'
 import {kiosco} from './fantasma.js'
 import {silencio} from './silencio.js'
 import {estacion} from './cole.js'
-import {esquina} from './solid.js'
+import {esquina,taller} from './solid.js'
 import * as T from 'three'
 import {estacionar} from '../motor/vehiculos.js'
 const pi=Math.PI
@@ -24,30 +30,29 @@ export async function crearConstitucion(escena,quality,combate=false){
  const sun=new T.DirectionalLight(0xbad1ff,1.04)
  sun.position.set(-20,34,13)
  scene.add(sun,new T.HemisphereLight(0xb5cbff,0x977778,1.06))
- const cube=new T.BoxGeometry(),mats=new Map(),solids=[],places=[],buildings=[]
- function box(g,col,x,y,z,w,h,d){
-  if(!mats.has(col))mats.set(col,new T.MeshLambertMaterial({color:col}))
-  const o=new T.Mesh(cube,mats.get(col));o.position.set(x,y,z);o.scale.set(w,h,d);g.add(o);return o
- }
+ const base=new T.Group(),solids=[],places=[],buildings=[]
+ scene.add(base)
  const ciudad=barrioNocturno()
- const street=0x2d383a,slab=0x737e78
- box(scene,street,0,-.26,0,300,.32,300)
- for(let x of [-34.5,34.5])for(let z of [-34.5,34.5])box(scene,slab,x,-.05,z,59,.1,59)
- box(scene,street,35,.005,38,61,.02,7)
- for(let t=-63;t<65;t+=5){
-  box(scene,0xb4a990,t,-.089,0,2,.02,.13)
-  box(scene,0xb4a990,0,-.089,t,.13,.02,2)
- }
- for(let a of [-7,7])for(let t=-4;t<=4;t++){
-  box(scene,0x979987,t,-.08,a,.56,.02,2.3);box(scene,0x979987,a,-.08,t,2.3,.02,.56)
- }
+ const piso=taller(base)
+ const street=new T.MeshBasicMaterial({color:0x182133}),slab=new T.MeshBasicMaterial({color:0x3b4355})
+ // Un solo lote de respaldo. Dibujarlo después de los edificios para que
+ // la prueba de profundidad descarte el terreno que queda oculto.
+ piso.b(street,0,-.26,0,300,.32,300)
+ for(let x of [-34.5,34.5])for(let z of [-34.5,34.5])piso.b(slab,x,-.05,z,59,.1,59)
+ piso.fin()
+ base.children[0].renderOrder=3
+ const cruce=new T.MeshBasicMaterial({color:0xa39d91})
+ const red=calzada(scene,solids)
  function block(i,x,z,w,d,h,angle=0){
   const g=new T.Group();scene.add(g);g.position.set(x,0,z);g.rotation.y=angle
   const W=Math.abs(Math.sin(angle))>.5?d:w,D=W===w?d:w
   const b={i,x,z,w,d,h,g,angle};buildings.push(b);solids.push(b)
-  if(i===1){places[i]=b;b.h=11.55;b.spawn=[x-9.3,z];return}
+  if(i===1){
+   if(!combate)hoteles(g,true)
+   places[i]=b;b.h=11.55;b.spawn=[x-9.3,z];return
+  }
   if(i===10){places[i]=b;b.spawn=[x,z+9.35];return}
-  if(i===6){places[i]=b;b.spawn=[x+13,z];return}
+  if(i===6){hoteles(g,false);places[i]=b;b.spawn=[x+13,z];return}
   if(i!==2)ciudad.edificio(g,i,W,D,h)
   if(!i)return
   places[i]=b
@@ -65,30 +70,60 @@ export async function crearConstitucion(escena,quality,combate=false){
  }
  for(let [j,i] of [3,5,4,11].entries())block(i,-34.5,14.25+j*13.5,53,12.5,[5,8,10,6][j],pi/2)
  block(9,34.5,53,53,16,13,pi)
- box(scene,0x527773,34.5,.02,20,53,.05,24)
+ const plaza=taller(red),pavimento=biblioteca()
+ const asfaltoBrasil=new T.MeshBasicMaterial({map:pavimento.asfalto.map,color:0x9aa4bc})
+ // Asfalto y cordones de Brasil. Sendas libres de las plazas de estacionamiento.
+ plaza.b(asfaltoBrasil,35,.008,38,61,.016,7)
+ for(const x of [9.54,34.5,59.5])for(let i=-3;i<=3;i++)
+  plaza.b(cruce,x,.023,38+i,2.61,.012,.53)
+ for(const z of [34.5,41.5])for(let i=6;i<64;i++)
+  if([9.54,34.5,59.5].every(x=>Math.abs(i+.5-x)>1.54))
+   plaza.b(pavimento.hormigon,i+.5,.028,z,.97,.066,.164)
+ pavimento.baldosa.color.setHex(0xb89a88)
+ // Superficies de tránsito mate, sin especulares por píxel en los senderos.
+ const sendero=new T.MeshBasicMaterial({map:pavimento.baldosa.map,color:0x9c8489})
+ const parque=new T.MeshBasicMaterial({map:pavimento.adoquin.map,color:0x715669})
+ plaza.b(parque,34.5,.02,20,53,.05,24)
  for(let s of [-1,1])for(let t of [-1,1]){
   const x=34.5+s*14,z=20+t*6
-  box(scene,0x305659,x,.42,z,19,.8,7);solids.push({x,z,w:19,d:7})
+  solids.push({x,z,w:19,d:7})
+  for(const k of [-1,1])solids.push({x:x+4.45*k,z:z-t*3.52,w:2.76,d:.69})
  }
- box(scene,0xc2bdaf,34.5,.07,20,53,.04,4)
- box(scene,0xc2bdaf,34.5,.07,20,5,.04,24)
+ plaza.b(sendero,34.5,.07,20,53,.04,4)
+ plaza.b(sendero,34.5,.069,20,5,.04,24)
+ plaza.fin()
  places[8]={i:8,x:34.5,z:20,w:53,d:24,spawn:[34.5,20],angle:0}
  const fondo=ciudad.entorno(scene)
+ fondo.add(red,base)
+ madrugada(fondo)
+ const arboles=mobiliario(fondo,solids)
  solids.push({x:10,z:16,w:.35,d:1})
  // Escalera junto al lateral norte de la pizzería. Descanso conectado con el techo.
+ const peldaños=taller(red),inox=new T.MeshLambertMaterial({color:0x86828a}),chapa=new T.MeshLambertMaterial({color:0x625e63})
  for(let n=0;n<28;n++){
   const h=4.8*(n+1)/28
-  box(scene,n%2?0xd7b581:0xfacf85,21.8-(n+.5)*.35,h/2,-24, .35,h,2)
+  peldaños.b(n%2?inox:chapa,21.8-(n+.5)*.35,h/2,-24, .35,h,2)
  }
- box(scene,0xfacf85,11,2.4,-24,2,4.8,2)
+ peldaños.b(chapa,11,2.4,-24,2,4.8,2)
+ peldaños.b(inox,16.9,3.32,-24.98,10.92,.076,.076,0,-Math.atan(4.8/9.8))
+ for(let j=0;j<=14;j++)peldaños.b(inox,21.8-j*.7,.46+j*4.8/14,-24.98,.055,.92,.055)
+ peldaños.fin()
+ acceso(red)
+ solids.push({x:22.83,z:-23.13,w:1.76,d:.074})
+ solids.push({x:21.94,z:-24.91,w:.15,d:.11})
 
  const cole=places[13],pizza=places[2]
  pizza.spawn=[7.8,-7.8];pizza.angle=-pi/4
+ for(const s of [-1,1]){
+  for(const a of [2.76,4.15])solids.push({x:53.5+s*a,z:-6.81,w:.21,d:.21})
+  solids.push({x:-7.27,z:27.75+s*3.5,w:.81,d:2.1})
+ }
+ const carpeta=quality==='lite'?'../recursos/carteles/lite/':'../recursos/carteles/'
  const [local,fleet,hotel,actualizarCole]=await Promise.all([
-  esquina(scene,pizza,solids,combate),estacionar(scene,quality,solids,combate),
-  combate?null:hotelMarta(places[1]),combate?null:estacion(scene,cole,solids),
-  silencio(places[6]),kiosco(places[10],solids)
+  esquina(scene,pizza,solids,combate,carpeta),estacionar(scene,quality,solids,combate),
+  combate?null:hotelMarta(places[1]),combate?null:estacion(scene,cole,solids,carpeta),
+  silencio(places[6],carpeta),kiosco(places[10],solids,carpeta),ciudad.marcas
  ])
- return {solids,places,buildings,cole,pizza,fondo,fleet,...local,
+ return {solids,places,buildings,cole,pizza,fondo,fleet,arboles,...local,
   arte:hotel?.arte,animarHotel:hotel?.animar,actualizarCole}
 }

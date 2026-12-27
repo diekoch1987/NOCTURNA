@@ -1,0 +1,87 @@
+const gl=renderer.getContext(),pixel=new Uint8Array(4)
+const leer=()=>gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,pixel)
+window.controlQA={
+ sitios:places.slice(1).map(b=>[b.i,b.x,b.z,b.w,b.d,b.h,b.angle,...b.spawn]),
+ llegada:performance.now(),
+ gpu:gl.getParameter(gl.getExtension('WEBGL_debug_renderer_info').UNMASKED_RENDERER_WEBGL),
+ recorrer(id){
+  if(id==='panorama'){
+   jump(16);x=14;z=-14;yaw=-.7;pitch=.61
+   // La cámara de dirección usa el mismo control de radio de exploración.
+   const original=director.exterior
+   director.exterior=(...args)=>({...original(...args),radius:3.11})
+   frame();leer();director.exterior=original
+   return renderer.domElement.toDataURL('image/jpeg',.93)
+  }else if(typeof id==='number')jump(id)
+  else{
+   const [l,a,b,h,g,p,sala=0]=id
+   if(l===0){
+    const veh=fleet.find(o=>o.transito)
+    for(let i=0;i<500&&Math.abs(veh.collider.x-g)>0.28;i++)avanzarGaray(fleet,.065,0,0,false)
+    jump(2);x=a;z=b;y=h;yaw=p;pitch=.14;hero.rotation.y=yaw+Math.PI
+   }else{
+   jump(l);x=a;z=b;y=h;yaw=g;pitch=p;room=sala;hero.rotation.y=yaw+Math.PI}
+  }
+  frame();leer()
+  return renderer.domElement.toDataURL('image/jpeg',.93)
+ },
+ medir(n){
+  let tiempos=[]
+  for(let i=0;i<n;i++){
+   const inicio=performance.now()
+   frame();leer()
+   tiempos.push(Math.round(10*(performance.now()-inicio))/10)
+  }
+  const mats=new Set(),luces=[]
+  scene.traverseVisible(o=>{if(o.material)mats.add(o.material);if(o.isLight)luces.push(o.type)})
+  const info=renderer.info
+  return {tiempos,mat:mats.size,luces,draw:info.render.calls,tri:info.render.triangles,...info.memory,heap:performance.memory?.usedJSHeapSize,bytes:performance.getEntriesByType('resource').reduce((s,o)=>s+o.encodedBodySize,0)}
+ }
+}
+controlQA.probar=()=>{
+ const fallos=[],pruebas=[]
+ function test(ok,txt){(ok?pruebas:fallos).push(txt)}
+ jump(8);frame()
+ const talla=new T.Box3().setFromObject(hero,true).getSize(new T.Vector3()).toArray()
+ for(let i=1;i<=17;i++){
+  jump(i)
+  test(height(x,z)!==null,'Llegada '+i)
+ }
+ function recorrer(desde,puntos,titulo){
+  ;[x,z,y,room]=desde
+  for(const [a,b,h] of puntos){
+   const n=Math.ceil(Math.hypot(a-x,b-z)/.075),u=(a-x)/n,v=(b-z)/n
+   for(let j=0;j<n;j++){
+    const nivel=height(x+u,z+v)
+    if(nivel===null){fallos.push(titulo+' '+[x,z,y].map(k=>k.toFixed(2)).join(','));return}
+    x+=u;z+=v;y=nivel
+   }
+   if(Math.abs(y-h)>.1){fallos.push(titulo+' cota '+y);return}
+  }
+  pruebas.push(titulo)
+ }
+ recorrer([22.6,-24,0,0],[[11,-24,4.8],[11,-21.55,4.8],[21.84,-21.55,8.4],[21.84,-16,8.4],[10,-16,8.4],[21.84,-16,8.4],[21.84,-21.55,8.4],[11,-21.55,4.8],[11,-24,4.8],[22.6,-24,0]],'Escaleras a terraza ida y vuelta')
+ recorrer([15.5,-30.14,0,1],[[19.25,-30.14,0],[19.25,-38.75,3.6],[15.5,-38.75,3.6],[15.5,-34,3.6],[15.5,-38.75,3.6],[19.25,-38.75,3.6],[19.25,-30.14,0]],'Marta a 202 ida y vuelta')
+ recorrer([25.5,-53.5,0,0],[[25.5,-44.8,0],[2,-44.8,0],[2,-15.5,0],[-2.5,-15.5,0]],'COLE a Silencio')
+ recorrer([-2.5,-15.5,0,0],[[-1,-15.5,0],[-1,-26,0],[24.5,-26,0],[24.5,-24,0],[22.6,-24,0]],'Silencio al pasaje')
+ recorrer([22.6,-24,0,0],[[24.5,-24,0],[24.5,-26,0],[6.2,-26,0],[6.2,-34.5,0]],'Pasaje a Marta')
+ for(const i of [1,2,15]){
+  jump(i);frame();$('use').click()
+  test(room===i&&height(x,z)!==null,'Entrada '+i)
+  frame();$('use').click()
+  test(!room&&height(x,z)!==null,'Salida '+i)
+ }
+ jump(8);frame();$('use').click();test(!dialogo.hidden,'Vicky');mostrar(null)
+ const auto=fleet.find(o=>o.transito)
+ const a=auto.collider.x
+ for(let i=0;i<50;i++)avanzarGaray(fleet,.06,a+7,1.17,true)
+ test(auto.collider.x>a&&auto.collider.x<a+4.4&&auto.velocidad===0,'Cruce peatonal')
+ jump(16);frame()
+ hero.visible=false
+ const linea=new T.Raycaster(new T.Vector3(10,10,-15.5),new T.Vector3(-21,-1.48,-4.8).normalize(),0,19)
+ const cruces=[]
+ scene.traverseVisible(o=>{if(o.isMesh&&o.material&&!o.material.transparent&&linea.intersectObject(o,false).length)cruces.push(o.name||o.type)})
+ hero.visible=true
+ test(!cruces.length,'Visual terraza a ventana')
+ return {talla,pruebas,fallos,cruces}
+}

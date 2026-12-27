@@ -1,0 +1,42 @@
+{
+ "talla": [
+  0.6367181727867219,
+  1.9411395953026103,
+  0.4736611580606116
+ ],
+ "pruebas": [
+  "Llegada 1",
+  "Llegada 2",
+  "Llegada 3",
+  "Llegada 4",
+  "Llegada 5",
+  "Llegada 6",
+  "Llegada 7",
+  "Llegada 8",
+  "Llegada 9",
+  "Llegada 10",
+  "Llegada 11",
+  "Llegada 12",
+  "Llegada 13",
+  "Llegada 14",
+  "Llegada 15",
+  "Llegada 16",
+  "Llegada 17",
+  "Escaleras a terraza ida y vuelta",
+  "Marta a 202 ida y vuelta",
+  "COLE a Silencio",
+  "Silencio al pasaje",
+  "Pasaje a Marta",
+  "Entrada 1",
+  "Salida 1",
+  "Entrada 2",
+  "Salida 2",
+  "Entrada 15",
+  "Salida 15",
+  "Vicky",
+  "Cruce peatonal",
+  "Visual terraza a ventana"
+ ],
+ "fallos": [],
+ "cruces": []
+}

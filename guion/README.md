@@ -1,6 +1,6 @@
 # NOCTURNA — Guion
 
-[Enciclopedia oficial](../enciclopedia/README.md) · [Vicky V2.0 · diálogo jugable y memoria](vicky.md)
+[Enciclopedia oficial](../enciclopedia/README.md) · [Vicky V2.0 · diálogo jugable y memoria](vicky.md) · [Noe · Capilla Belmont](noe.md) · [Implementación y pruebas](noe-implementacion.md) · [Demo de Noe](https://diekoch1987.github.io/NOCTURNA/guion/noe.html)
 
 Documento de trabajo narrativo. La enciclopedia conserva el canon; aquí se desarrollan secuencias, escenas, beats, diálogos y dirección. Las propuestas no son canon hasta su aprobación.
 

@@ -1,5 +1,5 @@
 # Noe — primera interacción
-Diseño narrativo aprobado, 27/12/2026. Implementación no verificada. Día exacto pendiente. Capilla Belmont.
+Diseño narrativo aprobado, 27/12/2026. [Implementación y pruebas del primer encuentro](noe-implementacion.md). Día exacto pendiente. Capilla Belmont.
 ## Encuentro
 Noe clasifica donaciones y recibe a Nocturna con una sonrisa.
 **Noe:** — ¡Buenas! ¿Venís por las donaciones, por el tarot o porque necesitás un milagro? Te aviso que para lo último tenemos bastante demora.

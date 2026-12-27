@@ -1,3 +1,4 @@
+import {lote} from './modulos.js'
 import {ink} from '../motor/tinta.js'
 import * as T from 'three'
 import {mergeGeometries} from '../vendor/utils/BufferGeometryUtils.js'
@@ -21,8 +22,8 @@ const fichas=[null,
 const material=new T.MeshStandardMaterial({vertexColors:true,roughness:.9})
 ink(material,'patrulla')
 function figura([nombre,ropa,pelo,h,tipo]){
- const piel=tipo==='seguridad'?0xb57254:0xe1a17c,botas=0x1b1925,pantalon=0x303142
- const partes=[]
+ const piel=tipo==='noe'?0xc97e54:tipo==='seguridad'?0xb57254:0xe1a17c,botas=0x1b1925,pantalon=0x303142
+ const partes=[],brazo=[]
  function pieza(geo,color,x,y,z,rz=0){
   geo.rotateZ(rz)
   const n=geo.attributes.normal,arr=new Float32Array(n.count*3),c=new T.Color(color)
@@ -79,9 +80,11 @@ function figura([nombre,ropa,pelo,h,tipo]){
   caja(botas,s*.129,.075,.033,.164,.15,.298)
   pieza(new T.CylinderGeometry(.119,.08,.79,8),pantalon,s*.113,.5,0,s*.047)
   oval(ropa,s*ancho,1.32,0,.103,.115,.126)
+  const inicioBrazo=partes.length
   caja(ropa,s*(ancho+.034),1.13,0,.14,.39,.174,s*.14)
   caja(ropa,s*(ancho+.038),.86,.056,.13,.25,.15,-s*.23)
   oval(piel,s*ancho,.712,.093,.059,.103,.075)
+  if(tipo==='noe'&&s<0)brazo.push(...partes.splice(inicioBrazo))
  }
  pieza(new T.CylinderGeometry(ancho,.18,.53,8).scale(1,1,.78),ropa,0,1.134,0)
  caja(botas,0,.893,0,.39,.065,.29)
@@ -101,6 +104,18 @@ function figura([nombre,ropa,pelo,h,tipo]){
  if(tipo==='rodete'){oval(pelo,0,1.79,-.073,.095,.11,.09);caja(0x63ecfa,-.145,1.59,0,.039,.091,.076)}
  if(tipo==='barba'||fuerte)oval(pelo,0,1.486,.064,.126,.093,.095)
  if(tipo==='visor'||fuerte||tipo==='rodete')caja(tipo==='visor'?0x82fbff:botas,0,1.606,.155,.268,.058,.026)
+ if(tipo==='noe'){
+  const oro=0xffc156
+  for(const s of [-1,1]){
+   for(let i=0;i<5;i++)oval(pelo,s*(.151+.025*Math.sin(i)),1.72-.065*i,-.035,.077,.081,.122)
+   oval(oro,s*.14,1.531,.097,.016,.042,.015)
+   caja(0xfbe4c8,s*.066,1.366,.163,.153,.018,.02,s*.38)
+   caja(0x703832,s*.022,1.525,.155,.05,.011,.009,s*.3)
+  }
+  oval(oro,0,1.025,.17,.05,.05,.018)
+  caja(0x643524,-.203,.803,.137,.176,.204,.097,-.12)
+  oval(oro,-.203,.816,.187,.037,.037,.009)
+ }
  if(tipo==='sotana'){
   pieza(new T.CylinderGeometry(.19,.29,.78,10),ropa,0,.57,0)
   caja(0xffffff,0,1.39,.161,.073,.054,.023)
@@ -117,7 +132,13 @@ function figura([nombre,ropa,pelo,h,tipo]){
  }
  if(sentada)for(const geo of partes.slice(torso))geo.translate(0,-.329,0)
  const mesh=new T.Mesh(mergeGeometries(partes),material)
- partes.forEach(p=>p.dispose())
+ if(brazo.length){
+  const manga=new T.Mesh(mergeGeometries(brazo),material)
+  manga.position.set(-ancho,1.32,0)
+  manga.geometry.translate(ancho,-1.32,0)
+  mesh.add(manga)
+ }
+ for(const geo of [...partes,...brazo])geo.dispose()
  mesh.scale.setScalar(h/1.8);mesh.name=nombre
  return mesh
 }
@@ -148,7 +169,27 @@ export function vecinos(scene,places){
   scene.add(actor,tag)
   return {actor,tag,x,z,a,room,i}
  })
+ // El Padre Julio conserva su lugar al otro lado de la puerta.
+ const [cx,cz]=places[12].spawn
+ const noe={actor:figura(['Noe',0x982539,0x321d23,1.68,'noe']),tag:etiqueta('Noe'),
+  x:cx-1.78,z:cz-.34,a:0,room:0,i:12}
+ noe.actor.position.set(noe.x,0,noe.z)
+ noe.tag.position.set(noe.x,2,noe.z)
+ scene.add(noe.actor,noe.tag)
+ lista.push(noe)
+ const mesa=lote(scene,'Jornada solidaria'),mx=noe.x-1.12,mz=noe.z+.44
+ mesa.eje(mx,mz)
+ for(const u of [-.59,.59])for(const v of [-.24,.24])mesa.b(0x242333,u,.38,v,.06,.76,.06)
+ mesa.b(0x854529,0,.78,0,1.38,.08,.66)
+ mesa.b(0xb07b4c,-.34,.98,0,.58,.32,.53)
+ for(let j=0;j<4;j++){
+  mesa.b([0xa63b35,0xffc583,0x588686,0xd6c8bc][j],.32,.86+j*.08,0,.49,.078,.4)
+  mesa.tubo(j%2?0xd07842:0x72807c,-.54+j*.13,1.16,.04,.113,.18)
+ }
+ mesa.cartel('DONACIONES',0,.688,.344,1.16,.22,'#fff4dd','#802034')
+ const puesto=mesa.fin()
  function bloquea(x,z,y,room){
+  if(!room&&y<1.6&&Math.abs(x-mx)<.94&&Math.abs(z-mz)<.59)return true
   return y<1.6&&lista.some(n=>{
    if(n.room!==room)return false
    const dx=x-n.x,dz=z-n.z
@@ -158,6 +199,7 @@ export function vecinos(scene,places){
   })
  }
  function actualizar(x,z,y,room,time){
+  puesto.visible=!room&&Math.hypot(x-mx,z-mz)<35
   for(const n of lista){
    const dx=x-n.x,dz=z-n.z,d2=dx*dx+dz*dz
    n.actor.visible=n.room===room&&d2<35*35&&(!room||y<1.7)
@@ -165,8 +207,14 @@ export function vecinos(scene,places){
    if(!n.actor.visible||n.i===8)continue
    const giro=Math.atan2(dx,dz)-n.a
    n.actor.rotation.y=n.a+Math.sin(giro)*.64*Math.max(0,1-d2/25)
+   if(n===noe){
+    // Al acercarse Nocturna, Noe deja la ropa sobre la mesa y se da vuelta.
+    const tarea=T.MathUtils.smoothstep(d2,5,12)
+    n.actor.rotation.y=T.MathUtils.lerp(n.actor.rotation.y,-.77+.13*Math.sin(time*1.6),tarea)
+    n.actor.children[0].rotation.x=-tarea*(1.37+.17*Math.cos(time*3.2))
+   }
    n.actor.scale.y=n.actor.scale.x*(1+.004*Math.sin(time*1.9+n.i))
   }
  }
- return {lista,bloquea,actualizar}
+ return {lista,noe,bloquea,actualizar}
 }

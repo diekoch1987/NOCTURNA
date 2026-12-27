@@ -4,6 +4,8 @@ import {comisaria} from './guardia.js'
 import {controlesCamara} from './camara.js'
 import {crearEnfoque} from './enfoque.js'
 import {directorMapa} from './director.js'
+import {crearNoe} from './noe.js'
+import {actualizarCuaderno,mostrarTirada} from './interaccion.js'
 import {crearGuion} from './vicky.js'
 import {vecinos} from './vecinos.js'
 import {crearConstitucion} from './mapa.js'
@@ -92,6 +94,7 @@ onkeyup=e=>keys.delete(e.code)
 function reset(){meters=seconds=0}
 function jump(i){
  clear();panel.close();reset();room=0;pitch=.47
+ if(dialogo.hidden&&conNoe){mezcla=0;conNoe=false}
  if(i==='vivienda'){[x,z]=vivienda.spawn;y=0;yaw=vivienda.angle;pitch=.11}
  else if(i===16){x=10;z=-15.5;y=terraza;yaw=pi/2;pitch=.23}
  else if(i===17){x=14.5;z=-10.5;y=piso;yaw=0;pitch=.26}
@@ -136,6 +139,7 @@ function drawMap(){
 }
 $('plan').onclick=()=>{
  clear();drawMap()
+ actualizarCuaderno(noe.diario())
  const {nombre,objetivo,estado,domicilio}=editor.mision()
  $('mision').hidden=estado!=='aceptada'
  $('mision').textContent=nombre+(objetivo?' · '+objetivo:'')
@@ -178,8 +182,12 @@ function height(a,b){
 const guardia=comisaria(scene,places[15])
 const fonda=pension(scene,places[1],arte),inside=fonda.root
 const vicky=gente.lista[7],dialogo=$('charla'),opciones=$('respuestas')
-let cercaEnvios=false,cercaVicky=false,mezcla=0,seleccion=0
+const noe=crearNoe()
+let conNoe=false,cercaNoe=false,cercaEnvios=false,cercaVicky=false,mezcla=0,seleccion=0
+$('salirCharla').onclick=()=>mostrar(null)
 function mostrar(pagina){
+ const guion=conNoe?noe:editor
+ mostrarTirada(pagina?.tirada,pagina?.animar)
  clear()
  dialogo.hidden=!pagina
  document.body.classList.toggle('charlando',!!pagina)
@@ -188,10 +196,15 @@ function mostrar(pagina){
    ;[x,y,z,yaw,pitch,room,hero.rotation.y,meters,seconds]=retorno
    retorno=null;mezcla=0
   }
-  editor.terminar()
+  guion.terminar()
   return
  }
  const {texto,voz,opciones:rutas}=pagina
+ dialogo.toggleAttribute('data-noe',conNoe)
+ dialogo.setAttribute('aria-label',conNoe?'Conversación con Noe':'Conversación con Vicky')
+ dialogo.querySelector('aside').textContent=(conNoe?'CAPILLA BELMONT':'PLAZA CONSTITUCIÓN')+
+  (guion.errorGuardado?' · No se pudo guardar':'')
+ $('salirCharla').hidden=!conNoe
  dialogo.dataset.voz=voz
  $('voz').textContent=voz
  $('linea').textContent=texto
@@ -203,11 +216,12 @@ function mostrar(pagina){
   etiqueta.textContent=texto
   if(pendiente)etiqueta.appendChild(document.createElement('small')).textContent='Continuación pendiente'
   boton.append(etiqueta)
-  boton.onclick=()=>mostrar(editor.avanzar(i))
+  boton.onclick=()=>{if(!opciones.inert)mostrar(guion.avanzar(i))}
   boton.onfocus=()=>elegir(i)
   boton.onpointerenter=e=>{if(e.pointerType==='mouse')elegir(i)}
   opciones.append(boton)
  })
+ opciones.scrollTop=0
  elegir(0)
 }
 function elegir(i){
@@ -219,18 +233,39 @@ function teclado(e){
  if(e.code==='Tab')return
  e.preventDefault()
  if(e.repeat)return
- if(e.code==='Escape')mostrar(null)
+ if(e.code==='Escape')return mostrar(null)
+ if(opciones.inert)return
+ if(e.target===$('salirCharla')&&['Space','Enter'].includes(e.code))return mostrar(null)
  if(e.code==='ArrowUp'||e.code==='ArrowDown'){
   elegir(seleccion+(e.code==='ArrowUp'?-1:1))
   opciones.children[seleccion].focus()
  }
  if(e.code==='Enter'||e.code==='Space')opciones.children[seleccion].click()
 }
-function planoVicky(dt){
+function planoCharla(dt){
  mezcla=director.active?director.preview(dt):T.MathUtils.clamp(mezcla+(dialogo.hidden?-1:1)*dt/director.duration,0,1)
- if(!mezcla)return
+ if(!mezcla){
+  if(conNoe&&dialogo.hidden)hero.rotation.y=orientacion
+  conNoe=false
+  return
+ }
  const t=T.MathUtils.smoothstep(mezcla,0,1)
  for(const n of gente.lista)n.tag.visible=false
+ if(conNoe){
+  const {x:nx,z:nz,actor}=gente.noe
+  if(t>.55)gente.lista[11].actor.visible=false
+  hero.position.lerp(new T.Vector3(nx+1.32,0,nz+.94),t)
+  shadow.position.x=hero.position.x
+  shadow.position.z=hero.position.z
+  const giro=Math.atan2(-1.32,-.94)-orientacion
+  hero.rotation.y=orientacion+t*Math.atan2(Math.sin(giro),Math.cos(giro))
+  actor.rotation.y=T.MathUtils.lerp(actor.rotation.y,Math.atan2(1.32,.94),t)
+  const centro=new T.Vector3(nx+.48,cam.aspect<1?.91:1.32,nz)
+  const distancia=3.25*Math.max(1,1.02/cam.aspect)
+  cam.position.lerp(new T.Vector3(centro.x,1.38,nz+distancia),t)
+  aim.lerp(centro,t);cam.lookAt(aim)
+  return
+ }
  const vx=vicky.x,vz=vicky.z
  hero.position.lerp(new T.Vector3(vx-1.32,.09,vz-.94),t)
  shadow.position.x=hero.position.x
@@ -246,7 +281,13 @@ $('use').onclick=()=>{
   resonancia.abrir(editor)
   return
  }
- if(cercaVicky){orientacion=hero.rotation.y;mostrar(editor.inicio());return}
+ if(cercaVicky||cercaNoe){
+  if(mezcla||!dialogo.hidden)return
+  conNoe=cercaNoe
+  orientacion=hero.rotation.y
+  mostrar(conNoe?noe.inicio():editor.inicio())
+  return
+ }
  control.centrar()
  if(room){const b=places[room];[x,z]=b.spawn;yaw=b.angle;room=0;y=0}
  else if(door===15){room=15;x=places[15].x;z=places[15].z+4.9;yaw=0;pitch=.23;hero.rotation.y=pi}
@@ -289,12 +330,13 @@ function frame(){
  shadow.position.set(x,suelo+(room ? .02 : .027),z)
  const near=Math.abs(x-cole.x)<7.5&&Math.abs(z-cole.z)<7.5?cole:places.slice(1).find(q=>Math.hypot(x-q.spawn[0],z-q.spawn[1])<2.1)
  door=!y&&[1,2,15].includes(near?.i)?near.i:0
+ cercaNoe=!room&&!y&&Math.hypot(x-gente.noe.x,z-gente.noe.z)<3.1
  cercaVicky=!room&&!y&&Math.hypot(x-vicky.x,z-vicky.z)<3.25
  const envios=!room&&!y&&alAlcance(places[5].terminal,x,z)?editor.mision():null
  cercaEnvios=!!envios?.puedeConsultar
- $('use').hidden=!(room||door||cercaVicky||cercaEnvios)
- $('use').textContent=cercaEnvios?(envios.domicilio?'VER ENVÍO · E':'RESONANCIA · E'):cercaVicky?'HABLAR · E':room?'SALIR · E':'ENTRAR · E'
- $('hint').hidden=!!(room||door||cercaVicky||cercaEnvios||meters>5)
+ $('use').hidden=!(room||door||cercaVicky||cercaNoe||cercaEnvios)
+ $('use').textContent=cercaEnvios?(envios.domicilio?'VER ENVÍO · E':'RESONANCIA · E'):cercaNoe?'HABLAR CON NOE · E':cercaVicky?'HABLAR · E':room?'SALIR · E':'ENTRAR · E'
+ $('hint').hidden=!!(room||door||cercaVicky||cercaNoe||cercaEnvios||meters>5)
  $('zone').textContent=(room===1?(y===0?"Recepción":y<alto?"Escalera":z-places[1].z< -2.5?"Segundo piso":"Habitación 202"):room?names[room]:y>0?y===terraza?'Terraza · Pizza':y===piso?'Sala de juegos':'Escalera':near?names[near.i]:Math.abs(x)<8?'Lima':Math.abs(z)<8?'Juan de Garay':x>8&&z>32&&z<44?'Brasil':x>8&&z>8&&z<32?'Plaza Constitución':x>61?'Gral. Hornos':'Pasaje').toUpperCase()
  $('time').textContent=meters.toFixed(1)+' M  /  '+seconds.toFixed(1)+' S'
  fondo.visible=!room;inside.visible=room===1;salon.visible=room===2;outside.visible=!room
@@ -350,15 +392,16 @@ function frame(){
  guardia.root.visible=room===15
  if(room===15)guardia.mostrar(cam)
  if(room===2)recortar(cam)
- planoVicky(dt)
+ planoCharla(dt)
  const t=T.MathUtils.smoothstep(mezcla,0,1),enCharla=mezcla>0||!dialogo.hidden
  if(cam.isPerspectiveCamera)director.lens(cam,ajuste,t)
  if(!room)arboles(cam,hero.position)
  actualizarAutos(fleet,cam,[hero],!!room)
- renderMapa(scene,cam,hero,vicky,director.focus(enCharla),t,enCharla)
+ renderMapa(scene,cam,hero,conNoe&&enCharla?gente.noe:vicky,director.focus(enCharla),t,enCharla)
 }
 let retorno=null
 const editor=crearGuion(id=>{
+ conNoe=false
  retorno=[x,y,z,yaw,pitch,room,hero.rotation.y,meters,seconds]
  jump(8);orientacion=hero.rotation.y;mostrar(editor.inicio(id))
 })
@@ -367,6 +410,7 @@ const director=directorMapa({
  limpiar:clear,interior:()=>!!room,
  ubicaciones:[...names,'Terraza','Billar'],ir:jump,
  abrirVicky(){
+  conNoe=false
   if(room||y||Math.hypot(x-vicky.x,z-vicky.z)>3.25)jump(8)
   orientacion=hero.rotation.y;mostrar(editor.inicio('inicio',true))
  },

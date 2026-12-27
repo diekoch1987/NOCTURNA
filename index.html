@@ -3,14 +3,17 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="stylesheet" href="constitucion/barrio.css">
 <link rel="stylesheet" href="constitucion/resonancia.css">
+<link rel="stylesheet" href="constitucion/noe.css">
 <script type="importmap">{"imports":{"three":"./vendor/three.module.min.js","orbit":"./vendor/controls/OrbitControls.js","loader":"./vendor/loaders/GLTFLoader.js"}}</script>
 <div id="load">NOCTURNA　/　CONSTITUCIÓN</div>
 <section hidden id="charla" role="dialog" aria-label="Conversación con Vicky">
 <img src="constitucion/vicky.png" alt=""><aside>PLAZA CONSTITUCIÓN</aside>
+<button id="salirCharla" aria-label="Interrumpir conversación" hidden>×</button>
+<div id="prueba" role="status" hidden></div>
 <div id="texto"><strong id="voz">VICKY</strong><span id="linea" aria-live="polite"></span></div>
 <div id="respuestas"></div></section><header><b id="zone"></b><small id="time"></small></header>
 <div id="tools"><button id="plan">PLANO</button><button id="third" title="Cambiar de vista (V)">VISTA ISO</button><button id="focus" title="Centrar en Nocturna (F)">SEGUIR</button><button id="north" aria-label="Orientar al norte">N ↑</button><button id="full" aria-label="Pantalla completa">⛶</button></div>
 <div id="pad"><div id="stick"></div></div><button id="run">CORRER</button>
 <div id="hint">Arrastrá para girar · Zoom con dos dedos o la rueda</div><button id="use" hidden></button>
-<dialog id="panel"><div id="bar"><b>CONSTITUCIÓN</b><button id="guiones">DIÁLOGOS</button><button id="editar">DIRECTOR</button><button id="closeMap">VOLVER ×</button></div><div id="mision" hidden></div><canvas id="map" width="900" height="900"></canvas><div id="note">Tocá un lugar para ir. Dorado = ubicación provisional. El triángulo indica hacia dónde mira la cámara.</div><div id="bar2"><button id="reset">REINICIAR MEDICIÓN</button><button id="club">BILLAR</button><button id="roof">TERRAZA</button></div></dialog>
+<dialog id="panel"><div id="bar"><b>CONSTITUCIÓN</b><button id="guiones">DIÁLOGOS</button><button id="editar">DIRECTOR</button><button id="closeMap">VOLVER ×</button></div><div id="mision" hidden></div><details hidden id="cuaderno"><summary>CUADERNO</summary><div></div></details><canvas id="map" width="900" height="900"></canvas><div id="note">Tocá un lugar para ir. Dorado = ubicación provisional. El triángulo indica hacia dónde mira la cámara.</div><div id="bar2"><button id="reset">REINICIAR MEDICIÓN</button><button id="club">BILLAR</button><button id="roof">TERRAZA</button></div></dialog>
 <script type="module" src="motor/inicio.js"></script></html>

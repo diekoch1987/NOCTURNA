@@ -29,12 +29,38 @@ dialog{padding:20px;width:min(92%,460px);max-height:88dvh;border-top:4px solid v
 @media(max-aspect-ratio:6/5){main{height:100dvh;background-size:100% 70%;background-position:center 32%;background-color:#171316}video{top:18.415%;height:19.185%}.hud{width:43%;height:7%}.face{height:min(100%,12vw)}.meter{font-size:3.6vw}.bubble{max-width:100%}#opponent{top:23%;height:12%}#player{bottom:27%;height:14%}.cards,.played{width:88%;left:6%;gap:3%}.played{top:37%;height:15%}.pair .card{max-width:48%;height:auto;object-fit:contain}.pair .card img{object-fit:contain}.pair:empty:before{max-width:60%}#status{top:53%;left:50%;max-width:94%;font-size:3.6vw}#actions,#actions:has(button:nth-child(4)){top:80%;height:18%;left:3%;width:94%;display:grid;grid-template-columns:repeat(3,1fr);align-content:center;gap:5px}#actions button,#actions:has(button:nth-child(6)) button{max-height:none;height:8vh;font-size:4vw}#menu{top:2%;height:5%;left:46%;width:8%;padding:0}.waiting{grid-column:1/-1}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}video{display:none}}
 .card{flex:none}.card img{pointer-events:none}@media(max-aspect-ratio:6/5){.cards .card{height:min(100%,39vw)}.pair .card{width:min(12vw,7dvh);height:auto}.pair .card+.card{margin-left:-20%}}@media(min-aspect-ratio:6/5) and (max-height:450px){.bubble{font-size:11px;max-width:84%}#status{top:63%;padding:.23em .8em}.trick small{display:block}}
-#impact{position:absolute;top:39%;left:13%;width:62%;height:24%;pointer-events:none;display:flex;align-items:center;isolation:isolate;overflow:hidden;clip-path:polygon(0 10%,98% 0,94% 20%,100% 19%,94% 89%,2% 100%,6% 82%,0 84%);background:linear-gradient(105deg,#db0f32 0 34%,#101012 34% 93%,#d01832 93%);animation:slash .28s ease-out both}
+#impact{
+ position:absolute;left:0;top:29%;width:100%;height:35%;container-type:inline-size;
+ display:flex;align-items:center;isolation:isolate;overflow:hidden;pointer-events:none;
+ background:var(--if-rojo);color:var(--if-blanco);
+ clip-path:polygon(0 7%,77% 1%,76% 4%,100% 0,96% 18%,100% 17%,95% 90%,69% 92%,70% 95%,0 100%);
+ animation:slash .32s cubic-bezier(.16,.8,.22,1) both
+}
 #impact[hidden]{display:none}
-#impact:after{content:"";position:absolute;inset:0;z-index:-1;background:repeating-linear-gradient(174deg,transparent 0 8px,#ff435125 9px,transparent 11px 21px);animation:rush .45s ease-out both}
-#strike{width:37%;height:100%;background-size:cover;background-position:50% 45%;clip-path:polygon(0 0,100% 0,78% 100%,0 100%);animation:zoom .39s ease-out both;display:grid;place-items:center;font:italic bold 5vw var(--if-titulo)}
-#words{width:56%;text-align:center;transform:rotate(-2deg);font:italic 700 min(4.4vw,8dvh)/1 var(--if-titulo);text-transform:uppercase;letter-spacing:-.035em;text-shadow:2px 2px #99162c}
-#impact.away{animation:leave .19s both}
+#impact::before,#impact::after{content:"";position:absolute;pointer-events:none}
+#impact::before{
+ inset:4% 3% 5% 0;z-index:-2;background:linear-gradient(110deg,#5f0b20,var(--if-negro) 52% 94%,var(--if-blanco) 94% 95%,var(--if-negro) 95%);
+ clip-path:polygon(0 7%,100% 0,95% 93%,0 100%)
+}
+#impact::after{
+ inset:0;z-index:-1;background:repeating-linear-gradient(174deg,transparent 0 10px,#ff435126 11px,transparent 12px 23px);
+ animation:rush .55s ease-out both
+}
+#strike{
+ flex:0 0 min(41%,54dvh);height:100%;background:var(--if-negro) center 52%/cover no-repeat;
+ clip-path:polygon(0 0,100% 0,84% 100%,0 100%);animation:zoom .65s cubic-bezier(.16,.8,.22,1) both;
+ display:grid;place-items:center;font:italic bold 5vw var(--if-titulo)
+}
+#words{
+ flex:1;min-width:0;margin:0 8% 0 -3%;position:relative;text-align:center;
+ transform:rotate(-2deg);font:italic 700 min(8.4cqw,13dvh)/.96 var(--if-titulo);
+ text-transform:uppercase;letter-spacing:-.035em;text-shadow:.055em .055em var(--if-rojo);
+ animation:callText .34s .04s ease-out both
+}
+@media(prefers-reduced-motion:reduce){#impact::after{animation:none}}
+#impact.away{animation:leave .19s ease-in both}
+@media(min-aspect-ratio:6/5){#actions:has(button) + #impact{width:75%}}
+@media(max-aspect-ratio:6/5){#impact{width:100%;top:33%;height:min(24dvh,40vw)}}
 #actions button,#player button,#new,#menu,#fullscreen,#close{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 #actions button,#new{position:relative;isolation:isolate}
 #new{background:var(--if-negro);border-left:5px solid var(--if-rojo)}
@@ -47,11 +73,16 @@ dialog{padding:20px;width:min(92%,460px);max-height:88dvh;border-top:4px solid v
 #fullscreen.active,#menu.active,#close.active{background:var(--if-rojo)}
 @media(max-aspect-ratio:6/5){#fullscreen{left:50%;transform:translateX(-50%);top:8%;bottom:auto}}
 
-@keyframes slash{from{transform:translateX(-33%) scaleY(.08);opacity:0}65%{transform:translateX(2%) scaleY(1.08)}to{transform:none;opacity:1}}
-@keyframes rush{from{transform:translateX(-55%)}to{transform:none}}
-@keyframes zoom{from{transform:scale(1.45)}to{transform:scale(1.03)}}
-@keyframes leave{to{opacity:0;transform:translateX(8%) scaleY(.3)}}
-@media(max-aspect-ratio:6/5){#impact{left:2%;width:96%;top:36%;height:16%}#words{font-size:7vw}}
+@keyframes slash{
+ from{transform:translateX(-55%) scaleY(.04);opacity:0}
+ 45%{transform:translateX(-5%) scaleY(.4);opacity:1}
+ 75%{transform:scaleY(1.06)}
+ to{transform:none}
+}
+@keyframes rush{from{transform:translateX(-80%)}to{transform:none}}
+@keyframes zoom{from{transform:translateX(-32%) scale(1.32)}to{transform:none}}
+@keyframes callText{from{opacity:0;transform:translateX(32%) skewX(-12deg)}70%{opacity:1;transform:translateX(-3%) rotate(-2deg)}}
+@keyframes leave{to{opacity:0;transform:scaleX(.25) scaleY(.04);transform-origin:right}}
 </style><body><main><video muted autoplay loop playsinline src="assets/steam.mp4" aria-hidden="true"></video><section class="hud h0"><div class="face" id="face0"></div><div class="meter"><div class="name"><span id="name0"></span><span id="score0"></span></div><div class="track"><div id="bar0"></div></div></div><div class="gain" id="gain0" role="status" hidden></div><div class="bubble" hidden id="bubble0" role="status"></div></section><section class="hud h1"><div class="face" id="face1"></div><div class="meter"><div class="name"><span id="name1"></span><span id="score1"></span></div><div class="track"><div id="bar1"></div></div></div><div class="gain" id="gain1" role="status" hidden></div><div class="bubble" hidden id="bubble1" role="status"></div></section><button id="menu" aria-label="Menú de partida">☰</button><button id="fullscreen" hidden aria-label="Pantalla completa"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.5"><path/></svg></button><div class="cards" id="opponent"></div><div id="played" class="played"></div><div id="status" role="status"></div><div class="cards" id="player"></div><div id="actions"></div><div id="impact" role="status" aria-live="polite" hidden><div id="strike"></div><div id="words"><span id="shout"></span></div></div></main><dialog id="options"><button id="close">Volver</button><h2>Partida</h2><label for="npc">Rival</label><select id="npc"><option value="marta">Doña Marta</option><option value="vicky">Vicky</option><option value="noe">Noe</option><option value="chen">Chen Wei</option></select><label for="goal">A</label><select id="goal" aria-label="Puntos para ganar"><option>15</option><option>30</option></select><button id="new">Nueva partida</button><p id="history"></p><details id="conversation"><summary>Conversaciones anteriores con este rival</summary><div id="archive"></div></details><details><summary>Registro de partida</summary><div id="log" role="log"></div></details><details><summary>Reglas de esta versión</summary><p>Truco argentino tradicional, uno contra uno, sin flor ni cartas especiales. Partidas recreativas por puntos, sin apuestas. Cada rival solo recibe sus propios naipes y la información pública.</p></details></dialog><script>
 const suits=['espadas','bastos','oros','copas'];
 const numbers=[1,2,3,4,5,6,7,10,11,12];

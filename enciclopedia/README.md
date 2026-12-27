@@ -239,7 +239,7 @@ La apertura combina presentación cinematográfica e interacción desde el comie
 
 ## Minijuego de truco
 
-**Estado: diseño aprobado el 26/12/2026. Implementación pendiente.**
+**Estado: diseño aprobado el 26/12/2026. Laboratorio web V0.5 en desarrollo; integración al motor principal pendiente.**
 
 El truco argentino forma parte de los sistemas secundarios de NOCTURNA. Refuerza la identidad cultural argentina y permite conocer la personalidad de los habitantes a través de una actividad social recurrente, independiente de las misiones principales.
 
@@ -322,6 +322,12 @@ Como futuras colecciones se aprueban los conceptos PVN, Resistencia, Sangre Anti
 **Dirección de arte de la primera lámina:** se aprueba conservar el papel marfil, las paletas diferenciadas y los fondos de arquitectura porteña. Los marcos y proporciones se uniformarán; la insignia policial deberá coincidir con la Policía de la Ciudad del universo y Sed con su diseño oficial. Las ilustraciones de prueba no son definitivas. El reverso común aprobado es la opción B, «Buenos Aires eterna»: composición porteña de arquitectura histórica y futurista, Obelisco, marfil, tinta negra y bordó, sol geométrico central sin rostro, ornamentos art déco y componentes tecnológicos, con simetría rotacional de 180° y sin marcas identificativas. Será idéntico para los 40 naipes. El arte generado sirve de referencia y requiere verificación de simetría exacta antes de la producción final.
 
 **Estado de producción:** la primera baraja Constitución tiene 40 anversos y un reverso común en PNG de 512 × 768 px, en [recursos/truco/constitucion](../recursos/truco/constitucion/). El laboratorio de truco V0.4 utiliza estos recursos sin alterar el reglamento. El reverso es idéntico píxel a píxel al rotarlo 180°. Los personajes representados en las figuras son alegorías visuales, salvo elementos previamente establecidos como Sed y la simbología institucional; no se aprueba por el hecho de aparecer en el naipe una identidad narrativa adicional.
+
+### Interfaz narrativa — opción C (V0.5)
+
+El 27/12/2026 se aprueba la opción C como dirección de interfaz: retratos enfrentados, mesa central de bordó, marcos dorados, marcador superior, cartas Constitución, cantos contextuales y franja inferior de diálogos. El [laboratorio jugable](https://diekoch1987.github.io/NOCTURNA/prototipo/truco/) mantiene el motor de reglas, los cuatro perfiles de prueba y la memoria local de las versiones anteriores.
+
+El escenario del hotel y los retratos de Nocturna, Doña Marta, Vicky y Noe son recursos de interfaz de prueba, no nuevas definiciones de canon visual. Chen Wei usa un marcador de retrato pendiente hasta definir su apariencia. Los demás rivales comparten el escenario de laboratorio sin fijar su ubicación narrativa. Se contempla una composición adaptada al móvil. El tutorial, las animaciones de reparto y las cartas especiales siguen pendientes.
 
 ### Cartas especiales — desarrollo aplazado
 
@@ -442,3 +448,5 @@ Solo se incorporan al canon decisiones confirmadas. Las propuestas y los diálog
 **14 · 27/12/2026 — Baraja Constitución V1.** Se completa la producción de 40 caras y reverso común, y se integra la primera colección cosmética al prototipo.
 
 **15 · 27/12/2026 — Noe, Teresa y mecánicas narrativas.** Se incorporan las fichas, función social de Capilla Belmont, misión y arco reservado, guion aprobado, pruebas de habilidad, confianza, donaciones, tarot y cuaderno. Se distinguen parámetros provisionales y contenido pendiente; no se afirma implementación en el motor.
+
+**16 · 27/12/2026 — Interfaz narrativa del truco.** Se aprueba la opción C y se incorpora al laboratorio V0.5, con retratos de prueba, mesa y panel narrativo. No cambia el reglamento ni el alcance de los cuatro sujetos de prueba.

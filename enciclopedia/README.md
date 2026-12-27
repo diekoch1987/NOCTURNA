@@ -261,6 +261,23 @@ Se aprueba como visión de desarrollo la reputación de Nocturna como jugadora d
 
 Para la futura colección se aprueban vías de obtención mediante logros en partidas, misiones secundarias, exploración, regalos por confianza, torneos y descubrimiento de secretos. Podrán existir cartas únicas con una historia propia. No se arriesgarán cartas, dinero ni bienes para jugar.
 
+### Barajas coleccionables — identidad visual
+
+Las barajas completas serán coleccionables cosméticos, independientes de las futuras cartas especiales. El jugador podrá elegir la baraja activa, marcar y editar favoritas, y eventualmente combinar diseños de diferentes colecciones en una baraja personalizada. Cualquier variante cosmética conserva los valores y reglas de la baraja española de 40 naipes.
+
+La primera colección aprobada es **Constitución**. La baraja presenta cuatro sectores simbólicos de la sociedad de NOCTURNA: espadas, resistencia; bastos, autoridad; oros, poder económico; copas, pueblo.
+
+| Palo | As | Sota (10) | Caballo (11) | Rey (12) |
+|---|---|---|---|---|
+| Espadas | Sed | Rebelde encapuchado | Bandido en motocicleta con espada | Líder revolucionario |
+| Bastos | Cachiporra policial futurista | Policía de la Ciudad | Policía motorizado con cachiporra | Dictador militar |
+| Oros | Moneda con simbología del régimen | Ejecutivo corporativo | Aristócrata en vehículo futurista | Presidente vampiro |
+| Copas | Cáliz gótico vampírico | Comerciante barrial | Mensajero en motocicleta | Referente popular |
+
+Los naipes 2 a 7 conservarán la composición tradicional y el número correspondiente de símbolos reinterpretados. La dirección artística aprobada combina anime, cyberpunk, neo-noir, estética gótica, detalles tecnológicos, marcos inspirados en la baraja española, numeración legible, paletas diferenciadas por palo y un reverso simétrico. El diseño visual específico y las ilustraciones quedan pendientes de producción.
+
+Como futuras colecciones se aprueban los conceptos PVN, Resistencia, Sangre Antigua, Buenos Aires 1990 y Final Rat, sin desarrollar todavía sus artes ni mecánicas. Se producirá únicamente Constitución inicialmente.
+
 ### Cartas especiales — desarrollo aplazado
 
 Se conserva la intención de retomar el concepto de cartas especiales coleccionables una vez implementado y funcionando el truco tradicional. No se aprueban aún nombres, efectos, reglas de activación, poderes, restricciones ni diseños concretos. La primera versión utilizará solamente la baraja y las reglas tradicionales.
@@ -371,3 +388,5 @@ Solo se incorporan al canon decisiones confirmadas. Las propuestas y los diálog
 **11 · 27/12/2026 — Personalidad de los rivales de truco.** Se aprueban los ocho atributos, la adaptación situacional, la memoria y la separación del sistema de confianza narrativo. Los valores numéricos permanecen provisionales.
 
 **12 · 27/12/2026 — Diálogos dinámicos de truco.** Se aprueba el sistema de conversaciones situacionales en los cuatro sujetos de prueba; las frases permanecen provisionales.
+
+**13 · 27/12/2026 — Barajas coleccionables.** Se aprueba el coleccionismo cosmético, el concepto inicial Constitución, sus cuatro palos, ases y figuras, y los conceptos de futuras ediciones. Las cartas especiales con efectos continúan aplazadas.

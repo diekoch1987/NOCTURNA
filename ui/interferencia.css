@@ -1,20 +1,48 @@
 /* INTERFERENCIA — mismas proporciones, fuentes y componentes de la demo aprobada.
-   La escena Three.js permanece debajo. El área de composición es 16:9. */
+   La escena Three.js permanece debajo en toda su superficie. La escala se adapta a la altura y el espacio extra se reparte horizontalmente. */
 @font-face{font-family:IFDisplay;src:url(assets/display.woff) format("woff");font-display:swap}
 @font-face{font-family:IFInter;src:url(assets/inter.woff) format("woff");font-weight:400;font-display:swap}
 @font-face{font-family:IFInter;src:url(assets/inter-bold.woff) format("woff");font-weight:700;font-display:swap}
 :root{--if-rojo:#D01832;--if-negro:#101012;--if-blanco:#E5E8EC;--if-titulo:IFDisplay,Impact,sans-serif;--if-texto:IFInter,Arial,sans-serif}
 #charla.interferencia{position:fixed;inset:0;z-index:5;display:grid;place-items:center;overflow:hidden;color:var(--if-blanco);font:400 16px var(--if-texto);isolation:isolate}
 #charla.interferencia[hidden],#charla.interferencia [hidden]{display:none!important}
-#charla .if-stage{width:min(100vw,177.7778dvh);height:min(56.25vw,100dvh);aspect-ratio:16/9;position:relative;overflow:hidden;container-type:inline-size;isolation:isolate;box-shadow:0 0 0 100vmax var(--if-negro)}
+#charla .if-stage{width:100%;height:100%;position:absolute;inset:0;overflow:hidden;container-type:size;isolation:isolate;
+ --if-safe-l:env(safe-area-inset-left,0px);--if-safe-r:env(safe-area-inset-right,0px);
+ --if-safe-t:env(safe-area-inset-top,0px);--if-safe-b:env(safe-area-inset-bottom,0px);
+ --if-w:calc(100cqw - var(--if-safe-l) - var(--if-safe-r));--if-h:calc(100cqh - var(--if-safe-t) - var(--if-safe-b));
+ /* La altura limita la escala de arte y letras; el ancho adicional es espacio útil, no zoom. */
+ --if-u:min(calc(var(--if-w) * .01),calc(var(--if-h) * .017777778));
+ --if-extra:max(0px,calc(var(--if-w) - 100 * var(--if-u)));
+ --if-panel-left:calc(var(--if-safe-l) + 18 * var(--if-u));
+ --if-panel-width:min(calc(54 * var(--if-u)),calc(41 * var(--if-u) + .42 * var(--if-extra)));
+ --if-respuestas-width:min(calc(48 * var(--if-u)),calc(35.5 * var(--if-u) + .38 * var(--if-extra)));
+ --if-panel-bottom:calc(var(--if-safe-b) + 7.3%);
+ --if-next-inset:max(34px,calc(6.8 * var(--if-u)));
+}
+#charla[data-continuar] .if-stage{
+ --if-panel-left:calc(var(--if-safe-l) + 19 * var(--if-u));
+ --if-panel-width:min(calc(54 * var(--if-u)),calc(42 * var(--if-u) + .36 * var(--if-extra)));
+}
+#charla[data-modo=pensamiento] .if-stage{
+ --if-panel-left:calc(var(--if-safe-l) + 7 * var(--if-u));
+ --if-panel-width:min(calc(65 * var(--if-u)),calc(53 * var(--if-u) + .42 * var(--if-extra)));
+}
+#charla:is([data-modo=narrador],[data-modo=sistema]) .if-stage{
+ --if-panel-left:calc(var(--if-safe-l) + 7 * var(--if-u));
+ --if-panel-width:min(calc(65 * var(--if-u)),calc(52 * var(--if-u) + .42 * var(--if-extra)));
+}
+#charla[data-continuar]:is([data-modo=narrador],[data-modo=sistema]) .if-stage{
+ --if-panel-width:min(calc(87 * var(--if-u)),calc(74 * var(--if-u) + .5 * var(--if-extra)));
+ --if-panel-left:calc(var(--if-safe-l) + (var(--if-w) - var(--if-panel-width)) / 2);
+}
 #charla .if-sombra{position:absolute;inset:0;pointer-events:none;z-index:-1;background:linear-gradient(0deg,#101012e5,transparent 35%),radial-gradient(ellipse at 50% 40%,transparent 30%,#0c0a0d50 100%)}
 #charla[data-modo=pensamiento] .if-sombra{background:linear-gradient(0deg,#101012ef,transparent 48%),#0003}
 /* Título y subtítulo separados, como en la demo. */
-#charla .if-lugar{position:absolute;top:0;left:0;padding:1cqw 3.9cqw 1.1cqw 2.7cqw;min-width:30%;max-width:70%;z-index:3;clip-path:polygon(4% 0,100% 0,87% 100%,0 100%);background:linear-gradient(110deg,var(--if-rojo) 0 3%,#101012ed 3% 100%)}
-#charla .if-lugar strong{display:block;font:700 italic 4.2cqw/.9 var(--if-titulo);letter-spacing:-.065em;color:var(--if-rojo);text-shadow:1px 0 0 var(--if-rojo)}
-#charla .if-lugar span{display:block;font:400 max(11px,1.37cqw)/1.2 var(--if-texto);color:var(--if-blanco);margin-top:.7cqw}
+#charla .if-lugar{position:absolute;top:var(--if-safe-t);left:var(--if-safe-l);padding:calc(1 * var(--if-u)) calc(3.9 * var(--if-u)) calc(1.1 * var(--if-u)) calc(2.7 * var(--if-u));min-width:calc(30 * var(--if-u));max-width:min(calc(70 * var(--if-u)),var(--if-w));z-index:3;clip-path:polygon(4% 0,100% 0,87% 100%,0 100%);background:linear-gradient(110deg,var(--if-rojo) 0 3%,#101012ed 3% 100%)}
+#charla .if-lugar strong{display:block;font:700 italic calc(4.2 * var(--if-u))/.9 var(--if-titulo);letter-spacing:-.065em;color:var(--if-rojo);text-shadow:1px 0 0 var(--if-rojo)}
+#charla .if-lugar span{display:block;font:400 max(11px,calc(1.37 * var(--if-u)))/1.2 var(--if-texto);color:var(--if-blanco);margin-top:calc(.7 * var(--if-u))}
 /* Una sola ranura, un mismo tamaño de busto y una sola línea de base. */
-#charla .if-retrato{position:absolute;bottom:2.8%;left:-2.8%;width:29.5%;aspect-ratio:1;z-index:1;pointer-events:none;filter:drop-shadow(0 0 1px #101012) drop-shadow(0 4px 8px #0007);animation:if-retrato .27s cubic-bezier(.18,.9,.2,1) both}
+#charla .if-retrato{position:absolute;bottom:calc(var(--if-safe-b) + 2.8%);left:calc(var(--if-safe-l) - calc(2.8 * var(--if-u)));width:calc(29.5 * var(--if-u));aspect-ratio:1;z-index:1;pointer-events:none;filter:drop-shadow(0 0 1px #101012) drop-shadow(0 4px 8px #0007);animation:if-retrato .27s cubic-bezier(.18,.9,.2,1) both}
 #charla .if-retrato::before{content:"";position:absolute;inset:0;background-image:url(assets/portraits.webp);background-size:300% 200%;background-repeat:no-repeat;background-position:50% 0%}
 #charla .if-retrato[data-persona=nocturna][data-expresion=seria]::before{background-position-y:100%}
 /* El nuevo atlas tiene siluetas ~9% más altas que el aprobado. Compensación
@@ -23,95 +51,94 @@
 #charla .if-retrato[data-persona=noe]::before{background-position-y:100%}
 #charla .if-retrato:is([data-persona=vicky],[data-persona=noe])[data-expresion=seria]::before{background-position-x:50%}
 #charla .if-retrato:is([data-persona=vicky],[data-persona=noe]):is([data-expresion=sorpresa],[data-expresion=alegre])::before{background-position-x:100%}
-#charla[data-modo=pensamiento] .if-retrato{width:39%;aspect-ratio:2.1;left:auto;right:0;bottom:10%;z-index:3;background:var(--if-negro);clip-path:polygon(9% 0,100% 0,100% 100%,0 100%);border-block:.3cqw solid var(--if-rojo);animation:if-pensamiento .32s cubic-bezier(.16,.9,.22,1) both}
+#charla[data-modo=pensamiento] .if-retrato{width:calc(39 * var(--if-u));aspect-ratio:2.1;left:auto;right:var(--if-safe-r);bottom:calc(var(--if-safe-b) + 10%);z-index:3;background:var(--if-negro);clip-path:polygon(9% 0,100% 0,100% 100%,0 100%);border-block:calc(.3 * var(--if-u)) solid var(--if-rojo);animation:if-pensamiento .32s cubic-bezier(.16,.9,.22,1) both}
 #charla[data-modo=pensamiento] .if-retrato::before{background-size:600% auto;background-position:57% 18.5%}
 #charla[data-modo=pensamiento] .if-retrato[data-expresion=seria]::before{background-position:57% 74.5%}
-#charla[data-modo=pensamiento]:not([data-continuar]) .if-retrato{bottom:37%}
-/* Globo, nombre y opciones: exactamente las escalas de la demo. */
-#charla #texto{position:absolute;z-index:4;bottom:7.3%;left:19%;width:42%;filter:drop-shadow(0 .4cqw .3cqw #0006);animation:if-panel .28s cubic-bezier(.19,.9,.24,1) both}
-#charla:not([data-continuar]) #texto{left:18%;width:41%}
-#charla .if-voz{display:flex;align-items:center;width:max-content;max-width:99%;background:var(--if-rojo);padding:0 .62cqw;transform:skewX(-13deg);margin-left:2.1cqw;position:relative;z-index:2;color:var(--if-blanco)}
-#charla #voz{display:block;background:var(--if-negro);padding:.55cqw 1.5cqw .65cqw;font:700 italic 3.9cqw/.95 var(--if-titulo);white-space:normal;letter-spacing:-.03em;overflow-wrap:anywhere}
-#charla .if-modo{background:var(--if-rojo);padding:.4cqw .7cqw;font:700 1.3cqw/1.1 var(--if-texto);white-space:nowrap;display:none}
+#charla[data-modo=pensamiento]:not([data-continuar]) .if-retrato{bottom:calc(var(--if-safe-b) + 37%)}
+/* Globo, nombre y opciones: escala base de la demo, distribución fluida. */
+#charla #texto{position:absolute;z-index:4;bottom:var(--if-panel-bottom);left:var(--if-panel-left);width:var(--if-panel-width);filter:drop-shadow(0 calc(.4 * var(--if-u)) calc(.3 * var(--if-u)) #0006);animation:if-panel .28s cubic-bezier(.19,.9,.24,1) both}
+#charla .if-voz{display:flex;align-items:center;width:max-content;max-width:99%;background:var(--if-rojo);padding:0 calc(.62 * var(--if-u));transform:skewX(-13deg);margin-left:calc(2.1 * var(--if-u));position:relative;z-index:2;color:var(--if-blanco)}
+#charla #voz{display:block;background:var(--if-negro);padding:calc(.55 * var(--if-u)) calc(1.5 * var(--if-u)) calc(.65 * var(--if-u));font:700 italic calc(3.9 * var(--if-u))/.95 var(--if-titulo);white-space:normal;letter-spacing:-.03em;overflow-wrap:anywhere}
+#charla .if-modo{background:var(--if-rojo);padding:calc(.4 * var(--if-u)) calc(.7 * var(--if-u));font:700 calc(1.3 * var(--if-u))/1.1 var(--if-texto);white-space:nowrap;display:none}
 #charla[data-modo=pensamiento] .if-modo{display:block}
-#charla .if-globo{position:relative;isolation:isolate;background:var(--if-rojo);clip-path:polygon(4.5% 0,100% 0,93.5% 100%,0 100%);padding:0 .65cqw .45cqw 0;margin-top:-.02cqw}
-#charla .if-globo::before{content:"";position:absolute;inset:0 .65cqw .45cqw 0;clip-path:polygon(4.5% 0,100% 0,93.5% 100%,0 100%);background:var(--if-blanco);z-index:-1}
-#charla #linea{display:block;margin:0;min-height:8.8cqw;padding:2cqw 3.8cqw 2.7cqw 3.2cqw;color:var(--if-negro);font:400 max(13px,2.08cqw)/1.44 var(--if-texto);overflow-wrap:break-word;white-space:pre-wrap;max-height:42dvh;overflow:auto;touch-action:pan-y;user-select:text}
-#charla[data-modo=pensamiento] #texto{left:7%;width:53%}
-#charla[data-modo=pensamiento] .if-globo{padding:1px .2cqw .22cqw 0}
+#charla .if-globo{position:relative;isolation:isolate;background:var(--if-rojo);clip-path:polygon(4.5% 0,100% 0,93.5% 100%,0 100%);padding:0 calc(.65 * var(--if-u)) calc(.45 * var(--if-u)) 0;margin-top:calc(-.02 * var(--if-u))}
+#charla .if-globo::before{content:"";position:absolute;inset:0 calc(.65 * var(--if-u)) calc(.45 * var(--if-u)) 0;clip-path:polygon(4.5% 0,100% 0,93.5% 100%,0 100%);background:var(--if-blanco);z-index:-1}
+#charla #linea{display:block;margin:0;min-height:calc(8.8 * var(--if-u));padding:calc(2 * var(--if-u)) calc(3.8 * var(--if-u)) calc(2.7 * var(--if-u)) calc(3.2 * var(--if-u));color:var(--if-negro);font:400 max(13px,calc(2.08 * var(--if-u)))/1.44 var(--if-texto);overflow-wrap:break-word;white-space:pre-wrap;max-height:42dvh;overflow:auto;touch-action:pan-y;user-select:text}
+#charla[data-modo=pensamiento] .if-globo{padding:1px calc(.2 * var(--if-u)) calc(.22 * var(--if-u)) 0}
 #charla:is([data-modo=pensamiento],[data-modo=narrador],[data-modo=sistema]) .if-globo::before{background:#101012}
 #charla:is([data-modo=pensamiento],[data-modo=narrador],[data-modo=sistema]) #linea{color:var(--if-blanco)}
 #charla[data-modo=narrador] #linea{font-style:italic}
-#charla:is([data-modo=narrador],[data-modo=sistema]) #texto{left:7%;width:52%}
-#charla[data-continuar]:is([data-modo=narrador],[data-modo=sistema]) #texto{left:13%;width:74%}
-#charla:is([data-modo=narrador],[data-modo=sistema]) #voz{font-size:2.9cqw}
-#charla #respuestas{position:absolute;z-index:5;right:4%;bottom:9%;width:35.5%;display:flex;flex-direction:column;gap:.58cqw;isolation:isolate;max-height:60%;overflow:auto;scrollbar-width:thin;touch-action:pan-y}
-#charla #respuestas::before{content:"";position:absolute;inset:-1cqw 0 -1cqw -1cqw;background:linear-gradient(90deg,transparent,#101012dd 27%,#101012ac 80%,transparent);z-index:-3;pointer-events:none}
+#charla:is([data-modo=narrador],[data-modo=sistema]) #voz{font-size:calc(2.9 * var(--if-u))}
+#charla #respuestas{position:absolute;z-index:5;right:calc(var(--if-safe-r) + calc(4 * var(--if-u)));bottom:calc(var(--if-safe-b) + 9%);width:var(--if-respuestas-width);display:flex;flex-direction:column;gap:calc(.58 * var(--if-u));isolation:isolate;max-height:60%;overflow:auto;scrollbar-width:thin;touch-action:pan-y}
+#charla #respuestas::before{content:"";position:absolute;inset:calc(-1 * var(--if-u)) 0 calc(-1 * var(--if-u)) calc(-1 * var(--if-u));background:linear-gradient(90deg,transparent,#101012dd 27%,#101012ac 80%,transparent);z-index:-3;pointer-events:none}
 #charla #respuestas.esperando{visibility:hidden}
-#charla #respuestas button{display:flex;align-items:center;width:100%;flex:0 0 auto;border:0;background:none;text-align:left;padding:.85cqw 1.1cqw .85cqw 3.5cqw;font:400 max(12px,1.85cqw)/1.23 var(--if-texto);color:#fff;position:relative;z-index:1;min-height:max(4.05cqw,32px);animation:if-opcion .2s both;transform-origin:left;touch-action:pan-y}
+#charla #respuestas button{display:flex;align-items:center;width:100%;flex:0 0 auto;border:0;background:none;text-align:left;padding:calc(.85 * var(--if-u)) calc(1.1 * var(--if-u)) calc(.85 * var(--if-u)) calc(3.5 * var(--if-u));font:400 max(12px,calc(1.85 * var(--if-u)))/1.23 var(--if-texto);color:#fff;position:relative;z-index:1;min-height:max(calc(4.05 * var(--if-u)),32px);animation:if-opcion .2s both;transform-origin:left;touch-action:pan-y}
 #charla #respuestas button::before{content:"";position:absolute;inset:0 0 0 0;background:var(--if-rojo);clip-path:polygon(4% 0,100% 0,96% 100%,0 100%);transform:scaleX(.04);transform-origin:left;opacity:0;z-index:-1;transition:transform .12s,opacity .12s}
-#charla #respuestas button::after{content:attr(data-letra) " /";position:absolute;left:1.15cqw;top:.85cqw;font:700 italic max(12px,1.85cqw)/1.23 var(--if-titulo);color:#fff;white-space:nowrap}
+#charla #respuestas button::after{content:attr(data-letra) " /";position:absolute;left:calc(1.15 * var(--if-u));top:calc(.85 * var(--if-u));font:700 italic max(12px,calc(1.85 * var(--if-u)))/1.23 var(--if-titulo);color:#fff;white-space:nowrap}
 #charla #respuestas button:is(.activa,:hover,:focus-visible)::before{transform:scaleX(1);opacity:1}
 #charla #respuestas button.activa{font-weight:700}
 #charla #respuestas button:focus-visible{outline:2px solid white;outline-offset:-2px}
 #charla #respuestas span{display:block;overflow-wrap:break-word}
-#charla #respuestas small{display:block;font:400 max(10px,1.05cqw)/1.2 var(--if-texto);letter-spacing:0;color:#d8c7ca;margin:.3cqw 0 0}
+#charla #respuestas small{display:block;font:400 max(10px,calc(1.05 * var(--if-u)))/1.2 var(--if-texto);letter-spacing:0;color:#d8c7ca;margin:calc(.3 * var(--if-u)) 0 0}
 #charla #respuestas button.activa small{color:#fff1f3}
 /* Continuar: el mismo símbolo rojo integrado al globo, no una tarjeta aparte. */
-#charla[data-continuar] #respuestas{bottom:calc(7.3% + .54cqw);right:41.8%;width:4cqw;max-height:none;overflow:visible;background:none;gap:0}
+#charla[data-continuar] #respuestas{bottom:calc(var(--if-panel-bottom) + calc(.54 * var(--if-u)));left:calc(var(--if-panel-left) + var(--if-panel-width) - var(--if-next-inset));right:auto;width:calc(4 * var(--if-u));max-height:none;overflow:visible;background:none;gap:0}
 #charla[data-continuar] #respuestas::before{content:none}
-#charla[data-continuar] #respuestas button{width:4cqw;height:3.5cqw;min-width:28px;min-height:28px;padding:0;background:none;color:var(--if-rojo);font:400 3.7cqw/1 var(--if-texto);justify-content:center;animation:if-pulso 1.2s ease-in-out infinite}
+#charla[data-continuar] #respuestas button{width:calc(4 * var(--if-u));height:calc(3.5 * var(--if-u));min-width:28px;min-height:28px;padding:0;background:none;color:var(--if-rojo);font:400 calc(3.7 * var(--if-u))/1 var(--if-texto);justify-content:center;animation:if-pulso 1.2s ease-in-out infinite}
 #charla[data-continuar] #respuestas button::before{content:none}
 #charla[data-continuar] #respuestas button::after{content:"»";position:static;font:inherit;color:inherit}
 #charla[data-continuar] #respuestas button span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-#charla[data-continuar][data-modo=pensamiento] #respuestas{right:42.8%}
-#charla[data-continuar]:is([data-modo=narrador],[data-modo=sistema]) #respuestas{right:15.8%}
 /* Avisos compactos arriba a la derecha, el mismo gesto de expansión. */
-#charla .if-aviso,#charla #prueba:not([hidden]){position:absolute;top:3.2%;right:0;z-index:7;display:flex;align-items:center;max-width:37%;background:#101012ef;border-left:.7cqw solid var(--if-rojo);clip-path:polygon(5% 0,100% 0,100% 100%,0 100%);color:var(--if-blanco);box-shadow:0 4px 12px #0007;animation:if-aviso .36s ease-out both}
-#charla .if-aviso{min-height:5.6cqw;width:35%;pointer-events:none;overflow:hidden}
-#charla .if-aviso>i{align-self:stretch;flex:0 0 5cqw;display:grid;place-items:center;font:700 2.6cqw var(--if-texto);color:white;background:var(--if-rojo)}
-#charla .if-aviso>div{display:flex;flex-direction:column;gap:.26cqw;padding:.75cqw 1.15cqw;min-width:0;flex:1;animation:if-aviso-text .16s .21s both}
-#charla .if-aviso strong{font:700 italic 2.15cqw/1.05 var(--if-titulo);text-transform:uppercase}
-#charla .if-aviso span{font:400 max(11px,1.21cqw)/1.2 var(--if-texto);overflow-wrap:anywhere}
-#charla #prueba:not([hidden]){padding:.7cqw 1.4cqw;gap:.85cqw;font:700 italic max(14px,1.9cqw)/1.1 var(--if-titulo)}
+#charla .if-aviso,#charla #prueba:not([hidden]){position:absolute;top:calc(var(--if-safe-t) + 3.2%);right:var(--if-safe-r);z-index:7;display:flex;align-items:center;max-width:min(calc(37 * var(--if-u)),var(--if-w));background:#101012ef;border-left:calc(.7 * var(--if-u)) solid var(--if-rojo);clip-path:polygon(5% 0,100% 0,100% 100%,0 100%);color:var(--if-blanco);box-shadow:0 4px 12px #0007;animation:if-aviso .36s ease-out both}
+#charla .if-aviso{min-height:calc(5.6 * var(--if-u));width:calc(35 * var(--if-u));pointer-events:none;overflow:hidden}
+#charla .if-aviso>i{align-self:stretch;flex:0 0 calc(5 * var(--if-u));display:grid;place-items:center;font:700 calc(2.6 * var(--if-u)) var(--if-texto);color:white;background:var(--if-rojo)}
+#charla .if-aviso>div{display:flex;flex-direction:column;gap:calc(.26 * var(--if-u));padding:calc(.75 * var(--if-u)) calc(1.15 * var(--if-u));min-width:0;flex:1;animation:if-aviso-text .16s .21s both}
+#charla .if-aviso strong{font:700 italic calc(2.15 * var(--if-u))/1.05 var(--if-titulo);text-transform:uppercase}
+#charla .if-aviso span{font:400 max(11px,calc(1.21 * var(--if-u)))/1.2 var(--if-texto);overflow-wrap:anywhere}
+#charla #prueba:not([hidden]){padding:calc(.7 * var(--if-u)) calc(1.4 * var(--if-u));gap:calc(.85 * var(--if-u));font:700 italic max(14px,calc(1.9 * var(--if-u)))/1.1 var(--if-titulo)}
 #charla #prueba b{background:var(--if-rojo);color:white;font:700 1.6em/1 var(--if-titulo);width:1.6em;text-align:center;padding:.3em 0;flex-shrink:0}
 #charla #prueba b.girando{animation:rodar .75s ease-out}
 #charla #prueba small{color:var(--if-blanco);font:400 .66em/1.2 var(--if-texto);letter-spacing:0;margin:.25em 0}
 #charla #prueba em{display:block;min-height:1.5em;color:white;font:700 .7em/1.2 var(--if-texto)}
-#charla #prueba:not([hidden])~.if-aviso{top:24%}
-#charla #salirCharla{position:absolute;right:2%;bottom:.5%;z-index:8;padding:.4cqw .8cqw;min-height:24px;border:0;background:#101012a0;color:var(--if-blanco);font:400 max(12px,1.1cqw) var(--if-texto)}
-#charla .if-ayuda{position:absolute;bottom:.7%;left:2%;color:#e5e8ecb0;font:400 max(10px,1.1cqw)/1.2 var(--if-texto);pointer-events:none}
-@keyframes if-retrato{from{opacity:0;transform:translateX(-1.5cqw)}to{opacity:1;transform:none}}
-@keyframes if-panel{from{opacity:0;transform:translateX(-1.3cqw)}to{opacity:1;transform:none}}
-@keyframes if-opcion{from{opacity:0;transform:translateX(1cqw)}to{opacity:1;transform:none}}
-@keyframes if-pulso{0%,100%{transform:translateX(0)}50%{transform:translateX(.3cqw)}}
-@keyframes if-pensamiento{from{opacity:0;transform:translateX(4cqw);clip-path:polygon(100% 0,100% 0,100% 100%,100% 100%)}to{opacity:1;transform:none;clip-path:polygon(9% 0,100% 0,100% 100%,0 100%)}}
-@keyframes if-aviso{0%{width:5.6cqw;transform:translateX(100%);opacity:0}28%{width:5.6cqw;transform:translateX(0);opacity:1}100%{transform:translateX(0);opacity:1}}
+#charla #prueba:not([hidden])~.if-aviso{top:calc(var(--if-safe-t) + 24%)}
+#charla #salirCharla{position:absolute;right:calc(var(--if-safe-r) + calc(2 * var(--if-u)));bottom:calc(var(--if-safe-b) + .5%);z-index:8;padding:calc(.4 * var(--if-u)) calc(.8 * var(--if-u));min-height:24px;border:0;background:#101012a0;color:var(--if-blanco);font:400 max(12px,calc(1.1 * var(--if-u))) var(--if-texto)}
+#charla .if-ayuda{position:absolute;bottom:calc(var(--if-safe-b) + .7%);left:calc(var(--if-safe-l) + calc(2 * var(--if-u)));color:#e5e8ecb0;font:400 max(10px,calc(1.1 * var(--if-u)))/1.2 var(--if-texto);pointer-events:none}
+@keyframes if-retrato{from{opacity:0;transform:translateX(calc(-1.5 * var(--if-u)))}to{opacity:1;transform:none}}
+@keyframes if-panel{from{opacity:0;transform:translateX(calc(-1.3 * var(--if-u)))}to{opacity:1;transform:none}}
+@keyframes if-opcion{from{opacity:0;transform:translateX(calc(1 * var(--if-u)))}to{opacity:1;transform:none}}
+@keyframes if-pulso{0%,100%{transform:translateX(0)}50%{transform:translateX(calc(.3 * var(--if-u)))}}
+@keyframes if-pensamiento{from{opacity:0;transform:translateX(calc(4 * var(--if-u)));clip-path:polygon(100% 0,100% 0,100% 100%,100% 100%)}to{opacity:1;transform:none;clip-path:polygon(9% 0,100% 0,100% 100%,0 100%)}}
+@keyframes if-aviso{0%{width:calc(5.6 * var(--if-u));transform:translateX(100%);opacity:0}28%{width:calc(5.6 * var(--if-u));transform:translateX(0);opacity:1}100%{transform:translateX(0);opacity:1}}
 @keyframes if-aviso-text{from{opacity:0}to{opacity:1}}
-/* Fallback vertical: la experiencia canónica se compone en horizontal. */
-@media(orientation:portrait){
- #charla .if-stage{width:100vw;height:100dvh;aspect-ratio:auto;box-shadow:none}
- #charla .if-lugar{max-width:90%;padding:2cqw 5cqw 2.4cqw 3cqw}
- #charla .if-lugar strong{font-size:6cqw}
- #charla .if-lugar span{font-size:3.4cqw}
- #charla .if-retrato{width:54%;bottom:36%}
- #charla[data-continuar] .if-retrato{bottom:12%}
- #charla[data-modo=pensamiento] .if-retrato,#charla[data-modo=pensamiento]:not([data-continuar]) .if-retrato{width:65%;bottom:56%}
- #charla #texto,#charla:not([data-continuar]) #texto,#charla[data-modo=pensamiento] #texto,#charla:is([data-modo=narrador],[data-modo=sistema]) #texto,#charla[data-continuar]:is([data-modo=narrador],[data-modo=sistema]) #texto{left:4%;width:92%;bottom:36%}
- #charla[data-continuar] #texto,#charla[data-continuar]:is([data-modo=narrador],[data-modo=sistema]) #texto{bottom:12%}
- #charla #voz{font-size:max(20px,5.8cqw)}
- #charla .if-modo{font-size:2.8cqw}
- #charla #linea{min-height:0;max-height:27dvh;font-size:max(15px,3.9cqw);padding:3cqw 5cqw 5cqw}
- #charla[data-continuar] #linea{padding-bottom:9cqw}
- #charla #respuestas{left:4%;right:4%;bottom:5%;width:92%;max-height:29dvh;gap:1cqw}
- #charla #respuestas button{font-size:max(14px,3.7cqw);min-height:44px;padding:2cqw 3cqw 2cqw 8cqw}
- #charla #respuestas button::after{font-size:4cqw;left:2cqw;top:2cqw}
- #charla #respuestas small{font-size:2.8cqw}
- #charla[data-continuar] #respuestas,#charla[data-continuar][data-modo=pensamiento] #respuestas,#charla[data-continuar]:is([data-modo=narrador],[data-modo=sistema]) #respuestas{bottom:13%;left:auto;right:9%;width:8cqw}
- #charla[data-continuar] #respuestas button{font-size:7cqw;width:8cqw;height:8cqw}
- #charla .if-aviso,#charla #prueba:not([hidden]){top:10%;max-width:85%;width:65%}
- #charla .if-aviso strong{font-size:4cqw}
- #charla .if-aviso>i{flex-basis:9cqw;font-size:5cqw}
- #charla .if-ayuda{font-size:10px;bottom:1%}
+/* En vertical se apilan las zonas; no se reduce el área 3D ni se fuerza otro aspecto. */
+@media(orientation:portrait),(orientation:landscape) and (max-width:600px) and (max-aspect-ratio:3/2){
+ #charla .if-stage,#charla[data-continuar] .if-stage,#charla[data-modo=pensamiento] .if-stage,#charla:is([data-modo=narrador],[data-modo=sistema]) .if-stage,#charla[data-continuar]:is([data-modo=narrador],[data-modo=sistema]) .if-stage{
+  --if-u:calc(var(--if-w) * .01);
+  --if-panel-left:calc(var(--if-safe-l) + 4 * var(--if-u));
+  --if-panel-width:calc(92 * var(--if-u));
+  --if-panel-bottom:calc(var(--if-safe-b) + 36%);
+  --if-next-inset:calc(13 * var(--if-u));
+ }
+ #charla[data-continuar] .if-stage,#charla[data-continuar]:is([data-modo=narrador],[data-modo=sistema]) .if-stage{--if-panel-bottom:calc(var(--if-safe-b) + 12%)}
+ #charla .if-lugar{max-width:90%;padding:calc(2 * var(--if-u)) calc(5 * var(--if-u)) calc(2.4 * var(--if-u)) calc(3 * var(--if-u))}
+ #charla .if-lugar strong{font-size:calc(6 * var(--if-u))}
+ #charla .if-lugar span{font-size:calc(3.4 * var(--if-u))}
+ #charla .if-retrato{width:min(calc(54 * var(--if-u)),42cqh);bottom:calc(var(--if-safe-b) + 36%)}
+ #charla[data-continuar] .if-retrato{bottom:calc(var(--if-safe-b) + 12%)}
+ #charla[data-modo=pensamiento] .if-retrato,#charla[data-modo=pensamiento]:not([data-continuar]) .if-retrato{width:min(calc(65 * var(--if-u)),60cqh);bottom:calc(var(--if-safe-b) + 56%)}
+ #charla #voz{font-size:max(20px,calc(5.8 * var(--if-u)))}
+ #charla .if-modo{font-size:calc(2.8 * var(--if-u))}
+ #charla #linea{min-height:0;max-height:27dvh;font-size:max(15px,calc(3.9 * var(--if-u)));padding:calc(3 * var(--if-u)) calc(5 * var(--if-u)) calc(5 * var(--if-u))}
+ #charla[data-continuar] #linea{padding-bottom:calc(9 * var(--if-u))}
+ #charla #respuestas{left:var(--if-panel-left);right:auto;bottom:calc(var(--if-safe-b) + 5%);width:var(--if-panel-width);max-height:29dvh;gap:calc(1 * var(--if-u))}
+ #charla #respuestas button{font-size:max(14px,calc(3.7 * var(--if-u)));min-height:44px;padding:calc(2 * var(--if-u)) calc(3 * var(--if-u)) calc(2 * var(--if-u)) calc(8 * var(--if-u))}
+ #charla #respuestas button::after{font-size:calc(4 * var(--if-u));left:calc(2 * var(--if-u));top:calc(2 * var(--if-u))}
+ #charla #respuestas small{font-size:calc(2.8 * var(--if-u))}
+ #charla[data-continuar] #respuestas{bottom:calc(var(--if-panel-bottom) + 1%);width:calc(8 * var(--if-u))}
+ #charla[data-continuar] #respuestas button{font-size:calc(7 * var(--if-u));width:calc(8 * var(--if-u));height:calc(8 * var(--if-u))}
+ #charla .if-aviso,#charla #prueba:not([hidden]){top:calc(var(--if-safe-t) + 10%);max-width:calc(85 * var(--if-u));width:calc(65 * var(--if-u))}
+ #charla .if-aviso strong{font-size:calc(4 * var(--if-u))}
+ #charla .if-aviso>i{flex-basis:calc(9 * var(--if-u));font-size:calc(5 * var(--if-u))}
+ #charla .if-ayuda{font-size:10px;bottom:calc(var(--if-safe-b) + 1%)}
 }
 @media(prefers-reduced-motion:reduce){#charla *,#charla *::before,#charla *::after{animation:none!important;transition:none!important}}

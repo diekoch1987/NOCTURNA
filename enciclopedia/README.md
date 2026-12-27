@@ -216,7 +216,15 @@ El truco argentino forma parte de los sistemas secundarios de NOCTURNA. Refuerza
 - Se juega sin flor.
 - Habrá un tutorial opcional guiado por un NPC. La identidad del NPC tutorial queda por definir.
 - Se reparten tres cartas por jugador; las manos comprenden hasta tres bazas. La posición de mano se alterna entre los jugadores.
-- Se mantiene la jerarquía tradicional de los naipes, así como las reglas tradicionales de truco, retruco, vale cuatro y envido. Los detalles de puntuación y resolución de casos particulares se especificarán durante el desarrollo.
+- Se mantiene la jerarquía tradicional de los naipes, así como las reglas tradicionales de truco, retruco, vale cuatro y envido.
+
+### Motor de reglas aprobado
+
+- El truco vale 1 punto sin canto, 2 si se acepta el truco, 3 si se acepta el retruco y 4 si se acepta el vale cuatro. Al rechazar un canto se asigna el valor anterior.
+- El envido vale 2 puntos y el real envido 3; sus combinaciones suman los valores correspondientes. El primer canto rechazado otorga 1 punto y un recanto rechazado otorga el valor previamente aceptado. Dos cartas de igual palo suman sus valores más 20; las figuras cuentan como cero. En caso de igualdad gana la mano.
+- Falta envido: a 15 puntos vale lo que le falta al jugador en ventaja para alcanzar 15. A 30, si ambos están en malas decide la partida; si alguno está en buenas vale lo que le falta al jugador en ventaja para alcanzar 30.
+- El motor controla el reparto sin duplicados, alternancia de mano, pardas, legalidad de las jugadas, cantos, puntuación y final inmediato al alcanzar el objetivo.
+- La inteligencia artificial recibe únicamente sus cartas, información pública y observaciones. Ningún NPC tiene acceso a la mano oculta de Nocturna. Las personalidades se implementan independientemente del reglamento.
 
 ### Comportamiento de los NPC
 
@@ -351,3 +359,5 @@ Solo se incorporan al canon decisiones confirmadas. Las propuestas y los diálog
 **08 · 26/12/2026 — Sistema de truco.** Se aprueba el diseño general del minijuego, los perfiles de NPC, diálogos, progresión y futura obtención de coleccionables. El diseño de cartas especiales queda aplazado hasta que funcione el truco tradicional.
 
 **09 · 26/12/2026 — Reglamento base del truco.** Se confirman partidas a 15 o 30 puntos, sin flor y con tutorial opcional guiado por un NPC.
+
+**10 · 26/12/2026 — Motor de reglas del truco.** Se confirman puntuación, cantos, falta envido, resolución automática y separación del reglamento y la inteligencia artificial de los NPC.

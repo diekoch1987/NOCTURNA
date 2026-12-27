@@ -142,7 +142,7 @@ dialog{padding:20px;width:min(92%,460px);max-height:88dvh;border-top:4px solid v
 #duel #side1 .tally{left:56%}
 #duel .tally b{display:block;min-width:1.15em;text-shadow:.035em .035em #111,.065em .065em var(--if-rojo);-webkit-text-stroke:.012em var(--if-negro)}
 #duel .tally b:not(:empty){animation:duelPunch .31s both}
-#duel .tally span{
+#duel .tally span:not([hidden]){
  display:block;background:var(--if-rojo);color:white;font-size:.21em;padding:.12em .9em .16em;
  clip-path:polygon(7% 0,100% 0,93% 100%,0 100%);animation:duelPunch .24s both
 }

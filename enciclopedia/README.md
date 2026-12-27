@@ -278,6 +278,8 @@ Los naipes 2 a 7 conservarán la composición tradicional y el número correspon
 
 Como futuras colecciones se aprueban los conceptos PVN, Resistencia, Sangre Antigua, Buenos Aires 1990 y Final Rat, sin desarrollar todavía sus artes ni mecánicas. Se producirá únicamente Constitución inicialmente.
 
+**Dirección de arte de la primera lámina:** se aprueba conservar el papel marfil, las paletas diferenciadas y los fondos de arquitectura porteña. Los marcos y proporciones se uniformarán; la insignia policial deberá coincidir con la Policía de la Ciudad del universo y Sed con su diseño oficial. Las ilustraciones de prueba no son definitivas. El reverso común, simétrico y sin marcas identificativas, está pendiente de elección visual.
+
 ### Cartas especiales — desarrollo aplazado
 
 Se conserva la intención de retomar el concepto de cartas especiales coleccionables una vez implementado y funcionando el truco tradicional. No se aprueban aún nombres, efectos, reglas de activación, poderes, restricciones ni diseños concretos. La primera versión utilizará solamente la baraja y las reglas tradicionales.

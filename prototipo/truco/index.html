@@ -89,7 +89,100 @@ dialog{padding:20px;width:min(92%,460px);max-height:88dvh;border-top:4px solid v
 @keyframes zoom{from{transform:translateX(-32%) scale(1.32)}to{transform:none}}
 @keyframes callText{from{opacity:0;transform:translateX(32%) skewX(-12deg)}70%{opacity:1;transform:translateX(-3%) rotate(-2deg)}}
 @keyframes leave{to{opacity:0;transform:translateX(-65%)}}
-</style><body><main><video muted autoplay loop playsinline src="assets/steam.mp4" aria-hidden="true"></video><section class="hud h0"><div class="face" id="face0"></div><div class="meter"><div class="name"><span id="name0"></span><span id="score0"></span></div><div class="track"><div id="bar0"></div></div></div><div class="gain" id="gain0" role="status" hidden></div><div class="bubble" hidden id="bubble0" role="status"></div></section><section class="hud h1"><div class="face" id="face1"></div><div class="meter"><div class="name"><span id="name1"></span><span id="score1"></span></div><div class="track"><div id="bar1"></div></div></div><div class="gain" id="gain1" role="status" hidden></div><div class="bubble" hidden id="bubble1" role="status"></div></section><button id="menu" aria-label="Menú de partida">☰</button><button id="fullscreen" hidden aria-label="Pantalla completa"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.5"><path/></svg></button><div class="cards" id="opponent"></div><div id="played" class="played"></div><div id="status" role="status"></div><div class="cards" id="player"></div><div id="actions"></div><div id="impact" role="status" aria-live="polite" hidden><div id="strike"></div><div id="words"><span id="shout"></span></div></div></main><dialog id="options"><button id="close">Volver</button><h2>Partida</h2><label for="npc">Rival</label><select id="npc"><option value="marta">Doña Marta</option><option value="vicky">Vicky</option><option value="noe">Noe</option><option value="chen">Chen Wei</option></select><label for="goal">A</label><select id="goal" aria-label="Puntos para ganar"><option>15</option><option>30</option></select><button id="new">Nueva partida</button><p id="history"></p><details id="conversation"><summary>Conversaciones anteriores con este rival</summary><div id="archive"></div></details><details><summary>Registro de partida</summary><div id="log" role="log"></div></details><details><summary>Reglas de esta versión</summary><p>Truco argentino tradicional, uno contra uno, sin flor ni cartas especiales. Partidas recreativas por puntos, sin apuestas. Cada rival solo recibe sus propios naipes y la información pública.</p></details></dialog><script>
+
+/* Envido: two opposing panels, with the same artwork at every aspect ratio. */
+#duel{
+ position:fixed;inset:0;z-index:30;isolation:isolate;overflow:hidden;touch-action:none;
+ background:var(--if-negro);color:var(--if-blanco);font:italic 700 1rem/1 var(--if-titulo);
+ animation:duelOpen .28s ease-out both
+}
+#duel[hidden],#duel [hidden]{display:none}
+#duel.returning{animation:duelClose .3s ease-in both}
+#duel .fighter{
+ position:absolute;inset:0 45% 0 0;--dir:-1;--flip:1;--ink:#a30925;
+ --face:url(assets/n-call.webp);--smile:url(assets/n-hud.webp);
+ background:radial-gradient(ellipse at 55% 40%,var(--if-rojo),var(--ink) 56%,#190912);
+ clip-path:polygon(0 0,100% 0,82% 100%,0 100%);
+ animation:duelEnter .48s cubic-bezier(.1,.75,.16,1) both
+}
+#duel #side1{
+ inset:0 0 0 45%;--dir:1;--flip:-1;--ink:#353743;
+ --face:url(assets/m-call.webp);--smile:url(assets/m-hud.webp);
+ clip-path:polygon(18% 0,100% 0,100% 100%,0 100%)
+}
+#duel .portrait{
+ position:absolute;inset:3% 0 4%;background:var(--face) center 42%/cover;
+ transform:scaleX(var(--flip));animation:duelPush 3.4s ease-out both;
+ clip-path:polygon(0 7%,100% 0,98% 86%,0 99%)
+}
+#duel .smile{position:absolute;inset:0;background:var(--smile) center 46%/cover;opacity:0}
+#duel .fighter::before,#duel .fighter::after{
+ content:"";position:absolute;inset:0;pointer-events:none
+}
+#duel .fighter::before{z-index:1;background:linear-gradient(0deg,#09070ce8,transparent 37%),repeating-linear-gradient(0deg,#17141914 0 1px,transparent 1px 4px)}
+#duel .fighter::after{
+ z-index:2;inset:-20%;background:repeating-linear-gradient(-10deg,transparent 0 21px,#fff8 22px,transparent 24px 54px);
+ mask-image:linear-gradient(90deg,black,transparent 35% 65%,black);
+ animation:duelRush .32s linear 3 both
+}
+#duel .split{
+ position:absolute;inset:0;background:var(--if-blanco);
+ clip-path:polygon(54.6% 0,55.5% 0,50.5% 47%,52% 46%,45.3% 100%,44.5% 100%,49.4% 52%,48% 53%);
+ animation:duelPunch .24s .28s both
+}
+#duelTitle{
+ position:absolute;top:max(4%,env(safe-area-inset-top));left:50%;transform:translateX(-50%) rotate(-3deg);
+ padding:.18em 1em .27em;white-space:nowrap;background:var(--if-negro);font-size:min(7vw,8dvh);
+ border-bottom:.12em solid var(--if-rojo);clip-path:polygon(7% 0,100% 0,93% 100%,0 100%)
+}
+#duel .tally{
+ position:absolute;bottom:8%;left:44%;transform:translateX(-50%) rotate(-5deg);z-index:3;
+ font-size:min(24vw,37dvh);line-height:.94;text-align:center
+}
+#duel #side1 .tally{left:56%}
+#duel .tally b{display:block;min-width:1.15em;text-shadow:.035em .035em #111,.065em .065em var(--if-rojo);-webkit-text-stroke:.012em var(--if-negro)}
+#duel .tally b:not(:empty){animation:duelPunch .31s both}
+#duel .tally span{
+ display:block;background:var(--if-rojo);color:white;font-size:.21em;padding:.12em .9em .16em;
+ clip-path:polygon(7% 0,100% 0,93% 100%,0 100%);animation:duelPunch .24s both
+}
+#duel .won .smile{opacity:1}
+#duel .won .portrait{filter:contrast(1.1) saturate(1.25)}
+#duel .won .tally{color:white;filter:drop-shadow(0 0 .08em #ff173e)}
+#duel .lost{filter:grayscale(1) brightness(.51);animation:duelHit .35s both}
+#duel .lost .tally{font-size:min(17vw,25dvh)}
+#duel .burst{position:absolute;inset:0;background:#fff6e6;opacity:0}
+#duel .resolved{animation:duelFlash .34s ease-out both}
+@media(max-aspect-ratio:4/5){
+ #duel .fighter{inset:0 0 45%;clip-path:polygon(0 0,100% 0,100% 82%,0 100%)}
+ #duel #side1{inset:45% 0 0;clip-path:polygon(0 18%,100% 0,100% 100%,0 100%)}
+ #duel .split{clip-path:polygon(0 54.5%,100% 44.5%,100% 45.5%,0 55.5%)}
+ #duelTitle{top:50%;transform:translate(-50%,-50%) rotate(-6deg);font-size:9vw}
+ #duel .tally,#duel #side1 .tally{font-size:min(33vw,21dvh);left:23%;bottom:18%}
+ #duel #side1 .tally{left:77%;bottom:7%}
+ #duel .lost .tally,#duel #side1.lost .tally{font-size:min(22vw,16dvh)}
+}
+@keyframes duelOpen{from{clip-path:polygon(0 48%,100% 42%,100% 42%,0 48%)}to{clip-path:polygon(0 0,100% 0,100% 100%,0 100%)}}
+@keyframes duelClose{from{clip-path:inset(0)}to{clip-path:inset(49.9% 0);opacity:0}}
+@keyframes duelEnter{from{transform:translateX(calc(var(--dir) * 100%))}to{transform:none}}
+@keyframes duelPush{from{transform:scaleX(var(--flip)) scale(1)}to{transform:scaleX(var(--flip)) scale(1.12)}}
+@keyframes duelRush{from{transform:translateX(calc(var(--dir) * 15%));opacity:.8}to{transform:none;opacity:0}}
+@keyframes duelPunch{from{transform:scale(2.1);opacity:0}60%{transform:scale(.88);opacity:1}to{transform:none}}
+@keyframes duelHit{25%{transform:translateX(calc(var(--dir) * 5%))}55%{transform:translateX(calc(var(--dir) * -1%))}to{transform:none}}
+@keyframes duelFlash{from{opacity:.75}to{opacity:0}}
+@media(prefers-reduced-motion:reduce){#duel .fighter::after{display:none}}
+</style><body><main><video muted autoplay loop playsinline src="assets/steam.mp4" aria-hidden="true"></video><section class="hud h0"><div class="face" id="face0"></div><div class="meter"><div class="name"><span id="name0"></span><span id="score0"></span></div><div class="track"><div id="bar0"></div></div></div><div class="gain" id="gain0" role="status" hidden></div><div class="bubble" hidden id="bubble0" role="status"></div></section><section class="hud h1"><div class="face" id="face1"></div><div class="meter"><div class="name"><span id="name1"></span><span id="score1"></span></div><div class="track"><div id="bar1"></div></div></div><div class="gain" id="gain1" role="status" hidden></div><div class="bubble" hidden id="bubble1" role="status"></div></section><button id="menu" aria-label="Menú de partida">☰</button><button id="fullscreen" hidden aria-label="Pantalla completa"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.5"><path/></svg></button><div class="cards" id="opponent"></div><div id="played" class="played"></div><div id="status" role="status"></div><div class="cards" id="player"></div><div id="actions"></div><div id="impact" role="status" aria-live="polite" hidden><div id="strike"></div><div id="words"><span id="shout"></span></div></div></main><section id="duel" hidden aria-label="Enfrentamiento de Envido">
+ <div class="fighter" id="side0">
+  <div class="portrait"><div class="smile"></div></div>
+  <div class="tally"><b id="value0"></b><span hidden>GANÓ</span></div>
+ </div>
+ <div class="fighter" id="side1">
+  <div class="portrait"><div class="smile"></div></div>
+  <div class="tally"><b id="value1"></b><span hidden>GANÓ</span></div>
+ </div>
+ <div class="split"></div><strong id="duelTitle"></strong>
+ <div class="burst"></div>
+</section><dialog id="options"><button id="close">Volver</button><h2>Partida</h2><label for="npc">Rival</label><select id="npc"><option value="marta">Doña Marta</option><option value="vicky">Vicky</option><option value="noe">Noe</option><option value="chen">Chen Wei</option></select><label for="goal">A</label><select id="goal" aria-label="Puntos para ganar"><option>15</option><option>30</option></select><button id="new">Nueva partida</button><p id="history"></p><details id="conversation"><summary>Conversaciones anteriores con este rival</summary><div id="archive"></div></details><details><summary>Registro de partida</summary><div id="log" role="log"></div></details><details><summary>Reglas de esta versión</summary><p>Truco argentino tradicional, uno contra uno, sin flor ni cartas especiales. Partidas recreativas por puntos, sin apuestas. Cada rival solo recibe sus propios naipes y la información pública.</p></details></dialog><script>
 const suits=['espadas','bastos','oros','copas'];
 const numbers=[1,2,3,4,5,6,7,10,11,12];
 const deck=()=>suits.flatMap(s=>numbers.map(n=>({id:s+n,s,n})));
@@ -239,12 +332,81 @@ function clearGains(){
   $('gain'+i).hidden=true
  }
 }
+// Presentation only. Game.act has already resolved the Envido, including ties.
+let dueling=false,duelAudio
+function armDuelAudio(){
+ try{
+  const Audio=window.AudioContext||window.webkitAudioContext
+  if(!Audio)return
+  duelAudio??=new Audio()
+  if(duelAudio.state==='suspended')duelAudio.resume().catch(()=>{})
+ }catch{} // Audio is optional on mobile and in embedded browsers.
+}
+function duelHit(power){
+ const ctx=duelAudio
+ if(ctx?.state!=='running')return
+ try{
+  const t=ctx.currentTime,osc=ctx.createOscillator(),gain=ctx.createGain()
+  osc.frequency.setValueAtTime(190*power,t)
+  osc.frequency.exponentialRampToValueAtTime(38,t+.16)
+  gain.gain.setValueAtTime(.16*power,t)
+  gain.gain.exponentialRampToValueAtTime(.0001,t+.28)
+  osc.connect(gain).connect(ctx.destination)
+  osc.start(t);osc.stop(t+.3)
+ }catch{}
+}
+function startDuel(p,call,winner,finish){
+ const stage=$('duel'),main=document.querySelector('main')
+ const first=game.mano,values=game.initial.map(envido)
+ const sides=[$('side0'),$('side1')]
+ const reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches
+ dueling=true
+ clearChoice()
+ if($('options').open)$('options').close()
+ main.inert=true
+ silence();quiet=0
+ $('duelTitle').textContent=labels[call].toUpperCase()
+ sides.forEach((side,i)=>{
+  side.className='fighter'
+  side.querySelector('span').hidden=true
+  $('value'+i).textContent=''
+ })
+ const flash=stage.querySelector('.burst')
+ flash.classList.remove('resolved')
+ stage.classList.remove('returning')
+ showImpact(p,'call',labels.quiero.toUpperCase(),900,()=>{
+  clearImpact()
+  stage.hidden=false
+  if(!reduced)duelHit(.55)
+  function reveal(i){
+   $('value'+i).textContent=String(values[i])
+   duelHit(.9)
+  }
+  setTimeout(()=>reveal(first),600)
+  setTimeout(()=>reveal(1-first),1390)
+  setTimeout(()=>{
+   sides[winner].classList.add('won')
+   sides[winner].querySelector('span').hidden=false
+   sides[1-winner].classList.add('lost')
+   flash.classList.add('resolved')
+   duelHit(1.45)
+  },1940)
+  setTimeout(()=>stage.classList.add('returning'),2920)
+  setTimeout(()=>{
+   stage.hidden=true
+   main.inert=false
+   dueling=false
+   finish()
+   advance()
+  },3240)
+ })
+}
 function perform(p,a){
  clearImpact()
  const before=game.points.slice(), pending=game.pending
  game.act(p,a)
  const winner=game.points.findIndex((n,i)=>n>before[i])
- if(winner>=0){
+ function notifyGain(){
   const amount=game.points[winner]-before[winner]
   const reason=pending?.type==='envido'?labels[pending.chain.at(-1)]
     :['','Mano','Truco','Retruco','Vale cuatro'][game.truco]
@@ -260,6 +422,14 @@ function perform(p,a){
   })
  }
  announcingHand=result
+ if(game.npc==='marta'&&pending?.type==='envido'&&a==='quiero'&&winner>=0){
+  startDuel(p,pending.chain.at(-1),winner,()=>{
+   notifyGain()
+   if(result)announce()
+  })
+  return
+ }
+ if(winner>=0)notifyGain()
  if(a.startsWith('card:')){
   if(result)announce()
   return
@@ -278,8 +448,8 @@ function showImpact(p,kind,text,duration,done){
  panel.className='';void panel.offsetWidth;panel.hidden=false
  if(duration)onExit=setTimeout(()=>{panel.className='away';onHide=setTimeout(done,190)},duration-210)
 }
-function persist(){try{localStorage.setItem('nocturna-truco-v02-'+game.npc,JSON.stringify(game.memory))}catch{}}function advance(){clearTimeout(timer);if(game.over&&!recorded)recorded=true;persist();render();if(game.legal(1).length){let id=seq;timer=setTimeout(()=>{if(seq!==id)return;let a=choose(game.view(1),Math.random,game.npc);perform(1,a);advance()},delay)}}
-function doAction(a){if(game.legal(0).includes(a)){perform(0,a);advance()}}
+function persist(){try{localStorage.setItem('nocturna-truco-v02-'+game.npc,JSON.stringify(game.memory))}catch{}}function advance(){clearTimeout(timer);if(dueling)return;if(game.over&&!recorded)recorded=true;persist();render();if(game.legal(1).length){let id=seq;timer=setTimeout(()=>{if(seq!==id)return;let a=choose(game.view(1),Math.random,game.npc);perform(1,a);advance()},delay)}}
+function doAction(a){if(dueling)return;if(game.npc==='marta')armDuelAudio();if(game.legal(0).includes(a)){perform(0,a);advance()}}
 // Pointer events distinguish touch from a mouse even on hybrid devices.
 const choices='#actions button,#player button,#new'
 const controls=choices+',#menu,#close,#fullscreen'
@@ -353,6 +523,6 @@ if(enterFull&&exitFull&&(document.fullscreenEnabled??document.webkitFullscreenEn
 }
 $('menu').onclick=()=>$('options').showModal()
 $('close').onclick=()=>$('options').close()
-$('new').onclick=()=>{$('options').close();clearImpact();clearGains();silence();last=null;quiet=0;seq++;clearTimeout(timer);recorded=false;let key=$('npc').value;game=new Game(Number($('goal').value),Math.random,key,memories[key]);advance()};$('new').click();
+$('new').onclick=()=>{if(dueling)return;$('options').close();clearImpact();clearGains();silence();last=null;quiet=0;seq++;clearTimeout(timer);recorded=false;let key=$('npc').value;game=new Game(Number($('goal').value),Math.random,key,memories[key]);advance()};$('new').click();
 }
 </script></body></html>

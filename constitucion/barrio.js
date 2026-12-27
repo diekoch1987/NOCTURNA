@@ -1,3 +1,5 @@
+import {alAlcance,calle as domicilioCalle} from './envios.js'
+import {crearResonancia} from './resonancia.js'
 import {comisaria} from './guardia.js'
 import {controlesCamara} from './camara.js'
 import {crearEnfoque} from './enfoque.js'
@@ -28,7 +30,7 @@ window.onresize=resize;resize()
 const names=['','Doña Marta','Solid Pizza','Mega Drive-Thru','Galería Shinra','Hierba Verde','Silencio','Polybius','Plaza Constitución','Estación','El Fantasma','El Revachol','Belmont','COLE','Telederecha','Comisaría 16']
 const provisional=[7,10,12,14,15],accent=i=>provisional.includes(i)?'#ffcb78':'#66f2e3'
 const quality=new URLSearchParams(location.search).get('calidad')==='hd'?'hd':'lite'
-const {solids,places,buildings,cole,pizza,fondo,arte,animarHotel,actualizarCole,
+const {solids,places,vivienda,buildings,cole,pizza,fondo,arte,animarHotel,actualizarCole,
  outside,salon,limites,recortar,arriba,fleet,arboles,actualizarLuces}=await crearConstitucion(scene,quality)
 const gente=vecinos(scene,places)
 const asset=await new GLTFLoader().loadAsync(new URL(`../recursos/personajes/${quality}/nocturna-v4.glb`,import.meta.url).href)
@@ -42,6 +44,7 @@ for(const clip of [...asset.animations,...await movimientos(hero,'nocturna')]){
 let state='f0';actions.f0.play();mixer.update(0)
 const shadow=new T.Mesh(new T.CircleGeometry(.52,28),new T.MeshBasicMaterial({color:0x10091e,transparent:true,opacity:.42}))
 shadow.rotation.x=-pi/2;scene.add(shadow)
+const resonancia=crearResonancia(()=>$('plan').click())
 const panel=$('panel'),keys=new Set(),pad=$('pad'),stick=$('stick')
 let x,z,y=0,yaw=0,pitch=.47,meters=0,seconds=0,fast=false,dx=0,dz=0,room=0,door=0
 let finger
@@ -59,7 +62,7 @@ pad.onlostpointercapture=()=>{finger=null;dx=dz=0;stick.style.transform=''}
 const control=controlesCamara(renderer.domElement,(giro,inclinacion)=>{
  yaw+=giro
  pitch=T.MathUtils.clamp(pitch+inclinacion,control.iso ? .2 : .04,1.43)
-},()=>!director.active&&!panel.open&&!editor.panel.open&&dialogo.hidden&&!mezcla)
+},()=>!director.active&&!resonancia.abierta&&!panel.open&&!editor.panel.open&&dialogo.hidden&&!mezcla)
 function seguir(){
  control.centrar(true)
  yaw=control.iso ? .68 : hero.rotation.y+pi
@@ -75,7 +78,7 @@ $('north').onclick=()=>{control.centrar();yaw=0;pitch=.55}
 $('full').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{$('hint').textContent='Pantalla completa no disponible';$('hint').hidden=false}}
 $('run').onclick=()=>{fast=!fast;$('run').classList.toggle('on',fast);$('run').textContent=fast?'CAMINAR':'CORRER'}
 onkeydown=e=>{
- if(editor.panel.open)return
+ if(editor.panel.open||resonancia.abierta)return
  if(director.active){if(e.code==='Escape')director.exit();return}
  if(!dialogo.hidden)return teclado(e)
  if(mezcla||panel.open||e.ctrlKey||e.metaKey||e.altKey)return
@@ -89,7 +92,8 @@ onkeyup=e=>keys.delete(e.code)
 function reset(){meters=seconds=0}
 function jump(i){
  clear();panel.close();reset();room=0;pitch=.47
- if(i===16){x=10;z=-15.5;y=terraza;yaw=pi/2;pitch=.23}
+ if(i==='vivienda'){[x,z]=vivienda.spawn;y=0;yaw=vivienda.angle;pitch=.11}
+ else if(i===16){x=10;z=-15.5;y=terraza;yaw=pi/2;pitch=.23}
  else if(i===17){x=14.5;z=-10.5;y=piso;yaw=0;pitch=.26}
  else{[x,z]=places[i].spawn;y=0;yaw=places[i].angle;if(i===2||i===13)pitch=.105;if(i===6||i===10)pitch=.08;if(i===8)yaw=pi;if(![1,2,6,10,13].includes(i))pitch=.12}
  hero.rotation.y=yaw+pi
@@ -97,6 +101,19 @@ function jump(i){
  if(control.iso&&!director.active&&!retorno)pitch=.61
 }
 const map=$('map'),ctx=map.getContext('2d'),px=v=>450+v*6.75
+function marcarVivienda(){
+ const u=px(vivienda.x),v=px(vivienda.z)
+ ctx.save()
+ ctx.translate(u,v)
+ ctx.fillStyle='#ae123c';ctx.strokeStyle='#ffd8a6';ctx.lineWidth=4
+ ctx.fillRect(-50,-50,100,100);ctx.strokeRect(-49,-49,98,98)
+ ctx.beginPath();ctx.arc(0,-24,15,0,Math.PI*2);ctx.fillStyle='#ffeed1';ctx.fill()
+ ctx.beginPath();ctx.moveTo(-14,-18);ctx.lineTo(0,1);ctx.lineTo(14,-18);ctx.fill()
+ ctx.beginPath();ctx.arc(0,-24,6,0,Math.PI*2);ctx.fillStyle='#ae123c';ctx.fill()
+ ctx.fillStyle='#fff6df';ctx.font='italic 900 24px Arial'
+ ctx.fillText(domicilioCalle.toUpperCase(),0,29,93)
+ ctx.restore()
+}
 function drawMap(){
  ctx.fillStyle='#1e2035';ctx.fillRect(0,0,900,900)
  ctx.textAlign='center'
@@ -112,17 +129,32 @@ function drawMap(){
  }
  ctx.fillText('JUAN DE GARAY',205,455);ctx.fillText('BRASIL',677,713)
  ctx.save();ctx.translate(450,187);ctx.rotate(-pi/2);ctx.fillText('LIMA',0,0);ctx.restore()
+ if(editor.mision().domicilio)marcarVivienda()
  ctx.save();ctx.translate(px(x),px(z));ctx.rotate(-yaw)
  ctx.beginPath();ctx.moveTo(0,-18);ctx.lineTo(-12,11);ctx.lineTo(12,11);ctx.closePath()
  ctx.fillStyle='#ff204c';ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=3;ctx.stroke();ctx.restore()
 }
-$('plan').onclick=()=>{clear();drawMap();panel.showModal()}
+$('plan').onclick=()=>{
+ clear();drawMap()
+ const {nombre,objetivo,estado,domicilio}=editor.mision()
+ $('mision').hidden=estado!=='aceptada'
+ $('mision').textContent=nombre+(objetivo?' · '+objetivo:'')
+ if(domicilio){
+  const ir=document.createElement('button')
+  ir.textContent='IR AL EDIFICIO ›'
+  ir.onclick=()=>jump('vivienda')
+  $('mision').append(ir)
+ }
+ panel.showModal()
+ panel.scrollTop=0
+}
 $('closeMap').onclick=()=>panel.close()
 $('reset').onclick=()=>{reset();panel.close()}
 $('club').onclick=()=>jump(17)
 $('roof').onclick=()=>jump(16)
 map.onclick=e=>{
  const b=map.getBoundingClientRect(),a=((e.clientX-b.x)/b.width*900-450)/6.75,t=((e.clientY-b.y)/b.height*900-450)/6.75
+ if(editor.mision().domicilio&&Math.abs(vivienda.x-a)<8&&Math.abs(vivienda.z-t)<8)return jump('vivienda')
  const dest=places.find(q=>q&&Math.abs(q.x-a)<q.w/2&&Math.abs(q.z-t)<q.d/2)
  if(dest)jump(dest.i)
 }
@@ -146,25 +178,32 @@ function height(a,b){
 const guardia=comisaria(scene,places[15])
 const fonda=pension(scene,places[1],arte),inside=fonda.root
 const vicky=gente.lista[7],dialogo=$('charla'),opciones=$('respuestas')
-let cercaVicky=false,mezcla=0,seleccion=0
-function mostrar(id){
+let cercaEnvios=false,cercaVicky=false,mezcla=0,seleccion=0
+function mostrar(pagina){
  clear()
- dialogo.hidden=!id
- document.body.classList.toggle('charlando',!!id)
- if(!id){
+ dialogo.hidden=!pagina
+ document.body.classList.toggle('charlando',!!pagina)
+ if(!pagina){
   if(retorno){
    ;[x,y,z,yaw,pitch,room,hero.rotation.y,meters,seconds]=retorno
-   retorno=null;mezcla=0;editor.terminar()
+   retorno=null;mezcla=0
   }
+  editor.terminar()
   return
  }
- const [texto,...rutas]=editor.leer(id,director.active)
+ const {texto,voz,opciones:rutas}=pagina
+ dialogo.dataset.voz=voz
+ $('voz').textContent=voz
  $('linea').textContent=texto
+ $('linea').scrollTop=0
  opciones.replaceChildren()
- rutas.forEach(([frase,destino],i)=>{
+ rutas.forEach(({texto,pendiente},i)=>{
   const boton=document.createElement('button')
-  boton.appendChild(document.createElement('span')).textContent=frase
-  boton.onclick=()=>mostrar(destino)
+  const etiqueta=document.createElement('span')
+  etiqueta.textContent=texto
+  if(pendiente)etiqueta.appendChild(document.createElement('small')).textContent='Continuación pendiente'
+  boton.append(etiqueta)
+  boton.onclick=()=>mostrar(editor.avanzar(i))
   boton.onfocus=()=>elegir(i)
   boton.onpointerenter=e=>{if(e.pointerType==='mouse')elegir(i)}
   opciones.append(boton)
@@ -202,6 +241,11 @@ function planoVicky(dt){
 }
 let orientacion=0
 $('use').onclick=()=>{
+ if(cercaEnvios){
+  clear()
+  resonancia.abrir(editor)
+  return
+ }
  if(cercaVicky){orientacion=hero.rotation.y;mostrar(editor.inicio());return}
  control.centrar()
  if(room){const b=places[room];[x,z]=b.spawn;yaw=b.angle;room=0;y=0}
@@ -214,7 +258,7 @@ const aim=new T.Vector3(),ray=new T.Ray(),bounds=new T.Box3(),hit=new T.Vector3(
 function frame(){
  requestAnimationFrame(frame)
  const dt=Math.min(clock.getDelta(),.09)
- if(panel.open||editor.panel.open)return
+ if(panel.open||editor.panel.open||resonancia.abierta)return
  const key=(a,b)=>Number(keys.has(a)||keys.has(b))
  const u=dx+key('KeyD','ArrowRight')-key('KeyA','ArrowLeft'),v=dz+key('KeyS','ArrowDown')-key('KeyW','ArrowUp')
  const running=fast||keys.has('ShiftLeft'),norm=Math.hypot(u,v)
@@ -246,9 +290,11 @@ function frame(){
  const near=Math.abs(x-cole.x)<7.5&&Math.abs(z-cole.z)<7.5?cole:places.slice(1).find(q=>Math.hypot(x-q.spawn[0],z-q.spawn[1])<2.1)
  door=!y&&[1,2,15].includes(near?.i)?near.i:0
  cercaVicky=!room&&!y&&Math.hypot(x-vicky.x,z-vicky.z)<3.25
- $('use').hidden=!(room||door||cercaVicky)
- $('use').textContent=cercaVicky?'HABLAR · E':room?'SALIR · E':'ENTRAR · E'
- $('hint').hidden=!!(room||door||cercaVicky||meters>5)
+ const envios=!room&&!y&&alAlcance(places[5].terminal,x,z)?editor.mision():null
+ cercaEnvios=!!envios?.puedeConsultar
+ $('use').hidden=!(room||door||cercaVicky||cercaEnvios)
+ $('use').textContent=cercaEnvios?(envios.domicilio?'VER ENVÍO · E':'RESONANCIA · E'):cercaVicky?'HABLAR · E':room?'SALIR · E':'ENTRAR · E'
+ $('hint').hidden=!!(room||door||cercaVicky||cercaEnvios||meters>5)
  $('zone').textContent=(room===1?(y===0?"Recepción":y<alto?"Escalera":z-places[1].z< -2.5?"Segundo piso":"Habitación 202"):room?names[room]:y>0?y===terraza?'Terraza · Pizza':y===piso?'Sala de juegos':'Escalera':near?names[near.i]:Math.abs(x)<8?'Lima':Math.abs(z)<8?'Juan de Garay':x>8&&z>32&&z<44?'Brasil':x>8&&z>8&&z<32?'Plaza Constitución':x>61?'Gral. Hornos':'Pasaje').toUpperCase()
  $('time').textContent=meters.toFixed(1)+' M  /  '+seconds.toFixed(1)+' S'
  fondo.visible=!room;inside.visible=room===1;salon.visible=room===2;outside.visible=!room
@@ -269,6 +315,13 @@ function frame(){
   fachada=Math.max(fachada,peso*(i===9||i===12?3.3:i===15?2.05:1.13))
  }
  aim.y+=fachada
+ const distanciaCasa=Math.hypot(x-vivienda.spawn[0],z-vivienda.spawn[1])
+ if(!room&&!y&&distanciaCasa<10){
+  const frente=Math.max(0,Math.cos(yaw-vivienda.angle))*(1-T.MathUtils.smoothstep(distanciaCasa,2,10))
+  if(distanciaCasa<2.4)$('zone').textContent=domicilioCalle.toUpperCase()
+  aim.y+=frente*3.16
+  fachada+=frente*2.8
+ }
  const ajuste=director.exterior(aim,yaw),angulo=yaw+ajuste.yaw*pi/180
  const radio=(room||y>0&&y<terraza?3.85:7.7+fachada*1.72-1.15*cerca+3.7*foco+5.6*marta+vista*2.9)*ajuste.radius
  const libre=!director.active&&dialogo.hidden&&!mezcla
@@ -307,7 +360,7 @@ function frame(){
 let retorno=null
 const editor=crearGuion(id=>{
  retorno=[x,y,z,yaw,pitch,room,hero.rotation.y,meters,seconds]
- jump(8);orientacion=hero.rotation.y;mostrar(id)
+ jump(8);orientacion=hero.rotation.y;mostrar(editor.inicio(id))
 })
 $('guiones').onclick=()=>{panel.close();clear();editor.abrir()}
 const director=directorMapa({
@@ -315,7 +368,7 @@ const director=directorMapa({
  ubicaciones:[...names,'Terraza','Billar'],ir:jump,
  abrirVicky(){
   if(room||y||Math.hypot(x-vicky.x,z-vicky.z)>3.25)jump(8)
-  orientacion=hero.rotation.y;mostrar('inicio')
+  orientacion=hero.rotation.y;mostrar(editor.inicio('inicio',true))
  },
  cerrarVicky(){mostrar(null);mezcla=0;hero.rotation.y=orientacion}
 })

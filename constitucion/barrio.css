@@ -31,3 +31,30 @@ body.charlando :is(header,#tools,#run,#pad,#hint,#use){display:none}
  header b{font-size:14px}
  #tools{max-width:56vw;flex-wrap:wrap;justify-content:flex-end}
 }
+
+#charla[data-voz=NARRADOR] #voz{background:#403749}
+#charla[data-voz=NARRADOR] #linea{font-style:italic}
+#charla[data-voz=NOCTURNA] #voz{background:#762038}
+#charla:not([data-voz=VICKY]) img{visibility:hidden}
+#respuestas small{color:#ffdec2;font:700 clamp(10px,1vw,13px) system-ui;letter-spacing:.03em}
+#respuestas button:nth-last-child(4){margin-left:2vw;margin-right:-2vw}
+#mision{max-width:min(88vw,69dvh);border-left:4px solid #ff244d;padding:7px 10px;background:#25233a;line-height:1.4}
+#panel,#panel *{touch-action:pan-y}
+@media(orientation:portrait){
+ #charla img{top:10dvh;left:-8vw;height:58dvh;max-width:53vw;mask-image:linear-gradient(black 76%,transparent)}
+ #charla aside{font-size:4.2vw}
+ #charla:not([hidden]){display:flex;flex-direction:column;justify-content:flex-end;padding:0 5vw 4dvh;gap:1.7dvh}
+ #texto,#respuestas{position:relative;inset:auto;width:100%}
+ #texto{transform:skew(-7deg);min-height:0}
+ #texto span{transform:skew(7deg);font-size:clamp(16px,4.25vw,22px);max-height:30dvh;padding:2.7dvh 5vw 2dvh}
+ #texto strong{font-size:clamp(16px,4.6vw,24px);bottom:96%;left:0}
+ #respuestas{gap:.8dvh}
+ #respuestas button{font-size:clamp(15px,4vw,21px);min-height:44px;padding:7px 4vw 7px 8vw;transform:skew(-10deg)}
+ #respuestas span{transform:skew(10deg)}
+ #respuestas .activa span:before{left:-5vw}
+}
+@media(orientation:landscape) and (max-height:520px){
+ #respuestas button{min-height:11vh;font-size:min(2vw,4vh)}
+ #texto span{font-size:min(2.35vw,4.6vh)}
+}
+#mision button{display:block;margin-top:6px;padding:6px 12px;background:#bd103c;min-height:34px;font-style:italic;font-weight:800}

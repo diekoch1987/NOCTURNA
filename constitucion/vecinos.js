@@ -34,8 +34,48 @@ function figura([nombre,ropa,pelo,h,tipo]){
  }
  const caja=(c,x,y,z,w,a,d,r)=>pieza(new T.BoxGeometry(w,a,d),c,x,y,z,r)
  const oval=(c,x,y,z,w,a,d)=>pieza(new T.SphereGeometry(1,10,8).scale(w,a,d),c,x,y,z)
+ const sentada=tipo==='gorro'
+ if(sentada){
+  // Altura del asiento en el modelo. El torso conserva las proporciones de la ficha.
+  for(let i=0;i<4;i++){
+   caja(0x85503a,0,.45,.22-.14*i,1.85,.07,.125)
+   caja(0x865337,0,.61+i*.14,-.21,1.85,.113,.065)
+  }
+  for(const lado of [-1,1]){
+   caja(0x242130,lado*.73,.23,0,.09,.46,.49)
+   caja(0x242130,lado*.73,.75,-.215,.07,.77,.07)
+   caja(pantalon,lado*.133,.557,.186,.202,.173,.51)
+   caja(pantalon,lado*.133,.313,.361,.18,.498,.175)
+   caja(botas,lado*.133,.075,.42,.18,.15,.29)
+  }
+  // Guitarra apoyada sobre las piernas.
+  const madera=0x844023,tapa=0xe89d50,puente=0x3f231d
+  for(const [u,v,r] of [[-.19,.847,.218],[.048,.901,.168]]){
+   oval(madera,u,v,.25,r,r,.111)
+   oval(tapa,u,v,.32,r*.96,r*.96,.053)
+  }
+  oval(puente,-.036,.881,.373,.074,.074,.008)
+  oval(0x1a1219,-.036,.881,.381,.057,.057,.006)
+  caja(puente,.355,.96,.355,.58,.071,.041,.22)
+  caja(madera,.71,1.04,.355,.148,.092,.048,.22)
+  caja(puente,-.257,.834,.371,.031,.118,.018,.22)
+  for(let i=-1;i<=1;i++)caja(0xffdcaa,.2,.934+i*.012,.392,.913,.004,.004,.22)
+ }
+ const torso=partes.length
  const fuerte=tipo==='seguridad',ancho=fuerte?.32:.223
  for(const s of [-1,1]){
+  if(sentada){
+   oval(ropa,s*.22,1.32,0,.103,.115,.126)
+   oval(ropa,s*.26,1.17,.082,.099,.202,.128)
+   if(s<0){
+    caja(ropa,-.222,1.226,.309,.172,.145,.251,-.3)
+    oval(piel,-.148,1.255,.427,.084,.066,.057)
+   }else{
+    caja(ropa,.325,1.135,.248,.155,.151,.262,.38)
+    oval(piel,.406,1.273,.361,.06,.082,.077)
+   }
+   continue
+  }
   caja(botas,s*.129,.075,.033,.164,.15,.298)
   pieza(new T.CylinderGeometry(.119,.08,.79,8),pantalon,s*.113,.5,0,s*.047)
   oval(ropa,s*ancho,1.32,0,.103,.115,.126)
@@ -75,6 +115,7 @@ function figura([nombre,ropa,pelo,h,tipo]){
   caja(botas,0,1.186,.164,.368,.31,.08)
   caja(tipo==='mecanico'?0x60d5fc:0xffc25a,0,1.25,.208,.24,.04,.017)
  }
+ if(sentada)for(const geo of partes.slice(torso))geo.translate(0,-.329,0)
  const mesh=new T.Mesh(mergeGeometries(partes),material)
  partes.forEach(p=>p.dispose())
  mesh.scale.setScalar(h/1.8);mesh.name=nombre
@@ -100,22 +141,28 @@ export function vecinos(scene,places){
   if(i===1){room=1;x=p.x-1.35;z=p.z-2.92;a=0}
   if(i===2){room=2;x=p.x+5.64;z=p.z;a=-Math.PI/2}
   if(i===6){x=p.x+8.55;z=p.z-2.58}
-  if(i===8){x=36.18;z=22.68;a=Math.PI;y=.05}
+  if(i===8){x=36.18;z=22.68;a=Math.PI+Math.atan2(1.32,.94);y=.09}
   if(i===10){x=p.x;z=p.z+7.27;y=.11;a=0}
   if(i===13){x=p.x-3.65;z=p.z+3.44}
-  actor.position.set(x,y,z);tag.position.set(x,y+f[3]+.31,z)
+  actor.position.set(x,y,z);actor.rotation.y=a;tag.position.set(x,y+f[3]+(i===8?0:.31),z)
   scene.add(actor,tag)
   return {actor,tag,x,z,a,room,i}
  })
  function bloquea(x,z,y,room){
-  return y<1.6&&lista.some(n=>n.room===room&&(n.x-x)**2+(n.z-z)**2<.54**2)
+  return y<1.6&&lista.some(n=>{
+   if(n.room!==room)return false
+   const dx=x-n.x,dz=z-n.z
+   if(n.i!==8)return dx*dx+dz*dz<.54**2
+   const c=Math.cos(n.a),s=Math.sin(n.a)
+   return Math.abs(dx*c-dz*s)<1.15&&Math.abs(dx*s+dz*c-.1)<.64
+  })
  }
  function actualizar(x,z,y,room,time){
   for(const n of lista){
    const dx=x-n.x,dz=z-n.z,d2=dx*dx+dz*dz
    n.actor.visible=n.room===room&&d2<35*35&&(!room||y<1.7)
    n.tag.visible=n.actor.visible&&d2<(room?100:49)&&y<1.5
-   if(!n.actor.visible)continue
+   if(!n.actor.visible||n.i===8)continue
    const giro=Math.atan2(dx,dz)-n.a
    n.actor.rotation.y=n.a+Math.sin(giro)*.64*Math.max(0,1-d2/25)
    n.actor.scale.y=n.actor.scale.x*(1+.004*Math.sin(time*1.9+n.i))

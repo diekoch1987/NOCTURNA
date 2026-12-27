@@ -1,6 +1,6 @@
 # NOCTURNA — Guion
 
-[Enciclopedia oficial](../enciclopedia/README.md)
+[Enciclopedia oficial](../enciclopedia/README.md) · [Vicky V2.0 · diálogo jugable y memoria](vicky.md)
 
 Documento de trabajo narrativo. La enciclopedia conserva el canon; aquí se desarrollan secuencias, escenas, beats, diálogos y dirección. Las propuestas no son canon hasta su aprobación.
 

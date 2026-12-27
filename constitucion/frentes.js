@@ -1,3 +1,4 @@
+import {columnaEnvios} from './envios.js'
 import {lote,gondola,tinta,acero,bronce,luz,led} from './modulos.js'
 const piedra=0x94776a,crema=0xd9ac7a,madera=0x5f322d
 function vano(m,x,y,w,h,col,marco=tinta,z=.12){
@@ -25,6 +26,23 @@ function balcon(m,x,y,w){
  for(let j=0;j<=Math.floor(w*5);j++)b(tinta,x-w/2+j/5,y+.44,.83,.034,.87,.049)
  for(const h of [.22,.78,.93])b(tinta,x,y+h,.82,w,.05,.058)
  for(const s of [-1,1])b(tinta,x+s*w/2,y+.92,.49,.04,.057,.71)
+}
+function envios({b,cartel},x){
+ const menta=0x7affc4
+ b(tinta,x,1.02,.94,1,2.04,.55)
+ b(0x294644,x,1.05,1.2,.93,1.94,.1)
+ b(tinta,x,1.48,1.26,.81,.7,.05)
+ b(0x103536,x,1.48,1.29,.74,.62,.02)
+ for(const signo of [-1,1]){
+  b(menta,x+signo*.46,1.53,1.265,.025,.95,.04)
+  b(menta,x,1.55,1.31,signo>0?.074:.29,signo>0?.29:.074,.02)
+ }
+ cartel('ENVÍOS 24 H',x,1.94,1.27,.84,.18,'#9dffdb','#0a1d25')
+ for(let i=-8;i<=8;i++)b(menta,x+i*.037,1.28,1.31,.02,.03+.12*Math.cos(i*.73)**4,.016)
+ b(acero,x,1.02,1.28,.92,.11,.19)
+ b(tinta,x,.81,1.26,.71,.14,.06)
+ b(luz,x,.84,1.3,.55,.022,.033)
+ for(let i=0;i<5;i++)b(tinta,x,.2+i*.054,1.26,.72,.03,.021)
 }
 function comercio(m,id,W,H,titulo,color){
  const {b,cartel,arco,maceta}=m
@@ -71,6 +89,7 @@ function comercio(m,id,W,H,titulo,color){
    b(color,s*u,2.1,.82,.061,1.29,.05)
   }
  }
+ if(farm)envios(m,columnaEnvios)
  puerta(m,2.72,retro?madera:acero,farm?0x4e8f8c:luz)
  b(tinta,0,3.64,.42,W-.21,1.16,.71)
  for(const y of [3.12,4.17])b(bronce,0,y,.78,W-.3,.05,.062)

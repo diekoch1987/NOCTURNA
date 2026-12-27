@@ -1,3 +1,5 @@
+import {departamentos} from './departamentos.js'
+import {terminalEnvios} from './envios.js'
 import {acceso} from './garay.js'
 import {hoteles} from './frentes.js'
 import {biblioteca} from './materiales.js'
@@ -43,10 +45,17 @@ export async function crearConstitucion(escena,quality,combate=false){
  base.children[0].renderOrder=3
  const cruce=new T.MeshBasicMaterial({color:0xa39d91})
  const red=calzada(scene,solids)
- function block(i,x,z,w,d,h,angle=0){
+ let vivienda
+ function block(i,x,z,w,d,h,angle=0,residencial=false){
   const g=new T.Group();scene.add(g);g.position.set(x,0,z);g.rotation.y=angle
   const W=Math.abs(Math.sin(angle))>.5?d:w,D=W===w?d:w
   const b={i,x,z,w,d,h,g,angle};buildings.push(b);solids.push(b)
+  if(residencial){
+   departamentos(g)
+   vivienda=b
+   b.spawn=[x+w/2+1.96,z]
+   return
+  }
   if(i===1){
    if(!combate)hoteles(g,true)
    places[i]=b;b.h=11.55;b.spawn=[x-9.3,z];return
@@ -64,6 +73,7 @@ export async function crearConstitucion(escena,quality,combate=false){
    const x=side*34.5+19*(k%3-1),z=-53.5+19*Math.floor(k/3)
    if(i===13){places[i]={i,x,z,w:15,d:15,angle:-pi/2,spawn:[x-9,z]}}
    else if(i===10){block(i,x-2.5,z,10,15,7.9);block(0,x+5,z,5,15,7)}
+   else if(side===-1&&k===5)block(0,x,z,15,15,12.9,pi/2,true)
    else if(!i){block(0,x-4,z,7,15,7+k);block(0,x+3.5,z,7.9,15,10+k)}
    else block(i,x,z,15,15,({2:4.8,6:10,13:5,14:18,12:12})[i]||8,i===6?pi/2:[1,2,7,13].includes(i)?-pi/2:0)
   })
@@ -112,6 +122,8 @@ export async function crearConstitucion(escena,quality,combate=false){
  solids.push({x:22.83,z:-23.13,w:1.76,d:.074})
  solids.push({x:21.94,z:-24.91,w:.15,d:.11})
 
+ places[5].terminal=terminalEnvios(places[5])
+ solids.push(places[5].terminal)
  const cole=places[13],pizza=places[2]
  pizza.spawn=[7.8,-7.8];pizza.angle=-pi/4
  for(const s of [-1,1]){
@@ -124,6 +136,6 @@ export async function crearConstitucion(escena,quality,combate=false){
   combate?null:hotelMarta(places[1]),combate?null:estacion(scene,cole,solids,carpeta),
   silencio(places[6],carpeta),kiosco(places[10],solids,carpeta),ciudad.marcas
  ])
- return {solids,places,buildings,cole,pizza,fondo,fleet,arboles,...local,
+ return {solids,places,vivienda,buildings,cole,pizza,fondo,fleet,arboles,...local,
   arte:hotel?.arte,animarHotel:hotel?.animar,actualizarCole}
 }

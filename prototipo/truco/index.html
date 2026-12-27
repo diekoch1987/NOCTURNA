@@ -30,7 +30,7 @@ dialog{padding:20px;width:min(92%,460px);max-height:88dvh;border-top:4px solid v
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}video{display:none}}
 .card{flex:none}.card img{pointer-events:none}@media(max-aspect-ratio:6/5){.cards .card{height:min(100%,39vw)}.pair .card{width:min(12vw,7dvh);height:auto}.pair .card+.card{margin-left:-20%}}@media(min-aspect-ratio:6/5) and (max-height:450px){.bubble{font-size:11px;max-width:84%}#status{top:63%;padding:.23em .8em}.trick small{display:block}}
 #impact{
- position:absolute;left:0;top:29%;width:100%;height:35%;container-type:inline-size;
+ position:absolute;left:0;top:27%;width:100%;height:32%;container-type:inline-size;
  display:flex;align-items:center;isolation:isolate;overflow:hidden;pointer-events:none;
  background:var(--if-rojo);color:var(--if-blanco);
  clip-path:polygon(0 7%,77% 1%,76% 4%,100% 0,96% 18%,100% 17%,95% 90%,69% 92%,70% 95%,0 100%);
@@ -47,7 +47,7 @@ dialog{padding:20px;width:min(92%,460px);max-height:88dvh;border-top:4px solid v
  animation:rush .55s ease-out both
 }
 #strike{
- flex:0 0 min(41%,54dvh);height:100%;background:var(--if-negro) center 52%/cover no-repeat;
+ flex:0 0 min(41%,49dvh);height:100%;background:var(--if-negro) center 52%/cover no-repeat;
  clip-path:polygon(0 0,100% 0,84% 100%,0 100%);animation:zoom .65s cubic-bezier(.16,.8,.22,1) both;
  display:grid;place-items:center;font:italic bold 5vw var(--if-titulo)
 }
@@ -74,15 +74,15 @@ dialog{padding:20px;width:min(92%,460px);max-height:88dvh;border-top:4px solid v
 @media(max-aspect-ratio:6/5){#fullscreen{left:50%;transform:translateX(-50%);top:8%;bottom:auto}}
 
 @keyframes slash{
- from{transform:translateX(-55%) scaleY(.04);opacity:0}
- 45%{transform:translateX(-5%) scaleY(.4);opacity:1}
- 75%{transform:scaleY(1.06)}
+ from{transform:translateX(-85%);opacity:0}
+ 45%{transform:translateX(-9%);opacity:1}
+ 75%{transform:translateX(-1%)}
  to{transform:none}
 }
 @keyframes rush{from{transform:translateX(-80%)}to{transform:none}}
 @keyframes zoom{from{transform:translateX(-32%) scale(1.32)}to{transform:none}}
 @keyframes callText{from{opacity:0;transform:translateX(32%) skewX(-12deg)}70%{opacity:1;transform:translateX(-3%) rotate(-2deg)}}
-@keyframes leave{to{opacity:0;transform:scaleX(.25) scaleY(.04);transform-origin:right}}
+@keyframes leave{to{opacity:0;transform:translateX(-65%)}}
 </style><body><main><video muted autoplay loop playsinline src="assets/steam.mp4" aria-hidden="true"></video><section class="hud h0"><div class="face" id="face0"></div><div class="meter"><div class="name"><span id="name0"></span><span id="score0"></span></div><div class="track"><div id="bar0"></div></div></div><div class="gain" id="gain0" role="status" hidden></div><div class="bubble" hidden id="bubble0" role="status"></div></section><section class="hud h1"><div class="face" id="face1"></div><div class="meter"><div class="name"><span id="name1"></span><span id="score1"></span></div><div class="track"><div id="bar1"></div></div></div><div class="gain" id="gain1" role="status" hidden></div><div class="bubble" hidden id="bubble1" role="status"></div></section><button id="menu" aria-label="Menú de partida">☰</button><button id="fullscreen" hidden aria-label="Pantalla completa"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.5"><path/></svg></button><div class="cards" id="opponent"></div><div id="played" class="played"></div><div id="status" role="status"></div><div class="cards" id="player"></div><div id="actions"></div><div id="impact" role="status" aria-live="polite" hidden><div id="strike"></div><div id="words"><span id="shout"></span></div></div></main><dialog id="options"><button id="close">Volver</button><h2>Partida</h2><label for="npc">Rival</label><select id="npc"><option value="marta">Doña Marta</option><option value="vicky">Vicky</option><option value="noe">Noe</option><option value="chen">Chen Wei</option></select><label for="goal">A</label><select id="goal" aria-label="Puntos para ganar"><option>15</option><option>30</option></select><button id="new">Nueva partida</button><p id="history"></p><details id="conversation"><summary>Conversaciones anteriores con este rival</summary><div id="archive"></div></details><details><summary>Registro de partida</summary><div id="log" role="log"></div></details><details><summary>Reglas de esta versión</summary><p>Truco argentino tradicional, uno contra uno, sin flor ni cartas especiales. Partidas recreativas por puntos, sin apuestas. Cada rival solo recibe sus propios naipes y la información pública.</p></details></dialog><script>
 const suits=['espadas','bastos','oros','copas'];
 const numbers=[1,2,3,4,5,6,7,10,11,12];

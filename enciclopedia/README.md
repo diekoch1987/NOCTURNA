@@ -251,6 +251,10 @@ Los diálogos podrán depender de la situación de la partida, de la confianza e
 > **Nocturna:** No te creo nada, Marta.  
 > **Doña Marta:** Y bueno, querida. Ese es el problema de tu generación.
 
+### Diálogos dinámicos: alcance del laboratorio
+
+Se aprueba probar diálogos situacionales únicamente con Doña Marta, Vicky, Noe y Chen Wei. Las conversaciones reaccionan al inicio, reencuentros, cantos, respuestas, pardas, envido y resultados de manos y partidas; respetan la personalidad y posición de cada personaje. Las frases concretas incorporadas al prototipo son provisionales y no constituyen canon narrativo. La frecuencia se ajusta al perfil y se procura evitar repeticiones consecutivas. El historial de intercambios debe conservarse por personaje; el laboratorio lo guarda localmente y no modifica la confianza narrativa.
+
 ### Progresión y coleccionismo
 
 Se aprueba como visión de desarrollo la reputación de Nocturna como jugadora de truco, estadísticas contra cada NPC, un álbum de cartas coleccionables, rivales secretos, campeonatos barriales, desbloqueo de contrincantes según la reputación y conversaciones o misiones exclusivas.
@@ -365,3 +369,5 @@ Solo se incorporan al canon decisiones confirmadas. Las propuestas y los diálog
 **10 · 26/12/2026 — Motor de reglas del truco.** Se confirman puntuación, cantos, falta envido, resolución automática y separación del reglamento y la inteligencia artificial de los NPC.
 
 **11 · 27/12/2026 — Personalidad de los rivales de truco.** Se aprueban los ocho atributos, la adaptación situacional, la memoria y la separación del sistema de confianza narrativo. Los valores numéricos permanecen provisionales.
+
+**12 · 27/12/2026 — Diálogos dinámicos de truco.** Se aprueba el sistema de conversaciones situacionales en los cuatro sujetos de prueba; las frases permanecen provisionales.

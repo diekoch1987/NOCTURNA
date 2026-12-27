@@ -80,6 +80,13 @@
 #charla #respuestas span{display:block;overflow-wrap:break-word}
 #charla #respuestas small{display:block;font:400 max(10px,calc(1.05 * var(--if-u)))/1.2 var(--if-texto);letter-spacing:0;color:#d8c7ca;margin:calc(.3 * var(--if-u)) 0 0}
 #charla #respuestas button.activa small{color:#fff1f3}
+/* Doble flecha vectorial. El texto accesible sigue en el botón. */
+#charla[data-continuar]{
+ --if-flechas:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 28'%3E%3Cpath fill='%23D01832' d='M1 2h9l10 12-10 12H1l10-12zM16 2h9l10 12-10 12h-9l10-12z'/%3E%3C/svg%3E");
+}
+#charla[data-continuar]:not([data-modo=habla]){
+ --if-flechas:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 28'%3E%3Cpath fill='%23ff4962' d='M1 2h9l10 12-10 12H1l10-12zM16 2h9l10 12-10 12h-9l10-12z'/%3E%3C/svg%3E");
+}
 /* El borde oblicuo ocupa hasta el 6,5% del globo. Reservamos una
    columna para el indicador incluso al desplazar un texto largo. */
 #charla[data-continuar] .if-stage{cursor:pointer}
@@ -87,10 +94,10 @@
 #charla[data-continuar] #linea{padding-inline:5% calc(9% + var(--if-avance));min-height: max(calc(8.8 * var(--if-u)),calc(var(--if-avance) + 8px))}
 #charla[data-continuar] #respuestas{inset:auto 8% max(3px,calc(.65 * var(--if-u))) auto;width:var(--if-avance);max-height:none;overflow:visible;background:none;gap:0}
 #charla[data-continuar] #respuestas::before{content:none}
-#charla[data-continuar] #respuestas button{width:100%;height:var(--if-avance);min-height:0;padding:0;background:none;color:var(--if-rojo);font:700 calc(.87 * var(--if-avance))/1 var(--if-texto);justify-content:center;animation:if-pulso 1.2s ease-in-out infinite}
+#charla[data-continuar] #respuestas button{width:100%;height:var(--if-avance);min-height:0;padding:0;appearance:none;background:transparent var(--if-flechas) center/82% auto no-repeat;animation:if-pulso 1.2s ease-in-out infinite}
 #charla[data-continuar] #respuestas button:focus-visible{outline-color:var(--if-rojo)}
-#charla[data-continuar] #respuestas button::before{content:none}
-#charla[data-continuar] #respuestas button::after{content:"»";position:static;font:inherit;color:inherit}
+#charla[data-continuar] #respuestas button::before,
+#charla[data-continuar] #respuestas button::after{content:none}
 #charla[data-continuar] #respuestas button span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 /* Avisos compactos arriba a la derecha, el mismo gesto de expansión. */
 #charla .if-aviso,#charla #prueba:not([hidden]){position:absolute;top:calc(var(--if-safe-t) + 3.2%);right:var(--if-safe-r);z-index:7;display:flex;align-items:center;max-width:min(calc(37 * var(--if-u)),var(--if-w));background:#101012ef;border-left:calc(.7 * var(--if-u)) solid var(--if-rojo);clip-path:polygon(5% 0,100% 0,100% 100%,0 100%);color:var(--if-blanco);box-shadow:0 4px 12px #0007;animation:if-aviso .36s ease-out both}

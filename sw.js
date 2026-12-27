@@ -2,7 +2,7 @@
 const cacheName='nocturna-constitucion-1'
 self.addEventListener('install',event=>event.waitUntil((async()=>{
  const c=await caches.open(cacheName)
- await c.addAll(['./','constitucion/barrio.css','ui/interferencia.css','ui/interferencia.js','ui/assets/portraits.webp','ui/assets/portraits-npcs.webp','ui/assets/display.woff','ui/assets/inter.woff','ui/assets/inter-bold.woff','constitucion/barrio.js','constitucion/camara.js','constitucion/mapa.js','motor/inicio.js','manifest.webmanifest','icon192.png','icon512.png'])
+ await c.addAll(['./','constitucion/barrio.css','ui/interferencia.css?v=flechas2','ui/interferencia.js','ui/assets/portraits.webp','ui/assets/portraits-npcs.webp','ui/assets/display.woff','ui/assets/inter.woff','ui/assets/inter-bold.woff','constitucion/barrio.js','constitucion/camara.js','constitucion/mapa.js','motor/inicio.js','manifest.webmanifest','icon192.png','icon512.png'])
  await self.skipWaiting()
 })()))
 self.addEventListener('activate',e=>e.waitUntil((async()=>{

@@ -19,8 +19,29 @@ export function expresionDe(texto){
 export function crearInterferencia(root){
  const q=s=>root.querySelector(s), retrato=q('.if-retrato'), aviso=q('.if-aviso')
  const expresiones=new Map()
+ const respuestas=q('#respuestas'),globo=q('.if-globo')
+ // Capturar antes de que un botón cambie la página. Un clic en una opción
+ // nunca debe avanzar también el turno que acaba de abrir.
+ let inicio=null
+ root.addEventListener('pointerdown',e=>{
+  inicio={x:e.clientX,y:e.clientY,id:e.pointerId,arrastre:!e.isPrimary}
+ },true)
+ root.addEventListener('pointermove',e=>{
+  if(inicio?.id===e.pointerId&&Math.hypot(e.clientX-inicio.x,e.clientY-inicio.y)>10)
+   inicio.arrastre=true
+ },true)
+ root.addEventListener('pointercancel',()=>{inicio=null},true)
+ root.addEventListener('click',e=>{
+  const arrastre=inicio?.arrastre
+  inicio=null
+  if(arrastre||root.hidden||!root.hasAttribute('data-continuar')||respuestas.inert||
+     e.defaultPrevented||e.button!==0||e.target.closest('button,a,input,select,textarea,[role="button"]'))return
+  respuestas.firstElementChild?.click()
+ },true)
  let anterior=null,ultimoRetrato='',temporizador
  function cerrar(){
+  root.removeAttribute('data-continuar')
+  inicio=null
   expresiones.clear();anterior=null;ultimoRetrato=''
   retrato.hidden=true;aviso.hidden=true;clearTimeout(temporizador)
  }
@@ -46,9 +67,13 @@ export function crearInterferencia(root){
   const key=persona?persona+':'+expresion+':'+modo:''
   root.dataset.modo=modo
   root.dataset.voz=pagina.voz
-  root.toggleAttribute('data-continuar',pagina.opciones.length===1&&sinTildes(pagina.opciones[0].texto)==='CONTINUAR')
+  const continuar=pagina.opciones.length===1&&sinTildes(pagina.opciones[0].texto)==='CONTINUAR'
+  root.toggleAttribute('data-continuar',continuar)
+  // El botón comparte la posición y la animación del globo que lo contiene.
+  if(continuar&&respuestas.parentNode!==globo)globo.append(respuestas)
+  else if(!continuar&&respuestas.parentNode===globo)q('#texto').after(respuestas)
   q('#if-lugar').textContent=lugar+(errorGuardado?' · No se pudo guardar':'')
-  q('.if-ayuda').textContent=root.hasAttribute('data-continuar')?'Espacio / tocar para continuar':'↑ ↓ / A–'+String.fromCharCode(64+pagina.opciones.length)+' / tocar para elegir'
+  q('.if-ayuda').textContent=root.hasAttribute('data-continuar')?'Espacio / tocá en cualquier lugar':'↑ ↓ / A–'+String.fromCharCode(64+pagina.opciones.length)+' / tocar para elegir'
   const panel=q('#texto');panel.style.animation='none';void panel.offsetWidth;panel.style.animation=''
   q('#voz').textContent=modo==='pensamiento'?'NOCTURNA':pagina.voz
   q('#linea').textContent=pagina.texto

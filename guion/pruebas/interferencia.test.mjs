@@ -15,12 +15,20 @@ test('Expresiones solo a partir de indicaciones narrativas',()=>{
  assert.equal(expresionDe('Vicky parece sorprendida.'),'sorpresa')
  assert.equal(expresionDe('Nocturna camina.'),null)
 })
-test('El presentador conserva el texto y alterna retrato y modo',()=>{
+function entorno(){
  const elemento=()=>({hidden:false,dataset:{},style:{},textContent:'',scrollTop:4,offsetWidth:1})
- const mapa=new Map(['.if-retrato','.if-aviso','#if-lugar','.if-ayuda','#texto','#voz','#linea','.if-aviso strong','.if-aviso span'].map(k=>[k,elemento()]))
- const root={dataset:{},attrs:new Set(),hasAttribute(k){return this.attrs.has(k)},querySelector:k=>mapa.get(k),toggleAttribute(k,v){v?this.attrs.add(k):this.attrs.delete(k)}}
+ const mapa=new Map(['.if-globo','#respuestas','.if-retrato','.if-aviso','#if-lugar','.if-ayuda','#texto','#voz','#linea','.if-aviso strong','.if-aviso span'].map(k=>[k,elemento()]))
+ const eventos={}
+ const globo=mapa.get('.if-globo')
+ globo.append=el=>{el.parentNode=globo}
+ mapa.get('#texto').after=el=>{el.parentNode=null}
+ const root={addEventListener:(k,fn)=>{eventos[k]=fn},removeAttribute(k){this.attrs.delete(k)},dataset:{},attrs:new Set(),hasAttribute(k){return this.attrs.has(k)},querySelector:k=>mapa.get(k),toggleAttribute(k,v){v?this.attrs.add(k):this.attrs.delete(k)}}
  const ui=crearInterferencia(root), contexto={npc:'VICKY',lugar:'PLAZA CONSTITUCIÓN'}
  const render=p=>ui.mostrar(p,contexto)
+ return {ui,root,eventos,mapa,render,globo}
+}
+test('El presentador conserva el texto y alterna retrato y modo',()=>{
+ const {ui,root,mapa,render}=entorno()
  render(pagina('VICKY','¿Hola?', [{texto:'A'},{texto:'B'}]))
  assert.equal(mapa.get('.if-retrato').dataset.persona,'vicky')
  assert.equal(root.attrs.has('data-continuar'),false)
@@ -41,4 +49,34 @@ test('El presentador conserva el texto y alterna retrato y modo',()=>{
  ui.cerrar()
  assert.equal(mapa.get('.if-retrato').hidden,true)
  assert.equal(mapa.get('.if-aviso').hidden,true)
+})
+test('El fondo sólo avanza un Continuar activo y respeta botones y arrastres',()=>{
+ const {ui,eventos,mapa,render,globo}=entorno()
+ const opciones=mapa.get('#respuestas')
+ let avances=0
+ const tocar=(control=false)=>eventos.click({button:0,target:{closest:()=>control}})
+ opciones.firstElementChild={click(){avances++;tocar(true)}}
+ for(const voz of ['NOE','NOCTURNA','VICKY','PENSAMIENTO','NARRADOR','SISTEMA']){
+  render(pagina(voz,'Texto'))
+  assert.equal(opciones.parentNode,globo)
+  tocar()
+ }
+ assert.equal(avances,6)
+ tocar(true)
+ eventos.pointerdown({pointerId:1,isPrimary:true,clientX:40,clientY:80})
+ eventos.pointermove({pointerId:1,clientX:40,clientY:20})
+ tocar()
+ opciones.inert=true
+ tocar()
+ opciones.inert=false
+ assert.equal(avances,6)
+ for(const rutas of [[{texto:'Sí'},{texto:'No'}],[{texto:'Finalizar'}],[{texto:'Aceptar'}]]){
+  render(pagina('VICKY','Texto',rutas))
+  assert.notEqual(opciones.parentNode,globo)
+  tocar()
+ }
+ render(pagina('NOE','Texto'))
+ ui.cerrar()
+ tocar()
+ assert.equal(avances,6)
 })

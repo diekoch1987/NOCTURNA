@@ -17,7 +17,6 @@
  --if-panel-width:min(calc(54 * var(--if-u)),calc(41 * var(--if-u) + .42 * var(--if-extra)));
  --if-respuestas-width:min(calc(48 * var(--if-u)),calc(35.5 * var(--if-u) + .38 * var(--if-extra)));
  --if-panel-bottom:calc(var(--if-safe-b) + 7.3%);
- --if-next-inset:max(34px,calc(6.8 * var(--if-u)));
 }
 #charla[data-continuar] .if-stage{
  --if-panel-left:calc(var(--if-safe-l) + 19 * var(--if-u));
@@ -81,10 +80,15 @@
 #charla #respuestas span{display:block;overflow-wrap:break-word}
 #charla #respuestas small{display:block;font:400 max(10px,calc(1.05 * var(--if-u)))/1.2 var(--if-texto);letter-spacing:0;color:#d8c7ca;margin:calc(.3 * var(--if-u)) 0 0}
 #charla #respuestas button.activa small{color:#fff1f3}
-/* Continuar: el mismo símbolo rojo integrado al globo, no una tarjeta aparte. */
-#charla[data-continuar] #respuestas{bottom:calc(var(--if-panel-bottom) + calc(.54 * var(--if-u)));left:calc(var(--if-panel-left) + var(--if-panel-width) - var(--if-next-inset));right:auto;width:calc(4 * var(--if-u));max-height:none;overflow:visible;background:none;gap:0}
+/* El borde oblicuo ocupa hasta el 6,5% del globo. Reservamos una
+   columna para el indicador incluso al desplazar un texto largo. */
+#charla[data-continuar] .if-stage{cursor:pointer}
+#charla[data-continuar] .if-globo{--if-avance:clamp(28px,calc(3.6 * var(--if-u)),68px)}
+#charla[data-continuar] #linea{padding-inline:5% calc(9% + var(--if-avance));min-height: max(calc(8.8 * var(--if-u)),calc(var(--if-avance) + 8px))}
+#charla[data-continuar] #respuestas{inset:auto 8% max(3px,calc(.65 * var(--if-u))) auto;width:var(--if-avance);max-height:none;overflow:visible;background:none;gap:0}
 #charla[data-continuar] #respuestas::before{content:none}
-#charla[data-continuar] #respuestas button{width:calc(4 * var(--if-u));height:calc(3.5 * var(--if-u));min-width:28px;min-height:28px;padding:0;background:none;color:var(--if-rojo);font:400 calc(3.7 * var(--if-u))/1 var(--if-texto);justify-content:center;animation:if-pulso 1.2s ease-in-out infinite}
+#charla[data-continuar] #respuestas button{width:100%;height:var(--if-avance);min-height:0;padding:0;background:none;color:var(--if-rojo);font:700 calc(.87 * var(--if-avance))/1 var(--if-texto);justify-content:center;animation:if-pulso 1.2s ease-in-out infinite}
+#charla[data-continuar] #respuestas button:focus-visible{outline-color:var(--if-rojo)}
 #charla[data-continuar] #respuestas button::before{content:none}
 #charla[data-continuar] #respuestas button::after{content:"»";position:static;font:inherit;color:inherit}
 #charla[data-continuar] #respuestas button span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
@@ -117,7 +121,6 @@
   --if-panel-left:calc(var(--if-safe-l) + 4 * var(--if-u));
   --if-panel-width:calc(92 * var(--if-u));
   --if-panel-bottom:calc(var(--if-safe-b) + 36%);
-  --if-next-inset:calc(13 * var(--if-u));
  }
  #charla[data-continuar] .if-stage,#charla[data-continuar]:is([data-modo=narrador],[data-modo=sistema]) .if-stage{--if-panel-bottom:calc(var(--if-safe-b) + 12%)}
  #charla .if-lugar{max-width:90%;padding:calc(2 * var(--if-u)) calc(5 * var(--if-u)) calc(2.4 * var(--if-u)) calc(3 * var(--if-u))}
@@ -129,13 +132,11 @@
  #charla #voz{font-size:max(20px,calc(5.8 * var(--if-u)))}
  #charla .if-modo{font-size:calc(2.8 * var(--if-u))}
  #charla #linea{min-height:0;max-height:27dvh;font-size:max(15px,calc(3.9 * var(--if-u)));padding:calc(3 * var(--if-u)) calc(5 * var(--if-u)) calc(5 * var(--if-u))}
- #charla[data-continuar] #linea{padding-bottom:calc(9 * var(--if-u))}
+ #charla[data-continuar] .if-globo{--if-avance:clamp(28px,calc(8 * var(--if-u)),48px)}
  #charla #respuestas{left:var(--if-panel-left);right:auto;bottom:calc(var(--if-safe-b) + 5%);width:var(--if-panel-width);max-height:29dvh;gap:calc(1 * var(--if-u))}
  #charla #respuestas button{font-size:max(14px,calc(3.7 * var(--if-u)));min-height:44px;padding:calc(2 * var(--if-u)) calc(3 * var(--if-u)) calc(2 * var(--if-u)) calc(8 * var(--if-u))}
  #charla #respuestas button::after{font-size:calc(4 * var(--if-u));left:calc(2 * var(--if-u));top:calc(2 * var(--if-u))}
  #charla #respuestas small{font-size:calc(2.8 * var(--if-u))}
- #charla[data-continuar] #respuestas{bottom:calc(var(--if-panel-bottom) + 1%);width:calc(8 * var(--if-u))}
- #charla[data-continuar] #respuestas button{font-size:calc(7 * var(--if-u));width:calc(8 * var(--if-u));height:calc(8 * var(--if-u))}
  #charla .if-aviso,#charla #prueba:not([hidden]){top:calc(var(--if-safe-t) + 10%);max-width:calc(85 * var(--if-u));width:calc(65 * var(--if-u))}
  #charla .if-aviso strong{font-size:calc(4 * var(--if-u))}
  #charla .if-aviso>i{flex-basis:calc(9 * var(--if-u));font-size:calc(5 * var(--if-u))}

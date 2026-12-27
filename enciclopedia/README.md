@@ -228,7 +228,9 @@ El truco argentino forma parte de los sistemas secundarios de NOCTURNA. Refuerza
 
 ### Comportamiento de los NPC
 
-Cada contrincante tendrá un perfil individual que contempla capacidad de engaño, agresividad al cantar, prudencia, intuición, memoria de partidas anteriores, expresividad, adaptabilidad y sentido del humor.
+Cada contrincante tendrá ocho atributos internos de 1 a 100: agresividad, engaño, prudencia, inteligencia táctica, intuición, adaptabilidad, expresividad y humor. Los valores individuales son provisionales y se balancearán mediante pruebas; no serán visibles en la interfaz final. La memoria de partidas anteriores será un componente independiente del perfil.
+
+El comportamiento puede variar según el marcador, resultados anteriores, engaños observados, confianza y contexto (partida amistosa o campeonato). Cada NPC podrá recordar partidas, victorias, derrotas, tendencias observadas y encuentros memorables. El sistema de confianza narrativo permanece independiente: ganar o perder no modifica automáticamente la confianza, aunque diálogos y acontecimientos especiales sí podrán hacerlo. Los NPC respetan las mismas reglas, pueden equivocarse y desconocen las cartas ocultas de Nocturna.
 
 | Personaje | Perfil de juego aprobado |
 |---|---|
@@ -237,7 +239,7 @@ Cada contrincante tendrá un perfil individual que contempla capacidad de engañ
 | Noe | Intuitiva, simpática y engañosa. Usa el humor para distraer a su rival y bromea con que el tarot le reveló quién ganará. |
 | Chen Wei (nombre provisional) | Metódico, calculador, prudente y reservado. Habla poco y resulta difícil de interpretar. |
 
-Los valores concretos de los atributos y su implementación aún no están definidos.
+Los valores concretos de los atributos se consideran parámetros de prueba, no canon definitivo.
 
 Los diálogos podrán depender de la situación de la partida, de la confianza entre los personajes y de sus encuentros anteriores. Ejemplos de tono aprobados:
 
@@ -361,3 +363,5 @@ Solo se incorporan al canon decisiones confirmadas. Las propuestas y los diálog
 **09 · 26/12/2026 — Reglamento base del truco.** Se confirman partidas a 15 o 30 puntos, sin flor y con tutorial opcional guiado por un NPC.
 
 **10 · 26/12/2026 — Motor de reglas del truco.** Se confirman puntuación, cantos, falta envido, resolución automática y separación del reglamento y la inteligencia artificial de los NPC.
+
+**11 · 27/12/2026 — Personalidad de los rivales de truco.** Se aprueban los ocho atributos, la adaptación situacional, la memoria y la separación del sistema de confianza narrativo. Los valores numéricos permanecen provisionales.

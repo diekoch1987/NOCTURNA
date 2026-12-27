@@ -47,7 +47,9 @@ export function crearInterferencia(root){
   root.dataset.modo=modo
   root.dataset.voz=pagina.voz
   root.toggleAttribute('data-continuar',pagina.opciones.length===1&&sinTildes(pagina.opciones[0].texto)==='CONTINUAR')
-  q('aside').textContent=lugar+(errorGuardado?' · No se pudo guardar':'')
+  q('#if-lugar').textContent=lugar+(errorGuardado?' · No se pudo guardar':'')
+  q('.if-ayuda').textContent=root.hasAttribute('data-continuar')?'Espacio / tocar para continuar':'↑ ↓ / A–'+String.fromCharCode(64+pagina.opciones.length)+' / tocar para elegir'
+  const panel=q('#texto');panel.style.animation='none';void panel.offsetWidth;panel.style.animation=''
   q('#voz').textContent=modo==='pensamiento'?'NOCTURNA':pagina.voz
   q('#linea').textContent=pagina.texto
   q('#linea').scrollTop=0
@@ -64,4 +66,23 @@ export function crearInterferencia(root){
   anterior=pagina.nodo
  }
  return {mostrar,cerrar,notificar}
+}
+
+// La misma construcción de opciones se usa en el juego y en la prueba visual.
+export function pintarRespuestas(contenedor,rutas,{seleccionar,activar}){
+ contenedor.replaceChildren()
+ rutas.forEach(({texto,pendiente},i)=>{
+  const boton=document.createElement('button'),etiqueta=document.createElement('span')
+  boton.dataset.letra=String.fromCharCode(65+i)
+  boton.style.animationDelay=(i*40)+'ms'
+  etiqueta.textContent=texto
+  if(pendiente)etiqueta.appendChild(document.createElement('small')).textContent='Continuación pendiente'
+  boton.append(etiqueta)
+  boton.onclick=()=>{if(!contenedor.inert)activar(i)}
+  boton.onfocus=()=>seleccionar(i)
+  boton.onpointerenter=e=>{if(e.pointerType==='mouse')seleccionar(i)}
+  contenedor.append(boton)
+ })
+ contenedor.scrollTop=0
+ seleccionar(0)
 }

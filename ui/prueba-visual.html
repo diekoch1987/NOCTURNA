@@ -1,0 +1,17 @@
+<!doctype html><html lang="es-AR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>INTERFERENCIA · Prueba visual</title>
+<link rel="stylesheet" href="../constitucion/barrio.css"><link rel="stylesheet" href="interferencia.css">
+<style>
+#charla .if-stage{background:url(../galeria/arte/escenarios/PLAZA-CONSTITUCION.png) center/cover no-repeat}
+#charla[data-npc-preview=NOE] .if-stage{background-image:url(../galeria/arte/escenarios/capilla-belmont-26dic.png)}
+#control-visual{position:absolute;right:2%;bottom:.5%;z-index:8;display:flex;gap:.3cqw;align-items:center}
+#control-visual button{min-height:24px;padding:.45cqw .7cqw;font:400 max(11px,1.1cqw) var(--if-texto);background:#101012da;color:var(--if-blanco);border:1px solid #ffffff22}
+#control-visual button:hover,#control-visual button:focus-visible{border-color:var(--if-rojo)}
+@media(orientation:portrait){#control-visual{bottom:0;right:1%;max-width:90%;flex-wrap:wrap;justify-content:flex-end}#charla .if-ayuda{display:none}}
+</style>
+<section id="charla" class="interferencia" role="dialog" aria-label="Conversación con Vicky">
+<div class="if-stage"><div class="if-sombra" aria-hidden="true"></div><div class="if-retrato" hidden aria-hidden="true"></div><aside class="if-lugar"><strong>CONSTITUCIÓN</strong><span id="if-lugar">Plaza Constitución</span></aside>
+<button id="salirCharla" aria-label="Interrumpir conversación" hidden>×</button>
+<div id="prueba" role="status" hidden></div>
+<div id="texto"><div class="if-voz"><strong id="voz">VICKY</strong><span class="if-modo">PENSAMIENTO</span></div><div class="if-globo"><span id="linea" aria-live="polite"></span></div></div>
+<div id="respuestas"></div><div class="if-ayuda" aria-hidden="true"></div><div class="if-aviso" role="status" hidden><i aria-hidden="true">◆</i><div><strong></strong><span></span></div></div><div id="control-visual" aria-label="Estados de prueba"><button id="pv-vicky">Vicky</button><button id="pv-noe">Noe</button><button id="pv-nocturna">Nocturna</button><button id="pv-pensamiento">Pensamiento</button><button id="pv-expresion">Expresión</button><button id="pv-aviso">Aviso</button></div></div></section>
+<script type="module" src="prueba-visual.js"></script></html>

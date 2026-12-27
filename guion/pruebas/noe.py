@@ -116,7 +116,7 @@ with sync_playwright() as p, tempfile.TemporaryDirectory() as tmp:
     page.wait_for_function("""()=>{document.querySelector('#use').click();return !document.querySelector('#charla').hidden}""")
     assert page.inner_text('#voz')=='NARRADOR'
     assert 'Vicky' in page.inner_text('#linea')
-    assert page.inner_text('#charla aside')=='PLAZA CONSTITUCIÓN'
+    assert page.inner_text('#charla #if-lugar')=='Plaza Constitución'
     elegir(0)
     assert page.inner_text('#voz')=='VICKY'
     assert not errors,errors

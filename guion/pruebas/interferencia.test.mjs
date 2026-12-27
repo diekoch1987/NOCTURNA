@@ -17,8 +17,8 @@ test('Expresiones solo a partir de indicaciones narrativas',()=>{
 })
 test('El presentador conserva el texto y alterna retrato y modo',()=>{
  const elemento=()=>({hidden:false,dataset:{},style:{},textContent:'',scrollTop:4,offsetWidth:1})
- const mapa=new Map(['.if-retrato','.if-aviso','aside','#voz','#linea','.if-aviso strong','.if-aviso span'].map(k=>[k,elemento()]))
- const root={dataset:{},attrs:new Set(),querySelector:k=>mapa.get(k),toggleAttribute(k,v){v?this.attrs.add(k):this.attrs.delete(k)}}
+ const mapa=new Map(['.if-retrato','.if-aviso','#if-lugar','.if-ayuda','#texto','#voz','#linea','.if-aviso strong','.if-aviso span'].map(k=>[k,elemento()]))
+ const root={dataset:{},attrs:new Set(),hasAttribute(k){return this.attrs.has(k)},querySelector:k=>mapa.get(k),toggleAttribute(k,v){v?this.attrs.add(k):this.attrs.delete(k)}}
  const ui=crearInterferencia(root), contexto={npc:'VICKY',lugar:'PLAZA CONSTITUCIÓN'}
  const render=p=>ui.mostrar(p,contexto)
  render(pagina('VICKY','¿Hola?', [{texto:'A'},{texto:'B'}]))

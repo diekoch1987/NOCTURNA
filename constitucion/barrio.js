@@ -5,7 +5,7 @@ import {controlesCamara} from './camara.js'
 import {crearEnfoque} from './enfoque.js'
 import {directorMapa} from './director.js'
 import {crearNoe} from './noe.js'
-import {crearInterferencia} from '../ui/interferencia.js'
+import {crearInterferencia,pintarRespuestas} from '../ui/interferencia.js'
 import {actualizarCuaderno,mostrarTirada} from './interaccion.js'
 import {crearGuion} from './vicky.js'
 import {vecinos} from './vecinos.js'
@@ -205,33 +205,19 @@ function mostrar(pagina){
  dialogo.toggleAttribute('data-noe',conNoe)
  dialogo.setAttribute('aria-label',conNoe?'Conversación con Noe':'Conversación con Vicky')
  $('salirCharla').hidden=!conNoe
- interferencia.mostrar(pagina,{npc:conNoe?'NOE':'VICKY',lugar:conNoe?'CAPILLA BELMONT':'PLAZA CONSTITUCIÓN',errorGuardado:guion.errorGuardado})
- opciones.replaceChildren()
- rutas.forEach(({texto,pendiente},i)=>{
-  const boton=document.createElement('button')
-  const etiqueta=document.createElement('span')
-  etiqueta.textContent=texto
-  if(pendiente)etiqueta.appendChild(document.createElement('small')).textContent='Continuación pendiente'
-  boton.append(etiqueta)
-  boton.onclick=()=>{
-   if(opciones.inert)return
-   const antes=conNoe?null:editor.mision().estado
-   mostrar(guion.avanzar(i))
-   if(!conNoe&&!dialogo.hidden&&antes!=='aceptada'&&editor.mision().estado==='aceptada')
-    interferencia.notificar('Nueva misión secundaria',editor.mision().nombre)
-  }
-  boton.onfocus=()=>elegir(i)
-  boton.onpointerenter=e=>{if(e.pointerType==='mouse')elegir(i)}
-  opciones.append(boton)
- })
- opciones.scrollTop=0
- elegir(0)
+ interferencia.mostrar(pagina,{npc:conNoe?'NOE':'VICKY',lugar:conNoe?'Capilla Belmont':'Plaza Constitución',errorGuardado:guion.errorGuardado})
+ pintarRespuestas(opciones,rutas,{seleccionar:elegir,activar:i=>{
+  const antes=conNoe?null:editor.mision().estado
+  mostrar(guion.avanzar(i))
+  if(!conNoe&&!dialogo.hidden&&antes!=='aceptada'&&editor.mision().estado==='aceptada')
+   interferencia.notificar('Nueva misión secundaria',editor.mision().nombre)
+ }})
 }
 function elegir(i){
  const botones=[...opciones.children]
  if(!botones.length)return
  seleccion=(i+botones.length)%botones.length
- botones.forEach((b,j)=>b.classList.toggle('activa',j===seleccion))
+ botones.forEach((b,j)=>{b.classList.toggle('activa',j===seleccion);b.setAttribute('aria-pressed',String(j===seleccion))})
 }
 function teclado(e){
  if(e.code==='Tab')return
@@ -243,6 +229,10 @@ function teclado(e){
  if(e.code==='ArrowUp'||e.code==='ArrowDown'){
   elegir(seleccion+(e.code==='ArrowUp'?-1:1))
   opciones.children[seleccion]?.focus()
+ }
+ if(/^Key[A-Z]$/.test(e.code)&&!dialogo.hasAttribute('data-continuar')){
+  const indice=e.code.charCodeAt(3)-65
+  if(opciones.children[indice])return opciones.children[indice].click()
  }
  if(e.code==='Enter'||e.code==='Space')opciones.children[seleccion]?.click()
 }

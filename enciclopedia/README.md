@@ -4,7 +4,7 @@
 
 Entre la medianoche y la madrugada, una detective espera frente a la Estación de Energía COLE. Su clienta quiere saber con quién se ve su marido.
 
-[El mundo](#el-mundo) · [Biología vampírica](#biología-vampírica) · [Archivo de guion ⚠️ Spoilers](#archivo-de-guion) · [Nocturna](#nocturna) · [El barrio](#el-barrio) · [Los casos](#los-casos) · [Voz narrativa](#voz-narrativa) · [Archivo visual](#archivo-visual) · [Preguntas abiertas](#preguntas-abiertas)
+[El mundo](#el-mundo) · [Biología vampírica](#biología-vampírica) · [Archivo de guion ⚠️ Spoilers](#archivo-de-guion) · [Nocturna](#nocturna) · [El barrio](#el-barrio) · [Los casos](#los-casos) · [Voz narrativa](#voz-narrativa) · [Minijuego de truco](#minijuego-de-truco) · [Archivo visual](#archivo-visual) · [Preguntas abiertas](#preguntas-abiertas)
 
 [Guion y escaletas de trabajo](../guion/README.md)
 
@@ -196,6 +196,61 @@ Una sola voz externa omnisciente cuenta la historia. Habla con corrección y hac
 
 La apertura combina presentación cinematográfica e interacción desde el comienzo. Su escaleta y las decisiones de puesta en escena se desarrollan en el [archivo de guion](../guion/README.md).
 
+## Minijuego de truco
+
+**Estado: diseño aprobado el 26/12/2026. Implementación pendiente.**
+
+El truco argentino forma parte de los sistemas secundarios de NOCTURNA. Refuerza la identidad cultural argentina y permite conocer la personalidad de los habitantes a través de una actividad social recurrente, independiente de las misiones principales.
+
+### Concepto confirmado
+
+- Partidas tradicionales de truco argentino con baraja española de 40 cartas, inicialmente uno contra uno y exclusivamente por puntos, sin apuestas ni premios monetarios.
+- Posibilidad de desafiar a prácticamente cualquier NPC con el que Nocturna pueda conversar.
+- Diferentes personalidades, estrategias y niveles de habilidad.
+- Bromas, diálogos, gestos y reacciones dinámicas propios de cada adversario.
+- Misiones secundarias y progresión independiente asociadas al minijuego.
+
+### Comportamiento de los NPC
+
+Cada contrincante tendrá un perfil individual que contempla capacidad de engaño, agresividad al cantar, prudencia, intuición, memoria de partidas anteriores, expresividad, adaptabilidad y sentido del humor.
+
+| Personaje | Perfil de juego aprobado |
+|---|---|
+| Doña Marta | Experimentada, paciente e impredecible. Disimula sus buenas cartas y puede resultar una de las contrincantes más difíciles del barrio. |
+| Vicky | Impulsiva, bromista y arriesgada; canta truco incluso con malas cartas y hace comentarios sarcásticos. |
+| Noe | Intuitiva, simpática y engañosa. Usa el humor para distraer a su rival y bromea con que el tarot le reveló quién ganará. |
+| Chen Wei (nombre provisional) | Metódico, calculador, prudente y reservado. Habla poco y resulta difícil de interpretar. |
+
+Los valores concretos de los atributos y su implementación aún no están definidos.
+
+Los diálogos podrán depender de la situación de la partida, de la confianza entre los personajes y de sus encuentros anteriores. Ejemplos de tono aprobados:
+
+> **Noe:** Las cartas me dijeron que hoy no era tu noche.  
+> **Nocturna:** ¿Las del tarot o las que tenés en la mano?  
+> **Noe:** Las dos.
+
+> **Doña Marta:** Truco, nena.  
+> **Nocturna:** No te creo nada, Marta.  
+> **Doña Marta:** Y bueno, querida. Ese es el problema de tu generación.
+
+### Progresión y coleccionismo
+
+Se aprueba como visión de desarrollo la reputación de Nocturna como jugadora de truco, estadísticas contra cada NPC, un álbum de cartas coleccionables, rivales secretos, campeonatos barriales, desbloqueo de contrincantes según la reputación y conversaciones o misiones exclusivas.
+
+Para la futura colección se aprueban vías de obtención mediante logros en partidas, misiones secundarias, exploración, regalos por confianza, torneos y descubrimiento de secretos. Podrán existir cartas únicas con una historia propia. No se arriesgarán cartas, dinero ni bienes para jugar.
+
+### Cartas especiales — desarrollo aplazado
+
+Se conserva la intención de retomar el concepto de cartas especiales coleccionables una vez implementado y funcionando el truco tradicional. No se aprueban aún nombres, efectos, reglas de activación, poderes, restricciones ni diseños concretos. La primera versión utilizará solamente la baraja y las reglas tradicionales.
+
+### Hoja de ruta
+
+1. Definir el reglamento del truco tradicional.
+2. Desarrollar y probar el minijuego base, incluidos el comportamiento de los NPC, los diálogos y su interfaz.
+3. Integrarlo en NOCTURNA ENGINE.
+4. Retomar el diseño de las cartas especiales únicamente después de verificar que el truco tradicional funciona.
+5. Desarrollar la progresión, el coleccionismo y los torneos y misiones previstos conforme avance el sistema.
+
 ## Archivo visual
 
 [Galería oficial](https://diekoch1987.github.io/NOCTURNA/galeria/) · [Enemigos](https://diekoch1987.github.io/NOCTURNA/galeria/#enemigos) · [Carteles](https://diekoch1987.github.io/NOCTURNA/galeria/#carteles)
@@ -284,3 +339,5 @@ Solo se incorporan al canon decisiones confirmadas. Las propuestas y los diálog
 **06 · 22/12/2026 — Convivencia y biología vampírica.** Se documentan el apoyo humano al PVN, la sangre sintética, la herencia, las vulnerabilidades y los sentidos. El archivo de guion separa los secretos de trama de las referencias provisorias y preguntas abiertas.
 
 **07 · 26/12/2026 — Vicky, Cipay y la desaparición de Roberto.** Se incorporan la personalidad, situación, hábitos y capacidad de observación de Vicky, su papel narrativo general, Cipay y la premisa confirmada de la misión secundaria. Los diálogos de prueba, sus hipótesis y el desenlace permanecen fuera del canon.
+
+**08 · 26/12/2026 — Sistema de truco.** Se aprueba el diseño general del minijuego, los perfiles de NPC, diálogos, progresión y futura obtención de coleccionables. El diseño de cartas especiales queda aplazado hasta que funcione el truco tradicional.

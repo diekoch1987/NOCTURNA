@@ -3,7 +3,7 @@ import {original,conversacion,seguimiento,recuperarDomicilio} from './vickyV2.js
 export {original}
 
 const guion='nocturna.vicky.guion.2'
-const voces=['VICKY','NOCTURNA','NARRADOR']
+const voces=['VICKY','NOCTURNA','NARRADOR','PENSAMIENTO']
 const acciones=['dar_dinero','negar_dinero','trabajar','morirse','disculpa','cuestionar','ayuda','nombre_nocturna','pendiente','promesa']
 const datos=new Set(Object.values(original).flatMap(n=>n[0].map(l=>l[2])).filter(Boolean))
 const salir=()=>['','','']

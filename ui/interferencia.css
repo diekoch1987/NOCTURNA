@@ -1,0 +1,82 @@
+/* NOCTURNA · INTERFERENCIA / interfaz compartida de diálogos */
+@font-face{font-family:Interferencia Display;src:url(assets/display.woff) format("woff");font-display:swap;font-style:italic;font-weight:700}
+@font-face{font-family:Interferencia Inter;src:url(assets/inter.woff) format("woff");font-display:swap;font-weight:400}
+@font-face{font-family:Interferencia Inter;src:url(assets/inter-bold.woff) format("woff");font-display:swap;font-weight:700}
+:root{--if-rojo:#D01832;--if-negro:#101012;--if-blanco:#E5E8EC;--if-titulo:"Interferencia Display","Arial Narrow",Impact,sans-serif;--if-texto:"Interferencia Inter",Arial,sans-serif}
+#charla.interferencia{display:block;position:fixed;inset:0;padding:0;overflow:hidden;isolation:isolate;color:var(--if-blanco);font-family:var(--if-texto);container-type:inline-size;--u:min(1vw,1.778dvh)}
+#charla.interferencia[hidden],#charla.interferencia [hidden]{display:none!important}
+#charla.interferencia::before{content:none!important;display:none!important}
+#charla.interferencia .if-sombra{position:absolute;inset:0;pointer-events:none;background:linear-gradient(0deg,#101012ed 0%,#1010128a 24%,transparent 53%),radial-gradient(ellipse at 50% 40%,transparent 38%,#10101245 100%);z-index:-1}
+#charla.interferencia aside{z-index:4;left:0;top:0;border:0;padding:calc(var(--u)*1.2) calc(var(--u)*3.6) calc(var(--u)*1.45) calc(var(--u)*2.4);background:linear-gradient(110deg,var(--if-rojo) 0 3%,#101012ed 3%);clip-path:polygon(3% 0,100% 0,93% 100%,0 100%);color:var(--if-rojo);font:italic 700 clamp(20px,calc(var(--u)*3.6),56px)/1 var(--if-titulo);letter-spacing:-.025em;max-width:65vw}
+#charla.interferencia .if-retrato{position:absolute;z-index:1;left:-1.5vw;bottom:3%;height:auto;width:calc(var(--u)*32);aspect-ratio:1;pointer-events:none;background-repeat:no-repeat;background-size:300% 200%;background-image:url(assets/portraits.webp);background-position:50% 0%;filter:drop-shadow(0 3px 8px #0009);transform-origin:bottom center;animation:if-entrada .28s both}
+#charla.interferencia .if-retrato[data-persona=nocturna][data-expresion=seria]{background-position-y:100%}
+#charla.interferencia .if-retrato:is([data-persona=vicky],[data-persona=noe]){aspect-ratio:360/418;width:calc(var(--u)*32);left:0;bottom:3%;background-size:464.45% auto;clip-path:polygon(2% 100%,2% 82%,12% 78%,6% 72%,8% 68%,11% 63%,14% 60%,7% 53%,5% 48%,9% 43%,13% 40%,12% 34%,15% 30%,22% 27%,24% 21%,29% 18%,33% 17%,37% 12%,44% 9%,51% 8%,61% 9%,65% 6%,75% 7%,80% 11%,84% 15%,89% 19%,90% 26%,96% 30%,96% 36%,92% 41%,94% 46%,92% 54%,95% 60%,90% 63%,84% 66%,81% 73%,77% 78%,74% 84%,91% 89%,95% 94%,95% 100%);mask-image:linear-gradient(black 83%,transparent)}
+#charla.interferencia .if-retrato[data-persona=noe]{background-image:url(../galeria/arte/personajes/NOE.png);background-position:74.4% 0}
+#charla.interferencia .if-retrato[data-persona=noe][data-expresion=seria]{background-position:100% 84%}
+#charla.interferencia .if-retrato[data-persona=vicky]{background-image:url(../galeria/arte/personajes/VICKY.png);background-size:450% auto;background-position:70% 0%;aspect-ratio:370/454;clip-path:polygon(0 100%,0 84%,8% 78%,15% 73%,8% 64%,5% 55%,11% 44%,8% 36%,12% 31%,11% 25%,16% 17%,25% 8%,36% 3%,48% 1%,61% 4%,72% 10%,79% 20%,90% 27%,91% 36%,96% 45%,92% 55%,96% 63%,91% 73%,99% 84%,100% 100%)}
+#charla.interferencia .if-retrato[data-persona=vicky][data-expresion=seria]{background-position:100% 96%}
+#charla.interferencia .if-retrato[data-persona=vicky][data-expresion=sorpresa]{background-position:70% 96%}
+#charla.interferencia .if-retrato[data-persona=noe][data-expresion=sorpresa]{background-position:70% 84%}
+#charla.interferencia .if-retrato[data-persona=vicky][data-expresion=alegre]{background-position:100% 0%}
+#charla.interferencia .if-retrato[data-persona=noe][data-expresion=alegre]{background-position:100% 0%}
+#charla.interferencia[data-modo=pensamiento] .if-retrato{left:auto;right:0;bottom:10%;width:calc(var(--u)*39);aspect-ratio:2.1;background-size:600% auto;background-position:57% 18.5%;background-color:var(--if-negro);clip-path:polygon(9% 0,100% 0,100% 100%,0 100%);border-block:3px solid var(--if-rojo);animation:if-pensamiento .32s both}
+#charla.interferencia[data-modo=pensamiento] .if-retrato[data-expresion=seria]{background-position:57% 74.5%}
+#charla.interferencia #texto{position:absolute;left:19%;bottom:7.3%;right:auto;width:43%;min-height:0;border:none;background:none;transform:none;filter:drop-shadow(0 5px 6px #0007);z-index:3;animation:if-entrada .25s both}
+#charla.interferencia #voz{display:table;position:relative;inset:auto;margin-left:calc(var(--u)*2.1);max-width:95%;padding:calc(var(--u)*.45) calc(var(--u)*1.6) calc(var(--u)*.7);background:var(--if-negro);border-inline:calc(var(--u)*.6) solid var(--if-rojo);transform:skewX(-12deg);font:italic 700 clamp(23px,calc(var(--u)*3.9),62px)/1 var(--if-titulo);color:var(--if-blanco);white-space:normal;overflow-wrap:anywhere}
+#charla.interferencia #texto .if-globo{position:relative;isolation:isolate;background:var(--if-rojo);clip-path:polygon(3% 0,100% 0,96% 100%,0 100%);padding:0 calc(var(--u)*.55) calc(var(--u)*.42) 0}
+#charla.interferencia #texto .if-globo::before{content:"";position:absolute;inset:0 calc(var(--u)*.55) calc(var(--u)*.42) 0;clip-path:polygon(3% 0,100% 0,96% 100%,0 100%);background:var(--if-blanco);z-index:-1}
+#charla.interferencia #linea{display:block;position:relative;transform:none;padding:calc(var(--u)*1.6) calc(var(--u)*3) calc(var(--u)*1.9);min-height:calc(var(--u)*8.5);max-height:43dvh;overflow:auto;white-space:pre-wrap;overflow-wrap:break-word;touch-action:pan-y;user-select:text;font:400 clamp(15px,calc(var(--u)*1.95),34px)/1.42 var(--if-texto);color:var(--if-negro)}
+#charla.interferencia[data-modo=pensamiento] #texto{left:7%;width:53%}
+#charla.interferencia[data-modo=pensamiento] #voz::after{content:" / PENSAMIENTO";color:#ff8294;font:700 .38em var(--if-texto)}
+#charla.interferencia:is([data-modo=pensamiento],[data-modo=narrador],[data-modo=sistema]) #texto .if-globo::before{background:#101012ed}
+#charla.interferencia:is([data-modo=pensamiento],[data-modo=narrador],[data-modo=sistema]) #linea{color:var(--if-blanco)}
+#charla.interferencia[data-modo=narrador] #linea{font-style:italic}
+#charla.interferencia:is([data-modo=narrador],[data-modo=sistema]) #texto{left:7%;width:55%}
+#charla.interferencia:is([data-modo=narrador],[data-modo=sistema]) #voz{font-size:clamp(20px,calc(var(--u)*2.75),44px)}
+#charla.interferencia[data-continuar] #texto{width:65%}
+#charla.interferencia[data-continuar][data-modo=pensamiento] #texto{width:53%}
+#charla.interferencia[data-continuar] #linea{padding-bottom:calc(var(--u)*3.8)}
+#charla.interferencia #respuestas{position:absolute;inset:auto 3.5% 8% auto;width:32%;max-height:66dvh;display:flex;flex-direction:column;gap:calc(var(--u)*.4);overflow:auto;overflow-x:hidden;padding:calc(var(--u)*.5);background:linear-gradient(90deg,transparent,#101012df 15%,#101012bd 89%,transparent);z-index:4;touch-action:pan-y}
+#charla.interferencia #respuestas.esperando{visibility:hidden}
+#charla.interferencia #respuestas button{position:relative;isolation:isolate;transform:none;border:none;margin:0;min-height:max(38px,calc(var(--u)*4));flex:0 0 auto;background:none;text-align:left;padding:calc(var(--u)*.75) calc(var(--u)*1.25);font:400 clamp(14px,calc(var(--u)*1.65),29px)/1.31 var(--if-texto);color:var(--if-blanco);touch-action:pan-y;animation:if-opcion .2s both}
+#charla.interferencia[data-noe] #respuestas button:nth-last-child(n+3){margin:0}
+#charla.interferencia #respuestas button::before{content:"";position:absolute;inset:0;background:var(--if-rojo);clip-path:polygon(3% 0,100% 0,97% 100%,0 100%);transform:scaleX(.04);transform-origin:left;opacity:0;z-index:-1;transition:transform .12s,opacity .12s}
+#charla.interferencia #respuestas button:is(.activa,:focus-visible,:hover)::before{transform:scaleX(1);opacity:1}
+#charla.interferencia #respuestas button:is(.activa,:focus-visible){font-weight:700;outline:none}
+#charla.interferencia #respuestas button:focus-visible{outline:2px solid var(--if-blanco);outline-offset:-2px}
+#charla.interferencia #respuestas span{display:block;transform:none;overflow-wrap:break-word}
+#charla.interferencia #respuestas .activa span:before{content:none}
+#charla.interferencia #respuestas small{color:#ffe0e5;font:700 clamp(10px,calc(var(--u)*1.05),18px)/1.2 var(--if-texto)}
+#charla.interferencia[data-continuar] #respuestas{bottom:8%;right:18%;width:auto;max-height:none;padding:0;background:none;overflow:visible}
+#charla.interferencia[data-continuar][data-modo=pensamiento] #respuestas{right:42%}
+#charla.interferencia[data-continuar]:is([data-modo=narrador],[data-modo=sistema]) #respuestas{right:30%}
+#charla.interferencia[data-continuar] #respuestas button{background:var(--if-rojo);color:white;padding:5px 14px;min-height:32px;font:italic 700 clamp(15px,calc(var(--u)*1.6),24px) var(--if-titulo);clip-path:polygon(6% 0,100% 0,94% 100%,0 100%)}
+#charla.interferencia[data-continuar] #respuestas button span::after{content:" ›";font-size:1.3em}
+#charla.interferencia #salirCharla{top:auto;bottom:1%;right:1%;background:var(--if-negro);border:0;border-right:3px solid var(--if-rojo);font:20px/1 var(--if-texto);z-index:7}
+#charla.interferencia #prueba:not([hidden]),#charla.interferencia .if-aviso{position:absolute;z-index:6;top:3%;right:0;left:auto;transform:none;max-width:43%;background:#101012f5;color:var(--if-blanco);border-left:calc(var(--u)*.65) solid var(--if-rojo);clip-path:polygon(4% 0,100% 0,100% 100%,0 100%);padding:calc(var(--u)*.75) calc(var(--u)*1.5);font:italic 700 clamp(16px,calc(var(--u)*2.1),35px)/1.1 var(--if-titulo);white-space:normal;animation:if-aviso .3s both}
+#charla.interferencia #prueba small{color:var(--if-blanco);font:400 .65em var(--if-texto)}
+#charla.interferencia #prueba em{background:var(--if-rojo);font:700 .7em var(--if-texto)}
+#charla.interferencia .if-aviso{display:flex;align-items:center;gap:calc(var(--u)*1);min-width:30%;pointer-events:none}
+#charla.interferencia .if-aviso>i{background:var(--if-rojo);color:white;display:grid;place-items:center;min-width:calc(var(--u)*3.8);aspect-ratio:1;font:700 1.1em var(--if-texto);font-style:normal}
+#charla.interferencia .if-aviso strong{display:block;font:italic 700 1em/1 var(--if-titulo)}
+#charla.interferencia .if-aviso span{display:block;margin-top:.4em;font:400 .64em/1.3 var(--if-texto)}
+#charla.interferencia #prueba:not([hidden])~.if-aviso{top:24%}
+@keyframes if-entrada{from{opacity:0;transform:translateX(-2vw)}to{opacity:1;transform:none}}
+@keyframes if-opcion{from{opacity:0;transform:translateX(1vw)}to{opacity:1;transform:none}}
+@keyframes if-pensamiento{from{opacity:0;transform:translateX(4vw)}to{opacity:1;transform:none}}
+@keyframes if-aviso{from{opacity:0;transform:translateX(100%);clip-path:inset(0 0 0 85%)}to{opacity:1;transform:none;clip-path:polygon(4% 0,100% 0,100% 100%,0 100%)}}
+@media(orientation:portrait){
+ #charla.interferencia{--u:1vw}
+ #charla.interferencia aside{max-width:90%;font-size:clamp(22px,5.8vw,38px)}
+ #charla.interferencia .if-retrato,#charla.interferencia .if-retrato:is([data-persona=vicky],[data-persona=noe]){left:0;bottom:36%;width:min(54vw,34dvh)}
+ #charla.interferencia[data-modo=pensamiento] .if-retrato{bottom:37%;width:66%}
+ #charla.interferencia #texto,#charla.interferencia[data-continuar] #texto,#charla.interferencia[data-modo=pensamiento] #texto,#charla.interferencia:is([data-modo=narrador],[data-modo=sistema]) #texto{left:4%;right:4%;bottom:36%;width:92%}
+ #charla.interferencia[data-continuar] #texto{bottom:12%}
+ #charla.interferencia #linea{font-size:clamp(16px,4vw,22px);padding:3vw 5vw;max-height:26dvh}
+ #charla.interferencia[data-continuar] #linea{padding-bottom:12vw}
+ #charla.interferencia #respuestas{inset:auto 4% 4% 4%;width:92%;max-height:29dvh;gap:1vw;padding:1vw}
+ #charla.interferencia #respuestas button{font-size:clamp(15px,3.8vw,21px);min-height:44px;padding:2vw 3vw}
+ #charla.interferencia[data-continuar] #respuestas,#charla.interferencia[data-continuar][data-modo=pensamiento] #respuestas,#charla.interferencia[data-continuar]:is([data-modo=narrador],[data-modo=sistema]) #respuestas{bottom:13%;right:8%;left:auto;width:auto}
+ #charla.interferencia #prueba:not([hidden]),#charla.interferencia .if-aviso{top:9%;max-width:80%;font-size:clamp(16px,4.5vw,26px)}
+}
+@media(prefers-reduced-motion:reduce){#charla.interferencia *,#charla.interferencia *::before{animation:none!important;transition:none!important}}

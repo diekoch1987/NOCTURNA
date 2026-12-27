@@ -5,6 +5,7 @@ import {controlesCamara} from './camara.js'
 import {crearEnfoque} from './enfoque.js'
 import {directorMapa} from './director.js'
 import {crearNoe} from './noe.js'
+import {crearInterferencia} from '../ui/interferencia.js'
 import {actualizarCuaderno,mostrarTirada} from './interaccion.js'
 import {crearGuion} from './vicky.js'
 import {vecinos} from './vecinos.js'
@@ -182,7 +183,7 @@ function height(a,b){
 const guardia=comisaria(scene,places[15])
 const fonda=pension(scene,places[1],arte),inside=fonda.root
 const vicky=gente.lista[7],dialogo=$('charla'),opciones=$('respuestas')
-const noe=crearNoe()
+const noe=crearNoe(), interferencia=crearInterferencia(dialogo)
 let conNoe=false,cercaNoe=false,cercaEnvios=false,cercaVicky=false,mezcla=0,seleccion=0
 $('salirCharla').onclick=()=>mostrar(null)
 function mostrar(pagina){
@@ -192,6 +193,7 @@ function mostrar(pagina){
  dialogo.hidden=!pagina
  document.body.classList.toggle('charlando',!!pagina)
  if(!pagina){
+  interferencia.cerrar()
   if(retorno){
    ;[x,y,z,yaw,pitch,room,hero.rotation.y,meters,seconds]=retorno
    retorno=null;mezcla=0
@@ -199,16 +201,11 @@ function mostrar(pagina){
   guion.terminar()
   return
  }
- const {texto,voz,opciones:rutas}=pagina
+ const {opciones:rutas}=pagina
  dialogo.toggleAttribute('data-noe',conNoe)
  dialogo.setAttribute('aria-label',conNoe?'Conversación con Noe':'Conversación con Vicky')
- dialogo.querySelector('aside').textContent=(conNoe?'CAPILLA BELMONT':'PLAZA CONSTITUCIÓN')+
-  (guion.errorGuardado?' · No se pudo guardar':'')
  $('salirCharla').hidden=!conNoe
- dialogo.dataset.voz=voz
- $('voz').textContent=voz
- $('linea').textContent=texto
- $('linea').scrollTop=0
+ interferencia.mostrar(pagina,{npc:conNoe?'NOE':'VICKY',lugar:conNoe?'CAPILLA BELMONT':'PLAZA CONSTITUCIÓN',errorGuardado:guion.errorGuardado})
  opciones.replaceChildren()
  rutas.forEach(({texto,pendiente},i)=>{
   const boton=document.createElement('button')
@@ -216,7 +213,13 @@ function mostrar(pagina){
   etiqueta.textContent=texto
   if(pendiente)etiqueta.appendChild(document.createElement('small')).textContent='Continuación pendiente'
   boton.append(etiqueta)
-  boton.onclick=()=>{if(!opciones.inert)mostrar(guion.avanzar(i))}
+  boton.onclick=()=>{
+   if(opciones.inert)return
+   const antes=conNoe?null:editor.mision().estado
+   mostrar(guion.avanzar(i))
+   if(!conNoe&&!dialogo.hidden&&antes!=='aceptada'&&editor.mision().estado==='aceptada')
+    interferencia.notificar('Nueva misión secundaria',editor.mision().nombre)
+  }
   boton.onfocus=()=>elegir(i)
   boton.onpointerenter=e=>{if(e.pointerType==='mouse')elegir(i)}
   opciones.append(boton)
@@ -226,6 +229,7 @@ function mostrar(pagina){
 }
 function elegir(i){
  const botones=[...opciones.children]
+ if(!botones.length)return
  seleccion=(i+botones.length)%botones.length
  botones.forEach((b,j)=>b.classList.toggle('activa',j===seleccion))
 }
@@ -238,9 +242,9 @@ function teclado(e){
  if(e.target===$('salirCharla')&&['Space','Enter'].includes(e.code))return mostrar(null)
  if(e.code==='ArrowUp'||e.code==='ArrowDown'){
   elegir(seleccion+(e.code==='ArrowUp'?-1:1))
-  opciones.children[seleccion].focus()
+  opciones.children[seleccion]?.focus()
  }
- if(e.code==='Enter'||e.code==='Space')opciones.children[seleccion].click()
+ if(e.code==='Enter'||e.code==='Space')opciones.children[seleccion]?.click()
 }
 function planoCharla(dt){
  mezcla=director.active?director.preview(dt):T.MathUtils.clamp(mezcla+(dialogo.hidden?-1:1)*dt/director.duration,0,1)

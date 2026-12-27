@@ -210,6 +210,14 @@ El truco argentino forma parte de los sistemas secundarios de NOCTURNA. Refuerza
 - Bromas, diálogos, gestos y reacciones dinámicas propios de cada adversario.
 - Misiones secundarias y progresión independiente asociadas al minijuego.
 
+### Reglamento base aprobado
+
+- El jugador podrá elegir partidas a 15 o a 30 puntos.
+- Se juega sin flor.
+- Habrá un tutorial opcional guiado por un NPC. La identidad del NPC tutorial queda por definir.
+- Se reparten tres cartas por jugador; las manos comprenden hasta tres bazas. La posición de mano se alterna entre los jugadores.
+- Se mantiene la jerarquía tradicional de los naipes, así como las reglas tradicionales de truco, retruco, vale cuatro y envido. Los detalles de puntuación y resolución de casos particulares se especificarán durante el desarrollo.
+
 ### Comportamiento de los NPC
 
 Cada contrincante tendrá un perfil individual que contempla capacidad de engaño, agresividad al cantar, prudencia, intuición, memoria de partidas anteriores, expresividad, adaptabilidad y sentido del humor.
@@ -341,3 +349,5 @@ Solo se incorporan al canon decisiones confirmadas. Las propuestas y los diálog
 **07 · 26/12/2026 — Vicky, Cipay y la desaparición de Roberto.** Se incorporan la personalidad, situación, hábitos y capacidad de observación de Vicky, su papel narrativo general, Cipay y la premisa confirmada de la misión secundaria. Los diálogos de prueba, sus hipótesis y el desenlace permanecen fuera del canon.
 
 **08 · 26/12/2026 — Sistema de truco.** Se aprueba el diseño general del minijuego, los perfiles de NPC, diálogos, progresión y futura obtención de coleccionables. El diseño de cartas especiales queda aplazado hasta que funcione el truco tradicional.
+
+**09 · 26/12/2026 — Reglamento base del truco.** Se confirman partidas a 15 o 30 puntos, sin flor y con tutorial opcional guiado por un NPC.

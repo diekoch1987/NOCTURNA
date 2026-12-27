@@ -278,7 +278,7 @@ Los naipes 2 a 7 conservarán la composición tradicional y el número correspon
 
 Como futuras colecciones se aprueban los conceptos PVN, Resistencia, Sangre Antigua, Buenos Aires 1990 y Final Rat, sin desarrollar todavía sus artes ni mecánicas. Se producirá únicamente Constitución inicialmente.
 
-**Dirección de arte de la primera lámina:** se aprueba conservar el papel marfil, las paletas diferenciadas y los fondos de arquitectura porteña. Los marcos y proporciones se uniformarán; la insignia policial deberá coincidir con la Policía de la Ciudad del universo y Sed con su diseño oficial. Las ilustraciones de prueba no son definitivas. El reverso común, simétrico y sin marcas identificativas, está pendiente de elección visual.
+**Dirección de arte de la primera lámina:** se aprueba conservar el papel marfil, las paletas diferenciadas y los fondos de arquitectura porteña. Los marcos y proporciones se uniformarán; la insignia policial deberá coincidir con la Policía de la Ciudad del universo y Sed con su diseño oficial. Las ilustraciones de prueba no son definitivas. El reverso común aprobado es la opción B, «Buenos Aires eterna»: composición porteña de arquitectura histórica y futurista, Obelisco, marfil, tinta negra y bordó, sol geométrico central sin rostro, ornamentos art déco y componentes tecnológicos, con simetría rotacional de 180° y sin marcas identificativas. Será idéntico para los 40 naipes. El arte generado sirve de referencia y requiere verificación de simetría exacta antes de la producción final.
 
 ### Cartas especiales — desarrollo aplazado
 

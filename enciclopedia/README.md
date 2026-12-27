@@ -4,7 +4,7 @@
 
 Entre la medianoche y la madrugada, una detective espera frente a la Estación de Energía COLE. Su clienta quiere saber con quién se ve su marido.
 
-[El mundo](#el-mundo) · [Biología vampírica](#biología-vampírica) · [Archivo de guion ⚠️ Spoilers](#archivo-de-guion) · [Nocturna](#nocturna) · [El barrio](#el-barrio) · [Los casos](#los-casos) · [Voz narrativa](#voz-narrativa) · [Minijuego de truco](#minijuego-de-truco) · [Archivo visual](#archivo-visual) · [Preguntas abiertas](#preguntas-abiertas)
+[El mundo](#el-mundo) · [Biología vampírica](#biología-vampírica) · [Archivo de guion ⚠️ Spoilers](#archivo-de-guion) · [Nocturna](#nocturna) · [El barrio](#el-barrio) · [Los casos](#los-casos) · [Mecánicas narrativas](#mecánicas-narrativas) · [Voz narrativa](#voz-narrativa) · [Minijuego de truco](#minijuego-de-truco) · [Archivo visual](#archivo-visual) · [Preguntas abiertas](#preguntas-abiertas)
 
 [Guion y escaletas de trabajo](../guion/README.md)
 
@@ -106,7 +106,7 @@ Conoce Constitución por trabajos anteriores, sin vínculo emocional previo con 
 
 [Ver plano en PDF](../diseno/Constitucion-02.pdf) · Distribución provisoria, sin escala. Los números corresponden a la tabla del barrio.
 
-La plaza y la estación se enfrentan a ambos lados de Brasil. Lima, Hornos y Juan de Garay sirven de referencia para orientarse. El barrio reúne **15 lugares y 14 personajes**. Ledesma tiene dos puestos.
+La plaza y la estación se enfrentan a ambos lados de Brasil. Lima, Hornos y Juan de Garay sirven de referencia para orientarse. El plano original reúne **15 lugares y 14 personajes**; Noe se incorpora como personaje adicional de la capilla y Teresa como testigo sin ubicación definida. Ledesma tiene dos puestos.
 
 | ID | Lugar | Personaje | Detalle confirmado |
 |---|---|---|---|
@@ -121,7 +121,7 @@ La plaza y la estación se enfrentan a ambos lados de Brasil. Lima, Hornos y Jua
 | 09 | Estación Constitución | Cabo Ledesma «Seco» | Ubicación secundaria. Participa en el control de la estación. |
 | 10 | Kiosco El Fantasma | El Flaco Renzo | Vinculado al kiosco. |
 | 11 | Bar El Revachol | Harrier | Vinculado al bar. |
-| 12 | Capilla Belmont | Padre Julio | Sacerdote a cargo de la capilla. |
+| 12 | Capilla Belmont | Padre Julio y [Noe](#noe) | Padre Julio está a cargo de la capilla; Noe coordina asistencia social y jornadas solidarias. |
 | 13 | Estación de Energía COLE | El Loco Morales | Trabaja en la estación. Allí empieza el seguimiento. |
 | 14 | Sede de TELEDERECHA | Zuhair | Guardia de seguridad exclusivamente en esta sede. Gigante, zurdo y fanático del gimnasio en «volumen eterno». |
 | 15 | Comisaría 16 | Cabo Ledesma «Seco» | Ubicación principal. Policía vampiro con síntomas de abstinencia de sangre. |
@@ -147,6 +147,14 @@ Pasa prácticamente todo el día en la plaza, caminando entre distintos puntos y
 Su conocimiento del barrio y su capacidad de observación son genuinos, aunque puede interpretar erróneamente lo que percibe. Puede aportar información relevante a la trama principal y protagonizar misiones secundarias independientes. Su apariencia definitiva y su participación específica en la trama principal quedan pendientes.
 
 La premisa de su primera investigación secundaria se documenta en [La desaparición de Roberto](#la-desaparición-de-roberto).
+
+### Noe
+
+Humana de 38 años, tarotista y figura importante de la Capilla Belmont. Coordina asistencia social, jornadas benéficas, donaciones de ropa y alimentos y ayuda con trámites de asistencia. Es simpática, alegre, carismática, conversadora y solidaria; se ríe de sus propios chistes. Vivió en la pobreza. Su alegría es genuina y convive con una tristeza privada. Cree en Dios de manera libre, combina espiritualidad personal y catolicismo heterodoxo, cuestiona posiciones de la Iglesia y no ve contradicción con el tarot. No impone creencias ni juzga a Nocturna por ser vampira. Nunca pide dinero para sí misma. Es proveedora recurrente de misiones; su confianza es acumulativa. Referencia visual oficial: NOE.png.
+
+### Teresa
+
+Mujer que frecuenta la parroquia y primera testigo de la investigación de Noe. Solicitó ayuda para tramitar asistencia económica y descubrió que figuraba cobrando una ayuda que nunca recibió. Noe entrega su contacto a Nocturna al aceptar la misión. Edad, especie, apariencia, ubicación exacta y diálogo pendientes.
 
 ### Música y vehículos
 
@@ -189,6 +197,39 @@ El hombre secuestrado es el amante secreto del presidente. Al empleado de COLE l
 Ana falleció dos años antes de los acontecimientos del videojuego y Roberto mantuvo rigurosamente ese compromiso. De pronto deja de aparecer y las transferencias se interrumpen. Vicky teme lo peor.
 
 El paradero de Roberto, las circunstancias de su desaparición, el desarrollo y la resolución de la misión permanecen abiertos. Los diálogos de prueba, sus ramificaciones e hipótesis no forman parte del canon.
+
+### Los pobres que no existen
+
+Misión secundaria de investigación entregada por Noe en Capilla Belmont. Se descubre mediante una tirada exitosa de Intuición durante la conversación sobre la jornada solidaria. Nocturna puede ofrecer investigar, hacer preguntas opcionales y aceptar la misión. Primer objetivo: hablar con Teresa; se incorpora su contacto al dispositivo. Según el testimonio de Noe hay doce casos irregulares, algunos registrados desde hace meses y al menos una beneficiaria desconocía su inscripción. No son hechos verificados todavía. Introducción aprobada; continuación pendiente. [Guion completo y ramificaciones](../guion/noe.md).
+
+<details>
+<summary>Spoilers — arco de Noe</summary>
+
+Noe perdió a su pareja por la inseguridad en un contexto de pobreza. La identidad de la pareja, las circunstancias concretas y el tiempo transcurrido quedan pendientes; no se revela durante el primer encuentro.
+
+La primera investigación combina Los pobres que no existen y El enemigo de adentro: eventualmente se descubre una red de corrupción con funcionarios, intermediarios y alguien cercano a la parroquia. Culpables, pruebas, consecuencias y resolución pendientes. Se aprueban además los conceptos futuros La caridad robada (desvío de recursos) y El precio de la ayuda (asistencia como instrumento de control). Orden y desarrollo posteriores abiertos.
+
+</details>
+
+## Mecánicas narrativas
+
+**Diseño aprobado; implementación no verificada.**
+
+### Tiradas de habilidad en diálogos
+
+Sistema general reutilizable, coherente con las tiradas de combate. Una habilidad más D6 debe igualar o superar la dificultad para desbloquear información, opciones o misiones. Primera prueba: Intuición +6, dificultad 8 (ambos valores provisionales); éxito con 2–6, fallo con 1, probabilidad 83,33 %. Mostrar habilidad, modificador, dificultad, dado, total y resultado. Persistir el resultado al salir, regresar y guardar/cargar después de resolver. No repetir por simple reinteracción; una nueva oportunidad podrá habilitarse por aumento de habilidad o cambio narrativo. El éxito no otorga confianza automáticamente.
+
+### Confianza de Noe
+
+Inicial 0, acumulativa y persistente. Humor inicial +1; ofrecer ayuda solidaria +0; tirada +0; ofrecer investigar tras descubrir el caso +1; aceptación +0. No duplicar recompensas. Recorrido de prueba aprobado: dado 2, total 8, confianza final 2. Umbrales futuros pendientes.
+
+### Donaciones y tarot
+
+Interacciones permanentes, independientes de aceptar la misión. Donaciones voluntarias a la parroquia, no a Noe; no permiten confianza ilimitada. Recursos, importes, recompensas y balance pendientes. Tarot como recurso simbólico que puede anticipar acontecimientos sin confirmar poderes sobrenaturales; precio, cartas, interpretaciones y efectos pendientes.
+
+### Cuaderno de investigación
+
+Registrar información descubierta sin duplicados, distinguir testimonios de hechos verificados. Preguntas opcionales: retirar las respondidas del menú, conservar las restantes para visitas posteriores. Aceptar la misión sin agotar preguntas es válido.
 
 ## Voz narrativa
 
@@ -306,6 +347,9 @@ Las fichas del Cobrador y los dos Mafiosos documentan sus diseños. Sus historia
 
 *Fuera del canon confirmado.*
 
+- Noe: identidad de la pareja, circunstancias de la pérdida y tiempo transcurrido; umbrales de confianza, rama profesional alternativa, tarot y balance de donaciones.
+- Teresa: edad, especie, apariencia, ubicación y diálogos. Respuestas pendientes sobre sospechosos, datos de afectados y denuncias; continuación y resolución de la investigación.
+
 - ¿Cuál es la hora exacta de apertura? Las fechas concretas se definirán posteriormente.
 - ¿Qué historia personal tiene Nocturna y qué relaciones personales previas, si las hay, mantiene en Constitución?
 - ¿Quién conoce el patrón del 7 y el 17? ¿Qué relación hay, si la hay, con el Hotel Silencio? ¿Cuál será la trama predominante?
@@ -396,3 +440,5 @@ Solo se incorporan al canon decisiones confirmadas. Las propuestas y los diálog
 **13 · 27/12/2026 — Barajas coleccionables.** Se aprueba el coleccionismo cosmético, el concepto inicial Constitución, sus cuatro palos, ases y figuras, y los conceptos de futuras ediciones. Las cartas especiales con efectos continúan aplazadas.
 
 **14 · 27/12/2026 — Baraja Constitución V1.** Se completa la producción de 40 caras y reverso común, y se integra la primera colección cosmética al prototipo.
+
+**15 · 27/12/2026 — Noe, Teresa y mecánicas narrativas.** Se incorporan las fichas, función social de Capilla Belmont, misión y arco reservado, guion aprobado, pruebas de habilidad, confianza, donaciones, tarot y cuaderno. Se distinguen parámetros provisionales y contenido pendiente; no se afirma implementación en el motor.

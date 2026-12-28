@@ -69,6 +69,8 @@ h2{font-size:7vw}label{margin:1.6vh 0 1vh}
 }
 @media(prefers-reduced-motion:reduce){*{animation-duration:.01s!important;transition:none!important}}
 #menu{max-height:96dvh;overflow:auto} #title{font-size:min(5.6dvh,4.3vw)} #phase{white-space:nowrap} @media(max-aspect-ratio:6/5){#menu{max-height:65dvh;padding:min(4vw,2vh)} #title{font-size:min(6vw,4dvh)} #start{font-size:min(6vw,4dvh)}} @media(max-height:420px){#menu{width:min(52vw,85dvh);padding:3dvh} label{margin-top:2dvh} footer{font-size:12px}}
+#electric{position:absolute;inset:auto;width:var(--size);height:var(--size);z-index:1}
+#grid[hidden]+canvas{display:none}
 </style>
 <main>
 <canvas></canvas>
@@ -91,7 +93,7 @@ h2{font-size:7vw}label{margin:1.6vh 0 1vh}
 <p id="summary"></p>
 <button id="start" class="display">COMENZAR</button>
 </div>
-<div id="grid" hidden></div>
+<div id="grid" hidden></div><canvas id="electric" aria-hidden="true"></canvas>
 </section>
 </main>
 <script>
@@ -121,7 +123,7 @@ function stats(){
  $('lives').ariaLabel=lives+' disponibles'
 }
 function configure(result=''){
- epoch++;stage='menu';grid.hidden=closeBtn.hidden=true;menu.hidden=false
+ clearElectric();epoch++;stage='menu';grid.hidden=closeBtn.hidden=true;menu.hidden=false
  grid.replaceChildren();grid.className=''
  n=levels[level][0]
  $('title').textContent=result||'PRUEBA LIBRE'
@@ -163,7 +165,7 @@ function newRound(){
  stats();observe()
 }
 function observe(){
- epoch++;stage='watch';chosen=[];cursor=0;grid.className=''
+ clearElectric();epoch++;stage='watch';chosen=[];cursor=0;grid.className=''
  for(const b of grid.children){b.className='tile';b.disabled=true}
  phase('OBSERVÁ',photo?'Recordá las posiciones':'Recordá el orden')
  const show=(k,on)=>grid.children[k].classList.toggle('on',on)
@@ -183,15 +185,95 @@ function observe(){
   for(const b of grid.children)b.disabled=false
  })
 }
+// Descargas de acierto. Solo se usan casillas que el jugador ya acertó.
+const fx=$('electric'),ink=fx.getContext('2d')
+let bursts=[],frame=0
+function clearElectric(){
+ cancelAnimationFrame(frame);frame=0;bursts=[]
+ ink.clearRect(0,0,fx.width,fx.height)
+}
+function discharge(k){
+ if(reduced.matches)return
+ const near=[...new Set(photo?chosen:chosen.slice(-1))].filter(j=>
+  j!==k&&Math.abs(j%n-k%n)<=1&&Math.abs(Math.floor(j/n)-Math.floor(k/n))<=1)
+ bursts.push({k,near,start:performance.now(),angle:Math.random()*Math.PI})
+ if(!frame)frame=requestAnimationFrame(paintElectric)
+}
+function paintElectric(now){
+ frame=0
+ if(reduced.matches||!['play','win'].includes(stage))return clearElectric()
+ const side=fx.clientWidth,dpr=Math.min(devicePixelRatio,2),px=Math.round(side*dpr)
+ if(!side)return clearElectric()
+ if(fx.width!==px||fx.height!==px)fx.width=fx.height=px
+ ink.setTransform(dpr,0,0,dpr,0,0)
+ ink.clearRect(0,0,side,side)
+ const gap=side*.022,cell=(side+gap)/n-gap
+ const center=k=>[k%n,Math.floor(k/n)].map(v=>v*(cell+gap)+cell/2)
+ const stroke=(path,width,color,alpha)=>{
+  ink.globalAlpha=alpha;ink.strokeStyle=color;ink.lineWidth=width;ink.stroke(path)
+ }
+ ink.lineCap=ink.lineJoin='round'
+ function bolt(x,y,X,Y,intensity,seed,strong){
+  const path=new Path2D(),dx=X-x,dy=Y-y
+  const jitter=i=>Math.sin(seed*43+i*87.3+Math.floor(now/64)*17.8)*Math.sin(i*23.7+seed)
+  path.moveTo(x,y)
+  for(let i=1;i<=16;i++){
+   const t=i/16,a=.085*jitter(i)*Math.sin(t*Math.PI)
+   const u=x+t*dx-a*dy,v=y+t*dy+a*dx
+   path.lineTo(u,v)
+   if(i===6||i===11){
+    const dir=i===6?1:-1
+    path.lineTo(u+dx*.09-dy*.1*dir,v+dy*.09+dx*.1*dir)
+    path.lineTo(u+dx*.16-dy*.08*dir,v+dy*.16+dx*.08*dir)
+    path.moveTo(u,v)
+   }
+  }
+  const w=Math.max(1,cell*.009)*(strong?1.45:.8)
+  stroke(path,w*8,'#ff003c',intensity*.15)
+  stroke(path,w*3,'#ff1746',intensity*.8)
+  stroke(path,w,'#fff7f9',intensity)
+ }
+ bursts=bursts.filter(b=>now-b.start<650)
+ for(const {k,near,start,angle} of bursts){
+  const age=Math.max(0,now-start),[x,y]=center(k)
+  const power=Math.max(0,1-age/420),reach=1-Math.pow(1-Math.min(1,age/170),3)
+  if(power){
+   const radius=cell*(.08+.4*reach)
+   for(let i=0;i<8;i++){
+    const a=angle+i*Math.PI/4,len=radius*(.86+.14*Math.sin(i*7))
+    bolt(x,y,x+Math.cos(a)*len,y+Math.sin(a)*len,power,i+k,false)
+   }
+   const ring=new Path2D();ring.arc(x,y,radius,0,Math.PI*2)
+   stroke(ring,1.5,'#ffe6ee',power*.7)
+   const glow=ink.createRadialGradient(x,y,0,x,y,cell*.29)
+   glow.addColorStop(0,'white');glow.addColorStop(.3,'#ffb6ca');glow.addColorStop(1,'#ff004000')
+   ink.globalAlpha=power;ink.fillStyle=glow;ink.fillRect(x-cell/2,y-cell/2,cell,cell)
+  }
+  for(const j of near){
+   const [u,v]=center(j),a=Math.min(1,(650-age)/410)
+   // Ambos extremos avanzan hasta encontrarse en el espacio entre botones.
+   const dx=(u-x)*reach/2,dy=(v-y)*reach/2
+   bolt(x,y,x+dx,y+dy,a,j+3,true)
+   bolt(u,v,u-dx,v-dy,a,k+9,true)
+   if(age>125&&age<350){
+    const spark=new Path2D();spark.arc((u+x)/2,(v+y)/2,cell*.034,0,Math.PI*2)
+    ink.globalAlpha=Math.sin(Math.PI*(age-125)/225);ink.fillStyle='white';ink.fill(spark)
+   }
+  }
+ }
+ if(bursts.length)frame=requestAnimationFrame(paintElectric)
+}
+
 function pick(k){
  if(stage!=='play'||(photo&&chosen.includes(k)))return
  const b=grid.children[k];flash=1
  if(photo?!pattern.includes(k):pattern[chosen.length]!==k){
-  stage='error';lives--;stats();tone(0,true);grid.className='error';b.classList.add('wrong')
+  clearElectric();stage='error';lives--;stats();tone(0,true);grid.className='error';b.classList.add('wrong')
   phase('ERROR',lives?'Mismo patrón':'Sin intentos')
   later(1050,()=>lives?observe():configure('ACCESO DENEGADO'));return
  }
- chosen.push(k);tone(k);b.classList.add('hit')
+ discharge(k);chosen.push(k);tone(k);b.classList.add('hit')
+ if(!reduced.matches)b.animate([{scale:'.94'},{scale:'1.025'},{scale:'1'}],{duration:240,easing:'ease-out'})
  if(!photo){
   const seq=chosen.length;b.dataset.seq=seq
   later(180,()=>{if(+b.dataset.seq===seq)b.classList.remove('hit')})

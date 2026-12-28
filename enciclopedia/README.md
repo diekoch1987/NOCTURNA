@@ -70,7 +70,7 @@ El olfato distingue sangre y rastros recientes. El oído capta latidos cercanos,
 
 ## Nocturna
 
-Detective privada y cazarrecompensas. Es vampira y aparenta unos 25 años. Su base en Constitución es una habitación del Hotel de Doña Marta.
+Detective privada y cazarrecompensas. Es vampira y aparenta unos 25 años. Su base en Constitución es una habitación del HOTEL SUR.
 
 ### Personalidad e ideología
 
@@ -110,7 +110,7 @@ La plaza y la estación se enfrentan a ambos lados de Brasil. Lima, Hornos y Jua
 
 | ID | Lugar | Personaje | Detalle confirmado |
 |---|---|---|---|
-| 01 | Hotel de Doña Marta | Doña Marta | Conserje cibernética y veterana. La habitación de Nocturna es su base de operaciones. |
+| 01 | HOTEL SUR | Doña Marta | Conserje cibernética y veterana. La habitación de Nocturna es su base de operaciones. |
 | 02 | Solid Pizza | La Rusa | Exespía que trabaja en la pizzería. |
 | 03 | Mega Drive-Thru | Cajita | Vinculada al local. |
 | 04 | Galería Shinra | La Tana Cid | Personaje clave de la galería. |
@@ -128,13 +128,13 @@ La plaza y la estación se enfrentan a ambos lados de Brasil. Lima, Hornos y Jua
 
 ### Del mostrador a la terraza
 
-Doña Marta mantiene relativamente limpio su hotel pese a la antigüedad del edificio. La habitación de Nocturna queda en el segundo piso. El **Hotel Silencio** es otro establecimiento.
+Doña Marta mantiene relativamente limpio el HOTEL SUR pese a la antigüedad del edificio. La habitación de Nocturna queda en el segundo piso. El **Hotel Silencio** es otro establecimiento.
 
 En la esquina de **Solid Pizza** trabaja La Rusa. Encima de la pizzería hay una sala de juegos y, más arriba, una terraza. Cerca de allí, el kiosco El Fantasma da a la calle.
 
 ### Doña Marta
 
-Mujer veterana con modificaciones cibernéticas, amable, entrañable, generosa y de gran corazón. Tiene fuertes convicciones anticapitalistas. Su edad exacta, naturaleza humana o vampírica y pasado quedan abiertos. Su amistad con Nocturna se convierte progresivamente en uno de los vínculos afectivos más importantes del juego. El hotel funciona como base y refugio emocional. Marta tiene vida y preocupaciones propias.
+Mujer veterana con modificaciones cibernéticas, amable, entrañable, generosa y de gran corazón. Tiene fuertes convicciones anticapitalistas. Su edad exacta, naturaleza humana o vampírica y pasado quedan abiertos. Su amistad con Nocturna se convierte progresivamente en uno de los vínculos afectivos más importantes del juego. El HOTEL SUR funciona como base y refugio emocional. Marta tiene vida y preocupaciones propias.
 
 ### Vicky
 
@@ -177,7 +177,7 @@ Un asesino en serie ataca los días **7 y 17 de cada mes**. Ese patrón forma pa
 
 **Día 1 · Desde el visor.** El empleado se encuentra con otro hombre. Mientras Nocturna toma fotografías, un tercero irrumpe en la habitación, mata de un disparo al empleado y secuestra a su acompañante. El desconocido está enmascarado y no ve a Nocturna. Una fotografía registra un tatuaje distintivo sin revelar su identidad.
 
-Nocturna intenta continuar la investigación, pero al bajar de la terraza encuentra a la policía llegando. La intervención policial la obliga a interrumpir sus averiguaciones. No llama a la policía ni contacta inmediatamente a su clienta: aún no comprende lo ocurrido y el encargo original era otro. Nocturna decide quedarse inicialmente por curiosidad y perseverancia profesional, cerca del lugar del caso. Se aloja en el Hotel de Doña Marta; su estadía se prolonga por nuevos acontecimientos y encargos, y más adelante por las implicaciones políticas que descubre. No planea desde el inicio una estadía prolongada. El recorrido al hotel de Marta es breve y lineal, con exposición adicional. La jornada termina tranquilamente tras revisar las evidencias, sin un nuevo descubrimiento.
+Nocturna intenta continuar la investigación, pero al bajar de la terraza encuentra a la policía llegando. La intervención policial la obliga a interrumpir sus averiguaciones. No llama a la policía ni contacta inmediatamente a su clienta: aún no comprende lo ocurrido y el encargo original era otro. Nocturna decide quedarse inicialmente por curiosidad y perseverancia profesional, cerca del lugar del caso. Se aloja en el HOTEL SUR; su estadía se prolonga por nuevos acontecimientos y encargos, y más adelante por las implicaciones políticas que descubre. No planea desde el inicio una estadía prolongada. El recorrido al HOTEL SUR es breve y lineal, con exposición adicional. La jornada termina tranquilamente tras revisar las evidencias, sin un nuevo descubrimiento.
 
 **Día 2 · La noticia.** Según la versión oficial, encontraron al empleado muerto en un callejón tras un supuesto asalto. Nocturna sabe que lo mataron en el hotel. La contradicción la lleva a prolongar su estadía. Qué contarle a la viuda es la primera decisión trascendental del jugador y un nudo argumental clave. Las opciones concretas y sus consecuencias, potencialmente graves, permanecen abiertas. La muerte del empleado es un acontecimiento inmutable.
 
@@ -460,3 +460,5 @@ Solo se incorporan al canon decisiones confirmadas. Las propuestas y los diálog
 **16 · 27/12/2026 — Interfaz narrativa del truco.** Se aprueba la opción C y se incorpora al laboratorio V0.5, con retratos de prueba, mesa y panel narrativo. No cambia el reglamento ni el alcance de los cuatro sujetos de prueba.
 
 **17 · 27/12/2026 — Perspectiva de Nocturna.** Se unifica la voz narrativa en torno a la protagonista desde la apertura. Se distinguen diálogos, pensamientos subjetivos y acotaciones visuales. Esta decisión sustituye la definición de voz del 20/12.
+
+**18 · 28/12/2026 — HOTEL SUR.** Se confirma el nombre del hotel donde trabaja Doña Marta y se aloja Nocturna. El Hotel Silencio conserva su nombre y su papel en la investigación inicial.

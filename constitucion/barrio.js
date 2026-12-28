@@ -34,7 +34,7 @@ function resize(){
  perspectiva.aspect=innerWidth/innerHeight;perspectiva.updateProjectionMatrix()
 }
 window.onresize=resize;resize()
-const names=['','Doña Marta','Solid Pizza','Mega Drive-Thru','Galería Shinra','Hierba Verde','Silencio','Polybius','Plaza Constitución','Estación','El Fantasma','El Revachol','Belmont','COLE','Telederecha','Comisaría 16']
+const names=['','HOTEL SUR','Solid Pizza','Mega Drive-Thru','Galería Shinra','Hierba Verde','Silencio','Polybius','Plaza Constitución','Estación','El Fantasma','El Revachol','Belmont','COLE','Telederecha','Comisaría 16']
 const provisional=[7,10,12,14,15],accent=i=>provisional.includes(i)?'#ffcb78':'#66f2e3'
 const quality=new URLSearchParams(location.search).get('calidad')==='hd'?'hd':'lite'
 const {solids,places,vivienda,buildings,cole,pizza,fondo,arte,animarHotel,actualizarCole,

@@ -8,7 +8,7 @@
 - [Combate en Lima y Juan de Garay](https://diekoch1987.github.io/NOCTURNA/combate/)
 - [Director](https://diekoch1987.github.io/NOCTURNA/?director=vicky) · [Diálogos de Vicky](https://diekoch1987.github.io/NOCTURNA/?dialogos) · [Editor de color](https://diekoch1987.github.io/NOCTURNA/?editor=1)
 
-La exploración empieza en la plaza. Usá la palanca táctil, las flechas o WASD para moverte. Para correr, usá **Correr** o mantené Shift. Con **E** o el botón contextual podés hablar con Vicky, entrar a Solid Pizza y visitar el hotel de Doña Marta.
+La exploración empieza en la plaza. Usá la palanca táctil, las flechas o WASD para moverte. Para correr, usá **Correr** o mantené Shift. Con **E** o el botón contextual podés hablar con Vicky, entrar a Solid Pizza y visitar el HOTEL SUR.
 
 Arrastrá para girar e inclinar la cámara. Usá la rueda o pellizcá con dos dedos para ajustar el zoom. Desplazá el encuadre con el botón derecho o moviendo dos dedos juntos. **Seguir** (F) centra la cámara en Nocturna y **V** alterna entre tercera persona y vista isométrica. **N ↑** restablece el zoom y orienta al norte.
 

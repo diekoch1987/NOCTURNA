@@ -86,7 +86,7 @@ export function pension(scene,lote,arte){
  alfombra(bajo,-.7,1,2.8,5.2)
  b(roble,-1.25,1.75,-3.5,7.5,3.5,.24)
  imagen(bajo,639,837,98,168,-1.35,1.97,-3.33,2.78,2.55)
- b(placa('DOÑA MARTA','#ffda8c','#192538'),-1.35,3.11,-3.19,3.74,.54,.06)
+ b(placa('HOTEL SUR','#ffda8c','#192538'),-1.35,3.11,-3.19,3.74,.54,.06)
  for(const x of [-3.61,.89]){
   b(oscuro,x,1.98,-3.29,1.36,1.86,.2)
   for(let j=0;j<4;j++)for(let i=0;i<3;i++){

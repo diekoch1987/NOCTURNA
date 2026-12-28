@@ -4,7 +4,7 @@ Base e4ed167. Metros, X hacia Hornos, Z hacia la estación, Y vertical. Orientac
 
 ID y nombre | Centro X,Z | Lote / alto | Frente · llegada X,Z | Uso y evento / personaje | Estado inicial → intervención · tránsito | Fuente | Prioridad
 ---|---|---|---|---|---|---|---
-01 Hotel de Doña Marta | 15.5,-34.5 | 15×15 / 11.55 | O 6.2,-34.5 | refugio tras el caso / Marta | hotel modular → recepción, escalera y pasillo a la 202 accesibles | guion y enciclopedia | P1
+01 HOTEL SUR | 15.5,-34.5 | 15×15 / 11.55 | O 6.2,-34.5 | refugio tras el caso / Marta | hotel modular → recepción, escalera y pasillo a la 202 accesibles | guion y enciclopedia | P1
 02 Solid Pizza | 15.5,-15.5 | 15×15 / 4.8 | SO 7.8,-7.8 | encuentro y combate en calle / La Rusa | ochava → vitrinas, cocina y mesas, salón accesible | lámina y cartel | P1
 03 Mega Drive-Thru | -34.5,14.25 | 53×12.5 / 5 | E -6.2,14.25 | comercio / Cajita | genérico → retiro, exterior | plano | P2
 04 Galería Shinra | -34.5,41.25 | 53×12.5 / 10 | E -6.2,41.25 | paseo comercial / La Tana Cid | genérico → pórtico, exterior | plano | P2

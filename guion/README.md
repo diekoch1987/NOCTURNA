@@ -66,7 +66,7 @@ El recorrido es una introducción atmosférica lineal desde COLE hasta el Hotel 
 2. Una noche en Constitución: recorrido lineal atmosférico.
 3. Hotel Silencio: el encuentro y el cambio de naturaleza del caso.
 4. Un trabajo complicado: consecuencias inmediatas.
-5. Una habitación para la noche: Hotel de Doña Marta.
+5. Una habitación para la noche: HOTEL SUR.
 
 El Día 1 es lineal. Los títulos de trabajo, duración y detalles de puesta en escena pueden revisarse. No se fijan fechas todavía. Humanos y vampiros conviven a toda hora, con predominio diurno y nocturno respectivamente, sin separación estricta.
 
@@ -94,7 +94,7 @@ Tras el crimen, Nocturna intenta localizar al desconocido y baja de la terraza. 
 
 La motivación inicial de Nocturna es profesional: quiere saber qué ocurrió y no abandona fácilmente un caso. Decide quedarse una noche más, no una estadía prolongada desde el comienzo. La conveniencia del alojamiento, la contradicción de la versión oficial, nuevos encargos y las implicaciones políticas descubiertas después justifican que prolongue su permanencia. La implicación personal posterior puede evolucionar con las decisiones del jugador. No se fijan días exactos.
 
-## Día 1 — Secuencia 05: Hotel de Doña Marta
+## Día 1 — Secuencia 05: HOTEL SUR
 
 Escena 01: recorrido breve, lineal y jugable hacia el hotel, con pensamientos de Nocturna sobre lo que acaba de presenciar. Dejar que el sonido de la calle ocupe las pausas. Escena 02: primera conversación con Marta, acuerdo de alojamiento y contraste cálido con el exterior, sin forzar intimidad inmediata. Escena 03: presentación de la habitación, revisión de evidencias, reflexión y cierre tranquilo de jornada, sin descubrimiento adicional ni giro forzado. La tarifa reducida puede llegar posteriormente cuando Marta descubre que Nocturna ayudó a alguien que conoce; la relación previa exacta sigue abierta.
 

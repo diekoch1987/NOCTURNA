@@ -16,7 +16,7 @@ export function expresionDe(texto){
  if(/SERIA|SERIO|FRUNCE|MIRA EL SUELO|DESVIA LA MIRADA|SILENCIO|PENSATIV|NIEGA CON LA CABEZA|BAJA LIGERAMENTE LA VOZ/.test(t))return 'seria'
  return null
 }
-export function crearInterferencia(root){
+export function crearInterferencia(root,{avisos}={}){
  const q=s=>root.querySelector(s), retrato=q('.if-retrato'), aviso=q('.if-aviso')
  const expresiones=new Map()
  const respuestas=q('#respuestas'),globo=q('.if-globo')
@@ -46,6 +46,7 @@ export function crearInterferencia(root){
   retrato.hidden=true;aviso.hidden=true;clearTimeout(temporizador)
  }
  function notificar(titulo,texto){
+  if(avisos)return avisos.encolar({tipo:'general',titulo,texto})
   clearTimeout(temporizador);aviso.hidden=true
   q('.if-aviso strong').textContent=titulo
   q('.if-aviso span').textContent=texto
@@ -87,7 +88,7 @@ export function crearInterferencia(root){
    }
   }
   ultimoRetrato=key
-  if(voz==='NUEVA MISION SECUNDARIA'&&anterior!==pagina.nodo)notificar('Nueva misión secundaria',pagina.texto.split('\n')[0])
+  if(!avisos&&voz==='NUEVA MISION SECUNDARIA'&&anterior!==pagina.nodo)notificar('Nueva misión secundaria',pagina.texto.split('\n')[0])
   anterior=pagina.nodo
  }
  return {mostrar,cerrar,notificar}

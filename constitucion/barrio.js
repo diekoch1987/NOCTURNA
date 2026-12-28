@@ -5,7 +5,10 @@ import {comisaria} from './guardia.js'
 import {controlesCamara} from './camara.js'
 import {crearEnfoque} from './enfoque.js'
 import {directorMapa} from './director.js'
-import {crearNoe} from './noe.js'
+import {crearNoe,misionNoe} from './noe.js'
+import {mision as misionVicky} from './vickyV2.js'
+import {suscribirMemoria} from '../motor/memoria.js'
+import {crearNotificaciones,avisosDeEventos} from '../ui/notificaciones.js'
 import {crearInterferencia,pintarRespuestas} from '../ui/interferencia.js'
 import {actualizarCuaderno,mostrarTirada} from './interaccion.js'
 import {crearGuion} from './vicky.js'
@@ -184,7 +187,10 @@ function height(a,b){
 const guardia=comisaria(scene,places[15])
 const fonda=pension(scene,places[1],arte),inside=fonda.root
 const vicky=gente.lista[7],dialogo=$('charla'),opciones=$('respuestas')
-const noe=crearNoe(), interferencia=crearInterferencia(dialogo)
+const avisos=crearNotificaciones()
+const nombresMisiones={[misionVicky.id]:misionVicky.nombre,[misionNoe.id]:misionNoe.nombre}
+suscribirMemoria(lote=>avisos.encolar(...avisosDeEventos(lote,{misiones:nombresMisiones})))
+const noe=crearNoe(), interferencia=crearInterferencia(dialogo,{avisos})
 let conNoe=false,cercaNoe=false,cercaEnvios=false,cercaVicky=false,mezcla=0,seleccion=0
 $('salirCharla').onclick=()=>mostrar(null)
 function mostrar(pagina){
@@ -208,10 +214,7 @@ function mostrar(pagina){
  $('salirCharla').hidden=!conNoe
  interferencia.mostrar(pagina,{npc:conNoe?'NOE':'VICKY',lugar:conNoe?'Capilla Belmont':'Plaza Constitución',errorGuardado:guion.errorGuardado})
  pintarRespuestas(opciones,opcionesBreves(rutas),{seleccionar:elegir,activar:i=>{
-  const antes=conNoe?null:editor.mision().estado
   mostrar(responder(pagina,i,guion))
-  if(!conNoe&&!dialogo.hidden&&antes!=='aceptada'&&editor.mision().estado==='aceptada')
-   interferencia.notificar('Nueva misión secundaria',editor.mision().nombre)
  }})
 }
 function elegir(i){

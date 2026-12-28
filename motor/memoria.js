@@ -1,6 +1,19 @@
 // Una secuencia por NPC y partida. El orden del array desempata marcas de tiempo.
 // Los cambios de confianza son explícitos, nunca se infieren de visitar un nodo.
-export function crearMemoria(npc,{partida='principal',almacen,datos}={}){
+// Sólo los eventos nuevos de partidas reales se publican; cargar y simular son silenciosos.
+const oyentes=new Set()
+export function suscribirMemoria(oyente){
+ oyentes.add(oyente)
+ return ()=>oyentes.delete(oyente)
+}
+function publicar(npc,partida,eventos){
+ if(!eventos.length)return
+ for(const oyente of oyentes){
+  try{oyente({npc,partida,eventos:structuredClone(eventos)})}
+  catch(error){console.error('Observador de memoria:',error)}
+ }
+}
+export function crearMemoria(npc,{partida='principal',almacen,datos,simulada=false}={}){
  const clave='nocturna.memoria.2.'+JSON.stringify([partida,npc])
  let historial=[],confianza=0,fallo=false
  const unicos=new Set()
@@ -41,15 +54,17 @@ export function crearMemoria(npc,{partida='principal',almacen,datos}={}){
   // Las reglas de cada personaje pueden combinar hechos, estados y puntos.
   cumple(regla){return typeof regla==='string'?this.recuerda('nodo',regla):regla(this)},
   registrar(...eventos){
-   const ahora=Date.now()
+   const ahora=Date.now(),registrados=[]
    for(const evento of eventos){
     if(evento.unico&&unicos.has(evento.unico))continue
-    aplicar({...structuredClone(evento),fecha:ahora})
+    const nuevo={...structuredClone(evento),fecha:ahora}
+    aplicar(nuevo);registrados.push(nuevo)
    }
    guardar()
+   if(!simulada)publicar(npc,partida,registrados)
   },
   exportar(){return structuredClone(historial)},
   restaurar(lista){cargar(lista);guardar()},
-  simular(){return crearMemoria(npc,{datos:historial,almacen:null})}
+  simular(){return crearMemoria(npc,{partida,datos:historial,almacen:null,simulada:true})}
  }
 }

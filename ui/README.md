@@ -8,9 +8,18 @@ Sistema predeterminado para conversaciones sobre el escenario 3D. No controla es
 - Pensamientos: `modo:'pensamiento'` (o voz PENSAMIENTO), plano de ojos a derecha y globo oscuro. No convertir narración o decisiones en pensamientos automáticamente.
 - Opciones sin marcos, barra roja para selección. Continuar único se presenta dentro de la intervención. No se modifican rutas, texto ni memoria.
 - `crearInterferencia(root)` presenta una página `{voz,texto,opciones,nodo,expresion?,modo?}`. Expresiones disponibles por personaje: normal, alegre, seria, sorpresa (Nocturna: normal/seria). Narraciones con señas expresivas explícitas actualizan el retrato siguiente del NPC; se puede asignar expresión explícita en una futura página.
-- `notificar(titulo,texto)` muestra un aviso transitorio superior derecho. Pruebas de habilidad conservan su lógica y bloqueo de respuestas original.
+- `crearNotificaciones()` monta un controlador global de avisos transitorios superiores derechos. Pruebas de habilidad conservan su lógica y bloqueo de respuestas original.
 - Montaje actual: `index.html`, `constitucion/barrio.js` (Vicky y Noe). Mantener mismo controlador al agregar nuevos diálogos. Los retratos de Vicky y Noe son un atlas dedicado RGBA de seis bustos dibujados a partir de sus fichas oficiales; el atlas de Nocturna proviene de la demo aprobada. Una sola ranura izquierda de 29,5 unidades de escala (no del ancho total de pantallas ultrapanorámicas), misma línea de base. El nuevo atlas compensa el 9% de diferencia en altura del dibujo para igualar la escala. Sin clip-path en retratos hablados. El close-up de pensamiento mantiene su encuadre especial.
 
 Tipografía: Barlow Condensed Bold Italic (tratamiento del display idéntico a la demo), Inter Regular para texto y opciones, Inter Bold únicamente para la opción activa. Las letras A/B/C son display; los avisos de ramas pendientes son secundarios y regulares.
 
 El indicador de continuación se ancla a los límites del globo mediante las mismas variables de composición. La prueba visual comparte estilos y permite comparar las voces y expresiones sin iniciar WebGL.
+
+
+## Notificaciones universales
+
+- `motor/memoria.js` publica sólo los eventos recién registrados de partidas reales, después de aplicar el filtro de eventos únicos. Restaurar, recargar y simular guiones no publican eventos históricos.
+- `ui/notificaciones.js` transforma los eventos de confianza, pista/hallazgo, evidencia descubierta, contacto, objetivo y misión aceptada en avisos. La fuente de verdad sigue siendo la memoria narrativa. Cambios de confianza en un lote se suman; pistas y testimonios múltiples de un mismo lote se agrupan. El valor numérico se muestra por defecto (`mostrarValores:false` permite ocultarlo sin alterar la confianza).
+- Una cola secuencial de 3,1 s + 0,26 s de salida impide cruces. El aviso puede continuar fuera de la conversación y sobre diálogos nativos de investigación mediante popover manual sin foco. Respeta áreas seguras, preferencia de movimiento reducido y evita la caja de tiradas. Sonido corto y suave por tipo de evento, habilitado únicamente tras interacción. Se puede desactivar con `crearNotificaciones({sonido:false})`.
+- La aceptación de misiones se anuncia una sola vez desde la memoria; el guion y su pantalla de misión siguen intactos. No hay niveles de vínculo implementados por esta UI: se anunciarán cuando exista un evento narrativo específico.
+- La prueba visual incluye un botón **Avisos** que reproduce una secuencia de ejemplo del mismo controlador, sin tocar la partida. Para pruebas automatizadas: `node --test guion/pruebas/notificaciones.test.mjs`.

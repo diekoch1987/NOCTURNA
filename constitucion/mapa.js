@@ -7,7 +7,7 @@ import {mobiliario} from './paseo.js'
 import {madrugada} from './noche.js'
 import {calzada} from './calle.js'
 import {barrioNocturno} from './cuadra.js'
-import {hotelMarta} from './marta.js'
+import {hotelSur,puertaSur,alturaSur} from './marta.js'
 import {kiosco} from './fantasma.js'
 import {silencio} from './silencio.js'
 import {estacion} from './cole.js'
@@ -58,7 +58,7 @@ export async function crearConstitucion(escena,quality,combate=false){
   }
   if(i===1){
    if(!combate)hoteles(g,true)
-   places[i]=b;b.h=11.55;b.spawn=[x-9.3,z];return
+   places[i]=b;b.h=alturaSur;b.spawn=[x-9.3,z+puertaSur];return
   }
   if(i===10){places[i]=b;b.spawn=[x,z+9.35];return}
   if(i===6){hoteles(g,false);places[i]=b;b.spawn=[x+13,z];return}
@@ -68,17 +68,20 @@ export async function crearConstitucion(escena,quality,combate=false){
   b.spawn=[x+Math.sin(angle)*(D/2+1.8),z+Math.cos(angle)*(D/2+1.8)]
  }
  // Dos manzanas, cada una con nueve bloques y pasajes de cuatro metros.
- for(let [side,ids] of [[-1,[12,0,0,0,7,0,0,0,6]],[1,[0,13,14,1,0,0,2,10,15]]]){
+ for(let [side,ids] of [[-1,[0,0,0,0,7,0,3,12,6]],[1,[0,13,14,1,0,0,2,10,15]]]){
   ids.forEach((i,k)=>{
    const x=side*34.5+19*(k%3-1),z=-53.5+19*Math.floor(k/3)
    if(i===13){places[i]={i,x,z,w:15,d:15,angle:-pi/2,spawn:[x-9,z]}}
    else if(i===10){block(i,x-2.5,z,10,15,7.9);block(0,x+5,z,5,15,7)}
    else if(side===-1&&k===5)block(0,x,z,15,15,12.9,pi/2,true)
    else if(!i){block(0,x-4,z,7,15,7+k);block(0,x+3.5,z,7.9,15,10+k)}
-   else block(i,x,z,15,15,({2:4.8,6:10,13:5,14:18,12:12})[i]||8,i===6?pi/2:[1,2,7,13].includes(i)?-pi/2:0)
+   else block(i,x,z,15,15,({2:4.8,3:5,6:10,13:5,14:18,12:12})[i]||8,i===6?pi/2:[1,2,7,13].includes(i)?-pi/2:0)
   })
  }
- for(let [j,i] of [3,5,4,11].entries())block(i,-34.5,14.25+j*13.5,53,12.5,[5,8,10,6][j],pi/2)
+ // Frente a Lima. Shinra reúne los dos lotes centrales y el metro que los separaba.
+ block(5,-34.5,14.25,53,12.5,8,pi/2)
+ block(4,-34.5,34.5,53,26,10,pi/2)
+ block(11,-34.5,54.75,53,12.5,6,pi/2)
  block(9,34.5,53,53,16,13,pi)
  const plaza=taller(red),pavimento=biblioteca()
  const asfaltoBrasil=new T.MeshBasicMaterial({map:pavimento.asfalto.map,color:0x9aa4bc})
@@ -122,18 +125,19 @@ export async function crearConstitucion(escena,quality,combate=false){
  solids.push({x:22.83,z:-23.13,w:1.76,d:.074})
  solids.push({x:21.94,z:-24.91,w:.15,d:.11})
 
- places[5].terminal=terminalEnvios(places[5])
- solids.push(places[5].terminal)
+ const farmacia=places[5]
+ farmacia.terminal=terminalEnvios(farmacia)
+ solids.push(farmacia.terminal)
  const cole=places[13],pizza=places[2]
  pizza.spawn=[7.8,-7.8];pizza.angle=-pi/4
  for(const s of [-1,1]){
   for(const a of [2.76,4.15])solids.push({x:53.5+s*a,z:-6.81,w:.21,d:.21})
-  solids.push({x:-7.27,z:27.75+s*3.5,w:.81,d:2.1})
+  solids.push({x:farmacia.x+farmacia.w/2+.73,z:farmacia.z+s*farmacia.d*.28,w:.81,d:2.1})
  }
  const carpeta=quality==='lite'?'../recursos/carteles/lite/':'../recursos/carteles/'
  const [local,fleet,hotel,actualizarCole]=await Promise.all([
   esquina(scene,pizza,solids,combate,carpeta),estacionar(scene,quality,solids,combate),
-  combate?null:hotelMarta(places[1]),combate?null:estacion(scene,cole,solids,carpeta),
+  combate?null:hotelSur(places[1],solids),combate?null:estacion(scene,cole,solids,carpeta),
   silencio(places[6],carpeta),kiosco(places[10],solids,carpeta),ciudad.marcas
  ])
  return {solids,places,vivienda,buildings,cole,pizza,fondo,fleet,arboles,...local,

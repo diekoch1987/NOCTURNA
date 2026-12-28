@@ -102,9 +102,9 @@ Conoce Constitución por trabajos anteriores, sin vínculo emocional previo con 
 
 ## El barrio
 
-[![Plano de Constitución con las 15 ubicaciones numeradas](../diseno/Constitucion-02.png)](../diseno/Constitucion-02.png)
+[![Plano de Constitución con las 15 ubicaciones numeradas](../diseno/Constitucion-03.png)](../diseno/Constitucion-03.png)
 
-[Ver plano en PDF](../diseno/Constitucion-02.pdf) · Distribución provisoria, sin escala. Los números corresponden a la tabla del barrio.
+[Ver plano en PDF](../diseno/Constitucion-03.pdf) · Distribución provisoria, sin escala. Los números corresponden a la tabla del barrio.
 
 La plaza y la estación se enfrentan a ambos lados de Brasil. Lima, Hornos y Juan de Garay sirven de referencia para orientarse. El plano original reúne **15 lugares y 14 personajes**; Noe se incorpora como personaje adicional de la capilla y Teresa como testigo sin ubicación definida. Ledesma tiene dos puestos.
 

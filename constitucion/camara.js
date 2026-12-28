@@ -71,6 +71,7 @@ export function controlesCamara(lienzo, girar, habilitada){
      // Al acercar en la plaza o frente a una fachada, bajar la mira hacia Nocturna.
      const t=T.MathUtils.smoothstep(zoom,1,2.1)
      aim.y=T.MathUtils.lerp(aim.y,hero.y+1.18,t)
+     aim.z=T.MathUtils.lerp(aim.z,hero.z,t)
     }
     radio=T.MathUtils.clamp(radio/zoom,1.35,24)
     alto=2*radio*Math.tan(cam.fov*Math.PI/360)

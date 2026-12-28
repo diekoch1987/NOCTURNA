@@ -185,10 +185,11 @@ test('envíos se habilita al recibir la pista y conserva un solo hallazgo por pa
  assert.equal(seguimiento(crearMemoria('vicky',{almacen,partida:'otra'})).domicilio,undefined)
 })
 test('la terminal está al alcance desde la llegada a la farmacia y fuera de alcance tras la fachada',()=>{
- const t=terminalEnvios({x:-34.5,z:27.75,w:53})
- assert.ok(alAlcance(t,-6.2,27.75))
- assert.ok(!alAlcance(t,-8,29))
- assert.ok(!alAlcance(t,0,29))
+ const t=terminalEnvios({x:-34.5,z:14.25,w:53})
+ assert.ok(alAlcance(t,-6.2,14.25))
+ assert.ok(!alAlcance(t,-6.2,27.75))
+ assert.ok(!alAlcance(t,-8,15.81))
+ assert.ok(!alAlcance(t,0,15.81))
 })
 test('Una partida guardada en el gesto recupera la frase y avanza sin repetirla',()=>{
  const m=crearMemoria('vicky',{almacen:null})

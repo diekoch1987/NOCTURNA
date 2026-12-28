@@ -2,7 +2,7 @@ import {lote,tinta,bronce,acero,led,luz} from './modulos.js'
 import {luces} from './noche.js'
 import {numero} from './envios.js'
 
-// Frente a la pensión de Marta. El vestíbulo se ve tras una reja de dos hojas.
+// Frente al Hotel Sur. El vestíbulo se ve tras una reja de dos hojas.
 export function departamentos(g){
  const {b,eje,tubo,cartel,maceta,fin}=lote(g,'Lima · viviendas')
  const rebote=luces(g)

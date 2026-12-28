@@ -63,6 +63,6 @@ La pista sobre los jueves habilita la terminal de envíos a la izquierda de la e
 
 La dirección guardada es un hallazgo de Nocturna asociado a la misión. No cambia la confianza, el estado de la promesa ni la ubicación actual de Roberto. Al volver a la terminal se consulta el registro recuperado. La dirección provisional está en `constitucion/envios.js`.
 
-El plano destaca el lote de Lima frente a la pensión de Marta. Tanto la marca como **Ir al edificio** llevan a la vereda. El edificio tiene planta baja y tres pisos de viviendas. Por ahora se puede explorar su exterior. Los quince lugares anteriores conservan su numeración.
+El plano destaca el lote de Lima frente al Hotel Sur. Tanto la marca como **Ir al edificio** llevan a la vereda. El edificio tiene planta baja y tres pisos de viviendas. Por ahora se puede explorar su exterior. Los quince lugares anteriores conservan su numeración.
 
 La prueba de integración se ejecuta con `python3 guion/pruebas/resonancia.py` desde la raíz del proyecto.

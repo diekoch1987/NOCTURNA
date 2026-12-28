@@ -60,15 +60,34 @@ controlQA.probar=()=>{
   }
   pruebas.push(titulo)
  }
+ // Los dos antiguos lotes centrales de Lima comparten la entrada de Shinra.
+ for(const [a,b,i,u,v,giro] of [
+  [15.5,-34.5,1,6.2,-38.5,-pi/2],
+  [-53.5,-15.5,3,-53.5,-6.2,0],[-34.5,-15.5,12,-34.5,-6.2,0],
+  [-34.5,14.25,5,-6.2,14.25,pi/2],
+  [-34.5,27.75,4,-6.2,34.5,pi/2],[-34.5,41.25,4,-6.2,34.5,pi/2]
+ ]){
+  $('plan').click()
+  const r=map.getBoundingClientRect()
+  map.dispatchEvent(new MouseEvent('click',{clientX:r.x+px(a)*r.width/900,clientY:r.y+px(b)*r.height/900}))
+  test(!panel.open&&Math.hypot(x-u,z-v)<.01&&yaw===giro,'Plano '+i+' desde '+a+','+b)
+  panel.close()
+ }
+ test(height(-34.5,34.5)===null,'Shinra sin pasillo intermedio')
+ test(alAlcance(places[5].terminal,...places[5].spawn),'Terminal en la nueva farmacia')
+ recorrer([-53.5,-6.2,0,0],[[-53.5,-4.6,0],[-34.5,-4.6,0],[-34.5,-6.2,0]],'Mega a Belmont por Garay')
  recorrer([22.6,-24,0,0],[[11,-24,4.8],[11,-21.55,4.8],[21.84,-21.55,8.4],[21.84,-16,8.4],[10,-16,8.4],[21.84,-16,8.4],[21.84,-21.55,8.4],[11,-21.55,4.8],[11,-24,4.8],[22.6,-24,0]],'Escaleras a terraza ida y vuelta')
- recorrer([15.5,-30.14,0,1],[[19.25,-30.14,0],[19.25,-38.75,3.6],[15.5,-38.75,3.6],[15.5,-34,3.6],[15.5,-38.75,3.6],[19.25,-38.75,3.6],[19.25,-30.14,0]],'Marta a 202 ida y vuelta')
+ recorrer([15.5,-30.14,0,1],[[11.75,-30.14,0],[11.75,-38.75,3.6],[15.5,-38.75,3.6],[15.5,-34,3.6],[15.5,-38.75,3.6],[11.75,-38.75,3.6],[11.75,-30.14,0]],'Hotel Sur a 202 ida y vuelta')
  recorrer([25.5,-53.5,0,0],[[25.5,-44.8,0],[2,-44.8,0],[2,-15.5,0],[-2.5,-15.5,0]],'COLE a Silencio')
  recorrer([-2.5,-15.5,0,0],[[-1,-15.5,0],[-1,-26,0],[24.5,-26,0],[24.5,-24,0],[22.6,-24,0]],'Silencio al pasaje')
- recorrer([22.6,-24,0,0],[[24.5,-24,0],[24.5,-26,0],[6.2,-26,0],[6.2,-34.5,0]],'Pasaje a Marta')
+ recorrer([22.6,-24,0,0],[[24.5,-24,0],[24.5,-26,0],[6.2,-26,0],[6.2,-38.5,0]],'Pasaje al Hotel Sur')
+ jump(1);frame()
+ test($('zone').textContent==='HOTEL SUR'&&!$('use').hidden,'Entrada señalizada bajo la marquesina')
  for(const i of [1,2,15]){
   jump(i);frame();$('use').click()
   test(room===i&&height(x,z)!==null,'Entrada '+i)
   frame();$('use').click()
+  if(i===1)test(Math.hypot(x-6.2,z+38.5)<.01,'Salida por la puerta de Lima')
   test(!room&&height(x,z)!==null,'Salida '+i)
  }
  jump(8);frame();$('use').click();test(!dialogo.hidden,'Vicky');mostrar(null)

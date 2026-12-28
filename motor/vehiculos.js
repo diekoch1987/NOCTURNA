@@ -97,7 +97,7 @@ function carFinish(m,id,control){
 // Modelo, X, Z, orientación en cuartos de vuelta, pintura opcional.
 // Las sendas en Lima y Garay ocupan hasta 8,15 m desde el cruce.
 const plazas=[
- [0,3.62,-10.98,2], [2,3.7,-17.65,2], [3,3.63,-31.6,2],
+ [0,3.62,-10.98,2], [2,3.7,-17.65,2], [3,3.63,-51.6,2],
  [1,11.35,-3.69,-1], [0,18.6,-3.57,-1,0x266f89], [2,35,-3.72,-1],
  [1,-3.68,-19.3,0,0x79314d], [0,-3.58,-25.7,0,0xb6aaa2],
  [2,-13.9,-3.64,-1,0x476872], [3,-26.7,3.66,1],

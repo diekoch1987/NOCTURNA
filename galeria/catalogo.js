@@ -578,8 +578,8 @@ const catalogo = [
   {
     "titulo": "Constitución · Plano provisional del barrio",
     "categoria": "escenarios",
-    "original": "../diseno/Constitucion-02.png",
-    "miniatura": "mini/plano.webp"
+    "original": "../diseno/Constitucion-03.png",
+    "miniatura": "mini/plano-03.png"
   },
   {
     "titulo": "Estación de Energía COLE",

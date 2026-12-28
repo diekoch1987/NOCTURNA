@@ -38,7 +38,7 @@ with sync_playwright() as p, tempfile.TemporaryDirectory() as tmp:
         page.wait_for_function("s=>document.querySelector('#use').textContent.includes(s)",arg=txt)
     def entrar():
         boton('plan')
-        mapa(-53.5,-53.5)
+        mapa(-34.5,-15.5)
         esperar('NOE')
         page.keyboard.press('e')
         page.wait_for_selector('#charla[data-noe]')

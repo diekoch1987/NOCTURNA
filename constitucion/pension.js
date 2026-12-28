@@ -1,12 +1,20 @@
 import {lote as modulos} from './modulos.js'
 import * as T from 'three'
-import {taller,dibujo,placa} from './solid.js'
+import {taller,dibujo,placa as rotulo} from './solid.js'
 import {biblioteca} from './materiales.js'
 
 export const alto=3.6
 export function pension(scene,lote,arte){
  const root=new T.Group()
  scene.add(root);root.position.set(lote.x,0,lote.z)
+ // Eje X del plano interior hacia la escalera, a la izquierda del acceso.
+ root.scale.x=-1
+ function placa(...args){
+  const m=rotulo(...args)
+  m.map.repeat.x=-1
+  m.map.offset.x=1
+  return m
+ }
  const paredes=[],obstaculos=[]
  function grupo(y=0){
   const g=new T.Group();g.position.y=y;root.add(g)
@@ -31,7 +39,7 @@ export function pension(scene,lote,arte){
  const madera=piso(true)
  function imagen(t,u,v,w,h,x,y,z,W,H){
   const geo=new T.PlaneGeometry(W,H),uv=geo.attributes.uv
-  for(let k=0;k<4;k++)uv.setXY(k,(u+w*uv.getX(k))/1254,1-(v+h*(1-uv.getY(k)))/1254)
+  for(let k=0;k<4;k++)uv.setXY(k,(u+w*(1-uv.getX(k)))/arte.map.image.width,1-(v+h*(1-uv.getY(k)))/arte.map.image.height)
   t.pon(geo,arte,x,y,z)
  }
  function pared(n,x,z,a,w,ver){
@@ -52,7 +60,7 @@ export function pension(scene,lote,arte){
    front.b(roble,0,1.35,.12,2.1,2.7,.16)
    front.b(placa('SALIDA','#7fffea'),0,2.93,.16,1.85,.34,.04)
    right.b(placa('SEGUNDO PISO   ›'),2,2.55,.17,3.15,.52,.05)
-   for(const x of [-3.4,.1,3.4])imagen(left,171,800,164,272,x,1.93,.15,1.32,2.22)
+   for(const x of [-3.4,.1,3.4])imagen(left,264,300,115,145,x,1.93,.15,1.32,2.22)
   }else{
    for(const x of [-3,0,3]){
     back.b(roble,x,1.32,.13,1.6,2.64,.16)
@@ -60,7 +68,7 @@ export function pension(scene,lote,arte){
     back.b(laton,x+.56,1,.26,.1,.12,.08)
    }
    for(const x of [0,3]){
-    imagen(front,182,180,171,224,x,1.96,.18,1.76,2.45)
+    imagen(front,962,307,126,136,x,1.96,.18,1.76,2.45)
     for(const s of [-1,1])front.b(vino,x+s*.97,1.95,.23,.32,2.64,.18)
    }
   }
@@ -85,7 +93,7 @@ export function pension(scene,lote,arte){
  b(piso(false),0,-.055,-.25,10,.11,11.5)
  alfombra(bajo,-.7,1,2.8,5.2)
  b(roble,-1.25,1.75,-3.5,7.5,3.5,.24)
- imagen(bajo,639,837,98,168,-1.35,1.97,-3.33,2.78,2.55)
+ imagen(bajo,933,783,145,136,-1.35,1.97,-3.33,2.78,2.55)
  b(placa('HOTEL SUR','#ffda8c','#192538'),-1.35,3.11,-3.19,3.74,.54,.06)
  for(const x of [-3.61,.89]){
   b(oscuro,x,1.98,-3.29,1.36,1.86,.2)
@@ -104,11 +112,37 @@ export function pension(scene,lote,arte){
   const x=-3.51+i*1.13
   b(laton,x,.55,-1.61,1.04,.86,.04);b(roble,x,.55,-1.58,.98,.8,.04)
  }
- b(negro,.85,1.52,-2,.65,.6,.26);imagen(bajo,352,920,59,100,.85,1.51,-1.85,.38,.52)
+ b(negro,.85,1.52,-2,.65,.6,.26);imagen(bajo,566,848,63,93,.85,1.51,-1.85,.38,.52)
  b(crema,-1.2,1.23,-1.92,.84,.05,.38)
  bajo.pon(new T.SphereGeometry(.114,16,8),laton,-.32,1.23,-1.82)
  for(const x of [-3.4,.56]){luz(bajo,x,2.62,-1.87);b(oscuro,x,3.09,-1.87,.033,.88,.033)}
- b(roble,-4.32,.34,1,.9,.67,3);b(vino,-4.32,.72,1,.96,.22,3);bloque(bajo,-4.32,1,1,3)
+ // Rincón del ventanal de Lima, junto al mostrador.
+ const cuero=m(0x96372e),costura=m(0xd58251)
+ for(const s of [-1,1]){
+  const x=-3.82,z=1+s*1.27
+  bajo.eje(x,z,s*.48)
+  b(roble,0,.22,0,.86,.31,.87)
+  b(vino,-.43,.62,0,.21,.92,1.12)
+  b(cuero,.01,.44,0,.92,.19,.87)
+  for(const lado of [-1,1]){
+   b(vino,.01,.49,lado*.49,1,.46,.17)
+   bajo.pon(new T.CylinderGeometry(.114,.114,1.04,12).rotateZ(pi/2),cuero,.01,.71,lado*.49)
+   bajo.pon(new T.TorusGeometry(.093,.011,6,14).rotateY(pi/2),costura,.534,.71,lado*.49)
+  }
+  for(let i=-2;i<=2;i++){
+   bajo.pon(new T.SphereGeometry(1,8,6).scale(.12,.28,.119),cuero,-.33,.82,i*.19)
+   bajo.pon(new T.SphereGeometry(.021,6,4),laton,-.21,.84,i*.19)
+  }
+  bloque(bajo,x,z,1.31,1.36)
+ }
+ bajo.eje(0,0)
+ for(const [h,r,a,mat] of [[.09,.35,.12,roble],[.33,.098,.52,laton],[.59,.54,.082,roble],[.642,.53,.025,laton],[.78,.106,.26,crema]]){
+  bajo.pon(new T.CylinderGeometry(r,r,a,24),mat,-3.16,h,1)
+ }
+ for(let j=0;j<9;j++)bajo.pon(new T.SphereGeometry(.074,6,4),j%3?crema:ambar,-3.16+.109*Math.cos(j*2.4),.96+.036*Math.sin(j*3.9),1+.109*Math.sin(j*2.4))
+ bloque(bajo,-3.16,1,1.08,1.08)
+ b(laton,-3.5,1.49,-1.98,.04,.56,.04)
+ bajo.pon(new T.CylinderGeometry(.14,.29,.29,16),ambar,-3.5,1.89,-1.98)
  const cartel=grupo();cartel.b(placa('2°   HABITACIONES   ↑','#96fff4','#123238'),3.76,3.18,2.6,2.15,.44,.07)
  for(const x of [2.77,4.75])cartel.b(oscuro,x,3.4,2.6,.028,.4,.028)
  bajo.pon(new T.PlaneGeometry(7.5,11.5).rotateX(pi/2),oscuro,-1.25,3.59,-.25)
@@ -121,14 +155,18 @@ export function pension(scene,lote,arte){
  plantas.eje(-4.77,.87,pi/2)
  plantas.b(0x694633,0,1.93,0,2.22,1.41,.12)
  for(let i=-2;i<=2;i++)plantas.b(i%2?0xcda160:0xd4c8a4,i*.39,2+.19*Math.sin(i*8),.08,.38,.49,.04,.13*Math.cos(i))
- plantas.cartel('AVISOS',0,2.46,.09,1.01,.27)
+ bajo.eje(-4.77,.87,pi/2)
+ b(placa('AVISOS'),0,2.46,.09,1.01,.27,.015)
  plantas.fin()
  bajo.fin()
- // Escalera a la derecha de recepción. El borde del descanso coincide con el último peldaño.
+ // Escalera a la izquierda de recepción. El borde del descanso coincide con el último peldaño.
  const e=escalera.b
  for(let i=0;i<20;i++){
   const z=2.5-(i+.5)*.3,h=(i+1)*alto/20
   e(roble,3.75,h/2,z,2.5,h,.3);e(laton,3.75,h,z+.14,2.5,.022,.025)
+  e(vino,3.75,h+.009,z,1.62,.016,.298)
+  e(vino,3.75,h-.085,z+.152,1.62,.17,.009)
+  e(laton,3.75,h+.022,z+.138,1.73,.023,.03)
   if(i%2===0)e(oscuro,2.54,h+.44,z,.054,.88,.055)
  }
  e(roble,2.54,2.78,-.5,.1,.09,7,Math.atan(.6))
@@ -187,6 +225,7 @@ export function pension(scene,lote,arte){
  equipo.fin()
  pieza.fin()
  function altura(x,z,y){
+  x=-x
   if(x< -4.65||x>4.65||z>5.15||z< -5.65)return null
   if(x>=2.5&&z>=-3.5&&z<=2.5){
    const h=(2.5-z)*.6
@@ -200,7 +239,9 @@ export function pension(scene,lote,arte){
   return h
  }
  function mostrar(cam,x,y,z){
-  const p=cam.position.clone().sub(root.position),arriba=y>alto-.18,dormitorio=arriba&&z> -2.5
+  const p=root.worldToLocal(cam.position.clone()),arriba=y>alto-.18,dormitorio=arriba&&z> -2.5
+  // Recortar la escalera como las paredes si la cámara cruza la baranda.
+  escalera.g.visible=!(y===0&&x> -2.5&&p.x>2.5&&p.z<2.55)
   cartel.g.visible=z>2.6&&y===0
   bajo.g.visible=y<1.9;pieza.g.visible=arriba;pasillo.g.visible=y>1.6
   for(const [g,n,ver] of paredes)g.visible=(n?y>1.4:y<2)&&ver(p)

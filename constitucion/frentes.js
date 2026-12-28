@@ -75,15 +75,20 @@ function comercio(m,id,W,H,titulo,color){
    }
   }else{
    for(let j=0;j<6;j++){
-    const w2=w*.48-j*.24
+    const w2=(gal ? 2.04 : w*.48)-j*.24
     for(const a of [-1,1]){
      b(color,x+a*w2,1.65,.34,.046,1.05+w2*.6,.076)
      b(color,x,1.65+a*(.52+w2*.3),.34,w2*2,.044,.07)
     }
    }
+   if(gal)for(const a of [-1,1]){
+    const u=x+a*w*.375
+    b(acero,u,1.65,.34,.095,2.46,.09)
+    b(color,u,1.65,.4,.038,1.96,.05)
+   }
    cartel(gal?'PASEO':'VR',x,1.64,.43,1.12,.52)
   }
-  for(const u of [1.56,ancho-.37]){
+  for(const u of gal?[1.56,ancho*.42,ancho-.37]:[1.56,ancho-.37]){
    b(base,s*u,1.82,.42,.42,3.63,.73,0,0)
    for(const y of [.24,2.87,3.53])b(tono,s*u,y,.44,.57,.24,.81)
    b(color,s*u,2.1,.82,.061,1.29,.05)
@@ -109,8 +114,9 @@ function comercio(m,id,W,H,titulo,color){
  const niveles=Math.max(1,Math.floor((H-4)/2.5))
  for(let j=0;j<niveles&&H>5;j++){
   const h=(H-4.2)/niveles
-  for(let k=-2;k<=2;k++){
-   const x=k*W*.19,y=4.18+h*(j+.5)
+  const n=gal?4:2
+  for(let k=-n;k<=n;k++){
+   const x=k*W*(gal ? .11 : .19),y=4.18+h*(j+.5)
    vano(m,x,y,1.64,h*.76,(k+j)%3===0?luz:0x263044)
    if(retro||gal){
     balcon(m,x,y-h*.36,1.94)
@@ -298,9 +304,9 @@ export function medianeras(g,W,D,H,tipo,caras){
 
 // Los bloques especiales también tienen laterales sobre los pasajes.
 export function hoteles(g,marta){
- const m=lote(g,marta?'Pensión · patios y balcones':'Silencio · alas laterales')
+ const m=lote(g,marta?'Hotel Sur · laterales':'Silencio · alas laterales')
  const {b,cartel,maceta,eje,tubo,arco}=m
- const muros=marta?0x706058:0x642138, alto=marta?11:10
+ const muros=marta?0x485250:0x642138, alto=marta?9.64:10
  for(const s of [-1,1]){
   eje(s*7.5,0,s*Math.PI/2)
   b(muros,0,alto/2,.032,15,alto,.064,0,0)
@@ -326,24 +332,7 @@ export function hoteles(g,marta){
   for(let k=-2;k<=2;k++)b(tinta,-4.25,2.84+k*.088,.61,1.06,.04,.05)
  }
  eje(0,7.5)
- if(marta){
-  for(const x of [-7,-2.19,2.19,7]){
-   b(0x655443,x,5.37,.09,.29,10.59,.26,0,0)
-   for(const y of [.4,3.98,7.79,10.69])b(piedra,x,y,.18,.56,.21,.43)
-  }
-  for(const x of [-4.33,0,4.33])for(const y of [5.08,7.91]){
-   for(const s of [-1,1])b(tinta,x+s*1.06,y+.99,.071,.083,2.23,.15)
-   b(piedra,x,y+2.17,.09,2.43,.15,.27)
-   maceta(x+.87,y+.05,.41,.27)
-  }
-  for(const s of [-1,1]){
-   b(madera,s*.66,1.53,-.97,.096,3.03,.11)
-   b(bronce,s*.19,1.19,-.89,.054,.48,.09)
-   b(luz,s*1.75,2.44,.35,.21,.67,.22)
-  }
-  b(acero,0,3.15,-.49,2.93,.14,1.21)
-  cartel('RECEPCIÓN',0,3.17,.16,2.22,.27)
- }else{
+ if(!marta){
   for(const x of [-4.8,0,4.8])for(const y of [5.52,8.52]){
    if((x===4.8&&y>6)||(x===0&&y<6))continue
    for(const s of [-1,1])b(tinta,x+s*1.56,y,.24,.09,2.23,.12)
@@ -356,7 +345,7 @@ export function hoteles(g,marta){
    b(0xff7765,s*1.97,2.13,.39,.22,.61,.079)
   }
  }
- for(const x of [-4.74,4.74]){
+ if(!marta)for(const x of [-4.74,4.74]){
   b(tinta,x,alto+.34,-6,2.61,.68,1.42)
   for(let j=0;j<6;j++)b(acero,x,alto+.09+j*.096,-5.25,2.42,.053,.14)
  }

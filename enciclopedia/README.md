@@ -233,7 +233,15 @@ Registrar información descubierta sin duplicados, distinguir testimonios de hec
 
 ## Voz narrativa
 
-Una sola voz externa omnisciente cuenta la historia. Habla con corrección y hace comentarios ácidos y mordaces. Conoce los pensamientos de Nocturna, pero no los verbaliza en nombre de ella. Nocturna no la oye. Puede haber rupturas ocasionales de la cuarta pared. La posible relevancia argumental de su identidad queda abierta.
+La historia se cuenta desde la experiencia de Nocturna. El jugador comparte lo que ve, escucha, recuerda y deduce. Una sospecha puede ser equivocada. Un pensamiento no convierte un testimonio en un hecho verificado ni revela lo que otra persona piensa.
+
+- **Diálogo.** El personaje habla en voz alta. La opción breve del jugador da paso a la frase completa de Nocturna y a la reacción de su interlocutor.
+- **Pensamiento.** Nocturna habla para sí, en primera persona. El plano de sus ojos y el globo oscuro distinguen su voz interior. Las habilidades pueden abrir una lectura adicional de la escena. Los demás personajes no la oyen.
+- **Acotación.** Una frase breve en presente describe un gesto o un silencio observable. Aparece sin nombre ni avatar encima de la última frase, que permanece a la vista. Ambas se retiran juntas. Una acción que abre la escena puede aparecer sola.
+
+En la plaza, Vicky habla de Ana. Su frase sigue en pantalla mientras acomoda la guitarra entre las piernas. En la capilla, el empujoncito de Noe es visible para cualquiera. La impresión de que ya son amigas le pertenece a Nocturna.
+
+La cámara, el sonido, las expresiones y las pausas tienen prioridad cuando bastan para contar lo que sucede. En la apertura del Día 1, la espera frente a COLE da pie al monólogo interior de Nocturna.
 
 La apertura combina presentación cinematográfica e interacción desde el comienzo. Su escaleta y las decisiones de puesta en escena se desarrollan en el [archivo de guion](../guion/README.md).
 
@@ -420,7 +428,7 @@ Solo se incorporan al canon decisiones confirmadas. Las propuestas y los diálog
 
 **01 · Fundación del archivo.** Mundo, protagonista, barrio, casos y arte oficial. Para consultar apuntes anteriores, Hotel Silencio reemplazó a Kamuro y COLE a Redline. La Rubia y El Loco Morales conservaron sus puestos.
 
-**02 · 20/12/2026 — Personalidad, ideología y voz narrativa.** Se incorporan los rasgos confirmados de Nocturna, su sensibilidad social y oposición al autoritarismo, y la omnisciencia del narrador. Se separa el desarrollo del guion en `guion/README.md`; las propuestas y los diálogos de prueba permanecen fuera del canon.
+**02 · 20/12/2026 — Personalidad, ideología y voz narrativa.** Se incorporan los rasgos confirmados de Nocturna, su sensibilidad social y su oposición al autoritarismo. Se separa el desarrollo del guion en `guion/README.md`; las propuestas y los diálogos de prueba permanecen fuera del canon.
 
 **03 · 20/12/2026 — Vínculos, Constitución y estructura argumental.** Se confirma la relación profesional previa con el barrio, la visión afectiva de Nocturna, la coexistencia de las dos investigaciones y la importancia de la decisión sobre la viuda. Se mantienen abiertas las consecuencias y la jerarquía de las tramas.
 
@@ -450,3 +458,5 @@ Solo se incorporan al canon decisiones confirmadas. Las propuestas y los diálog
 **15 · 27/12/2026 — Noe, Teresa y mecánicas narrativas.** Se incorporan las fichas, función social de Capilla Belmont, misión y arco reservado, guion aprobado, pruebas de habilidad, confianza, donaciones, tarot y cuaderno. Se distinguen parámetros provisionales y contenido pendiente; no se afirma implementación en el motor.
 
 **16 · 27/12/2026 — Interfaz narrativa del truco.** Se aprueba la opción C y se incorpora al laboratorio V0.5, con retratos de prueba, mesa y panel narrativo. No cambia el reglamento ni el alcance de los cuatro sujetos de prueba.
+
+**17 · 27/12/2026 — Perspectiva de Nocturna.** Se unifica la voz narrativa en torno a la protagonista desde la apertura. Se distinguen diálogos, pensamientos subjetivos y acotaciones visuales. Esta decisión sustituye la definición de voz del 20/12.

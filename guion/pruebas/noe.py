@@ -114,7 +114,7 @@ with sync_playwright() as p, tempfile.TemporaryDirectory() as tmp:
     mapa(34.5,20)
     esperar('HABLAR · E')
     page.wait_for_function("""()=>{document.querySelector('#use').click();return !document.querySelector('#charla').hidden}""")
-    assert page.inner_text('#voz')=='NARRADOR'
+    assert page.locator('#charla').get_attribute('data-modo')=='acotacion'
     assert 'Vicky' in page.inner_text('#linea')
     assert page.inner_text('#charla #if-lugar')=='Plaza Constitución'
     elegir(0)

@@ -74,7 +74,7 @@ test('la alternativa no repite el pedido ni la reacción y la pista solo se obti
  assert.equal(seguimiento(m).pista,undefined)
  c.cerrar()
  const d=conversacion(original,m)
- assert.equal(d.pagina.voz,'NARRADOR')
+ assert.equal(d.pagina.voz,'ACOTACION')
  d.avanzar(0)
  assert.match(seguimiento(m).pista,/Hierba Verde/)
  const texto=m.exportar().filter(e=>e.tipo==='linea').map(e=>e.texto).join(' ')
@@ -131,7 +131,7 @@ test('una decisión repetida no duplica el premio ni la misión y las condicione
  g.roberto[1][2]=v=>v.recuerda('decision','ayuda')&&v.confianza===2
  g.roberto[2][2]='trabajar'
  const c=conversacion(g,m,'roberto')
- for(let i=0;i<4;i++)c.avanzar(0)
+ while(c.pagina.opciones.length===1)c.avanzar(0)
  assert.deepEqual(c.pagina.opciones.map(o=>o.destino),['encargo',''])
  c.avanzar(0)
  assert.equal(m.confianza,2)
@@ -189,4 +189,16 @@ test('la terminal está al alcance desde la llegada a la farmacia y fuera de alc
  assert.ok(alAlcance(t,-6.2,27.75))
  assert.ok(!alAlcance(t,-8,29))
  assert.ok(!alAlcance(t,0,29))
+})
+test('Una partida guardada en el gesto recupera la frase y avanza sin repetirla',()=>{
+ const m=crearMemoria('vicky',{almacen:null})
+ m.registrar({tipo:'posicion',nodo:'preocupacion',linea:4})
+ const c=conversacion(original,m)
+ assert.equal(c.pagina.voz,'VICKY')
+ assert.match(c.pagina.texto,/su mujer, Ana/)
+ assert.match(c.pagina.acotacion,/entre las piernas/)
+ assert.match(c.avanzar(0).texto,/falleció/)
+ const legado=structuredClone(original)
+ legado.inicio[0][0][0]='NARRADOR'
+ assert.equal(validar(legado).inicio[0][0][0],'ACOTACION')
 })

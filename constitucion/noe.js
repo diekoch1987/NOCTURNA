@@ -1,3 +1,4 @@
+import {intervencion} from '../motor/intervencion.js'
 import {crearMemoria} from '../motor/memoria.js'
 import {resolverPrueba,puedeTirar} from '../motor/pruebasHabilidad.js'
 import {crearDonaciones} from '../motor/donaciones.js'
@@ -24,19 +25,20 @@ const oferta='Soy detective privada. Quizás pueda averiguar algo.'
 const ayuda='¿Necesitan ayuda con algo?'
 const aceptar='Voy a ver qué puedo hacer.'
 const despedida='Nada, pasaba a saludarte.'
-const n=texto=>['NOE',texto],a=texto=>['NARRADOR',texto],p=texto=>['NOCTURNA',texto]
+const n=(texto,gesto)=>['NOE',texto,gesto],a=texto=>['ACOTACION',texto],p=texto=>['NOCTURNA',texto]
+const pensar=texto=>['PENSAMIENTO',texto]
 const lineas={
  NOE_001:[n('¡Buenas! ¿Venís por las donaciones, por el tarot o porque necesitás un milagro? Te aviso que para lo último tenemos bastante demora.')],
  NOE_002_A:[n('Depende del milagro. Si querés llegar a fin de mes, ni Dios te puede garantizar nada.'),a('Noe se ríe.'),n('Soy Noe, un gusto. ¿Cómo te llamás?')],
  NOE_002_B:[n('Una jornada solidaria. Juntamos ropa, alimentos, medicamentos... Lo que venga. Cada vez tenemos más gente que necesita ayuda y menos gente que puede darla.'),n('Soy Noe, por cierto. ¿Vos?')],
  NOE_002_C:[n('Y sí. Dios nunca me dijo que no podía tirar las cartas. El cura, en cambio, tiene sus opiniones.'),a('Noe sonríe.'),n('Soy Noe. ¿Cómo te llamás?')],
  NOE_003:[p('Nocturna.'),n('¿Nocturna? ¡Qué nombre te mandaste! Yo también lo soy, eh, pero no por gusto.'),a('Noe se ríe a carcajadas de su propio chiste.'),n('¿Qué te trae por acá?')],
- NOE_004:[n('¡Ay, qué amor! Mirá que acá siempre necesitamos una mano. No te voy a dejar ir más, eh.'),
-  a('Noe empuja a Nocturna ligeramente con su mano. Nocturna sentía que ya eran amigas.'),
-  n('Estamos organizando una jornada solidaria para las familias del barrio. Cualquier cosa que tengas viene bien. Ropa, comida, qué sé yo.'),
-  a('Su expresión se vuelve ligeramente más seria.')],
+ NOE_004:[n('¡Ay, qué amor! Mirá que acá siempre necesitamos una mano. No te voy a dejar ir más, eh.','Noe le da un empujoncito a Nocturna.'),
+  pensar('Hace treinta segundos que la conozco y ya somos amigas.'),
+  n('Estamos organizando una jornada solidaria para las familias del barrio. Cualquier cosa que tengas viene bien. Ropa, comida, qué sé yo.','Noe se pone seria.'),
+  pensar('Mmm… Hay algo más.')],
  NOE_005_SUCCESS:[n('El problema es que hay gente que figura como beneficiaria de una ayuda que nunca recibió. Y cuando intentamos averiguar qué pasó, nadie nos da una respuesta.')],
- NOE_005_FAILURE:[a('Su expresión se vuelve ligeramente más seria.')],
+ NOE_005_FAILURE:[pensar('Ropa, comida… Algo voy a encontrar.')],
  NOE_006:[n('¿En serio? ¡Mirá vos! Y yo que estaba por tirarte las cartas para ver a qué te dedicabas.'),a('Noe se ríe.'),
   n('Mirá, todo empezó hace unas semanas. Una señora que viene siempre a la parroquia me pidió ayuda para tramitar una asistencia económica. Cuando consultamos su expediente, resulta que ya la estaba cobrando. ¡Pero la mujer no había visto un peso!'),
   n('Empecé a preguntar entre la gente que viene acá y encontré varios casos iguales.'),a('Noe baja ligeramente la voz.'),
@@ -119,7 +121,10 @@ export function crearNoe({memoria:m=crearMemoria('noe'),prueba=intuicion,azar,do
    m.registrar(...eventos,{tipo:'fin'},{tipo:'posicion',nodo:null})
    return pagina=null
   }
-  const [voz,texto]=lineas[nodo][linea],ultima=linea===lineas[nodo].length-1
+  const turno=intervencion(lineas[nodo],linea)
+  linea=turno.inicio
+  const {voz,texto,siguiente}=turno,ultima=siguiente===lineas[nodo].length
+  const acotacion=turno.acotacion||lineas[nodo][linea][2]
   if(!linea)eventos.push({tipo:'nodo',id:nodo,unico:'nodo:'+nodo})
   if(nodo==='NOE_005_SUCCESS')eventos.push(mision('AVAILABLE'))
   if(nodo==='NOE_007_A'&&ultima){
@@ -140,11 +145,11 @@ export function crearNoe({memoria:m=crearMemoria('noe'),prueba=intuicion,azar,do
     eventos.push({tipo:'nodo',id:nodo,unico:'nodo:'+nodo})
    }
    m.registrar(...eventos,{tipo:'posicion',nodo,linea})
-   return pagina={nodo,linea,voz,texto,tirada,animar,opciones:tirada.exito?[ruta(cambio,'NOE_005_SUCCESS')]:opciones(nodo)}
+   return pagina={nodo,linea,voz,texto:lineas[nodo][linea][1],tirada,animar,opciones:tirada.exito?[ruta(cambio,'NOE_005_SUCCESS')]:opciones(nodo)}
   }
   m.registrar(...eventos,{tipo:'posicion',nodo,linea})
-  pagina={nodo,linea,voz,texto}
-  if(!ultima)pagina.opciones=[{...continuar(nodo),linea:linea+1}]
+  pagina={nodo,linea,voz,texto,acotacion}
+  if(!ultima)pagina.opciones=[{...continuar(nodo),linea:siguiente}]
   else pagina.opciones=opciones(nodo)
   if(nodo==='NOE_005_FAILURE')pagina.tirada=m.ultimo('tirada',prueba.id)
   if(nodo==='NOE_DONACIONES'){

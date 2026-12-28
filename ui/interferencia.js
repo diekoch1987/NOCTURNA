@@ -6,7 +6,7 @@ export function modoDe(pagina){
  const voz=sinTildes(pagina.voz)
  const modo=sinTildes(pagina.modo??pagina.mode)
  if(['PENSAMIENTO','THOUGHT','INTERNO'].includes(modo)||voz==='PENSAMIENTO')return 'pensamiento'
- if(voz==='NARRADOR')return 'narrador'
+ if(voz==='ACOTACION')return 'acotacion'
  if(personas.has(voz))return 'habla'
  return 'sistema'
 }
@@ -67,9 +67,10 @@ export function crearInterferencia(root,{avisos}={}){
   if(!pagina){cerrar();return}
   cierre.abrir()
   const voz=sinTildes(pagina.voz),modo=modoDe(pagina)
-  if(modo==='narrador'){
-   const e=expresionDe(pagina.texto)
-   const contexto=sinTildes(pagina.texto)
+  const gesto=modo==='acotacion'?pagina.texto:pagina.acotacion
+  if(gesto){
+   const e=expresionDe(gesto)
+   const contexto=sinTildes(gesto)
    const personaje=contexto.includes('VICKY')?'VICKY':/\bNOE\b/.test(contexto)?'NOE':npc
    if(e&&personaje)expresiones.set(personaje,e)
   }
@@ -86,11 +87,24 @@ export function crearInterferencia(root,{avisos}={}){
   q('#if-lugar').textContent=lugar+(errorGuardado?' · No se pudo guardar':'')
   q('.if-ayuda').textContent=root.hasAttribute('data-continuar')?'Espacio / tocá en cualquier lugar':'↑ ↓ / A–'+String.fromCharCode(64+pagina.opciones.length)+' / tocar para elegir'
   const panel=q('#texto'),firma=modo+':'+voz
-  if(firma!==ultimoPanel){
+  let nota=q('.if-acotacion')
+  if(!nota){
+   nota=document.createElement('div')
+   nota.className='if-acotacion'
+   nota.setAttribute('aria-live','polite')
+   panel.prepend(nota)
+  }
+  nota.hidden=!pagina.acotacion
+  nota.textContent=pagina.acotacion||''
+  if(pagina.acotacion){
+   nota.style.animation='none';void nota.offsetWidth;nota.style.animation=''
+  }
+  if(firma!==ultimoPanel||panel.hasAttribute('data-anotado')){
    panel.style.animation='none';void panel.offsetWidth;panel.style.animation=''
   }
+  panel.toggleAttribute('data-anotado',!!pagina.acotacion)
   ultimoPanel=firma
-  q('#voz').textContent=modo==='pensamiento'?'NOCTURNA':pagina.voz
+  q('#voz').textContent=modo==='acotacion'?'':modo==='pensamiento'?'NOCTURNA':pagina.voz
   q('#linea').textContent=pagina.texto
   q('#linea').scrollTop=0
   if(!avisos&&voz==='NUEVA MISION SECUNDARIA'&&anterior!==pagina.nodo)notificar('Nueva misión secundaria',pagina.texto.split('\n')[0])
@@ -109,7 +123,19 @@ export function pintarRespuestas(contenedor,rutas,{seleccionar,activar}){
   etiqueta.textContent=texto
   if(pendiente)etiqueta.appendChild(document.createElement('small')).textContent='Continuación pendiente'
   boton.append(etiqueta)
-  boton.onclick=()=>{if(!contenedor.inert)activar(i)}
+  boton.onclick=async()=>{
+   if(contenedor.inert)return
+   const root=contenedor.closest('#charla')
+   const panel=root?.querySelector('#texto[data-anotado]')
+   if(!panel?.animate||matchMedia('(prefers-reduced-motion: reduce)').matches)return activar(i)
+   // Una sola salida para el globo y su gesto. Ignorar entradas repetidas
+   // y descartar el avance si entretanto se cerró o cambió la escena.
+   contenedor.inert=true
+   const salida=panel.animate([{opacity:1},{opacity:0,transform:'translateY(6px)'}],
+    {duration:150,easing:'ease-in'})
+   try{await salida.finished}finally{contenedor.inert=false}
+   if(!root.hidden&&!root.inert&&boton.isConnected)activar(i)
+  }
   boton.onfocus=()=>seleccionar(i)
   boton.onpointerenter=e=>{if(e.pointerType==='mouse')seleccionar(i)}
   contenedor.append(boton)

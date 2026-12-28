@@ -47,7 +47,7 @@ test('cruce de interlocutores conserva arte, modo y encuadre saliente',()=>{
  assert.deepEqual(r.tiempos,[DURACION_RETRATO])
  r.ejecutar();assert.equal(el.capas.length,0)
 })
-test('pensamiento a narrador sale desde su propio modo y no deja retrato activo',()=>{
+test('pensamiento a acotacion sale desde su propio modo y no deja retrato activo',()=>{
  const {el,r,ui}=contexto()
  ui.actualizar(estado('NOCTURNA','pensamiento','seria'))
  ui.actualizar(null)

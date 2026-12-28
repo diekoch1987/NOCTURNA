@@ -32,7 +32,7 @@ El **Cuaderno** aparece dentro del plano cuando hay testimonios u objetivos. Los
 | guion/pruebas/noe.test.mjs y guion/pruebas/noe.py | Nuevas pruebas de estados y de la escena en Chromium. |
 | guion/noe-implementacion.md | Nueva ficha técnica y de prueba. |
 
-Se reutilizaron la memoria por NPC de motor/memoria.js, el formato de páginas y controles de Vicky, el mapa, las figuras del barrio, los materiales, el enfoque y los módulos de geometría. El retrato usa directamente NOE.png mediante CSS. La cámara de la capilla mira hacia la puerta. Las acciones del guion se cuentan mediante el narrador, como en la conversación de Vicky.
+Se reutilizaron la memoria por NPC de motor/memoria.js, el formato de páginas y controles de Vicky, el mapa, las figuras del barrio, los materiales, el enfoque y los módulos de geometría. El retrato usa directamente NOE.png mediante CSS. La cámara de la capilla mira hacia la puerta. Los gestos de Noe y Vicky aparecen sobre sus frases. Las impresiones de Nocturna tienen un turno propio de pensamiento.
 
 ## Guardado y reglas
 
@@ -74,4 +74,4 @@ python3 diseno/constitucion/pruebas/capturas.py /tmp/noe-regresion belmont ruta
 - **31 de 31** comprobaciones del mapa, incluidos accesos, escaleras y recorridos.
 - **Chromium con WebGL** verificó conversación, éxito y fallo, recarga, aceptación, cuaderno, regreso a la capilla y vuelta a Vicky. Los valores forzados de dado solo se usan en pruebas.
 
-Se corrigió la repetición visual del dado al recargar y se ajustó el recorte del retrato. También se corrigió la comprobación que esperaba a Vicky antes de la apertura del narrador. No quedaron fallos en las pruebas ejecutadas.
+Se corrigió la repetición visual del dado al recargar y se ajustó el recorte del retrato. También se corrigió la comprobación que esperaba a Vicky antes de la acotación inicial. No quedaron fallos en las pruebas ejecutadas.

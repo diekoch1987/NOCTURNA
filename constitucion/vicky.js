@@ -3,7 +3,7 @@ import {original,conversacion,seguimiento,recuperarDomicilio} from './vickyV2.js
 export {original}
 
 const guion='nocturna.vicky.guion.2'
-const voces=['VICKY','NOCTURNA','NARRADOR','PENSAMIENTO']
+const voces=['VICKY','NOCTURNA','ACOTACION','PENSAMIENTO']
 const acciones=['dar_dinero','negar_dinero','trabajar','morirse','disculpa','cuestionar','ayuda','nombre_nocturna','pendiente','promesa']
 const datos=new Set(Object.values(original).flatMap(n=>n[0].map(l=>l[2])).filter(Boolean))
 const salir=()=>['','','']
@@ -15,6 +15,7 @@ export function validar(g){
   if(!/^[a-z][a-z0-9_]{0,23}$/.test(id)||id in Object.prototype||!Array.isArray(n)||!n.length||n.length>5)throw Error('Revisá el nodo '+id)
   // Permite importar explícitamente los borradores del editor anterior.
   if(typeof n[0]==='string')n[0]=[['VICKY',n[0]]]
+  if(Array.isArray(n[0]))for(const l of n[0])if(Array.isArray(l)&&l[0]==='NARRADOR')l[0]='ACOTACION'
   if(!Array.isArray(n[0])||!n[0].length||n[0].some(l=>!Array.isArray(l)||!voces.includes(l[0])||!valido(l[1],240)||
     (l.length!==2&&(l.length!==3||!datos.has(l[2])))))throw Error('Revisá las intervenciones de '+id)
   const opciones=n.slice(1)
@@ -123,7 +124,7 @@ export function crearGuion(probar){
   })
   boton(main,'＋ Intervención',()=>{n[0].push(['VICKY','']);dibujar();main.querySelectorAll('textarea')[n[0].length-1].focus()})
   const nota=document.createElement('p')
-  nota.textContent='Sin respuestas, la charla termina. Una respuesta vacía con destino enlaza nodos con Continuar. La decisión determina el efecto en la partida.'
+  nota.textContent='Una acotación tras una frase aparece encima del diálogo. Sin respuestas, la charla termina. Una respuesta vacía con destino enlaza nodos con Continuar. La decisión determina el efecto en la partida.'
   main.append(nota)
   n.slice(1).forEach((r,i)=>{
    const fila=document.createElement('fieldset')

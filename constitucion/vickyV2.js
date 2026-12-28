@@ -1,8 +1,9 @@
+import {intervencion} from '../motor/intervencion.js'
 import {domicilio} from './envios.js'
 // Cada nodo contiene una secuencia de intervenciones y después sus opciones.
 // Opción = texto, destino, nodo requerido y, si corresponde, decisión estable.
 const v=(texto,dato)=>dato?['VICKY',texto,dato]:['VICKY',texto]
-const n=texto=>['NARRADOR',texto]
+const n=texto=>['ACOTACION',texto]
 const yo=texto=>['NOCTURNA',texto]
 const pedido='¿No tendrás algo de dinero para darme?'
 const dinero=()=>[['Sí, tomá. (Darle dinero).','dias','','dar_dinero'],['No, no tengo nada.','negativa','','negar_dinero']]
@@ -25,8 +26,8 @@ export const original={
  negativa:[[v('Está bien. Gracias igual por detenerte.'),n('Vicky acomoda su guitarra y vuelve a tocar.')]],
  regreso:[[v(pedido)],...dinero()],
  dias:[[yo('Sí, tomá.'),n('Nocturna le entrega dinero. Vicky lo recibe con una sonrisa.'),v('Muchas gracias.'),
-  n('La mujer agacha la cabeza sonriendo mientras guarda el dinero en su abrigo.'),
-  n('Se produce un silencio y Nocturna amaga con seguir su camino, pero Vicky vuelve a hablar.'),
+  n('Vicky guarda el dinero en el abrigo.'),
+  n('Tras un silencio, Nocturna amaga con irse.'),
   v('Vienen siendo unos días muy difíciles, ¿sabés?')],
   ['¿Pasó algo?','preocupacion',''],['¿Probaste con trabajar?','trabajar','','trabajar'],
   ['Espero que las cosas mejoren.','ojala','']],
@@ -34,7 +35,7 @@ export const original={
  ojala:[[v('Ojalá. Muchas gracias por todo.')]],
  preocupacion:[[yo('¿Pasó algo?'),v('Todos los jueves venía a verme. Hace años.','jueves'),
   n('Vicky mira a Nocturna a los ojos.'),v('Años, eh. Venía con su mujer, Ana.','ana'),
-  n('Ahora Vicky mira el suelo frío como buscando algo y acomoda su guitarra sobre las piernas.'),
+  n('Vicky baja la mirada y acomoda la guitarra entre las piernas.'),
   v('Ana falleció hace dos años ya. ¡Pero él siguió viniendo, eh! Todos los jueves estaba acá.','fallecimiento_ana')],
   ['¿Sabés dónde vive?','roberto',''],['Viste cómo son los viejos, pueden morirse.','insensibilidad','','morirse'],
   ['Espero que esté bien.','','']],
@@ -45,7 +46,7 @@ export const original={
   ['Bueno, ojalá esté bien.','','']],
  disculpa:[[v('Está bien, no te preocupes.')],['','roberto','']],
  roberto:[[v('No exactamente. Sé que vive por acá cerca. Siempre volvía caminando.','vive_cerca'),
-  n('Vicky se queda pensativa unos segundos.'),
+  ['PENSAMIENTO','Años viéndose todos los jueves y ni una dirección. ¿Qué más sabrá de él?'],
   v('Los jueves, cuando no podía venir, me mandaba dinero por Cipay. Ni siquiera cuando murió Ana dejó de hacerlo.','transferencias'),
   n('Levanta la mirada.'),v('Perdoname, ni siquiera te dije cómo se llama. Roberto.','nombre_roberto')],
   ['Si un viejo necesita ayuda, me anoto. ¿Cómo puedo ayudar?','encargo','','ayuda'],
@@ -55,7 +56,7 @@ export const original={
   n('Vicky guarda silencio unos instantes.'),v('¿Tan difícil es de entender?')],
   ['Tenés razón. ¿Cómo puedo ayudarte?','encargo_alternativo','','ayuda'],despedida()],
  encargo:[[v('¿En serio?'),n('Vicky la mira con sorpresa.')],['','pista','']],
- encargo_alternativo:[[n('Vicky parece sorprendida por el ofrecimiento.')],['','pista','']],
+ encargo_alternativo:[[n('Vicky abre los ojos y levanta las cejas.')],['','pista','']],
  pista:[encargo,...nombre],
  presentacion:[[yo('Me gusta que me llamen Nocturna.'),v('Nocturna... Qué buen nombre artístico.'),n('Vicky sonríe.'),
   v('Yo soy Victoria, pero todo el mundo me dice Vicky. Muchas gracias, Nocturna. De verdad.','nombre_vicky')],
@@ -121,9 +122,11 @@ export function conversacion(g,m,desde){
    return null
   }
   const [lineas,...rutas]=g[nodo]
-  const [voz,texto,dato]=lineas[linea]
+  const {inicio,siguiente,voz,texto,acotacion}=intervencion(lineas,linea)
+  linea=inicio
+  const dato=lineas[linea][2]
   if(!linea||!pagina)eventos.push({tipo:'nodo',id:nodo})
-  eventos.push({tipo:'linea',nodo,linea,voz,texto},{tipo:'posicion',nodo,linea})
+  eventos.push({tipo:'linea',nodo,linea,voz,texto,acotacion},{tipo:'posicion',nodo,linea})
   if(voz==='VICKY'&&texto.includes('¿'))eventos.push({tipo:'pregunta',autor:voz,texto})
   if(dato)eventos.push({tipo:'informacion',id:dato,texto})
   if(dato==='hierba_verde'&&m.recuerda('decision','ayuda')){
@@ -131,7 +134,7 @@ export function conversacion(g,m,desde){
   }
   m.registrar(...eventos)
   const opciones=[]
-  if(linea+1<lineas.length)opciones.push({texto:'Continuar',destino:nodo,linea:linea+1})
+  if(siguiente<lineas.length)opciones.push({texto:'Continuar',destino:nodo,linea:siguiente})
   else{
    rutas.forEach((r,i)=>{
     if(r[2]&&!m.cumple(r[2]))return
@@ -139,7 +142,7 @@ export function conversacion(g,m,desde){
    })
    if(!opciones.length)opciones.push({texto:'Finalizar',destino:''})
   }
-  return {nodo,linea,voz,texto,opciones}
+  return {nodo,linea,voz,texto,acotacion,opciones}
  }
  const inicio=desde?{nodo:desde,linea:0}:regreso(g,m)
  pagina=mostrar(inicio.nodo,inicio.linea,[{tipo:'encuentro',numero:m.encuentros+1}])

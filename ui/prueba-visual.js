@@ -4,11 +4,11 @@ import {crearNotificaciones,avisosDeEventos} from './notificaciones.js'
 const avisos=crearNotificaciones()
 const root=document.querySelector('#charla'), ui=crearInterferencia(root,{avisos}), opciones=document.querySelector('#respuestas')
 const escenas={
- VICKY:{voz:'VICKY',texto:'Yo soy Victoria, pero todo el mundo me dice Vicky. Muchas gracias, Nocturna. De verdad.',opciones:[{texto:'Voy a pasar por la farmacia. Si averiguo algo, te aviso.',pendiente:true},{texto:'Antes de irme, ¿hay algo más que deba saber sobre Roberto?',pendiente:true},{texto:'¿Qué tipo de música tocás?',pendiente:true}]},
- NOE:{voz:'NOE',texto:'¡Buenas! ¿Venís por las donaciones, por el tarot o porque necesitás un milagro? Te aviso que para lo último tenemos bastante demora.',opciones:[{texto:'Lo único que faltaba, que cobren los milagros.'},{texto:'¿Qué están organizando acá?'},{texto:'¿Tarot? ¿En una iglesia?'},{texto:'Nada, estoy de paso.'}]},
+ VICKY:{voz:'VICKY',acotacion:'Vicky baja la mirada y acomoda la guitarra entre las piernas.',texto:'Yo soy Victoria, pero todo el mundo me dice Vicky. Muchas gracias, Nocturna. De verdad.',opciones:[{texto:'Voy a pasar por la farmacia. Si averiguo algo, te aviso.',pendiente:true},{texto:'Antes de irme, ¿hay algo más que deba saber sobre Roberto?',pendiente:true},{texto:'¿Qué tipo de música tocás?',pendiente:true}]},
+ NOE:{voz:'NOE',acotacion:'Noe sonríe.',texto:'¡Buenas! ¿Venís por las donaciones, por el tarot o porque necesitás un milagro? Te aviso que para lo último tenemos bastante demora.',opciones:[{texto:'Lo único que faltaba, que cobren los milagros.'},{texto:'¿Qué están organizando acá?'},{texto:'¿Tarot? ¿En una iglesia?'},{texto:'Nada, estoy de paso.'}]},
  NOCTURNA:{voz:'NOCTURNA',texto:'Voy a ver qué puedo hacer.',opciones:[{texto:'Continuar'}]},
  PENSAMIENTO:{voz:'NOCTURNA',modo:'pensamiento',texto:'Hay algo que no me están contando.',opciones:[{texto:'Continuar'}]},
- NARRADOR:{voz:'NARRADOR',texto:'La plaza queda en silencio por un instante.',opciones:[{texto:'Continuar'}]}
+ ACOTACION:{voz:'ACOTACION',texto:'La plaza queda en silencio por un instante.',opciones:[{texto:'Continuar'}]}
 }
 let actual='VICKY',npc='VICKY',iExp=0,sel=0
 const expresiones=['normal','seria','alegre']
@@ -20,7 +20,7 @@ function render(modo,reiniciar=true){
  document.body.dataset.npcPreview=npc
  const d={...escenas[modo],expresion:modo==='PENSAMIENTO'?'seria':expresiones[iExp]}
  ui.mostrar(d,{npc,lugar:npc==='NOE'?'Capilla Belmont':'Plaza Constitución'})
- pintarRespuestas(opciones,d.opciones,{seleccionar,activar:()=>render(['NOCTURNA','PENSAMIENTO','NARRADOR'].includes(modo)?npc:'NOCTURNA')})
+ pintarRespuestas(opciones,d.opciones,{seleccionar,activar:()=>render(['NOCTURNA','PENSAMIENTO','ACOTACION'].includes(modo)?npc:'NOCTURNA')})
 }
 for(const modo of Object.keys(escenas))document.querySelector('#pv-'+modo.toLowerCase()).onclick=()=>render(modo)
 document.querySelector('#pv-cerrar').onclick=()=>ui.cerrar()

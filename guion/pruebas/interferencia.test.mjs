@@ -1,3 +1,4 @@
+globalThis.matchMedia=()=>({matches:true})
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {modoDe,expresionDe,crearInterferencia} from '../../ui/interferencia.js'
@@ -6,7 +7,7 @@ test('Voces y pensamientos son estados distintos, nunca inferidos del texto',()=
  assert.equal(modoDe(pagina('NOCTURNA','Pienso que...')),'habla')
  assert.equal(modoDe(pagina('NOCTURNA','...',[],{modo:'pensamiento'})),'pensamiento')
  assert.equal(modoDe(pagina('PENSAMIENTO','...')),'pensamiento')
- assert.equal(modoDe(pagina('NARRADOR','Nocturna piensa.')),'narrador')
+ assert.equal(modoDe(pagina('ACOTACION','Nocturna piensa.')),'acotacion')
  assert.equal(modoDe(pagina('INVESTIGACIÓN','...')),'sistema')
 })
 test('Expresiones solo a partir de indicaciones narrativas',()=>{
@@ -16,13 +17,13 @@ test('Expresiones solo a partir de indicaciones narrativas',()=>{
  assert.equal(expresionDe('Nocturna camina.'),null)
 })
 function entorno(){
- const elemento=()=>({hidden:false,dataset:{},style:{},textContent:'',scrollTop:4,offsetWidth:1})
- const mapa=new Map(['.if-globo','#respuestas','.if-retrato','.if-aviso','#if-lugar','.if-ayuda','#texto','#voz','#linea','.if-aviso strong','.if-aviso span'].map(k=>[k,elemento()]))
+ const elemento=()=>({toggleAttribute(){},hasAttribute(){return false},hidden:false,dataset:{},style:{},textContent:'',scrollTop:4,offsetWidth:1})
+ const mapa=new Map(['.if-acotacion','.if-globo','#respuestas','.if-retrato','.if-aviso','#if-lugar','.if-ayuda','#texto','#voz','#linea','.if-aviso strong','.if-aviso span'].map(k=>[k,elemento()]))
  const eventos={}
  const globo=mapa.get('.if-globo')
  globo.append=el=>{el.parentNode=globo}
  mapa.get('#texto').after=el=>{el.parentNode=null}
- const root={addEventListener:(k,fn)=>{eventos[k]=fn},removeAttribute(k){this.attrs.delete(k)},dataset:{},attrs:new Set(),hasAttribute(k){return this.attrs.has(k)},querySelector:k=>mapa.get(k),toggleAttribute(k,v){v?this.attrs.add(k):this.attrs.delete(k)}}
+ const root={setAttribute(k){this.attrs.add(k)},addEventListener:(k,fn)=>{eventos[k]=fn},removeAttribute(k){this.attrs.delete(k)},dataset:{},attrs:new Set(),hasAttribute(k){return this.attrs.has(k)},querySelector:k=>mapa.get(k),toggleAttribute(k,v){v?this.attrs.add(k):this.attrs.delete(k)}}
  const ui=crearInterferencia(root), contexto={npc:'VICKY',lugar:'PLAZA CONSTITUCIÓN'}
  const render=p=>ui.mostrar(p,contexto)
  return {ui,root,eventos,mapa,render,globo}
@@ -32,7 +33,7 @@ test('El presentador conserva el texto y alterna retrato y modo',()=>{
  render(pagina('VICKY','¿Hola?', [{texto:'A'},{texto:'B'}]))
  assert.equal(mapa.get('.if-retrato').dataset.persona,'vicky')
  assert.equal(root.attrs.has('data-continuar'),false)
- render(pagina('NARRADOR','Vicky frunce el ceño.'))
+ render(pagina('ACOTACION','Vicky frunce el ceño.'))
  assert.equal(mapa.get('.if-retrato').hidden,true)
  render(pagina('VICKY','No entiendo.'))
  assert.equal(mapa.get('.if-retrato').dataset.expresion,'seria')
@@ -46,7 +47,7 @@ test('El presentador conserva el texto y alterna retrato y modo',()=>{
  assert.equal(mapa.get('#linea').textContent,'Algo no cierra.')
  ui.notificar('Misión','Roberto')
  assert.equal(mapa.get('.if-aviso').hidden,false)
- ui.cerrar()
+ ui.cerrar({inmediato:true})
  assert.equal(mapa.get('.if-retrato').hidden,true)
  assert.equal(mapa.get('.if-aviso').hidden,true)
 })
@@ -56,7 +57,7 @@ test('El fondo sólo avanza un Continuar activo y respeta botones y arrastres',(
  let avances=0
  const tocar=(control=false)=>eventos.click({button:0,target:{closest:()=>control}})
  opciones.firstElementChild={click(){avances++;tocar(true)}}
- for(const voz of ['NOE','NOCTURNA','VICKY','PENSAMIENTO','NARRADOR','SISTEMA']){
+ for(const voz of ['NOE','NOCTURNA','VICKY','PENSAMIENTO','ACOTACION','SISTEMA']){
   render(pagina(voz,'Texto'))
   assert.equal(opciones.parentNode,globo)
   tocar()
@@ -76,7 +77,21 @@ test('El fondo sólo avanza un Continuar activo y respeta botones y arrastres',(
   tocar()
  }
  render(pagina('NOE','Texto'))
- ui.cerrar()
+ ui.cerrar({inmediato:true})
  tocar()
  assert.equal(avances,6)
+})
+test('El gesto comparte panel y retrato, y se limpia al pasar al pensamiento',()=>{
+ const {render,mapa,root}=entorno()
+ render(pagina('VICKY','Años, eh.',undefined,{acotacion:'Vicky acomoda la guitarra.'}))
+ assert.equal(mapa.get('#linea').textContent,'Años, eh.')
+ assert.equal(mapa.get('.if-acotacion').textContent,'Vicky acomoda la guitarra.')
+ assert.equal(mapa.get('.if-retrato').dataset.persona,'vicky')
+ render(pagina('PENSAMIENTO','¿Qué más sabrá?'))
+ assert.equal(root.dataset.modo,'pensamiento')
+ assert.equal(mapa.get('.if-acotacion').hidden,true)
+ assert.equal(mapa.get('#voz').textContent,'NOCTURNA')
+ render(pagina('ACOTACION','Silencio.'))
+ assert.equal(mapa.get('#voz').textContent,'')
+ assert.equal(mapa.get('.if-retrato').hidden,true)
 })

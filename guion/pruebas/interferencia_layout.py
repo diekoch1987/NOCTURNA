@@ -87,7 +87,7 @@ try:
         page.locator("#pv-pensamiento").click()
         page.locator(".if-retrato-saliente").wait_for(state="detached")
         estado = page.evaluate('''() => {
-          document.querySelector('#pv-narrador').click();
+          document.querySelector('#pv-acotacion').click();
           const activo=document.querySelector('.if-retrato:not(.if-retrato-saliente)');
           const salida=document.querySelector('.if-retrato-saliente');
           return [activo.hidden,salida?.dataset.modo,salida&&getComputedStyle(salida).animationName];

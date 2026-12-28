@@ -21,17 +21,24 @@ Noe clasifica donaciones y recibe a Nocturna con una sonrisa.
 - D. Nada, solo paseaba. Un gusto, Noe. Nos vemos. (Irte).
 ## Una mano solidaria
 **Noe:** — ¡Ay, qué amor! Mirá que acá siempre necesitamos una mano. No te voy a dejar ir más, eh.
-*Noe empuja a Nocturna ligeramente con su mano. Nocturna sentía que ya eran amigas.*
-— Estamos organizando una jornada solidaria para las familias del barrio. Cualquier cosa que tengas viene bien. Ropa, comida, qué sé yo.
-*Su expresión se vuelve ligeramente más seria.*
+*Noe le da un empujoncito a Nocturna.*
+
+**Nocturna · Pensamiento** — Hace treinta segundos que la conozco y ya somos amigas.
+
+**Noe** — Estamos organizando una jornada solidaria para las familias del barrio. Cualquier cosa que tengas viene bien. Ropa, comida, qué sé yo.
+*Noe se pone seria.*
 Tirada de Intuición + D6, dificultad 8, modificador de prueba +6. No otorga confianza.
 ### Éxito
+**Nocturna · Pensamiento** — Mmm… Hay algo más.
+
 **Nocturna:** — ¿Qué pasó? ¡Te cambió la cara!
 **Noe:** — El problema es que hay gente que figura como beneficiaria de una ayuda que nunca recibió. Y cuando intentamos averiguar qué pasó, nadie nos da una respuesta.
 - A. Soy detective privada. Quizás pueda averiguar algo. (+1 confianza una sola vez; continúa).
 - B. Me refería a colaborar con alguna donación. (Donaciones; conserva resultado).
 - C. Espero que puedan solucionarlo. (Irte; conserva resultado).
 ### Fallo
+**Nocturna · Pensamiento** — Ropa, comida… Algo voy a encontrar.
+
 La misión permanece oculta.
 - A. ¿Cuánto cobrás una lectura de tarot? (Si no fue explorada).
 - B. ¡Genial! Voy a mirar qué puedo encontrar y vuelvo. (Irte).

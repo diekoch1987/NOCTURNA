@@ -26,11 +26,11 @@
  --if-panel-left:calc(var(--if-safe-l) + 7 * var(--if-u));
  --if-panel-width:min(calc(65 * var(--if-u)),calc(53 * var(--if-u) + .42 * var(--if-extra)));
 }
-#charla:is([data-modo=narrador],[data-modo=sistema]) .if-stage{
+#charla:is([data-modo=acotacion],[data-modo=sistema]) .if-stage{
  --if-panel-left:calc(var(--if-safe-l) + 7 * var(--if-u));
  --if-panel-width:min(calc(65 * var(--if-u)),calc(52 * var(--if-u) + .42 * var(--if-extra)));
 }
-#charla[data-continuar]:is([data-modo=narrador],[data-modo=sistema]) .if-stage{
+#charla[data-continuar]:is([data-modo=acotacion],[data-modo=sistema]) .if-stage{
  --if-panel-width:min(calc(87 * var(--if-u)),calc(74 * var(--if-u) + .5 * var(--if-extra)));
  --if-panel-left:calc(var(--if-safe-l) + (var(--if-w) - var(--if-panel-width)) / 2);
 }
@@ -64,10 +64,10 @@
 #charla .if-globo::before{content:"";position:absolute;inset:0 calc(.65 * var(--if-u)) calc(.45 * var(--if-u)) 0;clip-path:polygon(4.5% 0,100% 0,93.5% 100%,0 100%);background:var(--if-blanco);z-index:-1}
 #charla #linea{display:block;margin:0;min-height:calc(8.8 * var(--if-u));padding:calc(2 * var(--if-u)) calc(3.8 * var(--if-u)) calc(2.7 * var(--if-u)) calc(3.2 * var(--if-u));color:var(--if-negro);font:400 max(13px,calc(2.08 * var(--if-u)))/1.44 var(--if-texto);overflow-wrap:break-word;white-space:pre-wrap;max-height:42dvh;overflow:auto;touch-action:pan-y;user-select:text}
 #charla[data-modo=pensamiento] .if-globo{padding:1px calc(.2 * var(--if-u)) calc(.22 * var(--if-u)) 0}
-#charla:is([data-modo=pensamiento],[data-modo=narrador],[data-modo=sistema]) .if-globo::before{background:#101012}
-#charla:is([data-modo=pensamiento],[data-modo=narrador],[data-modo=sistema]) #linea{color:var(--if-blanco)}
-#charla[data-modo=narrador] #linea{font-style:italic}
-#charla:is([data-modo=narrador],[data-modo=sistema]) #voz{font-size:calc(2.9 * var(--if-u))}
+#charla:is([data-modo=pensamiento],[data-modo=acotacion],[data-modo=sistema]) .if-globo::before{background:#101012}
+#charla:is([data-modo=pensamiento],[data-modo=acotacion],[data-modo=sistema]) #linea{color:var(--if-blanco)}
+#charla[data-modo=acotacion] #linea{font-style:italic}
+#charla:is([data-modo=acotacion],[data-modo=sistema]) #voz{font-size:calc(2.9 * var(--if-u))}
 #charla #respuestas{position:absolute;z-index:5;right:calc(var(--if-safe-r) + calc(4 * var(--if-u)));bottom:calc(var(--if-safe-b) + 9%);width:var(--if-respuestas-width);display:flex;flex-direction:column;gap:calc(.58 * var(--if-u));isolation:isolate;max-height:60%;overflow:auto;scrollbar-width:thin;touch-action:pan-y}
 #charla #respuestas::before{content:"";position:absolute;inset:calc(-1 * var(--if-u)) 0 calc(-1 * var(--if-u)) calc(-1 * var(--if-u));background:linear-gradient(90deg,transparent,#101012dd 27%,#101012ac 80%,transparent);z-index:-3;pointer-events:none}
 #charla #respuestas.esperando{visibility:hidden}
@@ -123,13 +123,13 @@
 @keyframes if-aviso-text{from{opacity:0}to{opacity:1}}
 /* En vertical se apilan las zonas; no se reduce el área 3D ni se fuerza otro aspecto. */
 @media(orientation:portrait),(orientation:landscape) and (max-width:600px) and (max-aspect-ratio:3/2){
- #charla .if-stage,#charla[data-continuar] .if-stage,#charla[data-modo=pensamiento] .if-stage,#charla:is([data-modo=narrador],[data-modo=sistema]) .if-stage,#charla[data-continuar]:is([data-modo=narrador],[data-modo=sistema]) .if-stage{
+ #charla .if-stage,#charla[data-continuar] .if-stage,#charla[data-modo=pensamiento] .if-stage,#charla:is([data-modo=acotacion],[data-modo=sistema]) .if-stage,#charla[data-continuar]:is([data-modo=acotacion],[data-modo=sistema]) .if-stage{
   --if-u:calc(var(--if-w) * .01);
   --if-panel-left:calc(var(--if-safe-l) + 4 * var(--if-u));
   --if-panel-width:calc(92 * var(--if-u));
   --if-panel-bottom:calc(var(--if-safe-b) + 36%);
  }
- #charla[data-continuar] .if-stage,#charla[data-continuar]:is([data-modo=narrador],[data-modo=sistema]) .if-stage{--if-panel-bottom:calc(var(--if-safe-b) + 12%)}
+ #charla[data-continuar] .if-stage,#charla[data-continuar]:is([data-modo=acotacion],[data-modo=sistema]) .if-stage{--if-panel-bottom:calc(var(--if-safe-b) + 12%)}
  #charla .if-lugar{max-width:90%;padding:calc(2 * var(--if-u)) calc(5 * var(--if-u)) calc(2.4 * var(--if-u)) calc(3 * var(--if-u))}
  #charla .if-lugar strong{font-size:calc(6 * var(--if-u))}
  #charla .if-lugar span{font-size:calc(3.4 * var(--if-u))}
@@ -221,4 +221,27 @@ body:has(#charla:not([hidden]) #prueba:not([hidden])) #if-notificacion{
 @keyframes if-desvanecer{to{opacity:0}}
 @media(prefers-reduced-motion:reduce){
  #charla .if-retrato[data-transicion],#charla[data-cerrando] *{animation:none!important;transition:none!important}
+}
+
+/* La acción pertenece al mismo panel que la frase, también al salir. */
+#charla .if-acotacion,#charla[data-modo=acotacion] #linea{
+ font:italic 400 clamp(13px,calc(1.58 * var(--if-u)),30px)/1.36 var(--if-texto);
+ color:#f4f1eb;text-align:center;overflow-wrap:anywhere
+}
+#charla .if-acotacion{
+ width:94%;margin:0 auto max(5px,calc(.55 * var(--if-u)));padding:.48em 1.1em;
+ background:linear-gradient(100deg,#101012b8,#101012f2 18% 82%,#101012b8);
+ border-left:3px solid var(--if-rojo);max-height:17dvh;overflow:auto;touch-action:pan-y;
+ animation:if-gesto .26s .32s ease-out both
+}
+#charla[data-modo=acotacion] .if-voz{display:none}
+#charla[data-modo=acotacion] .if-globo{background:#101012dc;clip-path:none;padding:0}
+#charla[data-modo=acotacion] .if-globo::before{content:none}
+#charla[data-modo=acotacion] #linea{min-height:max(48px,calc(var(--if-avance,32px) + 12px));padding-block:1em}
+#charla #texto[data-anotado] #linea{max-height:35dvh}
+@keyframes if-gesto{from{opacity:0;transform:translateY(.6em)}to{opacity:1;transform:none}}
+@media(orientation:portrait),(max-width:600px){
+ #charla .if-acotacion,#charla[data-modo=acotacion] #linea{font-size:clamp(13px,3.45vw,22px)}
+ #charla #texto[data-anotado] #linea{max-height:23dvh}
+ #charla .if-acotacion{max-height:12dvh}
 }

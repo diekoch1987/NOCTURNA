@@ -46,7 +46,7 @@ with sync_playwright() as p, TemporaryDirectory() as temporal:
         localStorage.setItem('nocturna.vicky.memoria.1','["inicio","tren"]')""")
     abrir()
     pulsa('e')
-    assert page.inner_text('#voz')=='NARRADOR'
+    assert page.locator('#charla').get_attribute('data-modo')=='acotacion'
     pulsa('Space')
     assert page.locator('#respuestas button').count()==4
     page.wait_for_timeout(2400)

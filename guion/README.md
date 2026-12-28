@@ -18,6 +18,12 @@ Apertura híbrida: presentación cinematográfica con participación del jugador
 
 Clasificación de trabajo propuesta: microinteracciones narrativas, minijuegos y mecánicas principales. Evitar interacciones redundantes.
 
+## Perspectiva y puesta en escena
+
+Escribir desde lo que Nocturna puede percibir. Reservar su primera persona para asociaciones, dudas, humor y deducciones. Una tirada puede habilitar un pensamiento. No anticipar una pista aún desconocida.
+
+En el guion, una acción en cursiva detrás de una frase se superpone a esa frase. Dar tiempo a leer el diálogo antes de desplegar el gesto y retirar ambos juntos al avanzar. Si la escena todavía no tiene diálogo, la acotación puede abrirla sola. Cuando el gesto ya se entiende por la animación o el sonido, evitar describirlo otra vez.
+
 ## Arquitectura narrativa y agencia del jugador
 
 El mundo contiene acontecimientos inmutables (por ejemplo, la muerte del empleado de COLE). Las decisiones del jugador pueden modificar cómo descubre la verdad, si llega a descubrirla y qué consecuencias tienen sus acciones. Algunas decisiones tendrán consecuencias graves. Nocturna conserva su personalidad definida; el jugador decide cómo actúa dentro de ella.
@@ -46,13 +52,13 @@ El calendario permite alternar investigaciones, introducir acontecimientos indep
 |---|---|---|
 | 01 | Pantalla negra, destellos y respuesta sonora; indicación mínima. | Participación inicial mediante un botón. |
 | 02 | La luz revela la prótesis izquierda y luego el rostro y los colmillos de Nocturna. | Transición a presentación cinematográfica. |
-| 03 | Narrador breve: Nocturna lleva aproximadamente media hora esperando al empleado. Predomina la atmósfera. | Sin definir. |
+| 03 | Pensamiento de Nocturna, línea de trabajo. «Media hora mirando esa puerta. ¿A qué hora salís, flaco?» Pausa. La cámara sigue en la salida de COLE. | Sin definir. |
 | 04 | El empleado sale de COLE. | Transición al objetivo de investigación. |
 | 05 | Nocturna comprueba su identidad con una fotografía. | Microinteracción propuesta. |
 | 06 | Recorrido por Constitución; presentación gradual del barrio. | Recorrido lineal; reglas de interacción pendientes. |
 | 07 | Llegada al Hotel Silencio. | Transición a la siguiente secuencia. |
 
-El recorrido es una introducción atmosférica lineal desde COLE hasta el Hotel Silencio. Combina exposición mediante el narrador, pensamientos expresados por Nocturna y narrativa ambiental. La protagonista conoce el barrio por trabajos anteriores, sin vínculo emocional previo. Se preservan espacios de silencio y no se exige un incidente adicional. El narrador conoce sus pensamientos, pero no los verbaliza por ella. Nocturna no lo oye.
+El recorrido es una introducción atmosférica lineal desde COLE hasta el Hotel Silencio. El monólogo interior de Nocturna alterna con el sonido de la calle y los detalles del entorno. La protagonista conoce el barrio por trabajos anteriores, sin vínculo emocional previo. Se preservan espacios de silencio y no se exige un incidente adicional.
 
 ## Día 1 — Organización acordada
 
@@ -90,7 +96,7 @@ La motivación inicial de Nocturna es profesional: quiere saber qué ocurrió y 
 
 ## Día 1 — Secuencia 05: Hotel de Doña Marta
 
-Escena 01: recorrido breve, lineal y jugable hacia el hotel, con exposición adicional mediante narrador, pensamientos y entorno; tono introspectivo y posible profundización en su visión de la policía. Escena 02: primera conversación con Marta, acuerdo de alojamiento y contraste cálido con el exterior, sin forzar intimidad inmediata. Escena 03: presentación de la habitación, revisión de evidencias, reflexión y cierre tranquilo de jornada, sin descubrimiento adicional ni giro forzado. La tarifa reducida puede llegar posteriormente cuando Marta descubre que Nocturna ayudó a alguien que conoce; la relación previa exacta sigue abierta.
+Escena 01: recorrido breve, lineal y jugable hacia el hotel, con pensamientos de Nocturna sobre lo que acaba de presenciar. Dejar que el sonido de la calle ocupe las pausas. Escena 02: primera conversación con Marta, acuerdo de alojamiento y contraste cálido con el exterior, sin forzar intimidad inmediata. Escena 03: presentación de la habitación, revisión de evidencias, reflexión y cierre tranquilo de jornada, sin descubrimiento adicional ni giro forzado. La tarifa reducida puede llegar posteriormente cuando Marta descubre que Nocturna ayudó a alguien que conoce; la relación previa exacta sigue abierta.
 
 La habitación es base de operaciones y permite revisar evidencias; es un posible espacio para consultar noticias, organizar casos, recibir mensajes y finalizar jornadas. Su evolución visual es una propuesta de puesta en escena.
 
@@ -119,13 +125,12 @@ Alternativas de trabajo no aprobadas: revelar toda la información conocida, rev
 - Jerarquía y posibles conexiones entre las tramas.
 - Música, sonido, duración y transición de la apertura.
 - Reglas y accesibilidad de las interacciones.
-- Distribución de pensamientos y narración; diálogos definitivos.
+- Ritmo del monólogo interior, silencios y diálogos definitivos.
 - Escaletas detalladas, duración y diálogos de las cinco secuencias; hora exacta de apertura.
 - Diseño de minijuegos, tatuaje y momento del reconocimiento televisivo.
 - Pasado de Marta, origen de su relación con Nocturna y posible desenlace.
 - Implementación de la revisión de evidencias, otras funciones definitivas de la habitación y conversaciones opcionales.
 - Código moral, defectos, vulnerabilidades y evolución de Nocturna.
-- Identidad, motivaciones y fiabilidad del narrador.
 
 ## Registro
 

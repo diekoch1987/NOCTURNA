@@ -2,7 +2,27 @@
 
 [Guion interactivo y decisiones](../constitucion/vickyV2.js) · [Memoria](../motor/memoria.js) · [Editor](../constitucion/vicky.js)
 
-En la plaza, usá **Hablar** o **E**. Las flechas cambian la selección y Enter o Espacio confirman. También podés tocar cada botón. El rótulo distingue a Vicky, Nocturna y el narrador. Escape interrumpe la charla y conserva la última intervención. El plano muestra la misión y, una vez comunicada la pista, el objetivo de visitar Hierba Verde.
+En la plaza, usá **Hablar** o **E**. Las flechas cambian la selección y Enter o Espacio confirman. También podés tocar cada botón. El rótulo identifica a quien habla y distingue los pensamientos de Nocturna. Escape interrumpe la charla y conserva la última intervención. El plano muestra la misión y, una vez comunicada la pista, el objetivo de visitar Hierba Verde.
+
+## Plaza · Pasajes de la conversación
+
+*Vicky está sentada en un banco de la plaza con su guitarra. Al ver pasar a Nocturna, levanta la mano.*
+
+**Vicky** — Disculpame, ¿te puedo hacer una pregunta?
+
+En la rama de preocupación, mantener la frase sobre Ana mientras aparece el gesto.
+
+**Vicky** — Años, eh. Venía con su mujer, Ana.
+
+*Vicky baja la mirada y acomoda la guitarra entre las piernas.*
+
+**Vicky** — Ana falleció hace dos años ya. ¡Pero él siguió viniendo, eh! Todos los jueves estaba acá.
+
+Al preguntar por el domicilio, el plano de ojos introduce la deducción.
+
+**Vicky** — No exactamente. Sé que vive por acá cerca. Siempre volvía caminando.
+
+**Nocturna · Pensamiento** — Años viéndose todos los jueves y ni una dirección. ¿Qué más sabrá de él?
 
 ## Recorridos
 
@@ -18,7 +38,7 @@ En la plaza, usá **Hablar** o **E**. Las flechas cambian la selección y Enter 
 
 Las opciones pendientes cierran la charla tras registrarse. No se simulan su continuación ni la resolución de la misión. Los reencuentros reutilizan intervenciones escritas. Tras una entrega y antes del encargo se vuelve al último parlamento del 03, sin repetir la entrega. Tras ofrecer ayuda se vuelve a la pregunta del nombre o al final del 07 según corresponda. Una interrupción a mitad del diálogo tiene prioridad sobre estos retornos.
 
-La entrega se registra como acontecimiento. La exploración todavía no tiene billetera ni importe definido. Los gestos de escena se cuentan mediante el narrador. La figura provisional está sentada con la guitarra.
+La entrega se registra como acontecimiento. La exploración todavía no tiene billetera ni importe definido. Los gestos aparecen en cursiva sobre el parlamento. La figura provisional está sentada con la guitarra.
 
 ## Memoria y edición
 

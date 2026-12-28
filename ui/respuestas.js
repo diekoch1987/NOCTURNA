@@ -59,6 +59,9 @@ export function responder(pagina,i,guion){
  const siguiente=guion.avanzar(i)
  if(!intenciones.has(op.texto)||siguiente===pagina)return siguiente
  const texto=op.texto.replace(' (Darle dinero).','')
+ // Si el nuevo nodo abre con una reacción, conservar la respuesta elegida
+ // como base del gesto. El próximo toque avanza el guion una sola vez.
+ if(siguiente?.voz==='ACOTACION')return {...siguiente,voz:'NOCTURNA',texto,acotacion:siguiente.texto}
  if(siguiente?.voz==='NOCTURNA'&&siguiente.texto===texto)return siguiente
  return {esRespuesta:true,nodo:pagina.nodo,voz:'NOCTURNA',texto,
   opciones:[{texto:'Continuar'}],siguiente}

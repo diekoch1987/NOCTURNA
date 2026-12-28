@@ -169,7 +169,7 @@ test('06 · donaciones sin stock, cancelación, doble confirmación y confianza'
 test('07 · interrupción durante la presentación, tirada, relato y aceptación',()=>{
  const j=partida()
  j.elegir('Nada');assert.equal(j.volver().nodo,'NOE_001')
- for(const opcion of ['Lo único','Continuar','Continuar','Continuar','Continuar','Continuar','Continuar','¿Necesitan',
+ for(const opcion of ['Lo único','Continuar','Continuar','Continuar','Continuar','¿Necesitan',
   'Continuar','Continuar','Continuar','¿Qué pasó','Soy detective','Continuar','Continuar']){
   const p=j.elegir(opcion)
   const reanudada=j.volver()
@@ -251,4 +251,20 @@ test('11 · tarot anterior a una tirada fallida y persistencia al cerrar',()=>{
  assert.equal(k.tiradas,0)
  assert.deepEqual(k.lista(),['¡Genial! Voy a mirar qué puedo encontrar y vuelvo.'])
  assert.equal(k.diario().estado,'HIDDEN')
+})
+test('El gesto y la impresión de amistad se separan, la sospecha exige éxito',()=>{
+ for(const dado of [1,6]){
+  const j=partida(dado)
+  j.avanzar('Lo único')
+  const frase=j.elegir('¿Necesitan')
+  assert.match(frase.acotacion,/empujoncito/)
+  const idea=j.elegir('Continuar')
+  assert.equal(idea.voz,'PENSAMIENTO')
+  assert.match(idea.texto,/amigas/)
+  assert.match(j.elegir('Continuar').acotacion,/seria/)
+  const resultado=j.elegir('Continuar')
+  assert.equal(resultado.texto.includes('Hay algo más'),dado===6)
+  assert.equal(j.volver().texto,resultado.texto)
+  assert.equal(j.tiradas,1)
+ }
 })

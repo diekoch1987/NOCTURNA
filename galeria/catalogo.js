@@ -1,5 +1,23 @@
 const catalogo = [
   {
+    "titulo": "Nocturna · Caminando",
+    "categoria": "personajes",
+    "original": "arte/nocturna/noc11.png",
+    "miniatura": "mini/nocturna/noc11.webp"
+  },
+  {
+    "titulo": "Nocturna · Mano en el pelo",
+    "categoria": "personajes",
+    "original": "arte/nocturna/noc12.png",
+    "miniatura": "mini/nocturna/noc12.webp"
+  },
+  {
+    "titulo": "Nocturna · Brazos cruzados",
+    "categoria": "personajes",
+    "original": "arte/nocturna/noc13.png",
+    "miniatura": "mini/nocturna/noc13.webp"
+  },
+  {
     "titulo": "Nocturna · Expresiones 1",
     "categoria": "personajes",
     "original": "arte/nocturna/final-2.png",
@@ -48,22 +66,10 @@ const catalogo = [
     "miniatura": "mini/nocturna/frente-26dic.webp"
   },
   {
-    "titulo": "Nocturna · Perfil derecho",
-    "categoria": "personajes",
-    "original": "arte/nocturna/perfil-derecho-26dic.png",
-    "miniatura": "mini/nocturna/perfil-derecho-26dic.webp"
-  },
-  {
     "titulo": "Nocturna · Espalda",
     "categoria": "personajes",
     "original": "arte/nocturna/espalda-26dic.png",
     "miniatura": "mini/nocturna/espalda-26dic.webp"
-  },
-  {
-    "titulo": "Nocturna · Perfil izquierdo",
-    "categoria": "personajes",
-    "original": "arte/nocturna/perfil-izquierdo-26dic.png",
-    "miniatura": "mini/nocturna/perfil-izquierdo-26dic.webp"
   },
   {
     "titulo": "Nocturna · Frente · Pose T",
@@ -94,18 +100,6 @@ const catalogo = [
     "categoria": "personajes",
     "original": "arte/nocturna/frente-con-anteojos-26dic.png",
     "miniatura": "mini/nocturna/frente-con-anteojos-26dic.webp"
-  },
-  {
-    "titulo": "Nocturna · Perfil izquierdo con anteojos",
-    "categoria": "personajes",
-    "original": "arte/nocturna/perfil-izquierdo-con-anteojos-26dic.png",
-    "miniatura": "mini/nocturna/perfil-izquierdo-con-anteojos-26dic.webp"
-  },
-  {
-    "titulo": "Nocturna · Perfil derecho con anteojos",
-    "categoria": "personajes",
-    "original": "arte/nocturna/perfil-derecho-con-anteojos-26dic.png",
-    "miniatura": "mini/nocturna/perfil-derecho-con-anteojos-26dic.webp"
   },
   {
     "titulo": "Nocturna · Expresiones y perfiles",
@@ -208,6 +202,18 @@ const catalogo = [
     "categoria": "personajes",
     "original": "arte/personajes/TAMI.png",
     "miniatura": "mini/personajes/TAMI.webp"
+  },
+  {
+    "titulo": "Mega Drive-Thru",
+    "categoria": "logos",
+    "original": "arte/logos/mega-drive-thru.png",
+    "miniatura": "mini/logos/mega-drive-thru.webp"
+  },
+  {
+    "titulo": "Telederecha",
+    "categoria": "logos",
+    "original": "arte/logos/telederecha.png",
+    "miniatura": "mini/logos/telederecha.webp"
   },
   {
     "titulo": "NOCTURNA · Videojuego",
@@ -490,6 +496,30 @@ const catalogo = [
     "categoria": "referencias",
     "original": "arte/referencias/d80cff51e24717a07db752d2b709a364.jpg",
     "miniatura": "mini/referencias/d80cff51e24717a07db752d2b709a364.webp"
+  },
+  {
+    "titulo": "Hotel Sur",
+    "categoria": "escenarios",
+    "original": "arte/escenarios/hotel-sur.png",
+    "miniatura": "mini/escenarios/hotel-sur.webp"
+  },
+  {
+    "titulo": "Mega Drive-Thru",
+    "categoria": "escenarios",
+    "original": "arte/escenarios/mega-drive-thru.png",
+    "miniatura": "mini/escenarios/mega-drive-thru.webp"
+  },
+  {
+    "titulo": "Club Polybius",
+    "categoria": "escenarios",
+    "original": "arte/escenarios/club-polybius.png",
+    "miniatura": "mini/escenarios/club-polybius.webp"
+  },
+  {
+    "titulo": "Supermercado Hazuki",
+    "categoria": "escenarios",
+    "original": "arte/escenarios/supermercado-hazuki.png",
+    "miniatura": "mini/escenarios/supermercado-hazuki.webp"
   },
   {
     "titulo": "Hotel Silencio · Arte conceptual",

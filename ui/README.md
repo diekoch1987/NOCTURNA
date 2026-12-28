@@ -23,3 +23,12 @@ El indicador de continuación se ancla a los límites del globo mediante las mis
 - Una cola secuencial de 3,1 s + 0,26 s de salida impide cruces. El aviso puede continuar fuera de la conversación y sobre diálogos nativos de investigación mediante popover manual sin foco. Respeta áreas seguras, preferencia de movimiento reducido y evita la caja de tiradas. Sonido corto y suave por tipo de evento, habilitado únicamente tras interacción. Se puede desactivar con `crearNotificaciones({sonido:false})`.
 - La aceptación de misiones se anuncia una sola vez desde la memoria; el guion y su pantalla de misión siguen intactos. No hay niveles de vínculo implementados por esta UI: se anunciarán cuando exista un evento narrativo específico.
 - La prueba visual incluye un botón **Avisos** que reproduce una secuencia de ejemplo del mismo controlador, sin tocar la partida. Para pruebas automatizadas: `node --test guion/pruebas/notificaciones.test.mjs`.
+
+
+## Transiciones de diálogo
+
+- `ui/transiciones.js` mantiene un retrato activo y, como máximo, una capa saliente temporal. El modo (habla/pensamiento) y el encuadre de cada capa son propios: cambiar al narrador o a otra voz no desplaza la capa anterior al lado incorrecto.
+- Entrada/salida y cruce de retratos: 240 ms; cambio de expresión de un mismo hablante: fundido de 150 ms sin desplazamiento. Continuar hablando con la misma expresión no reinicia la animación del retrato ni del nombre/globo.
+- El cierre conserva la composición del último turno hasta terminar la salida coordinada (250 ms). Mientras tanto se bloquea la interacción, pero se registra la interrupción de una partida real inmediatamente. El cierre desde el director y el movimiento reducido son instantáneos; reabrir en la prueba visual cancela cualquier temporizador de cierre anterior.
+- La prueba visual permite cambiar de voz, expresión y pensamiento, pasar a Narrador y Cerrar/reabrir la conversación. Las notificaciones globales no se ocultan al finalizar el diálogo.
+- Pruebas: `node --test guion/pruebas/transiciones.test.mjs`.

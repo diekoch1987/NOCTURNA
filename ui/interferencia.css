@@ -41,7 +41,7 @@
 #charla .if-lugar strong{display:block;font:700 italic calc(4.2 * var(--if-u))/.9 var(--if-titulo);letter-spacing:-.065em;color:var(--if-rojo);text-shadow:1px 0 0 var(--if-rojo)}
 #charla .if-lugar span{display:block;font:400 max(11px,calc(1.37 * var(--if-u)))/1.2 var(--if-texto);color:var(--if-blanco);margin-top:calc(.7 * var(--if-u))}
 /* Una sola ranura, un mismo tamaño de busto y una sola línea de base. */
-#charla .if-retrato{position:absolute;bottom:calc(var(--if-safe-b) + 2.8%);left:calc(var(--if-safe-l) - calc(2.8 * var(--if-u)));width:calc(29.5 * var(--if-u));aspect-ratio:1;z-index:1;pointer-events:none;filter:drop-shadow(0 0 1px #101012) drop-shadow(0 4px 8px #0007);animation:if-retrato .27s cubic-bezier(.18,.9,.2,1) both}
+#charla .if-retrato{position:absolute;bottom:calc(var(--if-safe-b) + 2.8%);left:calc(var(--if-safe-l) - calc(2.8 * var(--if-u)));width:calc(29.5 * var(--if-u));aspect-ratio:1;z-index:1;pointer-events:none;filter:drop-shadow(0 0 1px #101012) drop-shadow(0 4px 8px #0007)}
 #charla .if-retrato::before{content:"";position:absolute;inset:0;background-image:url(assets/portraits.webp);background-size:300% 200%;background-repeat:no-repeat;background-position:50% 0%}
 #charla .if-retrato[data-persona=nocturna][data-expresion=seria]::before{background-position-y:100%}
 /* El nuevo atlas tiene siluetas ~9% más altas que el aprobado. Compensación
@@ -50,10 +50,10 @@
 #charla .if-retrato[data-persona=noe]::before{background-position-y:100%}
 #charla .if-retrato:is([data-persona=vicky],[data-persona=noe])[data-expresion=seria]::before{background-position-x:50%}
 #charla .if-retrato:is([data-persona=vicky],[data-persona=noe]):is([data-expresion=sorpresa],[data-expresion=alegre])::before{background-position-x:100%}
-#charla[data-modo=pensamiento] .if-retrato{width:calc(39 * var(--if-u));aspect-ratio:2.1;left:auto;right:var(--if-safe-r);bottom:calc(var(--if-safe-b) + 10%);z-index:3;background:var(--if-negro);clip-path:polygon(9% 0,100% 0,100% 100%,0 100%);border-block:calc(.3 * var(--if-u)) solid var(--if-rojo);animation:if-pensamiento .32s cubic-bezier(.16,.9,.22,1) both}
-#charla[data-modo=pensamiento] .if-retrato::before{background-size:600% auto;background-position:57% 18.5%}
-#charla[data-modo=pensamiento] .if-retrato[data-expresion=seria]::before{background-position:57% 74.5%}
-#charla[data-modo=pensamiento]:not([data-continuar]) .if-retrato{bottom:calc(var(--if-safe-b) + 37%)}
+#charla .if-retrato[data-modo=pensamiento]{width:calc(39 * var(--if-u));aspect-ratio:2.1;left:auto;right:var(--if-safe-r);bottom:calc(var(--if-safe-b) + 10%);z-index:3;background:var(--if-negro);clip-path:polygon(9% 0,100% 0,100% 100%,0 100%);border-block:calc(.3 * var(--if-u)) solid var(--if-rojo)}
+#charla .if-retrato[data-modo=pensamiento]::before{background-size:600% auto;background-position:57% 18.5%}
+#charla .if-retrato[data-modo=pensamiento][data-expresion=seria]::before{background-position:57% 74.5%}
+#charla .if-retrato[data-modo=pensamiento]:not([data-continuar]){bottom:calc(var(--if-safe-b) + 37%)}
 /* Globo, nombre y opciones: escala base de la demo, distribución fluida. */
 #charla #texto{position:absolute;z-index:4;bottom:var(--if-panel-bottom);left:var(--if-panel-left);width:var(--if-panel-width);filter:drop-shadow(0 calc(.4 * var(--if-u)) calc(.3 * var(--if-u)) #0006);animation:if-panel .28s cubic-bezier(.19,.9,.24,1) both}
 #charla .if-voz{display:flex;align-items:center;width:max-content;max-width:99%;background:var(--if-rojo);padding:0 calc(.62 * var(--if-u));transform:skewX(-13deg);margin-left:calc(2.1 * var(--if-u));position:relative;z-index:2;color:var(--if-blanco)}
@@ -134,8 +134,8 @@
  #charla .if-lugar strong{font-size:calc(6 * var(--if-u))}
  #charla .if-lugar span{font-size:calc(3.4 * var(--if-u))}
  #charla .if-retrato{width:min(calc(54 * var(--if-u)),42cqh);bottom:calc(var(--if-safe-b) + 36%)}
- #charla[data-continuar] .if-retrato{bottom:calc(var(--if-safe-b) + 12%)}
- #charla[data-modo=pensamiento] .if-retrato,#charla[data-modo=pensamiento]:not([data-continuar]) .if-retrato{width:min(calc(65 * var(--if-u)),60cqh);bottom:calc(var(--if-safe-b) + 56%)}
+ #charla .if-retrato[data-continuar]{bottom:calc(var(--if-safe-b) + 12%)}
+ #charla .if-retrato[data-modo=pensamiento],#charla .if-retrato[data-modo=pensamiento]:not([data-continuar]){width:min(calc(65 * var(--if-u)),60cqh);bottom:calc(var(--if-safe-b) + 56%)}
  #charla #voz{font-size:max(20px,calc(5.8 * var(--if-u)))}
  #charla .if-modo{font-size:calc(2.8 * var(--if-u))}
  #charla #linea{min-height:0;max-height:27dvh;font-size:max(15px,calc(3.9 * var(--if-u)));padding:calc(3 * var(--if-u)) calc(5 * var(--if-u)) calc(5 * var(--if-u))}
@@ -198,4 +198,27 @@ body:has(#charla:not([hidden]) #prueba:not([hidden])) #if-notificacion{
  body:has(#charla:not([hidden])):not(:has(#prueba:not([hidden]))) #if-notificacion{
   top:calc(env(safe-area-inset-top,0px) + max(58px,10dvh))
  }
+}
+
+
+/* INTERFERENCIA: las capas de retrato se cruzan sin bloquear la lectura. */
+#charla .if-retrato[data-transicion=entrada]{animation:if-retrato .24s cubic-bezier(.18,.9,.2,1) both}
+#charla .if-retrato[data-modo=pensamiento][data-transicion=entrada]{animation:if-pensamiento .24s cubic-bezier(.16,.9,.22,1) both}
+#charla .if-retrato[data-transicion=expresion]{animation:if-expresion .15s ease-out both}
+#charla .if-retrato[data-transicion=salida]{animation:if-retrato-salida .24s cubic-bezier(.4,0,.7,1) both}
+#charla .if-retrato[data-modo=pensamiento][data-transicion=salida]{animation:if-pensamiento-salida .24s cubic-bezier(.4,0,.7,1) both}
+#charla .if-retrato[data-transicion=salida-expresion]{animation:if-expresion-salida .15s ease-in both}
+@keyframes if-expresion{from{opacity:0}to{opacity:1}}
+@keyframes if-expresion-salida{from{opacity:var(--if-opacidad-inicial,1);transform:var(--if-transform-inicial,none)}to{opacity:0;transform:var(--if-transform-inicial,none)}}
+@keyframes if-retrato-salida{from{opacity:var(--if-opacidad-inicial,1);transform:var(--if-transform-inicial,none)}to{opacity:0;transform:translateX(-8%)}}
+@keyframes if-pensamiento-salida{from{opacity:var(--if-opacidad-inicial,1);transform:var(--if-transform-inicial,none);clip-path:var(--if-recorte-inicial,polygon(9% 0,100% 0,100% 100%,0 100%))}to{opacity:0;transform:translateX(9%);clip-path:polygon(100% 0,100% 0,100% 100%,100% 100%)}}
+#charla[data-cerrando]{pointer-events:none}
+#charla[data-cerrando] #texto{animation:if-panel-salida .22s ease-in both}
+#charla[data-cerrando] .if-stage>#respuestas{animation:if-opciones-salida .2s ease-in both}
+#charla[data-cerrando] :is(.if-sombra,.if-lugar,.if-ayuda,#prueba,#salirCharla){animation:if-desvanecer .24s ease-in both}
+@keyframes if-panel-salida{from{opacity:1;transform:none}to{opacity:0;transform:translateX(calc(-1.3 * var(--if-u)))}}
+@keyframes if-opciones-salida{from{opacity:1;transform:none}to{opacity:0;transform:translateX(calc(1 * var(--if-u)))}}
+@keyframes if-desvanecer{to{opacity:0}}
+@media(prefers-reduced-motion:reduce){
+ #charla .if-retrato[data-transicion],#charla[data-cerrando] *{animation:none!important;transition:none!important}
 }

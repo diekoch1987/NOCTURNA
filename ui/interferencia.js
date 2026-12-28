@@ -1,4 +1,5 @@
 // Adaptador de presentación. No lee ni escribe memoria narrativa.
+import {crearTransicionesRetrato,crearCierreInterfaz} from './transiciones.js'
 const personas=new Set(['VICKY','NOE','NOCTURNA'])
 const sinTildes=t=>String(t??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase()
 export function modoDe(pagina){
@@ -18,7 +19,7 @@ export function expresionDe(texto){
 }
 export function crearInterferencia(root,{avisos}={}){
  const q=s=>root.querySelector(s), retrato=q('.if-retrato'), aviso=q('.if-aviso')
- const expresiones=new Map()
+ const expresiones=new Map(),retratos=crearTransicionesRetrato(retrato),cierre=crearCierreInterfaz(root)
  const respuestas=q('#respuestas'),globo=q('.if-globo')
  // Capturar antes de que un botón cambie la página. Un clic en una opción
  // nunca debe avanzar también el turno que acaba de abrir.
@@ -34,16 +35,24 @@ export function crearInterferencia(root,{avisos}={}){
  root.addEventListener('click',e=>{
   const arrastre=inicio?.arrastre
   inicio=null
-  if(arrastre||root.hidden||!root.hasAttribute('data-continuar')||respuestas.inert||
+  if(arrastre||root.hidden||cierre.cerrando||!root.hasAttribute('data-continuar')||respuestas.inert||
      e.defaultPrevented||e.button!==0||e.target.closest('button,a,input,select,textarea,[role="button"]'))return
   respuestas.firstElementChild?.click()
  },true)
- let anterior=null,ultimoRetrato='',temporizador
- function cerrar(){
-  root.removeAttribute('data-continuar')
+ let anterior=null,ultimoPanel='',temporizador
+ function cerrar({inmediato=false,alFinalizar}={}){
+  if(root.hidden||cierre.cerrando){
+   if(inmediato&&cierre.cerrando)cierre.cerrar({inmediato:true})
+   return
+  }
   inicio=null
-  expresiones.clear();anterior=null;ultimoRetrato=''
-  retrato.hidden=true;aviso.hidden=true;clearTimeout(temporizador)
+  retratos.actualizar(null)
+  cierre.cerrar({inmediato,alFinalizar:()=>{
+   root.removeAttribute('data-continuar')
+   expresiones.clear();anterior=null;ultimoPanel=''
+   retratos.limpiar();aviso.hidden=true;clearTimeout(temporizador)
+   alFinalizar?.()
+  }})
  }
  function notificar(titulo,texto){
   if(avisos)return avisos.encolar({tipo:'general',titulo,texto})
@@ -54,8 +63,9 @@ export function crearInterferencia(root,{avisos}={}){
   void aviso.offsetWidth;aviso.hidden=false
   temporizador=setTimeout(()=>{aviso.hidden=true},3400)
  }
- function mostrar(pagina,{npc,lugar,errorGuardado=false}){
+ function mostrar(pagina,{npc,lugar,errorGuardado=false}={}){
   if(!pagina){cerrar();return}
+  cierre.abrir()
   const voz=sinTildes(pagina.voz),modo=modoDe(pagina)
   if(modo==='narrador'){
    const e=expresionDe(pagina.texto)
@@ -65,33 +75,28 @@ export function crearInterferencia(root,{avisos}={}){
   }
   const persona=modo==='pensamiento'?'NOCTURNA':modo==='habla'?voz:null
   const expresion=pagina.expresion??expresiones.get(persona)??'normal'
-  const key=persona?persona+':'+expresion+':'+modo:''
+  const continuar=pagina.opciones.length===1&&sinTildes(pagina.opciones[0].texto)==='CONTINUAR'
+  retratos.actualizar(persona?{persona,modo,expresion,continuar}:null)
   root.dataset.modo=modo
   root.dataset.voz=pagina.voz
-  const continuar=pagina.opciones.length===1&&sinTildes(pagina.opciones[0].texto)==='CONTINUAR'
   root.toggleAttribute('data-continuar',continuar)
   // El botón comparte la posición y la animación del globo que lo contiene.
   if(continuar&&respuestas.parentNode!==globo)globo.append(respuestas)
   else if(!continuar&&respuestas.parentNode===globo)q('#texto').after(respuestas)
   q('#if-lugar').textContent=lugar+(errorGuardado?' · No se pudo guardar':'')
   q('.if-ayuda').textContent=root.hasAttribute('data-continuar')?'Espacio / tocá en cualquier lugar':'↑ ↓ / A–'+String.fromCharCode(64+pagina.opciones.length)+' / tocar para elegir'
-  const panel=q('#texto');panel.style.animation='none';void panel.offsetWidth;panel.style.animation=''
+  const panel=q('#texto'),firma=modo+':'+voz
+  if(firma!==ultimoPanel){
+   panel.style.animation='none';void panel.offsetWidth;panel.style.animation=''
+  }
+  ultimoPanel=firma
   q('#voz').textContent=modo==='pensamiento'?'NOCTURNA':pagina.voz
   q('#linea').textContent=pagina.texto
   q('#linea').scrollTop=0
-  retrato.hidden=!persona
-  if(persona){
-   retrato.dataset.persona=persona.toLowerCase()
-   retrato.dataset.expresion=expresion
-   if(key!==ultimoRetrato){
-    retrato.style.animation='none';void retrato.offsetWidth;retrato.style.animation=''
-   }
-  }
-  ultimoRetrato=key
   if(!avisos&&voz==='NUEVA MISION SECUNDARIA'&&anterior!==pagina.nodo)notificar('Nueva misión secundaria',pagina.texto.split('\n')[0])
   anterior=pagina.nodo
  }
- return {mostrar,cerrar,notificar}
+ return {mostrar,cerrar,notificar,get cerrando(){return cierre.cerrando}}
 }
 
 // La misma construcción de opciones se usa en el juego y en la prueba visual.

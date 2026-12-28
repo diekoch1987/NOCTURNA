@@ -1,9 +1,9 @@
 <!doctype html><html lang="es-AR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>INTERFERENCIA · Prueba visual</title>
-<link rel="stylesheet" href="../constitucion/barrio.css"><link rel="stylesheet" href="interferencia.css?v=avisos1">
+<link rel="stylesheet" href="../constitucion/barrio.css"><link rel="stylesheet" href="interferencia.css?v=transiciones1">
 <style>
-#charla .if-stage{background:url(../galeria/arte/escenarios/PLAZA-CONSTITUCION.png) center/cover no-repeat}
-#charla[data-npc-preview=NOE] .if-stage{background-image:url(../galeria/arte/escenarios/capilla-belmont-26dic.png)}
-#control-visual{position:absolute;right:calc(var(--if-safe-r) + 2 * var(--if-u));bottom:calc(var(--if-safe-b) + .5%);z-index:8;display:flex;gap:calc(.3 * var(--if-u));align-items:center}
+body{min-height:100dvh;background:url(../galeria/arte/escenarios/PLAZA-CONSTITUCION.png) center/cover no-repeat}
+body[data-npc-preview=NOE]{background-image:url(../galeria/arte/escenarios/capilla-belmont-26dic.png)}
+#control-visual{--if-u:min(1vw,1.7778dvh);position:fixed;right:calc(env(safe-area-inset-right,0px) + 2 * var(--if-u));bottom:calc(env(safe-area-inset-bottom,0px) + .5%);z-index:8;display:flex;gap:calc(.3 * var(--if-u));align-items:center;max-width:96%;flex-wrap:wrap;justify-content:flex-end}
 #control-visual button{min-height:24px;padding:calc(.45 * var(--if-u)) calc(.7 * var(--if-u));font:400 max(11px,calc(1.1 * var(--if-u))) var(--if-texto);background:#101012da;color:var(--if-blanco);border:1px solid #ffffff22}
 #control-visual button:hover,#control-visual button:focus-visible{border-color:var(--if-rojo)}
 @media(orientation:portrait){#control-visual{bottom:0;right:1%;max-width:90%;flex-wrap:wrap;justify-content:flex-end}#charla .if-ayuda{display:none}}
@@ -13,5 +13,5 @@
 <button id="salirCharla" aria-label="Interrumpir conversación" hidden>×</button>
 <div id="prueba" role="status" hidden></div>
 <div id="texto"><div class="if-voz"><strong id="voz">VICKY</strong><span class="if-modo">PENSAMIENTO</span></div><div class="if-globo"><span id="linea" aria-live="polite"></span></div></div>
-<div id="respuestas"></div><div class="if-ayuda" aria-hidden="true"></div><div class="if-aviso" role="status" hidden><i aria-hidden="true">◆</i><div><strong></strong><span></span></div></div><div id="control-visual" aria-label="Estados de prueba"><button id="pv-vicky">Vicky</button><button id="pv-noe">Noe</button><button id="pv-nocturna">Nocturna</button><button id="pv-pensamiento">Pensamiento</button><button id="pv-expresion">Expresión</button><button id="pv-aviso">Avisos</button></div></div></section>
+<div id="respuestas"></div><div class="if-ayuda" aria-hidden="true"></div><div class="if-aviso" role="status" hidden><i aria-hidden="true">◆</i><div><strong></strong><span></span></div></div></div></section><div id="control-visual" aria-label="Estados de prueba"><button id="pv-vicky">Vicky</button><button id="pv-noe">Noe</button><button id="pv-nocturna">Nocturna</button><button id="pv-pensamiento">Pensamiento</button><button id="pv-expresion">Expresión</button><button id="pv-narrador">Narrador</button><button id="pv-cerrar">Cerrar</button><button id="pv-aviso">Avisos</button></div>
 <script type="module" src="prueba-visual.js"></script></html>

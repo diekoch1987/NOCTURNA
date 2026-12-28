@@ -61,6 +61,55 @@ try:
             assert d["portrait"]["x"]>w*.4 and within(d["portrait"],w,h), ("pensamiento: posición",w,h,d)
             assert d["next"]["x"]>=d["bubble"]["x"] and d["next"]["right"]<=d["bubble"]["right"]+1, ("Continuar interno desanclado",w,h,d)
             print(f"OK {w} × {h}: viewport completo, retratos uniformes, paneles separados y Continuar anclado")
+        # Prueba de animaciones reales en horizontal, además de las
+        # comprobaciones geométricas anteriores con movimiento reducido.
+        page.emulate_media(reduced_motion="no-preference")
+        page.set_viewport_size({"width":800,"height":360})
+        page.goto(f"http://127.0.0.1:{server.server_port}/ui/prueba-visual.html")
+        page.locator("#respuestas button").first.wait_for()
+        estado = page.evaluate('''() => {
+          document.querySelector('#pv-noe').click();
+          const activo=document.querySelector('.if-retrato:not(.if-retrato-saliente)');
+          const salida=document.querySelector('.if-retrato-saliente');
+          return [activo.dataset.persona,salida?.dataset.persona,
+            getComputedStyle(activo).animationName,salida&&getComputedStyle(salida).animationName];
+        }''')
+        assert estado == ['noe','vicky','if-retrato','if-retrato-salida'], estado
+        page.locator(".if-retrato-saliente").wait_for(state="detached")
+        estado = page.evaluate('''() => {
+          document.querySelector('#pv-expresion').click();
+          const activo=document.querySelector('.if-retrato:not(.if-retrato-saliente)');
+          const salida=document.querySelector('.if-retrato-saliente');
+          return [getComputedStyle(activo).animationName,salida&&getComputedStyle(salida).animationName];
+        }''')
+        assert estado == ['if-expresion','if-expresion-salida'], estado
+        page.locator(".if-retrato-saliente").wait_for(state="detached")
+        page.locator("#pv-pensamiento").click()
+        page.locator(".if-retrato-saliente").wait_for(state="detached")
+        estado = page.evaluate('''() => {
+          document.querySelector('#pv-narrador').click();
+          const activo=document.querySelector('.if-retrato:not(.if-retrato-saliente)');
+          const salida=document.querySelector('.if-retrato-saliente');
+          return [activo.hidden,salida?.dataset.modo,salida&&getComputedStyle(salida).animationName];
+        }''')
+        assert estado == [True,'pensamiento','if-pensamiento-salida'], estado
+        page.locator(".if-retrato-saliente").wait_for(state="detached")
+        page.locator("#pv-vicky").click()
+        estado = page.evaluate('''() => {
+          document.querySelector('#pv-cerrar').click();
+          const charla=document.querySelector('#charla');
+          return [charla.hidden,charla.inert,charla.hasAttribute('data-cerrando'),
+                  getComputedStyle(document.querySelector('#texto')).animationName]
+        }''')
+        assert estado == [False,True,True,'if-panel-salida'], estado
+        page.locator("#charla").wait_for(state="hidden")
+        page.locator("#pv-noe").click()
+        page.locator("#charla").wait_for(state="visible")
+        assert page.locator(".if-retrato-saliente").count() == 0
+        page.emulate_media(reduced_motion="reduce")
+        page.locator("#pv-cerrar").click()
+        assert page.locator("#charla").is_hidden()
+        print("OK transiciones: cruce, expresión, salida de pensamiento, cierre y reapertura")
         browser.close()
 finally:
     server.shutdown()

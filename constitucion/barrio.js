@@ -193,21 +193,32 @@ suscribirMemoria(lote=>avisos.encolar(...avisosDeEventos(lote,{misiones:nombresM
 const noe=crearNoe(), interferencia=crearInterferencia(dialogo,{avisos})
 let conNoe=false,cercaNoe=false,cercaEnvios=false,cercaVicky=false,mezcla=0,seleccion=0
 $('salirCharla').onclick=()=>mostrar(null)
-function mostrar(pagina){
+function mostrar(pagina,{inmediato=false}={}){
  const guion=conNoe?noe:editor
- mostrarTirada(pagina?.tirada,pagina?.animar)
- clear()
- dialogo.hidden=!pagina
- document.body.classList.toggle('charlando',!!pagina)
  if(!pagina){
-  interferencia.cerrar()
-  if(retorno){
-   ;[x,y,z,yaw,pitch,room,hero.rotation.y,meters,seconds]=retorno
-   retorno=null;mezcla=0
+  if(dialogo.hidden||interferencia.cerrando){
+   if(inmediato&&interferencia.cerrando)interferencia.cerrar({inmediato:true})
+   return
   }
-  guion.terminar()
+  clear()
+  // En partida real, la interrupción se registra inmediatamente. Sólo el
+  // retorno al editor (que abre un modal nativo) espera la salida visual.
+  const vuelveEditor=!!retorno
+  if(!vuelveEditor)guion.terminar()
+  interferencia.cerrar({inmediato,alFinalizar:()=>{
+   mostrarTirada(null)
+   document.body.classList.remove('charlando')
+   if(retorno){
+    ;[x,y,z,yaw,pitch,room,hero.rotation.y,meters,seconds]=retorno
+    retorno=null;mezcla=0
+   }
+   if(vuelveEditor)guion.terminar()
+  }})
   return
  }
+ mostrarTirada(pagina.tirada,pagina.animar)
+ clear()
+ document.body.classList.add('charlando')
  const {opciones:rutas}=pagina
  dialogo.toggleAttribute('data-noe',conNoe)
  dialogo.setAttribute('aria-label',conNoe?'Conversación con Noe':'Conversación con Vicky')
@@ -226,7 +237,7 @@ function elegir(i){
 function teclado(e){
  if(e.code==='Tab')return
  e.preventDefault()
- if(e.repeat)return
+ if(e.repeat||interferencia.cerrando)return
  if(e.code==='Escape')return mostrar(null)
  if(opciones.inert)return
  if(e.target===$('salirCharla')&&['Space','Enter'].includes(e.code))return mostrar(null)
@@ -412,7 +423,7 @@ const director=directorMapa({
   if(room||y||Math.hypot(x-vicky.x,z-vicky.z)>3.25)jump(8)
   orientacion=hero.rotation.y;mostrar(editor.inicio('inicio',true))
  },
- cerrarVicky(){mostrar(null);mezcla=0;hero.rotation.y=orientacion}
+ cerrarVicky(){mostrar(null,{inmediato:true});mezcla=0;hero.rotation.y=orientacion}
 })
 $('editar').onclick=()=>{panel.close();director.open()}
 jump(8);$('load').remove()

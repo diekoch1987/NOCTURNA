@@ -16,18 +16,19 @@ with sync_playwright() as pw:
  window.ir=jump
  """
  page.route("**/constitucion/barrio.js",lambda r:r.fulfill(content_type='text/javascript',body=code))
- page.goto('http://127.0.0.1:'+str(server.server_port)+'/',wait_until='commit')
- page.wait_for_function('typeof probar==="function"',timeout=100000)
+ page.goto('http://127.0.0.1:'+str(server.server_port)+'/',wait_until='load')
+ juego=page.frame(name='nocturna-horizontal')
+ juego.wait_for_function('typeof probar==="function"',timeout=100000)
  def state():
-  vals=page.evaluate('probar()')
+  vals=juego.evaluate('probar()')
   print(vals,flush=True)
   return vals
  def shot(name):
   if "fotos" in sys.argv:
-   data=page.evaluate('probar(true)')
+   data=juego.evaluate('probar(true)')
    open(name+'.png','wb').write(base64.b64decode(data.split(',')[1]))
    print(name,flush=True)
- page.evaluate('ir(2)')
+ juego.evaluate('ir(2)')
  initial=state()
  assert initial[9]
  page.mouse.move(360,234)
@@ -56,24 +57,37 @@ with sync_playwright() as pw:
  v=state()
  touch('End')
  assert v[2]!=iso[2] and abs(v[7])+abs(v[8])>0
- page.locator('#focus').tap()
+ juego.locator('#focus').tap()
  assert state()[6]==iso[6]
- page.evaluate('ir(2)')
+ juego.evaluate('ir(2)')
  assert state()[9]
  shot('camara-isometrica')
- page.locator('#third').tap()
+ juego.locator('#third').tap()
  assert state()[0]=='PerspectiveCamera'
  shot('camara-tercera')
- page.locator('#use').tap()
- assert page.evaluate("probar();document.querySelector('#use').textContent.includes('SALIR')")
+ juego.locator('#use').tap()
+ assert juego.evaluate("probar();document.querySelector('#use').textContent.includes('SALIR')")
  page.keyboard.press("v")
  assert state()[0]=='OrthographicCamera'
- page.evaluate('ir(8);probar()')
+ juego.evaluate('ir(8);probar()')
  page.keyboard.press('e')
  assert state()[0]=='PerspectiveCamera'
  page.keyboard.press('Escape')
- page.evaluate('for(let i=0;i<12;i++){const start=performance.now();while(performance.now()-start<50){};probar()}')
- assert state()[0]=='OrthographicCamera'
+ juego.wait_for_function("document.getElementById('charla').hidden")
+ juego.wait_for_function("probar()[0]==='OrthographicCamera'",timeout=5000)
+ # Incluso si no se puede bloquear el dispositivo, el juego mantiene su orientación.
+ for w,h in [(390,844),(844,390)]:
+  page.set_viewport_size({'width':w,'height':h})
+  juego.wait_for_function("innerWidth===844 && innerHeight===390",timeout=5000)
+  page.wait_for_function("document.querySelector('iframe').getBoundingClientRect().width===innerWidth")
+  x,y=juego.evaluate("()=>{const r=document.getElementById('third').getBoundingClientRect();return [r.x+r.width/2,r.y+r.height/2]}")
+  page.touchscreen.tap(*((w-y,x) if w<h else (x,y)))
+  esperada='PerspectiveCamera' if w<h else 'OrthographicCamera'
+  juego.wait_for_function("tipo=>probar()[0]===tipo",arg=esperada,timeout=5000)
+ juego.locator('#full').tap()
+ page.wait_for_function("!!document.fullscreenElement",timeout=5000)
+ juego.locator('#full').tap()
+ page.wait_for_function("!document.fullscreenElement",timeout=5000)
  print("OK",flush=True)
  b.close()
 server.shutdown()

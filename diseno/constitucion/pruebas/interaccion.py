@@ -36,10 +36,10 @@ with sync_playwright() as p:
     click('pause')
     check("!document.querySelector('#paused').hidden")
    else:
-    f=page
     page.goto(url+'prototipo/?calidad=lite#test')
     page.wait_for_url(url+'?calidad=lite#test')
-    check("!document.querySelector('#load')")
+    f=page.wait_for_selector('#nocturna-horizontal').content_frame()
+    check("document.querySelector('#plan') && !document.querySelector('#load')")
     click('use')
     check("!document.querySelector('#charla').hidden")
     page.keyboard.press('Escape')

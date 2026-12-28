@@ -16,16 +16,18 @@ with sync_playwright() as p, tempfile.TemporaryDirectory() as tmp:
     path=Path(os.getenv('CAPTURAS',tmp))
     path.mkdir(exist_ok=True)
     browser=p.chromium.launch(executable_path='/usr/bin/chromium',args=['--enable-unsafe-swiftshader','--disable-dev-shm-usage','--no-sandbox'])
-    page=browser.new_page(viewport={'width':950,'height':540},has_touch=True,service_workers='block')
-    page.set_default_timeout(45000)
+    ventana=browser.new_page(viewport={'width':950,'height':540},has_touch=True,service_workers='block',reduced_motion='reduce')
+    ventana.set_default_timeout(45000)
     errors=[]
-    page.on('pageerror',lambda e:(errors.append(str(e)),print(e,flush=True)))
-    page.on('console',lambda c:print(c.text[:220],flush=True) if c.type=='error' else None)
+    ventana.on('pageerror',lambda e:(errors.append(str(e)),print(e,flush=True)))
+    ventana.on('console',lambda c:print(c.text[:220],flush=True) if c.type=='error' else None)
     def shot(name):
-        page.screenshot(path=path/(name+'.jpg'),quality=93)
+        ventana.screenshot(path=path/(name+'.jpg'),quality=93)
         print(name,flush=True)
     def abrir():
-        page.goto(url)
+        global page
+        ventana.goto(url)
+        page=ventana.frame(name='nocturna-horizontal')
         page.wait_for_selector('#load',state='detached')
     def mapa(x,z):
         page.evaluate("""([x,z])=>{
@@ -45,7 +47,7 @@ with sync_playwright() as p, tempfile.TemporaryDirectory() as tmp:
     boton('plan')
     mapa(34.5,20)
     esperar('HABLAR')
-    page.keyboard.press('e')
+    ventana.keyboard.press('e')
     page.evaluate("""()=>{
       for(let i=0;i<60&&!document.getElementById('charla').hidden;i++)document.querySelector('#respuestas button').click()
     }""")
@@ -54,28 +56,28 @@ with sync_playwright() as p, tempfile.TemporaryDirectory() as tmp:
     mapa(-34.5,14.25)
     esperar('RESONANCIA')
     shot('farmacia')
-    page.keyboard.press('e')
+    ventana.keyboard.press('e')
     page.wait_for_selector('#resonancia[open]')
     shot('ondas')
-    page.keyboard.press('Escape')
+    ventana.keyboard.press('Escape')
     page.wait_for_selector('#resonancia',state='hidden')
     page.tap('#use')
-    page.set_viewport_size({'width':390,'height':844})
+    ventana.set_viewport_size({'width':844,'height':390})
     page.tap('.rs-audio')
     page.tap('.rs-fila:first-child button:last-child')
     shot('movil')
-    for w,h in [(640,360),(390,844)]:
-        page.set_viewport_size({'width':w,'height':h})
+    for w,h in [(640,360),(844,390)]:
+        ventana.set_viewport_size({'width':w,'height':h})
         assert page.evaluate("""()=>{const p=document.querySelector('#resonancia')
            return p.clientWidth>=p.scrollWidth-1&&p.clientHeight>=p.scrollHeight-1}"""),(w,h)
     for i in range(3):
         sel='#rs-'+str(i)
         page.focus(sel)
-        page.keyboard.press('Home')
+        ventana.keyboard.press('Home')
         for _ in range(11):
             if page.locator('.rs-fila').nth(i).evaluate("f=>f.classList.contains('lista')"):
                 break
-            page.keyboard.press('ArrowRight')
+            ventana.keyboard.press('ArrowRight')
     page.wait_for_selector('.rs-ficha:visible')
     direccion=page.inner_text('#rs-direccion')
     assert direccion=='Lima 1348, 2.º B'
@@ -83,7 +85,7 @@ with sync_playwright() as p, tempfile.TemporaryDirectory() as tmp:
     page.tap('.rs-volver')
     assert direccion in page.inner_text('#mision')
     shot('plano')
-    page.set_viewport_size({'width':960,'height':540})
+    ventana.set_viewport_size({'width':960,'height':540})
     mapa(-15.5,-34.5)
     page.wait_for_function("document.querySelector('#zone').textContent=='LIMA 1348'")
     shot('edificio')

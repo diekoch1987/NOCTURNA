@@ -10,7 +10,7 @@ ID y nombre | Centro X,Z | Lote / alto | Frente · llegada X,Z | Uso y evento / 
 04 Galería Shinra | -34.5,34.5 | 53×26 / 10 | E -6.2,34.5 | paseo comercial / La Tana Cid | genérico → pórtico, exterior | plano | P2
 05 Hierba Verde | -34.5,14.25 | 53×12.5 / 8 | E -6.2,14.25 | farmacia / Lic. Claire | genérico → escaparates, exterior | lámina | P2
 06 Hotel Silencio | -15.5,-15.5 | 15×15 / 10 | E -2.5,-15.5 | seguimiento, foto, crimen y secuestro / La Rubia | hotel rojo → fachada, habitación observable desde 16, calle | lámina y guion | P1
-07 Club Polybius | -34.5,-34.5 | 15×15 / 8 | O -43.8,-34.5 | realidad virtual / Nati Zero | genérico → acceso VR, pasaje | plano | P2
+07 Club Polybius | -34.5,-34.5 | 15×15 / 7.65 | O -43.8,-34.5 | realidad virtual / Nati Zero | nave en dientes de sierra, marquesina y pórtico VR, exterior | lámina | P2
 08 Plaza Constitución | 34.5,20 | 53×24 / suelo | S 34.5,20 | charla y memoria / Vicky | canteros → veredas, senderos y bancos | lámina y vicky.js | P1
 09 Estación Constitución | 34.5,53 | 53×16 / 13 | N 34.5,43.2 | reloj del diálogo / Seco | bloque → terminal con reloj, explanada | plano y diálogo | P1
 10 El Fantasma | 32,-15.5 | 10×15 / 7.9 | S 32,-6.15 | kiosco / Flaco Renzo | mostrador → productos, ventanilla a Garay | lámina y cartel | P1

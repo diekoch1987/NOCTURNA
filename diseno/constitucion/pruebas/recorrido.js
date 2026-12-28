@@ -43,7 +43,7 @@ controlQA.probar=()=>{
  function test(ok,txt){(ok?pruebas:fallos).push(txt)}
  jump(8);frame()
  const talla=new T.Box3().setFromObject(hero,true).getSize(new T.Vector3()).toArray()
- for(let i=1;i<=17;i++){
+ for(let i=1;i<=18;i++){
   jump(i)
   test(height(x,z)!==null,'Llegada '+i)
  }
@@ -62,6 +62,8 @@ controlQA.probar=()=>{
  }
  // Los dos antiguos lotes centrales de Lima comparten la entrada de Shinra.
  for(const [a,b,i,u,v,giro] of [
+  [15.5,-53.5,18,6.2,-53.5,-pi/2],
+  [-34.5,-34.5,7,-43.8,-34.5,-pi/2-.45],
   [15.5,-34.5,1,6.2,-38.5,-pi/2],
   [-53.5,-15.5,3,-53.5,-6.2,0],[-34.5,-15.5,12,-34.5,-6.2,0],
   [-34.5,14.25,5,-6.2,14.25,pi/2],
@@ -73,6 +75,8 @@ controlQA.probar=()=>{
   test(!panel.open&&Math.hypot(x-u,z-v)<.01&&yaw===giro,'Plano '+i+' desde '+a+','+b)
   panel.close()
  }
+ recorrer([-43.8,-42,0,0],[[-43.8,-34.5,0],[-43.8,-27,0]],'Pasaje de Club Polybius')
+ test(height(-44.48,-39.77)===null&&height(-42.39,-30.23)===null,'Bicicleta y jardineras de Polybius')
  test(height(-34.5,34.5)===null,'Shinra sin pasillo intermedio')
  test(alAlcance(places[5].terminal,...places[5].spawn),'Terminal en la nueva farmacia')
  recorrer([-53.5,-6.2,0,0],[[-53.5,-4.6,0],[-34.5,-4.6,0],[-34.5,-6.2,0]],'Mega a Belmont por Garay')

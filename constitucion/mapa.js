@@ -8,6 +8,7 @@ import {madrugada} from './noche.js'
 import {calzada} from './calle.js'
 import {barrioNocturno} from './cuadra.js'
 import {hotelSur,puertaSur,alturaSur} from './marta.js'
+import {polybius,alturaNave,alturaClub} from './polybius.js'
 import {kiosco} from './fantasma.js'
 import {silencio} from './silencio.js'
 import {estacion} from './cole.js'
@@ -62,7 +63,7 @@ export async function crearConstitucion(escena,quality,combate=false){
   }
   if(i===10){places[i]=b;b.spawn=[x,z+9.35];return}
   if(i===6){hoteles(g,false);places[i]=b;b.spawn=[x+13,z];return}
-  if(i!==2)ciudad.edificio(g,i,W,D,h)
+  if(i!==2)ciudad.edificio(g,i,W,D,i===7?alturaNave:h)
   if(!i)return
   places[i]=b
   b.spawn=[x+Math.sin(angle)*(D/2+1.8),z+Math.cos(angle)*(D/2+1.8)]
@@ -75,7 +76,7 @@ export async function crearConstitucion(escena,quality,combate=false){
    else if(i===10){block(i,x-2.5,z,10,15,7.9);block(0,x+5,z,5,15,7)}
    else if(side===-1&&k===5)block(0,x,z,15,15,12.9,pi/2,true)
    else if(!i){block(0,x-4,z,7,15,7+k);block(0,x+3.5,z,7.9,15,10+k)}
-   else block(i,x,z,15,15,({2:4.8,3:5,6:10,13:5,14:18,12:12})[i]||8,i===6?pi/2:[1,2,7,13,18].includes(i)?-pi/2:0)
+   else block(i,x,z,15,15,({2:4.8,3:5,6:10,7:alturaClub,13:5,14:18,12:12})[i]||8,i===6?pi/2:[1,2,7,13,18].includes(i)?-pi/2:0)
   })
  }
  // Frente a Lima. Shinra reúne los dos lotes centrales y el metro que los separaba.
@@ -141,6 +142,7 @@ export async function crearConstitucion(escena,quality,combate=false){
  const [local,fleet,hotel,actualizarCole]=await Promise.all([
   esquina(scene,pizza,solids,combate,carpeta),estacionar(scene,quality,solids,combate),
   combate?null:hotelSur(places[1],solids),combate?null:estacion(scene,cole,solids,carpeta),
+  combate?null:polybius(places[7],solids),
   silencio(places[6],carpeta),kiosco(places[10],solids,carpeta),ciudad.marcas
  ])
  return {solids,places,vivienda,buildings,cole,pizza,fondo,fleet,arboles,...local,

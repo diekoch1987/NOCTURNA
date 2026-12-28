@@ -149,7 +149,7 @@ export function directorMapa({abrirVicky,cerrarVicky,limpiar,interior,ubicacione
  el('expandir').onclick=()=>{article.hidden=false;el('expandir').hidden=true}
  el("lado").onclick=()=>{article.style.left=article.style.left?"":"1vw"}
  el('fin').onclick=exit
- el('fs').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{msg('Pantalla completa no disponible')}}
+ el('fs').onclick=()=>document.getElementById('full').click()
  el('original').onclick=()=>{draft[mode]={...defaults[mode]};redraw();msg('Plano original · sin guardar')}
  el('guardar').onclick=()=>{
   try{localStorage.setItem(key,data());saved=structuredClone(draft);msg('Guardado en este navegador')}

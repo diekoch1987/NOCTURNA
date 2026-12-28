@@ -35,7 +35,7 @@ function resize(){
 }
 window.onresize=resize;resize()
 const names=['','HOTEL SUR','Solid Pizza','Mega Drive-Thru','Galería Shinra','Hierba Verde','Silencio','Polybius','Plaza Constitución','Estación','El Fantasma','El Revachol','Belmont','COLE','Telederecha','Comisaría 16','Terraza','Billar','HAZUKI']
-const provisional=[7,10,14,15,18],accent=i=>provisional.includes(i)?'#ffcb78':'#66f2e3'
+const provisional=[10,14,15,18],accent=i=>provisional.includes(i)?'#ffcb78':'#66f2e3'
 const quality=new URLSearchParams(location.search).get('calidad')==='hd'?'hd':'lite'
 const {solids,places,vivienda,buildings,cole,pizza,fondo,arte,animarHotel,actualizarCole,
  outside,salon,limites,recortar,arriba,fleet,arboles,actualizarLuces}=await crearConstitucion(scene,quality)
@@ -83,7 +83,14 @@ $('third').onclick=()=>{
  seguir()
 }
 $('north').onclick=()=>{control.centrar();yaw=0;pitch=.55}
-$('full').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{$('hint').textContent='Pantalla completa no disponible';$('hint').hidden=false}}
+$('full').onclick=async()=>{
+ const host=window.frameElement?.id==='nocturna-horizontal'?parent.document:document
+ const raiz=host.documentElement
+ try{
+  if(host.fullscreenElement||host.webkitFullscreenElement)await (host.exitFullscreen||host.webkitExitFullscreen).call(host)
+  else await (raiz.requestFullscreen||raiz.webkitRequestFullscreen).call(raiz)
+ }catch{$('hint').textContent='Pantalla completa no disponible';$('hint').hidden=false}
+}
 $('run').onclick=()=>{fast=!fast;$('run').classList.toggle('on',fast);$('run').textContent=fast?'CAMINAR':'CORRER'}
 onkeydown=e=>{
  if(editor.panel.open||resonancia.abierta)return
@@ -105,6 +112,7 @@ function jump(i){
  else if(i===16){x=10;z=-15.5;y=terraza;yaw=pi/2;pitch=.23}
  else if(i===17){x=14.5;z=-10.5;y=piso;yaw=0;pitch=.26}
  else{[x,z]=places[i].spawn;y=0;yaw=places[i].angle;if(i===1)pitch=.015;if(i===2||i===13)pitch=.105;if(i===6||i===10)pitch=.08;if(i===8)yaw=pi;if(![1,2,6,10,13].includes(i))pitch=.12}
+ if(i===7&&!director.active&&!control.iso){yaw-=.45;pitch=.04}
  hero.rotation.y=yaw+pi
  if(!retorno)control.centrar()
  if(control.iso&&!director.active&&!retorno)pitch=.61
@@ -357,17 +365,21 @@ function frame(){
  aim.y+=cerca*.86
  const marta=room||y?0:(1-T.MathUtils.smoothstep(Math.abs(z-places[1].z),5,11))*(1-T.MathUtils.smoothstep(Math.abs(x-3),5,10))*Math.max(0,-Math.sin(yaw))
  aim.y+=marta*3.89
- // En vertical encuadrar la puerta y a Nocturna. En horizontal mostrar el frente completo.
- const anchoSur=T.MathUtils.smoothstep(perspectiva.aspect,.56,1.35)
- if(!director.active)aim.z+=marta*anchoSur*(places[1].z-z)
+ // Centrar el frente sin desplazar la cámara del director.
+ const anchoVista=T.MathUtils.smoothstep(perspectiva.aspect,1,1.35)
+ if(!director.active)aim.z+=marta*anchoVista*(places[1].z-z)
  const vista=room||y?0:1-T.MathUtils.smoothstep(Math.hypot(x-34.5,z-20),12,24)
  aim.y+=vista*2.05
  // Levantar la mirada en los hitos altos, conservando el giro y la cámara al hombro.
- let fachada=0
+ let fachada=0,club=0
  if(!room&&!y)for(const i of [3,4,5,7,9,11,12,14,15,18]){
   const q=places[i]
   const peso=(1-T.MathUtils.smoothstep(Math.hypot(x-q.spawn[0],z-q.spawn[1]),2,7))*Math.max(0,Math.cos(yaw-q.angle))
-  fachada=Math.max(fachada,peso*(i===9||i===12?3.3:i===15?2.05:1.13))
+  if(i===7&&!director.active){
+   club=peso
+   aim.z+=peso*anchoVista*2.6*Math.sin(yaw-q.angle)
+  }
+  fachada=Math.max(fachada,peso*(i===9||i===12?3.3:i===15?2.05:i===7?1.8:1.13))
  }
  aim.y+=fachada
  const distanciaCasa=Math.hypot(x-vivienda.spawn[0],z-vivienda.spawn[1])
@@ -378,7 +390,7 @@ function frame(){
   fachada+=frente*2.8
  }
  const ajuste=director.exterior(aim,yaw),angulo=yaw+ajuste.yaw*pi/180
- const radio=(room||y>0&&y<terraza?3.85:7.7+fachada*1.72-1.15*cerca+3.7*foco+(5.97+2.8*(1-anchoSur))*marta+vista*2.9)*ajuste.radius
+ const radio=(room||y>0&&y<terraza?3.85:7.7+fachada*1.72+.49*club-1.15*cerca+3.7*foco+(5.97+2.8*(1-anchoVista))*marta+vista*2.9)*ajuste.radius
  const libre=!director.active&&dialogo.hidden&&!mezcla
  const vistaCam=control.encuadrar(perspectiva,aim,hero.position,radio,angulo,room||y>0&&y<terraza,libre)
  cam=vistaCam.cam

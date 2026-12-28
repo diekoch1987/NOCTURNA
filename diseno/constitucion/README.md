@@ -1,6 +1,6 @@
 # Constitución · Distrito 11
 
-[Comparador de capturas](index.html) · [Lotes y accesos](inventario.md) · [93 referencias de la galería](referencias.md) · [Mediciones](rendimiento.md)
+[Comparador de capturas](index.html) · [Lotes y accesos](inventario.md) · [95 referencias de la galería](referencias.md) · [Mediciones](rendimiento.md)
 
 ## Auditoría de partida
 

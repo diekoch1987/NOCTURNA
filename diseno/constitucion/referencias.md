@@ -16,6 +16,7 @@ Ver [inventario](inventario.md) para los IDs. Se conservan los originales sin ho
 - [Pampa · Frente](../../galeria/arte/autos/pampa%20%282%29.png) · flota en calle
 - [Pampa · Perfil izquierdo](../../galeria/arte/autos/pampa%20%283%29.png) · flota en calle
 - [Pampa · Atrás](../../galeria/arte/autos/pampa%20%284%29.png) · flota en calle
+- [Club Polybius](../../galeria/arte/escenarios/club-polybius.png) · texturas del cartel, vidriera, ladrillo y pasaje
 - [Solid Pizza](../../galeria/arte/carteles/1797548266486.png) · marca del local del mismo nombre
 - [El Kiosco Fantasma](../../galeria/arte/carteles/1797549307911.png) · marca del local del mismo nombre
 - [Estación de Energía COLE](../../galeria/arte/carteles/COLE.png) · marca del local del mismo nombre

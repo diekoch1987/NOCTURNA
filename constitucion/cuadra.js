@@ -20,7 +20,7 @@ export function barrioNocturno(){
   3:['MEGA DRIVE-THRU','#ffab39','PEDIDOS   /   RETIRO    ›'],
   4:['GALERÍA SHINRA','#ff7187','PASEO COMERCIAL'],
   5:['HIERBA VERDE','#66ffb1','FARMACIA   •   24 H'],
-  7:['CLUB POLYBIUS','#bf92ff','REALIDAD VIRTUAL'],
+  7:['CLUB POLYBIUS','#ff9321','REALIDAD VIRTUAL'],
   8:['PLAZA CONSTITUCIÓN','#ffdd99','CIUDAD DE BUENOS AIRES'],
   9:['CONSTITUCIÓN','#ffe3ac','LÍNEA ROCA   •   TRENES'],
   11:['EL REVACHOL','#edab69','CAFÉ   •   BAR'],
@@ -129,8 +129,8 @@ export function barrioNocturno(){
   const pared=pick(['#705452','#665a50','#59474d','#435362','#52515c','#735e49'])
   const tipo=Math.abs(Math.round(g.position.x*3+g.position.z+H))%4
   if(!lejano){
-   if(id){
-    const {foco,fin}=luces(g),color={5:0x4effad,14:0xbc83ff,7:0xa082fa,15:0xc3dfff}[id]||0xffa24b
+   if(id&&id!==7){
+    const {foco,fin}=luces(g),color={5:0x4effad,14:0xbc83ff,15:0xc3dfff}[id]||0xffa24b
     foco(0,3.56,D/2+1.05,W*.91,3.11,color,.28,0)
     for(const s of [-1,1]){
      foco(s*W*.26,.034,D/2+1.54,5.44,5.22,color,.48)
@@ -140,7 +140,7 @@ export function barrioNocturno(){
    }
    if(id!==12)medianeras(g,W,D,H,tipo,id?[1,2,3]:[0,1,2,3])
   }
-  const base=id===14?'#283042':id===9?'#796355':pared
+  const base=id===7?'#733f39':id===14?'#283042':id===9?'#796355':pared
   if(id===12){
    b(base,0,2.5,0,W,5,D)
    b('#623837',0,5.75,0,7.55,2.26,D)
@@ -156,6 +156,10 @@ export function barrioNocturno(){
     b(base,s*(W*.5-.64),H*.5,0,1.28,H,4)
    }
    b(tinta,0,.085,0,W,.17,D)
+  }else if(id===7){
+   // Reservar la profundidad del acceso y las vidrieras del club.
+   b(base,0,H/2,-.64,W,H,D-1.28)
+   for(const s of [-1,1])b(base,s*(W/2-.05),H/2,D/2-.64,.1,H,1.28)
   }else b(base,0,H/2,0,W,H,D)
   for(const s of [-1,1]){
    b(tinta,0,H,s*D*.5,W+.18,.26,.26)
@@ -170,8 +174,8 @@ export function barrioNocturno(){
   for(let side=0;side<(lejano?1:4);side++){
    const w=side%2?D:W,d=(side%2?W:D)/2,ang=side*pi/2
    eje(Math.sin(ang)*d,Math.cos(ang)*d,ang)
-   if(id&&side===0){frente(g,id,W,D,H,hitos[id],panel);continue}
-   const pisos=Math.max(0,Math.floor((H-3.65)/2.65)),h=(H-3.65)/Math.max(1,pisos)
+   if(id&&side===0){if(id!==7)frente(g,id,W,D,H,hitos[id],panel);continue}
+   const pisos=id===7?1:Math.max(0,Math.floor((H-3.65)/2.65)),h=(H-3.65)/Math.max(1,pisos)
    const cols=Math.max(1,Math.round(w/3)),cw=w/cols
    for(let j=0;j<pisos;j++){
     const y=3.65+h*(j+.5)

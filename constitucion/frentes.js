@@ -47,7 +47,7 @@ function envios({b,cartel},x){
 function comercio(m,id,W,H,titulo,color){
  const {b,cartel,arco,maceta}=m
  const cafe=id===11,farm=id===5,retro=cafe||farm,gal=id===4
- const ancho=W/2,tono=id===18?0x96352c:cafe?0x463231:farm?0x244438:gal?0x753446:id===7?0x483662:0x7e3326
+ const ancho=W/2,tono=id===18?0x96352c:cafe?0x463231:farm?0x244438:gal?0x753446:0x7e3326
  const base=retro?0x69514a:0x30374a
  b(base,0,H/2,.016,W,H,.03,0,0)
  for(const s of [-1,1]){
@@ -147,7 +147,6 @@ function comercio(m,id,W,H,titulo,color){
  }
  b(piedra,0,H-.11,.16,W,.2,.57)
  if(gal)for(let j=-2;j<=2;j++)b(crema,j*.47,H-.35,.51,.26,1.82-.3*Math.abs(j),.47)
- if(id===7)for(let j=0;j<3;j++)arco(color,0,5.22,.57,1.17+j*.43,.066,.11)
 }
 function capilla(m){
  const {b,arco,tubo,cartel,hoja}=m

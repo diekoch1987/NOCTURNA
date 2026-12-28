@@ -17,20 +17,22 @@ with sync_playwright() as p, TemporaryDirectory() as temporal:
     out = Path(os.getenv('CAPTURAS', temporal))
     out.mkdir(exist_ok=True)
     browser = p.chromium.launch(executable_path='/usr/bin/chromium', args=['--enable-unsafe-swiftshader','--disable-dev-shm-usage','--no-sandbox'])
-    page = browser.new_page(viewport={'width':800,'height':450}, has_touch=True, service_workers='block')
-    page.set_default_timeout(65000)
+    ventana = browser.new_page(viewport={'width':800,'height':450}, has_touch=True, service_workers='block',reduced_motion='reduce')
+    ventana.set_default_timeout(65000)
     errores = []
-    page.on('pageerror',lambda err: errores.append(str(err)))
-    page.on('console',lambda c: print(c.text[:200],flush=True) if c.type=='error' else None)
+    ventana.on('pageerror',lambda err: errores.append(str(err)))
+    ventana.on('console',lambda c: print(c.text[:200],flush=True) if c.type=='error' else None)
     def abrir(ruta=''):
-        page.goto(url+ruta)
+        global page
+        ventana.goto(url+ruta)
+        page=ventana.frame(name='nocturna-horizontal')
         page.wait_for_selector('#load',state='detached')
     def captura(nombre):
-        page.screenshot(path=out/(nombre+'.jpg'))
+        ventana.screenshot(path=out/(nombre+'.jpg'))
     def estado():
         return page.evaluate("""()=>JSON.parse(localStorage.getItem(Object.keys(localStorage).find(k=>k.startsWith('nocturna.memoria.2.')))||'[]')""")
     def pulsa(tecla):
-        page.keyboard.press(tecla)
+        ventana.keyboard.press(tecla)
     def avanzar(ruta):
         # Se usan los botones reales también en las transiciones sin decisión.
         page.evaluate("""ruta=>{
@@ -42,20 +44,22 @@ with sync_playwright() as p, TemporaryDirectory() as temporal:
           }
           if(i!==ruta.length)throw Error('Recorrido incompleto')
         }""",ruta)
-    page.add_init_script("""localStorage.setItem('nocturna.vicky.guion.1','{}')
+    ventana.add_init_script("""localStorage.setItem('nocturna.vicky.guion.1','{}')
         localStorage.setItem('nocturna.vicky.memoria.1','["inicio","tren"]')""")
     abrir()
     pulsa('e')
     assert page.locator('#charla').get_attribute('data-modo')=='acotacion'
     pulsa('Space')
     assert page.locator('#respuestas button').count()==4
-    page.wait_for_timeout(2400)
+    ventana.wait_for_timeout(2400)
     captura('vicky')
     pulsa('ArrowDown')
     pulsa('Enter')
+    assert 'Depende de la pregunta' in page.inner_text('#linea')
+    pulsa('Space')
     assert 'Es bastante sencilla' in page.inner_text('#linea')
     avanzar([1])
-    assert page.is_hidden('#charla')
+    page.wait_for_selector('#charla',state='hidden')
     abrir()
     page.tap('#use')
     assert 'dinero' in page.inner_text('#linea')
@@ -66,7 +70,7 @@ with sync_playwright() as p, TemporaryDirectory() as temporal:
     page.tap('#use')
     avanzar([0,1,0])
     assert 'Roberto' in page.inner_text('#linea')
-    page.set_viewport_size({'width':390,'height':844})
+    ventana.set_viewport_size({'width':844,'height':390})
     captura('roberto')
     avanzar([1,0])
     assert page.locator('#respuestas small').count()==1
@@ -74,16 +78,17 @@ with sync_playwright() as p, TemporaryDirectory() as temporal:
     assert page.locator('#respuestas small').count()==3
     captura('presentacion')
     page.tap('#respuestas button:first-child')
+    pulsa('Space')
     hist=estado()
     assert sum(e.get('cambio',0) for e in hist)==1
     assert len([e for e in hist if e['tipo']=='mision'])==1
-    assert page.is_hidden('#charla')
+    page.wait_for_selector('#charla',state='hidden')
     page.tap('#plan')
     assert 'Hierba Verde' in page.inner_text('#mision')
     captura('plano')
     page.tap('#guiones')
     assert 'Confianza · 1' in page.inner_text('#recuerdos')
-    page.tap('#prueba')
+    page.tap('#guion #prueba')
     avanzar([0,0,0,0,0,0,0])
     assert page.is_visible('#guion') and hist==estado()
     captura('editor')

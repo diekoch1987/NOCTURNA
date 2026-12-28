@@ -164,7 +164,7 @@ export function mobiliario(root,solids){
    for(const s of [-1,1])b(acero,j*.76+s*.28,.31,0,.063,.62,.063)
   }
  }
- for(const x of [44,-25,-44]){
+ for(const x of [44,-25]){
   base(x,-30,1.27,2.4,pi/2)
   b(0x2e514c,0,.64,0,2.4,1.23,1.27)
   b(tinta,0,1.32,0,2.46,.14,1.34)

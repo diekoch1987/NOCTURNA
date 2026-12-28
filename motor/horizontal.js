@@ -2,12 +2,13 @@
 if(window.frameElement?.id==='nocturna-horizontal'){
  if(new URL(location.href).searchParams.has('editor'))await import('./editor.js')
  else{
-  await import('./pantalla.js')
+  if(!document.getElementById('full'))await import('./pantalla.js')
   await import(new URL('./motor/inicio.js',document.baseURI).href)
  }
 }else{
  const frame=document.createElement('iframe')
  frame.id='nocturna-horizontal'
+ frame.name=frame.id
  frame.title=document.title
  frame.allowFullscreen=true
  const url=new URL(location.href)
@@ -28,6 +29,9 @@ if(window.frameElement?.id==='nocturna-horizontal'){
  document.body.replaceChildren(frame)
  frame.onload=()=>frame.focus()
  window.addEventListener('resize',fit)
- document.addEventListener('fullscreenchange',()=>{if(document.fullscreenElement)lock();fit()})
+ for(const event of ['fullscreenchange','webkitfullscreenchange'])document.addEventListener(event,()=>{
+  if(document.fullscreenElement||document.webkitFullscreenElement)lock()
+  fit()
+ })
  lock()
 }

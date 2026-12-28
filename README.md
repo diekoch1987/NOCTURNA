@@ -1,6 +1,6 @@
 # NOCTURNA
 
-[Enciclopedia Nocturna · Lore oficial](enciclopedia/README.md) · [Plano de Constitución](diseno/Constitucion-03.png) · [PDF](diseno/Constitucion-03.pdf)
+[Enciclopedia Nocturna · Lore oficial](enciclopedia/README.md) · [Plano de Constitución](diseno/Constitucion-04.png) · [PDF](diseno/Constitucion-04.pdf)
 
 ## Constitución
 

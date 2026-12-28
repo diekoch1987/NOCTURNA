@@ -1,6 +1,6 @@
 # Distrito 11 · Inventario de producción
 
-Plano 03. Metros, X hacia Hornos, Z hacia la estación, Y vertical. Orientación de la fachada y coordenadas del punto de llegada del plano, no del centro de la puerta. Las dimensiones X × Z indican el lote de colisión, incluida la profundidad de las manzanas largas. Altura de cornisa aproximada sin antenas. P1 recorrido del caso y pruebas, P2 hitos restantes. Los nombres corresponden a vecinos.js, incluidos los dos marcadores de Seco. El plano rige para todas las filas. «Lámina» remite al original homónimo de escenarios.
+Plano 04. Metros, X hacia Hornos, Z hacia la estación, Y vertical. Orientación de la fachada y coordenadas del punto de llegada del plano, no del centro de la puerta. Las dimensiones X × Z indican el lote de colisión, incluida la profundidad de las manzanas largas. Altura de cornisa aproximada sin antenas. P1 recorrido del caso y pruebas, P2 hitos restantes. Los nombres corresponden a vecinos.js, incluidos los dos marcadores de Seco. El plano rige para todas las filas. «Lámina» remite al original homónimo de escenarios.
 
 ID y nombre | Centro X,Z | Lote / alto | Frente · llegada X,Z | Uso y evento / personaje | Estado inicial → intervención · tránsito | Fuente | Prioridad
 ---|---|---|---|---|---|---|---
@@ -21,6 +21,7 @@ ID y nombre | Centro X,Z | Lote / alto | Frente · llegada X,Z | Uso y evento / 
 15 Comisaría 16 | 53.5,-15.5 | 15×15 / 8 | S 53.5,-6.2 | autoridad del distrito / Seco | genérico → guardia pública accesible | lámina y escudo | P1
 16 Terraza | 15.5,-15.5 | 15×15 / cota 8.4 | O 10,-15.5 | observación de 06 / Nocturna | azotea → instalaciones y baranda, acceso desde 17 | guion | P1
 17 Sala de juegos | 15.5,-15.5 | 15×15 / 4.8–8.4 | N 14.5,-10.5 | subida de Nocturna | billar → recreativas, pasaje norte x21.8 z-24 y escalera a 16 | guion y lámina 02 | P1
+18 Supermercado HAZUKI | 15.5,-53.5 | 15×15 / 8 | O 6.2,-53.5 | supermercado / Chen Wei y Malena (nombres provisorios) | exterior con exhibidor | plano | ubicación provisoria
 01/202 Habitación | 16.75,-33 | 7.5×8 / cota 3.6 | N 15.5,-37 | revisión del caso / Nocturna | mobiliario → mesa de trabajo, acceso desde recepción | guion | P1
 
 Los eventos describen la función prevista en el guion. Hay diálogo jugable con Vicky y Noe. Los locales indicados como exteriores no tienen interiores transitables ni disparadores de misión. Las asignaciones de la maqueta no resuelven incógnitas narrativas.

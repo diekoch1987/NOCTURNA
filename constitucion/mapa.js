@@ -68,14 +68,14 @@ export async function crearConstitucion(escena,quality,combate=false){
   b.spawn=[x+Math.sin(angle)*(D/2+1.8),z+Math.cos(angle)*(D/2+1.8)]
  }
  // Dos manzanas, cada una con nueve bloques y pasajes de cuatro metros.
- for(let [side,ids] of [[-1,[0,0,0,0,7,0,3,12,6]],[1,[0,13,14,1,0,0,2,10,15]]]){
+ for(let [side,ids] of [[-1,[0,0,0,0,7,0,3,12,6]],[1,[18,13,14,1,0,0,2,10,15]]]){
   ids.forEach((i,k)=>{
    const x=side*34.5+19*(k%3-1),z=-53.5+19*Math.floor(k/3)
    if(i===13){places[i]={i,x,z,w:15,d:15,angle:-pi/2,spawn:[x-9,z]}}
    else if(i===10){block(i,x-2.5,z,10,15,7.9);block(0,x+5,z,5,15,7)}
    else if(side===-1&&k===5)block(0,x,z,15,15,12.9,pi/2,true)
    else if(!i){block(0,x-4,z,7,15,7+k);block(0,x+3.5,z,7.9,15,10+k)}
-   else block(i,x,z,15,15,({2:4.8,3:5,6:10,13:5,14:18,12:12})[i]||8,i===6?pi/2:[1,2,7,13].includes(i)?-pi/2:0)
+   else block(i,x,z,15,15,({2:4.8,3:5,6:10,13:5,14:18,12:12})[i]||8,i===6?pi/2:[1,2,7,13,18].includes(i)?-pi/2:0)
   })
  }
  // Frente a Lima. Shinra reúne los dos lotes centrales y el metro que los separaba.
@@ -125,6 +125,9 @@ export async function crearConstitucion(escena,quality,combate=false){
  solids.push({x:22.83,z:-23.13,w:1.76,d:.074})
  solids.push({x:21.94,z:-24.91,w:.15,d:.11})
 
+ // Exhibidor de verduras sobre la vereda de Lima.
+ const hazuki=places[18]
+ solids.push({x:hazuki.x-hazuki.w/2-1.04,z:hazuki.z-hazuki.d*.28,w:1.08,d:4.65})
  const farmacia=places[5]
  farmacia.terminal=terminalEnvios(farmacia)
  solids.push(farmacia.terminal)

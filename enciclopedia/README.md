@@ -102,9 +102,9 @@ Conoce Constitución por trabajos anteriores, sin vínculo emocional previo con 
 
 ## El barrio
 
-[![Plano de Constitución con las 15 ubicaciones numeradas](../diseno/Constitucion-03.png)](../diseno/Constitucion-03.png)
+[![Plano de Constitución con las 16 ubicaciones numeradas](../diseno/Constitucion-04.png)](../diseno/Constitucion-04.png)
 
-[Ver plano en PDF](../diseno/Constitucion-03.pdf) · Distribución provisoria, sin escala. Los números corresponden a la tabla del barrio.
+[Ver plano en PDF](../diseno/Constitucion-04.pdf) · Distribución provisoria, sin escala. El plano 04 suma el supermercado con el número 18. El juego reserva el 16 y el 17 para la terraza y la sala de juegos de Solid Pizza.
 
 La plaza y la estación se enfrentan a ambos lados de Brasil. Lima, Hornos y Juan de Garay sirven de referencia para orientarse. El plano original reúne **15 lugares y 14 personajes**; Noe se incorpora como personaje adicional de la capilla y Teresa como testigo sin ubicación definida. Ledesma tiene dos puestos.
 
@@ -125,6 +125,7 @@ La plaza y la estación se enfrentan a ambos lados de Brasil. Lima, Hornos y Jua
 | 13 | Estación de Energía COLE | El Loco Morales | Trabaja en la estación. Allí empieza el seguimiento. |
 | 14 | Sede de TELEDERECHA | Zuhair | Guardia de seguridad exclusivamente en esta sede. Gigante, zurdo y fanático del gimnasio en «volumen eterno». |
 | 15 | Comisaría 16 | Cabo Ledesma «Seco» | Ubicación principal. Policía vampiro con síntomas de abstinencia de sangre. |
+| 18 | [Supermercado HAZUKI](../galeria/arte/escenarios/supermercado-hazuki.png) | Chen Wei y Malena (nombres provisorios) | Sobre Lima, al norte del HOTEL SUR y al oeste de COLE. Ubicación provisoria. |
 
 ### Del mostrador a la terraza
 

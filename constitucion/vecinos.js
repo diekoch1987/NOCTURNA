@@ -153,7 +153,7 @@ function etiqueta(nombre){
 }
 
 export function vecinos(scene,places){
- const lista=places.slice(1).map(p=>{
+ const lista=places.slice(1).filter(p=>fichas[p.i]).map(p=>{
   const i=p.i,f=fichas[i],actor=figura(f),tag=etiqueta(f[0])
   let [x,z]=p.spawn,a=p.angle,y=0,room=0
   // Un costado del acceso para que la llegada desde el plano quede libre.

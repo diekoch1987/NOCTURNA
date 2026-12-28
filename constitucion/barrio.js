@@ -34,11 +34,12 @@ function resize(){
  perspectiva.aspect=innerWidth/innerHeight;perspectiva.updateProjectionMatrix()
 }
 window.onresize=resize;resize()
-const names=['','HOTEL SUR','Solid Pizza','Mega Drive-Thru','Galería Shinra','Hierba Verde','Silencio','Polybius','Plaza Constitución','Estación','El Fantasma','El Revachol','Belmont','COLE','Telederecha','Comisaría 16']
-const provisional=[7,10,14,15],accent=i=>provisional.includes(i)?'#ffcb78':'#66f2e3'
+const names=['','HOTEL SUR','Solid Pizza','Mega Drive-Thru','Galería Shinra','Hierba Verde','Silencio','Polybius','Plaza Constitución','Estación','El Fantasma','El Revachol','Belmont','COLE','Telederecha','Comisaría 16','Terraza','Billar','HAZUKI']
+const provisional=[7,10,14,15,18],accent=i=>provisional.includes(i)?'#ffcb78':'#66f2e3'
 const quality=new URLSearchParams(location.search).get('calidad')==='hd'?'hd':'lite'
 const {solids,places,vivienda,buildings,cole,pizza,fondo,arte,animarHotel,actualizarCole,
  outside,salon,limites,recortar,arriba,fleet,arboles,actualizarLuces}=await crearConstitucion(scene,quality)
+const destinos=places.filter(Boolean)
 const gente=vecinos(scene,places)
 const asset=await new GLTFLoader().loadAsync(new URL(`../recursos/personajes/${quality}/nocturna-v4.glb`,import.meta.url).href)
 const hero=asset.scene,mixer=new T.AnimationMixer(hero),actions={}
@@ -129,7 +130,7 @@ function drawMap(){
   ctx.fillStyle=b.i===8?'#23524e':b.i?'#48465a':'#35374c'
   ctx.fillRect(px(b.x-b.w/2),px(b.z-b.d/2),b.w*6.75,b.d*6.75)
  }
- for(const b of places.slice(1)){
+ for(const b of destinos){
   ctx.fillStyle=accent(b.i);ctx.font='bold 20px Arial'
   ctx.fillText(String(b.i).padStart(2,'0'),px(b.x),px(b.z)-3)
   ctx.font='bold 18px Arial';ctx.fillStyle='#fff1dd'
@@ -337,7 +338,7 @@ function frame(){
  else if(!room&&x>5&&Math.abs(z-38)<3.5)suelo=.016
  mixer.update(dt);hero.position.set(x,suelo,z)
  shadow.position.set(x,suelo+(room ? .02 : .027),z)
- const near=Math.abs(x-cole.x)<7.5&&Math.abs(z-cole.z)<7.5?cole:places.slice(1).find(q=>Math.hypot(x-q.spawn[0],z-q.spawn[1])<2.1)
+ const near=Math.abs(x-cole.x)<7.5&&Math.abs(z-cole.z)<7.5?cole:destinos.find(q=>Math.hypot(x-q.spawn[0],z-q.spawn[1])<2.1)
  door=!y&&[1,2,15].includes(near?.i)?near.i:0
  cercaNoe=!room&&!y&&Math.hypot(x-gente.noe.x,z-gente.noe.z)<3.1
  cercaVicky=!room&&!y&&Math.hypot(x-vicky.x,z-vicky.z)<3.25
@@ -363,7 +364,7 @@ function frame(){
  aim.y+=vista*2.05
  // Levantar la mirada en los hitos altos, conservando el giro y la cámara al hombro.
  let fachada=0
- if(!room&&!y)for(const i of [3,4,5,7,9,11,12,14,15]){
+ if(!room&&!y)for(const i of [3,4,5,7,9,11,12,14,15,18]){
   const q=places[i]
   const peso=(1-T.MathUtils.smoothstep(Math.hypot(x-q.spawn[0],z-q.spawn[1]),2,7))*Math.max(0,Math.cos(yaw-q.angle))
   fachada=Math.max(fachada,peso*(i===9||i===12?3.3:i===15?2.05:1.13))
@@ -420,7 +421,7 @@ const editor=crearGuion(id=>{
 $('guiones').onclick=()=>{panel.close();clear();editor.abrir()}
 const director=directorMapa({
  limpiar:clear,interior:()=>!!room,
- ubicaciones:[...names,'Terraza','Billar'],ir:jump,
+ ubicaciones:names,ir:jump,
  abrirVicky(){
   conNoe=false
   if(room||y||Math.hypot(x-vicky.x,z-vicky.z)>3.25)jump(8)

@@ -122,6 +122,8 @@ export function barrioNocturno(){
   }
   return {b,panel,add,eje,fin}
  }
+ // El mosaico 18 se reserva para locales genéricos. HAZUKI usa rótulos propios.
+ hitos[18]=['HAZUKI','#ffbf49','SUPERMERCADO']
  function edificio(g,id,W,D,H,lejano=false){
   const {b,panel,eje,fin,add}=lote(g)
   const pared=pick(['#705452','#665a50','#59474d','#435362','#52515c','#735e49'])

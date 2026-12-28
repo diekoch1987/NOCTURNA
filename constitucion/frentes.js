@@ -47,13 +47,30 @@ function envios({b,cartel},x){
 function comercio(m,id,W,H,titulo,color){
  const {b,cartel,arco,maceta}=m
  const cafe=id===11,farm=id===5,retro=cafe||farm,gal=id===4
- const ancho=W/2,tono=cafe?0x463231:farm?0x244438:gal?0x753446:id===7?0x483662:0x7e3326
+ const ancho=W/2,tono=id===18?0x96352c:cafe?0x463231:farm?0x244438:gal?0x753446:id===7?0x483662:0x7e3326
  const base=retro?0x69514a:0x30374a
  b(base,0,H/2,.016,W,H,.03,0,0)
  for(const s of [-1,1]){
   const x=s*(W*.28),w=W*.315
   vano(m,x,1.63,w,2.48,cafe?luz:0x253047,tono)
-  if(farm){
+  if(id===18){
+   gondola(m,x,.45,.45,w-.25,6)
+   if(s<0){
+    for(const a of [-1,1])b(acero,x+a*2.24,.79,.76,.11,1.58,.38)
+    for(let j=0;j<3;j++){
+     const y=.35+j*.47,z=1.19-j*.19
+     b(acero,x,y,z,4.57,.16,.7)
+     b(led,x,y,z+.36,4.42,.025,.026)
+     for(let k=-9;k<=9;k++){
+      const fruta=[0xff4937,0xffc634,0x8dc849][j]
+      m.hoja(fruta,x+k*.23,y+.15,z,.23,.23,.29)
+     }
+    }
+   }else{
+    for(const a of [-1,0,1])b(led,x+a*2.21,1.42,.64,.04,1.97,.06)
+    cartel('SANGRE SINTÉTICA',x,2.44,.7,4.45,.33,'#fff4cc','#982530')
+   }
+  }else if(farm){
    gondola(m,x,.63,.47,w-.25,5)
    b(led,x,2.45,.42,w-.17,.053,.09)
    for(let j=-1;j<=1;j++)maceta(x+j*.75,0,.73,.41)
@@ -98,7 +115,11 @@ function comercio(m,id,W,H,titulo,color){
  puerta(m,2.72,retro?madera:acero,farm?0x4e8f8c:luz)
  b(tinta,0,3.64,.42,W-.21,1.16,.71)
  for(const y of [3.12,4.17])b(bronce,0,y,.78,W-.3,.05,.062)
- cartel(titulo,0,3.73,.82,Math.min(7.7,W*.68),.91,color)
+ if(id===18){
+  b(color,0,3.64,.83,W-.47,1.02,.1)
+  cartel('SUPERMERCADO',0,3.98,.9,3.16,.29,'#281821',color)
+  cartel(titulo,0,3.48,.9,6.18,.71,'#b4141b',color)
+ }else cartel(titulo,0,3.73,.82,Math.min(7.7,W*.68),.91,color)
  for(const s of [-1,1]){
   if(farm){
    for(const t of [-1,1])b(color,s*4.98,3.65,.88,t>0?.24:.85,t>0?.85:.24,.15)
@@ -106,7 +127,7 @@ function comercio(m,id,W,H,titulo,color){
   else b(color,s*5.46,3.66,.85,1.05,.13,.12)
  }
  for(let j=0;j<24;j++){
-  const x=(j-11.5)*(W-.55)/24,c=j%2===0&&cafe?0xcd9154:tono
+  const x=(j-11.5)*(W-.55)/24,c=id===18?(j%2?0x138c90:0xf5dfb0):j%2===0&&cafe?0xcd9154:tono
   b(c,x,2.83,.93,(W-.55)/24,.117,1.36)
   b(c,x,2.72,1.55,(W-.55)/24,.23,.1)
  }

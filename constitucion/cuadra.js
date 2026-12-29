@@ -158,7 +158,9 @@ export function barrioNocturno(){
    b(tinta,0,.085,0,W,.17,D)
   }else if(id===7){
    // Reservar la profundidad del acceso y las vidrieras del club.
-   b(base,0,H/2,-.64,W,H,D-1.28)
+   b(base,0,H/2,-1.34,W,H,D-2.68)
+   // Solo se profundiza la franja de la vidriera (2,5 m libres hasta el cristal).
+   for(const [a,c] of [[-W/2,-6.3],[-1.13,W/2]])b(base,(a+c)/2,H/2,D/2-1.98,c-a,H,1.4)
    for(const s of [-1,1])b(base,s*(W/2-.05),H/2,D/2-.64,.1,H,1.28)
   }else b(base,0,H/2,0,W,H,D)
   for(const s of [-1,1]){

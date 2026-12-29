@@ -1,4 +1,6 @@
 import * as T from 'three'
+import {sueloPolybius} from './suelo-polybius.js'
+import {vidriera} from './vidriera-polybius.js'
 import {taller} from './solid.js'
 import {luces} from './noche.js'
 import {textura} from './materiales.js'
@@ -7,7 +9,7 @@ const pi=Math.PI
 const color=c=>new T.MeshBasicMaterial({color:c})
 const tinta=color(0x0b101d),hierro=color(0x292635),metal=color(0x594443),acero=color(0x857472)
 const oxido=color(0x873419),cobre=color(0xd46023),oro=color(0xff9321),luz=color(0xffda83)
-const tubo=color(0x04ddea),azul=color(0x113444),chapa=color(0x182130)
+const tubo=color(0x04ddea),chapa=color(0x182130)
 const ladrillo=new T.MeshBasicMaterial({map:textura('ladrillo'),color:0xffd2b2})
 export const alturaNave=5.17, alturaClub=7.65
 
@@ -15,22 +17,35 @@ export const alturaNave=5.17, alturaClub=7.65
 // para que el punto de fuga de la calle lo determine la cámara del jugador.
 export async function polybius({g,x,z},solids){
  g.name='Club Polybius'
- const map=await new T.TextureLoader().loadAsync(new URL('../galeria/arte/escenarios/club-polybius.png',import.meta.url).href)
- map.colorSpace=T.SRGBColorSpace
- map.anisotropy=4
- const arte=new T.MeshBasicMaterial({map,fog:false,side:T.DoubleSide})
+ const loader=new T.TextureLoader()
+ const [arte,fachada,piso,detalles]=await Promise.all([
+  new URL('../galeria/arte/escenarios/club-polybius.png',import.meta.url),
+  new URL('../recursos/carteles/polybius.webp',import.meta.url),
+  new URL('../recursos/suelos/polybius.webp',import.meta.url),
+  new URL('../recursos/suelos/polybius-detalles.webp',import.meta.url)
+ ].map(async url=>{
+  const map=await loader.loadAsync(url.href)
+  map.colorSpace=T.SRGBColorSpace
+  map.anisotropy=4
+  return new T.MeshBasicMaterial({map,fog:false,side:T.DoubleSide})
+ }))
+ const inicio=g.children.length
  const {b,pon,fin}=taller(g)
  function indexar(geo){
   if(!geo.index)geo.setIndex(Array.from({length:geo.attributes.position.count},(_,i)=>i))
   return geo
  }
  const {foco,fin:iluminar}=luces(g)
- function cara(vertices,indices){
+ function cara(vertices,indices,material=arte,agregar=pon){
+  const {map}=material
   const geo=new T.BufferGeometry()
   geo.setAttribute('position',new T.Float32BufferAttribute(vertices.flatMap(p=>p.slice(0,3)),3))
   geo.setAttribute('uv',new T.Float32BufferAttribute(vertices.flatMap(p=>[p[3]/map.image.width,1-p[4]/map.image.height]),2))
   geo.setIndex(indices);geo.computeVertexNormals()
-  pon(geo,arte,0,0,0)
+  agregar(geo,material,0,0,0)
+ }
+ function panel(a,h,c,d,prof,u,v,r,s){
+  cara([[a,h,prof,u,v],[c,h,prof,r,v],[c,d,prof,r,s],[a,d,prof,u,s]],[0,3,2,0,2,1],fachada)
  }
  // Una cuadrícula mantiene rectas las líneas de los vidrios y de las baldosas.
  function pano(a,h,c,d,prof,uv,base=prof,n=1){
@@ -44,13 +59,13 @@ export async function polybius({g,x,z},solids){
   }
   cara(puntos,indices)
  }
- function perfil(puntos,prof,espesor,mat){
+ function perfil(puntos,prof,espesor,mat,frente=arte,agregar=pon){
   const forma=new T.Shape(puntos.map(([a,h])=>new T.Vector2(a,h)))
   const geo=new T.ExtrudeGeometry(forma,{depth:espesor,bevelEnabled:false})
   // taller agrupa geometrías indexadas.
-  pon(indexar(geo),mat,0,0,prof-espesor)
+  agregar(indexar(geo),mat,0,0,prof-espesor)
   const tri=T.ShapeUtils.triangulateShape(forma.getPoints(),[]).flat()
-  cara(puntos.map(([a,h,u,v])=>[a,h,prof+.004,u,v]),tri)
+  cara(puntos.map(([a,h,u,v])=>[a,h,prof+.004,u,v]),tri,frente,agregar)
  }
  function barra(mat,a,h,c,d,prof,r=.045){
   b(mat,(a+c)/2,(h+d)/2,prof,Math.hypot(c-a,d-h),r,r,0,Math.atan2(d-h,c-a))
@@ -84,12 +99,14 @@ export async function polybius({g,x,z},solids){
  b(metal,0,5.14,7.5,15.07,.14,.18)
  b(ladrillo,0,4.35,7.22,15,1.52,.56)
  // Mampostería, afiches y tendido de caños del extremo izquierdo.
- pano(-6.28,5.11,-1.06,3.6,7.51,[190,5,647,137,647,310,190,244],7.51,8)
- for(let i=0;i<3;i++){
-  const a=-1.06+i*2.85
-  pano(a,5.11,a+2.85,3.6,7.51,[204,111,453,152,453,274,204,233],7.51,6)
-  b(hierro,a,4.36,7.54,.087,1.49,.07)
+ // El alzado continúa detrás de la marquesina. Las cañerías se unen en las columnas.
+ panel(-6.29,5.11,-2.84,3.6,7.51,177,268,516,463)
+ for(let j=0;j<10;j++){
+  const a=-2.84+j*.84
+  panel(a,5.11,a+.84,3.6,7.51,531,268,611,463)
  }
+ panel(5.56,5.11,7.49,3.6,7.51,1412,268,1605,463)
+ for(const a of [-6.29,-2.84,.52,3.88,5.56])b(hierro,a,4.36,7.54,.087,1.49,.07)
  b(metal,-6.9,2.6,7.2,1.2,5.2,.62)
  pano(-7.49,5.15,-6.29,.02,7.523,[5,1,183,5,183,774,5,799],7.523,5)
  for(const u of [-6.43,-6.235]){
@@ -107,25 +124,9 @@ export async function polybius({g,x,z},solids){
    b(oxido,u+s*w*.37,3.77,7.71,.049,.054,.52,-.54)
   }
  }
- // Cuatro estaciones y los tres arcades quedan detrás de la carpintería negra.
- b(hierro,-3.75,.42,7.21,5.19,.84,.59)
- pano(-6.3,.86,-1.13,0,7.516,[579,641,854,632,854,704,579,727],7.516,4)
- const vanos=[-6.26,-5.31,-4.71,-3.42,-2.86,-2,-1.13]
- const origen=[201,345,429,572,635,742,848]
- for(let j=0;j<vanos.length;j++){
-  const a=vanos[j],u=origen[j],v=252+(u-201)*.196,h=644-(u-201)*.026
-  b(tinta,a,2.22,7.39,.046,2.79,.32)
-  if(j===vanos.length-1)break
-  const r=origen[j+1]
-  pano(a,3.61,vanos[j+1],.85,7.225,[u,v,r,252+(r-201)*.196,r,644-(r-201)*.026,u,h],7.225,4)
- }
- for(const y of [.84,3.61])b(tinta,-3.69,y,7.37,5.2,.078,.41)
- b(acero,-3.69,.795,7.51,5.2,.029,.08)
- for(const u of [-5.75,-4.03,-2.8]){
-  b(azul,u,1.01,7.246,.62,.059,.022)
-  b(tubo,u,1.029,7.265,.49,.017,.019)
-  foco(u,1.08,7.31,1.4,.69,0x00cedf,.29,0)
- }
+ b(hierro,-3.70,.42,7.21,5.19,.84,.59)
+ panel(-6.3,.85,-1.13,0,7.516,170,769,795,847)
+ vidriera(g,foco)
  // Vestíbulo retranqueado, pórtico naranja y control de acceso independiente.
  b(tinta,.9,1.9,6.34,4,3.8,.08)
  // Recortar sólo la sala al fondo. El arco y el lector se construyen delante.
@@ -173,65 +174,74 @@ export async function polybius({g,x,z},solids){
  foco(2.04,1.76,7.69,1.21,1.08,0x25c8f1,.38,0)
  // Portón lateral y dos jardineras con bambú. Las hojas sobresalen de la cantera.
  b(ladrillo,5.21,1.88,7.24,4.58,3.76,.5)
- pano(2.93,3.69,5.48,0,7.5,[1233,458,1410,342,1410,648,1233,675],7.5,7)
- pano(5.48,3.77,7.49,0,7.51,[1426,368,1500,397,1500,639,1426,657],7.51,4)
+ for(const a of [2.93,4.205]){
+  panel(a,3.69,a+1.275,2.91,7.50,1257,579,1398,658)
+  panel(a,2.91,a+1.275,0,7.50,1257,564,1398,848)
+ }
+ panel(5.48,3.77,7.49,0,7.51,1417,469,1600,845)
  for(const u of [5.48,7.41])b(hierro,u,1.91,7.57,.092,3.82,.13)
  b(metal,6.49,3.81,7.56,2.07,.18,.17)
- const tallos=[color(0x514815),color(0x8a8a22)]
- const hojas=[0x627113,0xb89422,0x445316,0x9d9127].map(color)
+ const tallos=[color(0x454715),color(0x71631d)]
+ const hojas=[0x405016,0xb79c27,0x172f13,0x888620,0x5e671a].map(color)
+ // Hojas lanceoladas con un pliegue central. Las dos caras reciben distinto tono.
+ function hoja(x,y,z,giro,largo,caida,indice){
+  const geo=new T.BufferGeometry()
+  geo.setAttribute('position',new T.Float32BufferAttribute([
+   0,0,0, .36,.12,-.103, .36,.19,.004, .36,.11,.103, 1,caida,0
+  ],3))
+  geo.setAttribute('uv',new T.Float32BufferAttribute([0,.5,.36,0,.36,.5,.36,1,1,.5],2))
+  for(const [tri,k] of [[[0,2,1,1,2,4],indice],[[0,3,2,2,3,4],indice+2]]){
+   const mitad=geo.clone()
+   mitad.setIndex([...tri,...tri.slice().reverse()])
+   mitad.computeVertexNormals()
+   pon(mitad.scale(largo,largo,largo).rotateY(giro),hojas[k%5],x,y,z)
+  }
+ }
  for(const [u,v,r] of [[3.65,1255,1337],[4.89,1359,1410]]){
   b(acero,u,.397,7.88,1.15,.79,.77)
   pano(u-.581,.79,u+.581,.02,8.271,[v,609,r,606,r,665,v,674])
   b(tinta,u,.8,7.86,1.07,.035,.66)
-  for(let k=0;k<7;k++){
-   const h=2.19+Math.sin(k*13.5+u)*.79+(u-3.3)*.59,x0=u+(k-3)*.129
-   const tallo=tallos[k%2]
-   const desplazamiento=.16*Math.sin(k*8)
-   barra(tallo,x0,.8,x0+desplazamiento,h,7.92,.033)
-   for(let j=1;j<=4;j++){
-    const i=j/4,ax=x0+i*desplazamiento,ay=.8+i*(h-.8)
-    const hoja=hojas[(j+k)%4]
-    for(const s of [-1,1]){
-     const giro=s*(.76+.34*Math.sin(k*4+j))
-     pon(indexar(new T.OctahedronGeometry(.5).scale(.068,.48,.05).rotateZ(giro)),hoja,ax-s*.16,ay+.107,7.95)
+  for(let k=0;k<8;k++){
+   const h=2.39+Math.sin(k*13.5+u)*.72+(u-3.3)*.58,x0=u+(k-3.5)*.119
+   const dx=.21*Math.sin(k*8),z0=7.92+.21*Math.sin(u+k*5)
+   barra(tallos[k%2],x0,.8,x0+dx,h,z0,.031)
+   for(let j=1;j<=5;j++){
+    const t=j/5,ax=x0+t*dx,ay=.8+t*(h-.8)
+    b(hojas[1],ax,ay,z0,.04,.018,.04)
+    for(let n=0;n<6;n++){
+     const a=n*2.4+k*7+j*4
+     hoja(ax,ay,z0,a,.37+.15*Math.sin(a*5),-.28+.45*Math.sin(a*8),n+j+k)
     }
    }
   }
  }
  obstaculo(4.27,7.89,2.39,.78)
 
- // Contorno del sol y del rótulo del club, sin sustituir la tipografía.
- // Misma transformación para toda la gráfica y el relieve para que las
- // letras y la pupila no se deformen en las diagonales de la triangulación.
- const placa=([u,v])=>[(u-925)/88,4.64+(280-v+.05*(u-925))/86,u,v]
- const rotulo=[
-  [713,318],[792,224],[931,213],[1123,219],[1403,136],[1417,204],
-  [1431,273],[1415,344],[1336,403],[1127,382],[903,356]
- ].map(placa)
- perfil(rotulo,8.91,1.45,tinta)
+ // La chapa, el ojo y los soportes se pueden ocultar como una sola pieza.
+ const cartel=new T.Group()
+ cartel.name='Marquesina Polybius'
+ g.add(cartel)
+ const soporte=taller(cartel)
+ const placa=([u,v])=>[(u-850)/100,3.57+(500-v)/100,u,v]
+ const rotulo=[[613,468],[734,338],[1095,337],[1298,262],[1404,326],
+  [1404,441],[1298,502],[820,492]].map(placa)
+ perfil(rotulo,8.91,.21,tinta,fachada,soporte.pon)
  for(let i=0;i<rotulo.length;i++){
   const [a,h]=rotulo[i],[c,d]=rotulo[(i+1)%rotulo.length]
-  barra(hierro,a,h,c,d,8.917,.037)
+  soporte.b(hierro,(a+c)/2,(h+d)/2,8.917,Math.hypot(c-a,d-h),.037,.037,0,Math.atan2(d-h,c-a))
  }
- // Ojo retroiluminado separado de la chapa.
- perfil([[1269,259],[1295,243],[1337,233],[1378,244],[1400,267],[1372,284],
-  [1339,293],[1307,286]].map(placa),8.951,.04,oxido)
- for(const u of [-.87,2.96]){
-  b(tinta,u,3.62,8.18,.13,.125,1.39)
-  b(oxido,u,3.29,7.99,.087,.094,1.22,-.55)
+ perfil([[1235,377],[1262,360],[1298,352],[1333,361],[1359,380],
+  [1330,398],[1298,406],[1266,398]].map(placa),8.964,.055,oxido,fachada,soporte.pon)
+ soporte.b(tinta,.94,3.64,8.12,4.15,.12,1.27)
+ for(const u of [-.87,2.96,4.67]){
+  soporte.b(tinta,u,4.7,8.12,.11,.125,1.29)
+  soporte.b(hierro,u,3.74,8.12,.13,.125,1.29)
+  soporte.b(oxido,u,4.22,8.12,.088,.094,1.6,-.65)
  }
- foco(4.67,5.01,9,3.02,3.02,0xff8c00,.19,0)
- // Adoquines mojados, reflejos y tapa de servicio proyectados sobre el pasaje.
- pano(-7.49,.018,7.49,.018,7.52,[608,731,1508,648,1661,709,651,913],11.48,12)
- // Al ocultar la manzana opuesta, conservar el borde del pasaje y la calle
- // mojada bajo ella, sin añadir desniveles al recorrido.
- pano(-7.49,.017,7.49,.017,11.48,[663,916,1668,722,1668,739,663,939],11.68,12)
- for(let i=0;i<5;i++){
-  const a=-7.5+i*3
-  pano(a,.014,a+3,.014,11.68,[1355,836,1671,773,1671,910,1355,940],15.45,6)
- }
- for(const u of [-5.5,-3.36,-1.99])foco(u,.022,8.55,.88,3.57,0x0ac8cf,.43)
- for(const u of [-.89,1.18,2.67])foco(u,.023,8.16,1.56,4.57,0xff8300,.57)
+ soporte.fin()
+ const reflejo=luces(cartel)
+ reflejo.foco(4.48,4.79,9,3.02,3.02,0xff8c00,.19,0)
+ reflejo.fin()
  bici()
  function bici(){
   const cx=-5.17,cz=9.98
@@ -264,4 +274,5 @@ export async function polybius({g,x,z},solids){
  }
  fin()
  iluminar()
+ sueloPolybius(g,g.children.slice(inicio),piso.map,detalles.map)
 }

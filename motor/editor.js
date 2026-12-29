@@ -1,5 +1,6 @@
 import * as T from 'three'
 import {GLTFLoader} from 'loader'
+import {ink} from './tinta.js'
 import {OrbitControls} from 'orbit'
 import {aplicarColores,guardar,validar,version} from './colores.js'
 document.querySelectorAll('link[rel=stylesheet]').forEach(l=>l.remove())
@@ -32,6 +33,7 @@ async function init(){
  const picker=new T.Mesh(mesh.geometry,mesh.material) // En reposo, sin recalcular los huesos por cada toque.
  model.updateMatrixWorld(true);picker.matrix.copy(mesh.matrixWorld);picker.matrixAutoUpdate=false;picker.updateMatrixWorld(true)
  const {position:pos,skinIndex,skinWeight}=mesh.geometry.attributes
+ ink(mesh.material,'nocturna')
  const paint=aplicarColores(mesh)
  const renderer=new T.WebGLRenderer({antialias:true,alpha:true})
  const canvas=renderer.domElement

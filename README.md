@@ -23,6 +23,7 @@ El sitio se publica desde la raíz de la rama main. Para probarlo localmente, se
 - `constitucion/mapa.js` construye el barrio compartido. `constitucion/barrio.js` controla la exploración, las colisiones, los interiores y las conversaciones.
 - `combate/motor/escena.js` monta el escenario, los rivales y el equipo de Nocturna. `combate/motor/juego.js` controla la pelea.
 - `motor/` contiene las animaciones, el sombreado, el editor de color y la distribución de los vehículos en `vehiculos.js`.
+- `motor/acabado-nocturna.js` define el sombreado de Nocturna en exploración, combate y el editor. Las máscaras se calculan con la posición en la pose T de NOCTURNAV3GLB y el color original antes del tinte. Al reemplazar la malla o la textura de color, revisá los límites de las máscaras, en particular el antebrazo izquierdo, los guantes y el flequillo.
 - `recursos/` contiene los modelos GLB, niveles de detalle y texturas. Nocturna usa la malla de `NOCTURNAV3GLB.glb` de 99.568 triángulos con 65 huesos Mixamo. Los mapas de color, normales y rugosidad/metal se conservan a 2048 × 2048 en HD y a 1024 × 1024 en Liviana. El editor guarda los colores por vértice en la versión 5. Los guardados de la versión 4 quedan separados porque cambiaron los índices de la malla.
 - `vendor/` contiene Three.js y sus complementos bajo la licencia MIT incluida.
 - `sw.js` conserva los recursos descargados en el navegador. Al cambiar un modelo o una dependencia, actualizá la URL correspondiente o la versión de caché.

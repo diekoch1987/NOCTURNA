@@ -1,14 +1,17 @@
 import * as T from 'three'
+import {prepararAcabado,acabadoNocturna} from './acabado-nocturna.js'
 export const umbral={value:0}
 export const intensidad={value:1},lluvia={value:.4}
 let inked=new WeakSet()
 export function ink(m,perfil='barrio'){
  if(Array.isArray(m)){for(const part of m)ink(part,perfil);return}
  const hero=perfil!=='barrio'
+ const nocturna=perfil==='nocturna'
  if(!m?.isMeshStandardMaterial||inked.has(m))return
  inked.add(m)
- m.customProgramCacheKey=()=>'tinta-'+perfil
+ m.customProgramCacheKey=()=>nocturna?'tinta-nocturna-v3-materiales':'tinta-'+perfil
  m.onBeforeCompile=s=>{
+ if(nocturna)prepararAcabado(s)
  s.uniforms.umbral=umbral;s.uniforms.uInk=intensidad;s.uniforms.uRain=lluvia
  s.vertexShader='varying vec3 vBarrio;\n'+s.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\nvBarrio=(modelMatrix*vec4(transformed,1.)).xyz;')
  s.fragmentShader='uniform float umbral,uInk,uRain; varying vec3 vBarrio;\n'+s.fragmentShader.replace('#include <opaque_fragment>',`
@@ -20,7 +23,7 @@ export function ink(m,perfil='barrio'){
  float facing=abs(dot(N,isOrthographic?vec3(0.,0.,1.):normalize(vViewPosition)));
  float spec=dot(totalSpecular,vec3(.33));
  vec3 shaded;
- ${hero?`
+ ${nocturna?acabadoNocturna:hero?`
  float sideKey=dot(N,normalize(vec3(-.48,.78,.51)));
  float impact=sideKey*.72+min(lum*.25,.48);
  float mid=smoothstep(-.02,.018,impact),lit=smoothstep(.51,.55,impact);
@@ -28,7 +31,7 @@ export function ink(m,perfil='barrio'){
  ramp=mix(ramp,vec3(1.38,1.15,1.01),lit);
  vec3 tint=clamp(illumination/(lum+.08),.3,1.7);
  shaded=albedo*ramp*mix(vec3(1.),tint,.3)*clamp(.8+.25*lum,.8,1.38);
- shaded+=${perfil==='nocturna'?'vec3(.095,.075,.085)':'vec3(.26,.19,.24)'}*smoothstep(.21,.255,spec)*lit;
+ shaded+=vec3(.26,.19,.24)*smoothstep(.21,.255,spec)*lit;
  float rim=(1.-smoothstep(.09,.45,facing))*smoothstep(-.65,.28,N.y);
  shaded+=mix(vec3(.48,.013,.034),vec3(.12,.23,.55),smoothstep(-.2,.2,N.x))*rim*${perfil==="patrulla"?".48":".94"};
  shaded*=mix(.18,1.,smoothstep(.025,.095,facing));

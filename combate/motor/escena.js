@@ -19,7 +19,7 @@ window.addEventListener('resize',resize);resize()
 const [{fleet},rivals,asset]=await Promise.all([
  crearConstitucion(S,quality,true),
  crearRivales(S,quality,huella),
- new GLTFLoader().loadAsync(new URL('../../recursos/personajes/'+quality+'/nocturna-v4.glb',import.meta.url).href)
+ new GLTFLoader().loadAsync(new URL('../../recursos/personajes/'+quality+'/nocturna-v5.glb',import.meta.url).href)
 ])
 asset.animations.push(...await movimientos(asset.scene,'nocturna'))
 const g=new T.Group(),mix=new T.AnimationMixer(asset.scene),actions={}

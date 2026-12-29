@@ -91,8 +91,12 @@ Al detenerse en cobertura se conserva el primer cuadro del último lado elegido.
 
 ## Recursos del juego
 
-Las dos calidades de `nocturna-v4.glb` usan el esqueleto de NEWNEWNOCT y comparten 11 clips integrados. El juego carga 34 clips adicionales para Nocturna desde `nocturna.bin`, `cobertura18.bin`, `impactos-nocturna.bin` y `cobertura.json`. La escena del GLB incluye la conversión de ejes por hueso (`retarget`), la escala de pelvis (`hipScale`) y las correcciones de apoyo por fotograma (`footOffsets`). Si cambia la pose de enlace o la malla, hay que volver a calcular estos datos. Si se remuestrea una pista, hay que actualizar sus correcciones de apoyo.
+Las versiones HD y Liviana de `nocturna-v5.glb` conservan la malla, la pose de enlace, los pesos y los 65 huesos de `NOCTURNAV3GLB.glb`. El adjunto original llegó sin clips. Se adaptaron 11 animaciones integradas y se calcularon los ajustes para otras 34 pistas de movimiento de `nocturna.bin`, `cobertura18.bin`, `impactos-nocturna.bin` y `cobertura.json`. La escena del GLB incluye la conversión de ejes por hueso (`retarget`), la escala de pelvis (`hipScale`) y las correcciones de apoyo por fotograma (`footOffsets`). Si cambia la pose de enlace o la malla, hay que volver a calcular estos datos. Si se remuestrea una pista, hay que actualizar sus correcciones de apoyo.
 
 Los bancos de `recursos/movimientos` contienen las curvas de los personajes. La altura de pelvis y las rotaciones de 52 huesos se muestrearon a unos 15 cuadros por segundo (30 en `cobertura18.bin`), con interpolación durante la reproducción. El movimiento horizontal queda a cargo del juego. No se incluyen los FBX originales ni los ZIP.
 
 Los cuatro fondos transparentes de `combate/banners` comparten paleta y reciben el texto en tiempo de ejecución. El dragón identifica a Nocturna y la victoria, la corona a los rivales, la gota a las habilidades de sangre y el eclipse roto a la derrota. Tajo Carmesí mantiene el primer plano aprobado de los ojos.
+
+## Verificación del personaje
+
+Con Node.js 24, ejecutá `node diseno/constitucion/pruebas/nocturna.mjs` desde la raíz del proyecto. La prueba carga las dos calidades, comprueba los materiales y el esqueleto y evalúa 495 poses por calidad. También verifica el apoyo en las poses de referencia, el agarre de SED y la posición del panel de viales.

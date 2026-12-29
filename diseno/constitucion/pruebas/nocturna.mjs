@@ -1,0 +1,103 @@
+import {registerHooks} from 'node:module'
+import {readFile} from 'node:fs/promises'
+import assert from 'node:assert/strict'
+const base=new URL('../../../',import.meta.url)
+registerHooks({resolve(spec,ctx,next){
+ if(spec==='three'||spec==='loader')return {url:new URL('vendor/'+(spec==='three'?'three.module.min.js':'loaders/GLTFLoader.js'),base).href,shortCircuit:true}
+ return next(spec,ctx)
+}})
+const T=await import('three'),{GLTFLoader}=await import('loader')
+const {movimientos,montarSed,agarreSed}=await import('../../../motor/movimientos.js')
+const {adaptarPistas}=await import('../../../motor/nocturna.js')
+async function cargarPosturas(asset){
+ const data=await fetch(new URL('../../../recursos/personajes/cobertura.json',import.meta.url)).then(r=>r.json())
+ for(const clip of data){
+  const tracks=Object.entries(clip.tracks).map(([name,values])=>{
+   const Track=name.endsWith('position')?T.VectorKeyframeTrack:T.QuaternionKeyframeTrack
+   return new Track(name,values.map((_,i)=>clip.duration*i/Math.max(1,values.length-1)),values.flat())
+  })
+  adaptarPistas(asset.scene,tracks,clip.name)
+  asset.animations.push(new T.AnimationClip(clip.name,clip.duration,tracks))
+ }
+}
+
+const {crearViales}=await import('../../../combate/motor/viales.js')
+const {validar}=await import('../../../motor/colores.js')
+const {ink}=await import('../../../motor/tinta.js')
+// GLTFLoader consume los recursos locales sin red ni contexto de renderizado.
+globalThis.self=globalThis
+globalThis.ProgressEvent=class extends Event{}
+globalThis.createImageBitmap=async data=>({data:await data.arrayBuffer()})
+globalThis.document={body:{dataset:{}}}
+const original=fetch
+globalThis.fetch=async (resource,opts)=>{
+ const url=new URL(resource.url||resource,base)
+ if(url.protocol==='blob:')return original(resource,opts)
+ assert.equal(url.protocol,'file:')
+ return new Response(await readFile(url))
+}
+const load=async file=>new GLTFLoader().loadAsync(new URL('recursos/personajes/'+file+'.glb',base).href)
+for(const quality of ['hd','lite']){
+ document.body.dataset.quality=quality
+ const asset=await load(quality+'/nocturna-v5'),root=asset.scene
+ const mesh=root.getObjectByProperty('isSkinnedMesh',true)
+ const mat=mesh.material
+ assert.equal(mesh.geometry.index.count,99568*3)
+ assert.equal(Object.keys(root.userData.retarget).length,65)
+ assert.equal(Object.keys(root.userData.footOffsets).length,34)
+ assert.equal(mesh.geometry.attributes.position.count,59102)
+ assert.equal(mesh.skeleton.bones.length,65)
+ assert.equal(asset.animations.length,11)
+ assert.equal(mat.map.colorSpace,T.SRGBColorSpace)
+ assert(mat.normalMap&&mat.roughnessMap&&mat.metalnessMap&&mat.isMeshStandardMaterial)
+ assert.equal(mat.roughnessMap.image,mat.metalnessMap.image)
+ assert.throws(()=>validar({version:4,entries:[[1,3]]},59102))
+ assert.deepEqual(validar({version:5,entries:[[1,3]]},59102),[[1,3]])
+ ink(mat,'nocturna')
+ await cargarPosturas(asset)
+ for(const k of ['nocturna','cobertura18','impactos-nocturna'])asset.animations.push(...await movimientos(root,k))
+ assert.equal(new Set(asset.animations.map(c=>c.name)).size,45)
+ const bone=name=>root.getObjectByName('mixamorig'+name)
+ const hand=bone('RightHand'),arm=bone('LeftForeArm')
+ const blade=montarSed(root,(await load(quality+'/sed-v2')).scene)
+ const grip=agarreSed(root,asset.animations.find(c=>c.name==='m21'))
+ const viales=await crearViales(root,arm)
+ const panel=arm.children.find(c=>c.isGroup)
+ assert.equal(blade.parent,hand);assert(panel)
+ const mix=new T.AnimationMixer(root),temp=new T.Vector3()
+ const foot=Array.from({length:59102},(_,i)=>i).filter(i=>mesh.geometry.attributes.position.getY(i)<.095)
+ let poses=0
+ for(const c of asset.animations){
+  assert(c.validate(),c.name)
+  const alturas=root.userData.footOffsets[c.name]
+  if(alturas)assert.equal(alturas.length,c.tracks.find(t=>t.name==='mixamorigHips.position').times.length)
+  for(const t of c.tracks){
+   assert(root.getObjectByName(t.name.split('.')[0]),t.name)
+   if(t.name.endsWith('.quaternion'))for(let i=0;i<t.values.length;i+=4)assert(Math.abs(new T.Quaternion().fromArray(t.values,i).length()-1)<.0002,c.name)
+  }
+  const ac=mix.clipAction(c).setLoop(T.LoopOnce,1);ac.clampWhenFinished=true;ac.play()
+  for(let j=0;j<=10;j++){
+   ac.time=c.duration*j/10;mix.update(0)
+   if(['m9','m13','m14','m21'].includes(c.name))grip()
+   root.updateMatrixWorld(true)
+   for(const b of mesh.skeleton.bones)assert(b.matrixWorld.elements.every(Number.isFinite))
+   assert(blade.getWorldPosition(temp).distanceTo(hand.getWorldPosition(new T.Vector3()))<.09)
+   if(c.name==='m21'&&j===10){
+    viales.pose(1,false)
+    assert(panel.visible)
+    const local=arm.worldToLocal(panel.getWorldPosition(temp))
+    assert(local.y>.03&&local.y<bone('LeftHand').position.y-.03)
+    viales.pose(0,false);assert(!panel.visible)
+   }
+   // Reconstruir la posición de las suelas con los pesos del modelo en movimiento.
+   if(['f0','f9','m21'].includes(c.name)){
+    let y=Infinity
+    for(const i of foot)y=Math.min(y,mesh.getVertexPosition(i,temp).y)
+    assert(Math.abs(y)<.005,c.name+' · apoyo '+y)
+   }
+   poses++
+  }
+  ac.stop()
+ }
+ console.log(quality,asset.animations.length,'movimientos',poses,'poses verificadas')
+}

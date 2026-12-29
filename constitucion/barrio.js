@@ -41,7 +41,7 @@ const {solids,places,vivienda,buildings,cole,pizza,fondo,arte,animarHotel,actual
  outside,salon,limites,recortar,arriba,fleet,arboles,actualizarLuces}=await crearConstitucion(scene,quality)
 const destinos=places.filter(Boolean)
 const gente=vecinos(scene,places)
-const asset=await new GLTFLoader().loadAsync(new URL(`../recursos/personajes/${quality}/nocturna-v4.glb`,import.meta.url).href)
+const asset=await new GLTFLoader().loadAsync(new URL(`../recursos/personajes/${quality}/nocturna-v5.glb`,import.meta.url).href)
 const hero=asset.scene,mixer=new T.AnimationMixer(hero),actions={}
 hero.scale.setScalar(1.78*1.13);scene.add(hero)
 hero.traverse(o=>{if(o.isSkinnedMesh){o.frustumCulled=false;ink(o.material,'nocturna');aplicarColores(o)}})

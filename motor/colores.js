@@ -1,7 +1,7 @@
 import * as T from 'three'
 
-// Los índices de pintura pertenecen a la topología de NEWNEWNOCT.
-export const version=4
+// Los índices de pintura pertenecen a la topología de NOCTURNAV3GLB.
+export const version=5
 const key='nocturna.colores.v'+version
 export function guardar(entries){
  localStorage.setItem(key,JSON.stringify({version,entries}))

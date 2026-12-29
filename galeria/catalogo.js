@@ -1,141 +1,81 @@
 const catalogo = [
   {
-    "titulo": "Nocturna · Caminando",
+    "titulo": "Nocturna · Poses 1",
     "categoria": "personajes",
-    "original": "arte/nocturna/noc11.png",
-    "miniatura": "mini/nocturna/noc11.webp"
+    "original": "arte/nocturna/oficial-29dic/nn1.png",
+    "miniatura": "mini/nocturna/oficial-29dic/nn1.webp"
   },
   {
-    "titulo": "Nocturna · Mano en el pelo",
+    "titulo": "Nocturna · Poses 2",
     "categoria": "personajes",
-    "original": "arte/nocturna/noc12.png",
-    "miniatura": "mini/nocturna/noc12.webp"
+    "original": "arte/nocturna/oficial-29dic/nn2.png",
+    "miniatura": "mini/nocturna/oficial-29dic/nn2.webp"
   },
   {
-    "titulo": "Nocturna · Brazos cruzados",
+    "titulo": "Nocturna · Poses 3",
     "categoria": "personajes",
-    "original": "arte/nocturna/noc13.png",
-    "miniatura": "mini/nocturna/noc13.webp"
+    "original": "arte/nocturna/oficial-29dic/nn3.png",
+    "miniatura": "mini/nocturna/oficial-29dic/nn3.webp"
   },
   {
     "titulo": "Nocturna · Expresiones 1",
     "categoria": "personajes",
-    "original": "arte/nocturna/final-2.png",
-    "miniatura": "mini/nocturna/final-2.webp"
+    "original": "arte/nocturna/oficial-29dic/expresiones-1.png",
+    "miniatura": "mini/nocturna/oficial-29dic/expresiones-1.webp"
   },
   {
-    "titulo": "Nocturna · Expresiones 1.1",
+    "titulo": "Nocturna · Expresiones 2",
     "categoria": "personajes",
-    "original": "arte/nocturna/final-3.png",
-    "miniatura": "mini/nocturna/final-3.webp"
-  },
-  {
-    "titulo": "Nocturna · Risa y escucha",
-    "categoria": "personajes",
-    "original": "arte/nocturna/final-4.png",
-    "miniatura": "mini/nocturna/final-4.webp"
+    "original": "arte/nocturna/oficial-29dic/expresiones-2.png",
+    "miniatura": "mini/nocturna/oficial-29dic/expresiones-2.webp"
   },
   {
     "titulo": "Nocturna · Expresiones 3",
     "categoria": "personajes",
-    "original": "arte/nocturna/final-5.png",
-    "miniatura": "mini/nocturna/final-5.webp"
+    "original": "arte/nocturna/oficial-29dic/expresiones-3.png",
+    "miniatura": "mini/nocturna/oficial-29dic/expresiones-3.webp"
   },
   {
     "titulo": "Nocturna · Expresiones 4",
     "categoria": "personajes",
-    "original": "arte/nocturna/final-6.png",
-    "miniatura": "mini/nocturna/final-6.webp"
-  },
-  {
-    "titulo": "Nocturna · De espaldas",
-    "categoria": "personajes",
-    "original": "arte/nocturna/de-espaldas-26dic.png",
-    "miniatura": "mini/nocturna/de-espaldas-26dic.webp"
-  },
-  {
-    "titulo": "Nocturna · En cuclillas",
-    "categoria": "personajes",
-    "original": "arte/nocturna/en-cuclillas-26dic.png",
-    "miniatura": "mini/nocturna/en-cuclillas-26dic.webp"
-  },
-  {
-    "titulo": "Nocturna · Frente",
-    "categoria": "personajes",
-    "original": "arte/nocturna/frente-26dic.png",
-    "miniatura": "mini/nocturna/frente-26dic.webp"
-  },
-  {
-    "titulo": "Nocturna · Espalda",
-    "categoria": "personajes",
-    "original": "arte/nocturna/espalda-26dic.png",
-    "miniatura": "mini/nocturna/espalda-26dic.webp"
-  },
-  {
-    "titulo": "Nocturna · Frente · Pose T",
-    "categoria": "personajes",
-    "original": "arte/nocturna/frente-pose-t-26dic.png",
-    "miniatura": "mini/nocturna/frente-pose-t-26dic.webp"
-  },
-  {
-    "titulo": "Nocturna · Perfil derecho · Pose T",
-    "categoria": "personajes",
-    "original": "arte/nocturna/perfil-derecho-pose-t-26dic.png",
-    "miniatura": "mini/nocturna/perfil-derecho-pose-t-26dic.webp"
-  },
-  {
-    "titulo": "Nocturna · Espalda · Pose T",
-    "categoria": "personajes",
-    "original": "arte/nocturna/espalda-pose-t-26dic.png",
-    "miniatura": "mini/nocturna/espalda-pose-t-26dic.webp"
-  },
-  {
-    "titulo": "Nocturna · Perfil izquierdo · Pose T",
-    "categoria": "personajes",
-    "original": "arte/nocturna/perfil-izquierdo-pose-t-26dic.png",
-    "miniatura": "mini/nocturna/perfil-izquierdo-pose-t-26dic.webp"
-  },
-  {
-    "titulo": "Nocturna · Frente con anteojos",
-    "categoria": "personajes",
-    "original": "arte/nocturna/frente-con-anteojos-26dic.png",
-    "miniatura": "mini/nocturna/frente-con-anteojos-26dic.webp"
+    "original": "arte/nocturna/oficial-29dic/expresiones-4.png",
+    "miniatura": "mini/nocturna/oficial-29dic/expresiones-4.webp"
   },
   {
     "titulo": "Nocturna · Expresiones y perfiles",
     "categoria": "personajes",
-    "original": "arte/nocturna/oficial-6.png",
-    "miniatura": "mini/nocturna/oficial-6.webp"
+    "original": "arte/nocturna/oficial-29dic/expresiones-6.png",
+    "miniatura": "mini/nocturna/oficial-29dic/expresiones-6.webp"
   },
   {
-    "titulo": "Nocturna · Carrera",
+    "titulo": "Nocturna · Brazo biónico izquierdo",
     "categoria": "personajes",
-    "original": "arte/nocturna/oficial-7.png",
-    "miniatura": "mini/nocturna/oficial-7.webp"
+    "original": "arte/nocturna/oficial-29dic/brazo-bionico.png",
+    "miniatura": "mini/nocturna/oficial-29dic/brazo-bionico.webp"
   },
   {
-    "titulo": "Nocturna · Caminata y carrera",
+    "titulo": "Nocturna · Brazo biónico · Apertura",
     "categoria": "personajes",
-    "original": "arte/nocturna/cuerpo-entero.png",
-    "miniatura": "mini/nocturna/cuerpo-entero.webp"
+    "original": "arte/nocturna/oficial-29dic/apertura.png",
+    "miniatura": "mini/nocturna/oficial-29dic/apertura.webp"
   },
   {
-    "titulo": "Nocturna · Brazo biónico",
+    "titulo": "Nocturna · Tatuaje de dragón",
     "categoria": "personajes",
-    "original": "arte/nocturna/brazo-bionico.png",
-    "miniatura": "mini/nocturna/brazo-bionico.webp"
+    "original": "arte/nocturna/oficial-29dic/tatuaje.png",
+    "miniatura": "mini/nocturna/oficial-29dic/tatuaje.webp"
+  },
+  {
+    "titulo": "Nocturna · Pantalón cargo",
+    "categoria": "personajes",
+    "original": "arte/nocturna/oficial-29dic/pantalones.png",
+    "miniatura": "mini/nocturna/oficial-29dic/pantalones.webp"
   },
   {
     "titulo": "Nocturna · Zapatillas",
     "categoria": "personajes",
-    "original": "arte/nocturna/zapatillas.png",
-    "miniatura": "mini/nocturna/zapatillas.webp"
-  },
-  {
-    "titulo": "Nocturna · Tatuaje",
-    "categoria": "personajes",
-    "original": "arte/nocturna/tatuaje.png",
-    "miniatura": "mini/nocturna/tatuaje.webp"
+    "original": "arte/nocturna/oficial-29dic/zapatillas.png",
+    "miniatura": "mini/nocturna/oficial-29dic/zapatillas.webp"
   },
   {
     "titulo": "La Rusa · Diseño y expresiones",

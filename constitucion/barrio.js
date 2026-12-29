@@ -344,13 +344,15 @@ function frame(){
  if(calle)suelo=-.09
  else if(parque)suelo=Math.abs(x-34.5)<2.5||Math.abs(z-20)<2 ? .09 : .045
  else if(!room&&x>5&&Math.abs(z-38)<3.5)suelo=.016
+ else if(!room&&!y&&x>=-8&&x< -5.1&&Math.abs(z-places[5].z)<6.25)suelo=.016
  mixer.update(dt);hero.position.set(x,suelo,z)
  shadow.position.set(x,suelo+(room ? .02 : .027),z)
- const near=Math.abs(x-cole.x)<7.5&&Math.abs(z-cole.z)<7.5?cole:destinos.find(q=>Math.hypot(x-q.spawn[0],z-q.spawn[1])<2.1)
+ const cercaFarmacia=!room&&!y&&alAlcance(places[5].terminal,x,z)
+ const near=cercaFarmacia?places[5]:Math.abs(x-cole.x)<7.5&&Math.abs(z-cole.z)<7.5?cole:destinos.find(q=>Math.hypot(x-q.spawn[0],z-q.spawn[1])<2.1)
  door=!y&&[1,2,15].includes(near?.i)?near.i:0
  cercaNoe=!room&&!y&&Math.hypot(x-gente.noe.x,z-gente.noe.z)<3.1
  cercaVicky=!room&&!y&&Math.hypot(x-vicky.x,z-vicky.z)<3.25
- const envios=!room&&!y&&alAlcance(places[5].terminal,x,z)?editor.mision():null
+ const envios=cercaFarmacia?editor.mision():null
  cercaEnvios=!!envios?.puedeConsultar
  $('use').hidden=!(room||door||cercaVicky||cercaNoe||cercaEnvios)
  $('use').textContent=cercaEnvios?(envios.domicilio?'VER ENVÍO · E':'RESONANCIA · E'):cercaNoe?'HABLAR CON NOE · E':cercaVicky?'HABLAR · E':room?'SALIR · E':'ENTRAR · E'
@@ -379,7 +381,7 @@ function frame(){
    club=peso
    aim.z+=peso*anchoVista*2.6*Math.sin(yaw-q.angle)
   }
-  fachada=Math.max(fachada,peso*(i===9||i===12?3.3:i===15?2.05:i===7?1.8:1.13))
+  fachada=Math.max(fachada,peso*(i===9||i===12?3.3:i===15?2.05:i===7?1.8:i===5?1.45:1.13))
  }
  aim.y+=fachada
  const distanciaCasa=Math.hypot(x-vivienda.spawn[0],z-vivienda.spawn[1])

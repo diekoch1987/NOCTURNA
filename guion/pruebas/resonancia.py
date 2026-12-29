@@ -61,7 +61,17 @@ with sync_playwright() as p, tempfile.TemporaryDirectory() as tmp:
     shot('ondas')
     ventana.keyboard.press('Escape')
     page.wait_for_selector('#resonancia',state='hidden')
+    # Desde la llegada del plano, recorrer la vereda hasta TURNO a la derecha.
+    ventana.keyboard.down('d')
+    try:
+        page.wait_for_function("parseFloat(document.querySelector('#time').textContent) >= 4.8", timeout=90000)
+    finally:
+        ventana.keyboard.up('d')
+    assert page.inner_text('#zone') == 'HIERBA VERDE'
+    assert page.is_visible('#use') and 'RESONANCIA' in page.inner_text('#use')
+    shot('turno')
     page.tap('#use')
+    page.wait_for_selector('#resonancia[open]')
     ventana.set_viewport_size({'width':844,'height':390})
     page.tap('.rs-audio')
     page.tap('.rs-fila:first-child button:last-child')

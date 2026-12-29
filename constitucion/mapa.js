@@ -1,4 +1,5 @@
 import {departamentos} from './departamentos.js'
+import {hierbaVerde,jardineras} from './hierba-verde.js'
 import {terminalEnvios} from './envios.js'
 import {acceso} from './garay.js'
 import {hoteles} from './frentes.js'
@@ -35,7 +36,7 @@ export async function crearConstitucion(escena,quality,combate=false){
  scene.add(sun,new T.HemisphereLight(0xb5cbff,0x977778,1.06))
  const base=new T.Group(),solids=[],places=[],buildings=[]
  scene.add(base)
- const ciudad=barrioNocturno()
+ const ciudad=barrioNocturno(combate)
  const piso=taller(base)
  const street=new T.MeshBasicMaterial({color:0x182133}),slab=new T.MeshBasicMaterial({color:0x3b4355})
  // Un solo lote de respaldo. Dibujarlo después de los edificios para que
@@ -130,19 +131,22 @@ export async function crearConstitucion(escena,quality,combate=false){
  const hazuki=places[18]
  solids.push({x:hazuki.x-hazuki.w/2-1.04,z:hazuki.z-hazuki.d*.28,w:1.08,d:4.65})
  const farmacia=places[5]
- farmacia.terminal=terminalEnvios(farmacia)
+ farmacia.terminal=terminalEnvios(farmacia,combate)
  solids.push(farmacia.terminal)
  const cole=places[13],pizza=places[2]
  pizza.spawn=[7.8,-7.8];pizza.angle=-pi/4
  for(const s of [-1,1]){
   for(const a of [2.76,4.15])solids.push({x:53.5+s*a,z:-6.81,w:.21,d:.21})
-  solids.push({x:farmacia.x+farmacia.w/2+.73,z:farmacia.z+s*farmacia.d*.28,w:.81,d:2.1})
+  if(combate)solids.push({x:farmacia.x+farmacia.w/2+.73,z:farmacia.z+s*farmacia.d*.28,w:.81,d:2.1})
+ }
+ if(!combate)for(const {u,z,w,d} of jardineras){
+  solids.push({x:farmacia.x+farmacia.w/2+z,z:farmacia.z-u,w:d,d:w})
  }
  const carpeta=quality==='lite'?'../recursos/carteles/lite/':'../recursos/carteles/'
  const [local,fleet,hotel,actualizarCole]=await Promise.all([
   esquina(scene,pizza,solids,combate,carpeta),estacionar(scene,quality,solids,combate),
   combate?null:hotelSur(places[1],solids),combate?null:estacion(scene,cole,solids,carpeta),
-  combate?null:polybius(places[7],solids),
+  combate?null:polybius(places[7],solids),combate?null:hierbaVerde(farmacia),
   silencio(places[6],carpeta),kiosco(places[10],solids,carpeta),ciudad.marcas
  ])
  return {solids,places,vivienda,buildings,cole,pizza,fondo,fleet,arboles,...local,

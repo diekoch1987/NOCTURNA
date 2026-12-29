@@ -59,7 +59,7 @@ python3 guion/pruebas/interfaz.py
 
 ## Resonancia · Hierba Verde
 
-La pista sobre los jueves habilita la terminal de envíos a la izquierda de la entrada de la farmacia (05). Se puede llegar caminando o desde el plano. Usá E o tocá **Resonancia**. Ajustá frecuencia, amplitud y fase con los deslizadores o los botones. Con el teclado, arriba y abajo eligen el mando e izquierda y derecha lo ajustan. La onda verde discontinua representa la terminal y la roja el implante. Mantené la coincidencia al 100 % durante 650 ms. Escape o la cruz permiten abandonar sin consecuencias.
+La pista sobre los jueves habilita la terminal de envíos señalizada con «TURNO», a la derecha de la farmacia (05). Resonancia tiene alcance desde la puerta hasta la terminal. Se puede llegar caminando o desde el plano. Usá E o tocá **Resonancia**. Ajustá frecuencia, amplitud y fase con los deslizadores o los botones. Con el teclado, arriba y abajo eligen el mando e izquierda y derecha lo ajustan. La onda verde discontinua representa la terminal y la roja el implante. Mantené la coincidencia al 100 % durante 650 ms. Escape o la cruz permiten abandonar sin consecuencias.
 
 La dirección guardada es un hallazgo de Nocturna asociado a la misión. No cambia la confianza, el estado de la promesa ni la ubicación actual de Roberto. Al volver a la terminal se consulta el registro recuperado. La dirección provisional está en `constitucion/envios.js`.
 

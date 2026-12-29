@@ -5,7 +5,7 @@ import * as T from 'three'
 import {mergeGeometries} from '../vendor/utils/BufferGeometryUtils.js'
 
 // Un atlas compartido y una malla por edificio para conservar el recorte de cámara.
-export function barrioNocturno(){
+export function barrioNocturno(combate=false){
  let seed=1907
  const rand=()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296)
  const pick=a=>a[Math.floor(rand()*a.length)]
@@ -128,8 +128,9 @@ export function barrioNocturno(){
   const {b,panel,eje,fin,add}=lote(g)
   const pared=pick(['#705452','#665a50','#59474d','#435362','#52515c','#735e49'])
   const tipo=Math.abs(Math.round(g.position.x*3+g.position.z+H))%4
+  const farmacia=id===5&&!combate
   if(!lejano){
-   if(id&&id!==7){
+   if(id&&id!==7&&!farmacia){
     const {foco,fin}=luces(g),color={5:0x4effad,14:0xbc83ff,15:0xc3dfff}[id]||0xffa24b
     foco(0,3.56,D/2+1.05,W*.91,3.11,color,.28,0)
     for(const s of [-1,1]){
@@ -156,6 +157,11 @@ export function barrioNocturno(){
     b(base,s*(W*.5-.64),H*.5,0,1.28,H,4)
    }
    b(tinta,0,.085,0,W,.17,D)
+  }else if(farmacia){
+   // Reservar el hueco del escaparate sobre Lima sin alterar el lote.
+   b(base,0,H/2,-1.41,W,H,D-2.82)
+   for(const s of [-1,1])b(base,s*(W/2-.05),H/2,D/2-1.41,.1,H,2.82)
+   b(base,0,H-.09,D/2-1.41,W,.18,2.82)
   }else if(id===7){
    // Reservar la profundidad del acceso y las vidrieras del club.
    b(base,0,H/2,-1.34,W,H,D-2.68)
@@ -176,7 +182,7 @@ export function barrioNocturno(){
   for(let side=0;side<(lejano?1:4);side++){
    const w=side%2?D:W,d=(side%2?W:D)/2,ang=side*pi/2
    eje(Math.sin(ang)*d,Math.cos(ang)*d,ang)
-   if(id&&side===0){if(id!==7)frente(g,id,W,D,H,hitos[id],panel);continue}
+   if(id&&side===0){if(id!==7&&!farmacia)frente(g,id,W,D,H,hitos[id],panel);continue}
    const pisos=id===7?1:Math.max(0,Math.floor((H-3.65)/2.65)),h=(H-3.65)/Math.max(1,pisos)
    const cols=Math.max(1,Math.round(w/3)),cw=w/cols
    for(let j=0;j<pisos;j++){

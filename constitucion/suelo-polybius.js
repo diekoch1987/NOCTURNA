@@ -1,3 +1,4 @@
+import {espejo} from './escaparate.js'
 import * as T from 'three'
 import {taller} from './solid.js'
 
@@ -8,53 +9,6 @@ const tinta=color=>new T.MeshBasicMaterial({color})
 function azar(){
  let semilla=7157
  return ()=>((semilla=Math.imul(1664525,semilla)+1013904223>>>0)/4294967296)
-}
-
-// El reflejo usa solo los lotes del local, sin volver a dibujar Constitución.
-// Las copias comparten geometrías, materiales y texturas con el original.
-function espejo(piso,frente){
- const escena=new T.Scene(),grupo=new T.Group(),pares=[]
- escena.background=new T.Color(0x172f4e)
- grupo.matrixAutoUpdate=false
- escena.add(grupo)
- for(const o of frente){
-  const copia=o.clone()
-  grupo.add(copia)
-  const originales=[]
-  o.traverse(h=>originales.push(h))
-  let i=0
-  copia.traverse(h=>pares.push([h,originales[i++]]))
- }
- const reflejar=new T.Matrix4().makeScale(1,-1,1).setPosition(0,.036,0)
- const destino=new T.WebGLRenderTarget(512,288,{generateMipmaps:true,minFilter:T.LinearMipmapLinearFilter})
- const u=piso.material.uniforms,cam=new T.Vector3()
- u.espejo.value=destino.texture
- const centro=new T.Vector3(0,0,10)
- const anterior=new T.Matrix4(),actual=new T.Matrix4()
- piso.onBeforeRender=(renderer,scene,camera)=>{
-  cam.setFromMatrixPosition(camera.matrixWorld)
-  piso.worldToLocal(cam)
-  u.fuerza.value=1-T.MathUtils.smoothstep(cam.distanceTo(centro),13,23)
-  if(!u.fuerza.value||cam.y<.03){u.fuerza.value=0;return}
-  // El decorado es estático. Al detener la cámara reutilizar el reflejo.
-  if(!u.lluvia.value)return
-  actual.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse).multiply(piso.matrixWorld)
-  if(actual.equals(anterior)&&pares.every(([a,b])=>a.visible===b.visible))return
-  grupo.matrix.multiplyMatrices(piso.matrixWorld,reflejar)
-  grupo.matrixWorldNeedsUpdate=true
-  for(const [copia,original] of pares)copia.visible=original.visible
-  const previo=renderer.getRenderTarget(),auto=renderer.info.autoReset
-  try{
-   renderer.info.autoReset=false
-   renderer.setRenderTarget(destino)
-   renderer.render(escena,camera)
-   anterior.copy(actual)
-  }finally{
-   renderer.setRenderTarget(previo)
-   renderer.info.autoReset=auto
-  }
- }
- piso.material.addEventListener('dispose',()=>destino.dispose())
 }
 
 function pavimento(mapa){

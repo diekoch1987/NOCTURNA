@@ -79,6 +79,10 @@ controlQA.probar=()=>{
  test(height(-44.48,-39.77)===null&&height(-42.39,-30.23)===null,'Bicicleta y jardineras de Polybius')
  test(height(-34.5,34.5)===null,'Shinra sin pasillo intermedio')
  test(alAlcance(places[5].terminal,...places[5].spawn),'Terminal en la nueva farmacia')
+ const turno=places[5].terminal
+ recorrer([...places[5].spawn,0,0],[[-6.2,turno.z,0],[-7.05,turno.z,0]],'De la puerta de Hierba Verde a TURNO')
+ test(alAlcance(turno,-7.05,turno.z)&&height(turno.x,turno.z)===null&&!alAlcance(turno,-4,turno.z),'Acceso a TURNO desde la vereda')
+ test(height(-7.6,16.63)===null&&height(-7.6,11.18)===null&&height(-7.49,18.27)===null,'Limonero y jardineras de Hierba Verde')
  recorrer([-53.5,-6.2,0,0],[[-53.5,-4.6,0],[-34.5,-4.6,0],[-34.5,-6.2,0]],'Mega a Belmont por Garay')
  recorrer([22.6,-24,0,0],[[11,-24,4.8],[11,-21.55,4.8],[21.84,-21.55,8.4],[21.84,-16,8.4],[10,-16,8.4],[21.84,-16,8.4],[21.84,-21.55,8.4],[11,-21.55,4.8],[11,-24,4.8],[22.6,-24,0]],'Escaleras a terraza ida y vuelta')
  recorrer([15.5,-30.14,0,1],[[11.75,-30.14,0],[11.75,-38.75,3.6],[15.5,-38.75,3.6],[15.5,-34,3.6],[15.5,-38.75,3.6],[11.75,-38.75,3.6],[11.75,-30.14,0]],'Hotel Sur a 202 ida y vuelta')

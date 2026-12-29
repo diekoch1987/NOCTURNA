@@ -105,8 +105,13 @@ export function mobiliario(root,solids){
  }
  for(const s of [-1,1])for(const v of [-54,-39,-26,-12,9,23,34,50,61]){
   if(s===1&&[-26,-12].includes(v))continue
-  // Dejar libres las vistas de HAZUKI y del Hotel Sur desde Lima.
-  const x=s*5.43,z=s===1&&v===-54?-57.6:v===-39?(s===1?-43.9:-41.6):s===-1&&v===34?38:v
+  // Dejar libres las vistas de HAZUKI, Hotel Sur y la pantalla de TURNO.
+  const x=s*5.43
+  let z=v
+  if(s===1&&v===-54)z=-57.6
+  if(v===-39)z=s===1?-43.9:-41.6
+  if(s===-1&&v===34)z=38
+  if(s===-1&&v===9)z=8.4
   if(v===-39&&s===1){
    base(x,z,.49,.49,-pi/2)
    tubo(tinta,0,3.16,0,.175,6.32)

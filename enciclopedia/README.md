@@ -403,7 +403,19 @@ Nocturna probó sangre humana auténtica alguna vez. Su brazo biónico izquierdo
 
 ### Dones ancestrales y progresión
 
-La memoria sanguínea permite acceder, al consumir sangre, a fragmentos de recuerdos, experiencias o acontecimientos vividos por la persona de la que proviene. La existencia de esta facultad está confirmada. Su disponibilidad para la protagonista sigue abierta.
+#### La memoria de la sangre
+
+**Canon confirmado.** La sangre conserva huellas de los recuerdos, las emociones y las experiencias de la persona de la que proviene. Nocturna posee la capacidad innata de sumergirse mentalmente en esas huellas. Es un don biológico ancestral que se fue perdiendo con la dilución de la sangre vampírica. Hoy lo conservan muy pocos vampiros. La inmersión se produce sin intervención tecnológica.
+
+**Los dos planos jugables.** En Constitución, Nocturna investiga, reúne pruebas y construye vínculos. El jugador administra su tiempo, desarrolla la confianza con los personajes y participa en actividades del barrio. El combate físico queda reservado para situaciones que lo justifiquen dentro de la historia.
+
+Durante la inmersión, los recuerdos y las emociones dan forma a espacios que admiten una estética surrealista. Allí se concentra el combate por turnos. Nocturna explora mazmorras, se enfrenta a enemigos y jefes, utiliza habilidades especiales y progresa. Los fragmentos de memoria que recupera pueden aportar pistas a la investigación. Los adversarios son manifestaciones mentales. Derrotarlos no implica matar a personas en el mundo real.
+
+**Sed.** La katana de plata reforjada que heredó de su madre existe físicamente. Durante la inmersión puede materializarse como una representación mental del arma. Nocturna puede usarla allí sin tener que llevarla por el barrio.
+
+**Posible interés presidencial.** El don podría interesarle al presidente del PVN por su deseo de recuperar facultades vampíricas perdidas. Queda abierto qué sabe de Nocturna y cómo actuaría.
+
+#### Progresión sensorial
 
 Nocturna comienza con mayor sensibilidad y puede desarrollarla más que el promedio. La progresión jugable abarca tanto percibir señales como aprender a interpretarlas. Por ejemplo, podría pasar de oír un pulso a reconocer ante qué pregunta se altera. El ejemplo ilustra la dirección de diseño. Los niveles y desbloqueos quedan por diseñar.
 
@@ -419,7 +431,25 @@ Nocturna comienza con mayor sensibilidad y puede desarrollarla más que el prome
 - ¿Quién es el padre, dónde está y qué papel cumple? ¿Qué sabía la madre y qué decidió contarle? ¿Conoce el presidente ese linaje?
 - ¿Cómo perdió Nocturna el brazo? ¿En qué circunstancias probó sangre humana y qué postura tiene al respecto?
 - ¿Su linaje aumenta la sensibilidad al sol o a la plata y la necesidad de sangre? ¿Qué restricciones legales tiene la plata?
-- ¿Cómo se activa la memoria sanguínea, cuánto abarca y qué costo tiene? ¿Podrá desarrollarla Nocturna? Los demás poderes ancestrales quedan para otra etapa.
+- Los demás poderes ancestrales quedan para otra etapa.
+
+### Memoria de la sangre · Pendientes de desarrollo
+
+**Punto 6 · 29/12/2026.** Estas preguntas quedan fuera del canon confirmado. «Memoria de la sangre» es una descripción de trabajo.
+
+1. ¿Cuál será el nombre oficial de la habilidad?
+2. ¿Cómo se llamará el espacio mental? *El Eco* es una propuesta.
+3. ¿Cómo accede Nocturna a los recuerdos? Queda abierto si necesita consumir la sangre.
+4. ¿Qué límites biológicos tiene el don y hasta dónde permite acceder a la memoria?
+5. ¿Qué costos físicos y psicológicos tiene una inmersión?
+6. ¿Qué riesgos corre Nocturna y qué ocurre si muere durante la inmersión?
+7. ¿Hasta qué punto son fiables los recuerdos recuperados?
+8. ¿Cómo funcionan las mazmorras?
+9. ¿Qué representan concretamente los enemigos y cómo se originan?
+10. ¿Qué relación tiene el don con la madre de Nocturna?
+11. ¿Qué sabe el presidente sobre Nocturna y su capacidad?
+12. ¿Qué consecuencias argumentales y políticas tendrá el don?
+13. ¿Con qué frecuencia tendrán lugar las inmersiones?
 
 </details>
 
@@ -463,3 +493,5 @@ Solo se incorporan al canon decisiones confirmadas. Las propuestas y los diálog
 **17 · 27/12/2026 — Perspectiva de Nocturna.** Se unifica la voz narrativa en torno a la protagonista desde la apertura. Se distinguen diálogos, pensamientos subjetivos y acotaciones visuales. Esta decisión sustituye la definición de voz del 20/12.
 
 **18 · 28/12/2026 — HOTEL SUR.** Se confirma el nombre del hotel donde trabaja Doña Marta y se aloja Nocturna. El Hotel Silencio conserva su nombre y su papel en la investigación inicial.
+
+**19 · 29/12/2026 — Memoria de la sangre y combate.** Se confirma que Nocturna posee el don biológico ancestral. Las inmersiones son el escenario principal del combate por turnos. Se revisa la mención anterior al consumo de sangre y se reservan el método de acceso y las demás decisiones abiertas en el [punto 6](#memoria-de-la-sangre--pendientes-de-desarrollo) del archivo de guion.

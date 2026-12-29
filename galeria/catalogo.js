@@ -168,10 +168,34 @@ const catalogo = [
     "miniatura": "mini/personajes/NATI.webp"
   },
   {
+    "titulo": "Nati · Expresiones 1",
+    "categoria": "personajes",
+    "original": "arte/personajes/nati-expresiones-1.png",
+    "miniatura": "mini/personajes/nati-expresiones-1.webp"
+  },
+  {
+    "titulo": "Nati · Expresiones 2",
+    "categoria": "personajes",
+    "original": "arte/personajes/nati-expresiones-2.png",
+    "miniatura": "mini/personajes/nati-expresiones-2.webp"
+  },
+  {
     "titulo": "NOE · Local de tarot en Constitución",
     "categoria": "personajes",
     "original": "arte/personajes/NOE.png",
     "miniatura": "mini/personajes/NOE.webp"
+  },
+  {
+    "titulo": "Noe · Expresiones 1",
+    "categoria": "personajes",
+    "original": "arte/personajes/noe-expresiones-1.png",
+    "miniatura": "mini/personajes/noe-expresiones-1.webp"
+  },
+  {
+    "titulo": "Noe · Expresiones 2",
+    "categoria": "personajes",
+    "original": "arte/personajes/noe-expresiones-2.png",
+    "miniatura": "mini/personajes/noe-expresiones-2.webp"
   },
   {
     "titulo": "Zuhair · Diseño y expresiones",
@@ -202,6 +226,12 @@ const catalogo = [
     "categoria": "personajes",
     "original": "arte/personajes/TAMI.png",
     "miniatura": "mini/personajes/TAMI.webp"
+  },
+  {
+    "titulo": "Club Polybius",
+    "categoria": "logos",
+    "original": "arte/logos/club-polybius.png",
+    "miniatura": "mini/logos/club-polybius.webp"
   },
   {
     "titulo": "Mega Drive-Thru",

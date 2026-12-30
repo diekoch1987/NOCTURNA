@@ -1,3 +1,5 @@
+import {oeste,este,limiteZ,estero,enCalzada,pasajes} from './trazado.js'
+import {dibujarPlano,px,py,coordenadas} from './plano.js'
 import {origen,puertaSur,frente} from './sur-plano.js'
 import {opcionesBreves,responder} from '../ui/respuestas.js'
 import {alAlcance,calle as domicilioCalle} from './envios.js'
@@ -118,9 +120,9 @@ function jump(i){
  if(!retorno)control.centrar()
  if(control.iso&&!director.active&&!retorno)pitch=.61
 }
-const map=$('map'),ctx=map.getContext('2d'),px=v=>450+v*6.75
+const map=$('map'),ctx=map.getContext('2d')
 function marcarVivienda(){
- const u=px(vivienda.x),v=px(vivienda.z)
+ const u=px(vivienda.x),v=py(vivienda.z)
  ctx.save()
  ctx.translate(u,v)
  ctx.fillStyle='#ae123c';ctx.strokeStyle='#ffd8a6';ctx.lineWidth=4
@@ -133,22 +135,10 @@ function marcarVivienda(){
  ctx.restore()
 }
 function drawMap(){
- ctx.fillStyle='#1e2035';ctx.fillRect(0,0,900,900)
+ dibujarPlano(ctx,[...buildings,cole,places[8]],destinos,names,accent)
  ctx.textAlign='center'
- for(const b of [...buildings,cole,places[8]]){
-  ctx.fillStyle=b.i===8?'#23524e':b.i?'#48465a':'#35374c'
-  ctx.fillRect(px(b.x-b.w/2),px(b.z-b.d/2),b.w*6.75,b.d*6.75)
- }
- for(const b of destinos){
-  ctx.fillStyle=accent(b.i);ctx.font='bold 20px Arial'
-  ctx.fillText(String(b.i).padStart(2,'0'),px(b.x),px(b.z)-3)
-  ctx.font='bold 18px Arial';ctx.fillStyle='#fff1dd'
-  ctx.fillText(names[b.i],px(b.x),px(b.z)+20,b.w*6.75-6)
- }
- ctx.fillText('JUAN DE GARAY',205,455);ctx.fillText('BRASIL',677,713)
- ctx.save();ctx.translate(450,187);ctx.rotate(-pi/2);ctx.fillText('LIMA',0,0);ctx.restore()
  if(editor.mision().domicilio)marcarVivienda()
- ctx.save();ctx.translate(px(x),px(z));ctx.rotate(-yaw)
+ ctx.save();ctx.translate(px(x),py(z));ctx.rotate(-yaw)
  ctx.beginPath();ctx.moveTo(0,-18);ctx.lineTo(-12,11);ctx.lineTo(12,11);ctx.closePath()
  ctx.fillStyle='#ff204c';ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=3;ctx.stroke();ctx.restore()
 }
@@ -172,14 +162,14 @@ $('reset').onclick=()=>{reset();panel.close()}
 $('club').onclick=()=>jump(17)
 $('roof').onclick=()=>jump(16)
 map.onclick=e=>{
- const b=map.getBoundingClientRect(),a=((e.clientX-b.x)/b.width*900-450)/6.75,t=((e.clientY-b.y)/b.height*900-450)/6.75
+ const [a,t]=coordenadas(map.getBoundingClientRect(),e.clientX,e.clientY)
  if(editor.mision().domicilio&&Math.abs(vivienda.x-a)<8&&Math.abs(vivienda.z-t)<8)return jump('vivienda')
  const dest=places.find(q=>q&&Math.abs(q.x-a)<q.w/2&&Math.abs(q.z-t)<q.d/2)
  if(dest)jump(dest.i)
 }
 function height(a,b){
  if(gente.bloquea(a,b,y,room))return null
- if(Math.abs(a)>65||Math.abs(b)>65)return null
+ if(a<oeste||a>este||Math.abs(b)>limiteZ)return null
  if(room===15)return guardia.altura(a-places[15].x,b-places[15].z)
  if(room===1)return fonda.altura(a-places[1].x,b-places[1].z,y)
  if(room===2&&limites.some(([u,v,w,d])=>Math.abs(a-15.5-u)<w&&Math.abs(b+15.5-v)<d))return null
@@ -339,7 +329,7 @@ function frame(){
  const next=ds<.0001?'f0':y>0&&!(room===1&&y===alto)&&y!==piso&&y!==terraza?'run_upstairs':running?'f8':'f9'
  if(next!==state){actions[state].fadeOut(.17);actions[next].reset().fadeIn(.17).play();state=next}
  if(ds>.0001)actions[state].timeScale=Math.min(1.35,ds/dt/(state==='f8'?3.9:1.65))
- const calle=!room&&!y&&(Math.abs(x)<5||Math.abs(z)<5)
+ const calle=!room&&!y&&enCalzada(x,z)
  const parque=!room&&x>8&&x<61&&z>8&&z<32
  let suelo=y
  if(calle)suelo=-.09
@@ -349,6 +339,7 @@ function frame(){
  mixer.update(dt);hero.position.set(x,suelo,z)
  shadow.position.set(x,suelo+(room ? .02 : .027),z)
  const cercaFarmacia=!room&&!y&&alAlcance(places[5].terminal,x,z)
+ const pasaje=z>8&&z<21.5&&(pasajes.some(u=>Math.abs(x-u)<2)||(x>-46&&x< -23&&z>18.5))
  const near=cercaFarmacia?places[5]:Math.abs(x-cole.x)<7.5&&Math.abs(z-cole.z)<7.5?cole:destinos.find(q=>Math.hypot(x-q.spawn[0],z-q.spawn[1])<2.1)
  door=!y&&[1,2,15].includes(near?.i)?near.i:0
  cercaNoe=!room&&!y&&Math.hypot(x-gente.noe.x,z-gente.noe.z)<3.1
@@ -358,7 +349,7 @@ function frame(){
  $('use').hidden=!(room||door||cercaVicky||cercaNoe||cercaEnvios)
  $('use').textContent=cercaEnvios?(envios.domicilio?'VER ENVÍO · E':'RESONANCIA · E'):cercaNoe?'HABLAR CON NOE · E':cercaVicky?'HABLAR · E':room===1&&y===alto?'SALIR DEL HOTEL · E':room?'SALIR · E':'ENTRAR · E'
  $('hint').hidden=!!(room||door||cercaVicky||cercaNoe||cercaEnvios||meters>5)
- $('zone').textContent=(room===1?(y===0?"Recepción":y<alto?"Escalera":places[1].x-x-origen< -2.5?"Segundo piso":places[1].x-x>frente?"Balcón · 202":"Habitación 202"):room?names[room]:y>0?y===terraza?'Terraza · Pizza':y===piso?'Sala de juegos':'Escalera':near?names[near.i]:Math.abs(x)<8?'Lima':Math.abs(z)<8?'Juan de Garay':x>8&&z>32&&z<44?'Brasil':x>8&&z>8&&z<32?'Plaza Constitución':x>61?'Gral. Hornos':'Pasaje').toUpperCase()
+ $('zone').textContent=(room===1?(y===0?"Recepción":y<alto?"Escalera":places[1].x-x-origen< -2.5?"Segundo piso":places[1].x-x>frente?"Balcón · 202":"Habitación 202"):room?names[room]:y>0?y===terraza?'Terraza · Pizza':y===piso?'Sala de juegos':'Escalera':near?names[near.i]:pasaje?'Pasaje · Polybius':Math.abs(x-estero)<8?'Santiago del Estero':Math.abs(x)<8?'Lima':Math.abs(z)<8?'Juan de Garay':x>8&&z>32&&z<44?'Brasil':x>8&&z>8&&z<32?'Plaza Constitución':x>61?'Gral. Hornos':'Pasaje').toUpperCase()
  $('time').textContent=meters.toFixed(1)+' M  /  '+seconds.toFixed(1)+' S'
  const en202=room===1&&y===alto,verCalle=!room||en202
  fondo.visible=outside.visible=verCalle;salon.visible=room===2
@@ -381,7 +372,7 @@ function frame(){
   const peso=(1-T.MathUtils.smoothstep(Math.hypot(x-q.spawn[0],z-q.spawn[1]),2,7))*Math.max(0,Math.cos(yaw-q.angle))
   if(i===7&&!director.active){
    club=peso
-   aim.z+=peso*anchoVista*2.6*Math.sin(yaw-q.angle)
+   aim.x-=peso*anchoVista*2.6*Math.sin(yaw-q.angle)
   }
   fachada=Math.max(fachada,peso*(i===9||i===12?3.3:i===15?2.05:i===7?1.8:i===5?1.45:1.13))
  }

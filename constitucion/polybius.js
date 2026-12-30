@@ -15,7 +15,11 @@ export const alturaNave=5.17, alturaClub=7.65
 
 // Coordenadas de la lámina de 1672 × 941. Cada paño se rectifica por separado
 // para que el punto de fuga de la calle lo determine la cámara del jugador.
-export async function polybius({g,x,z},solids){
+export async function polybius({g:edificio,x,z,d},solids){
+ // La cara y las vitrinas mantienen escala 1:1. Solo se acorta la nave.
+ const g=new T.Group(),frente=z-d/2
+ g.position.z=d/2-7.5
+ edificio.add(g)
  g.name='Club Polybius'
  const loader=new T.TextureLoader()
  const [arte,fachada,piso,detalles]=await Promise.all([
@@ -71,7 +75,7 @@ export async function polybius({g,x,z},solids){
   b(mat,(a+c)/2,(h+d)/2,prof,Math.hypot(c-a,d-h),r,r,0,Math.atan2(d-h,c-a))
  }
  function obstaculo(u,prof,w,fondo){
-  solids.push({x:x-prof,z:z+u,w:fondo,d:w})
+  solids.push({x:x-u,z:frente-(prof-7.5),w,d:fondo})
  }
 
  // Dientes de sierra, cerchas sobre el vidrio y cubiertas con nervaduras.
@@ -82,19 +86,19 @@ export async function polybius({g,x,z},solids){
   cara([[r+.09,h-.31,7.51,641,57],[a+3.57,5.22,7.51,753,164],[r+.09,5.22,7.51,641,114]], [0,2,1])
   for(const [u,v] of [[a,r],[a+3.75,r]]){
    const ang=Math.atan((h-5.12)/(v-u)),l=Math.hypot(v-u,h-5.12)
-   b(chapa,(u+v)/2,(h+5.12)/2,0,l+.08,.12,15.22,0,ang)
+   b(chapa,(u+v)/2,(h+5.12)/2,7.5-d/2,l+.08,.12,d+.22,0,ang)
    b(metal,(u+v)/2,(h+5.12)/2,7.56,l+.08,.11,.14,0,ang)
-   for(let k=1;k<6;k++)b(hierro,u+(v-u)*k/6,5.23+(h-5.12)*k/6,0,.049,.063,15.04)
+   for(let k=1;k<6;k++)b(hierro,u+(v-u)*k/6,5.23+(h-5.12)*k/6,7.5-d/2,.049,.063,d+.04)
   }
-  for(const prof of [-7.48,7.55]){
+  for(const prof of [7.52-d,7.55]){
    b(hierro,r,6.35,prof,.135,2.43,.16)
    b(metal,a+.04,5.36,prof,.12,.58,.12)
   }
-  b(ladrillo,(a+r)/2,5.15,-7.41,2.4,.08,.14)
+  b(ladrillo,(a+r)/2,5.15,7.59-d,2.4,.08,.14)
   const cierre=new T.Shape([new T.Vector2(a,5.1),new T.Vector2(r,h),new T.Vector2(a+3.75,5.1)])
   const fondo=new T.ShapeGeometry(cierre)
   fondo.setIndex(Array.from(fondo.index.array).reverse())
-  pon(fondo,hierro,0,0,-7.49)
+  pon(fondo,hierro,0,0,7.51-d)
  }
  b(metal,0,5.14,7.5,15.07,.14,.18)
  b(ladrillo,0,4.35,7.22,15,1.52,.56)

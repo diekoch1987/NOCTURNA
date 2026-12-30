@@ -10,7 +10,7 @@ Se conservaron los 15 identificadores, dos destinos verticales, anclas de llegad
 
 ## Qué proviene del canon
 
-- [Enciclopedia](../../enciclopedia/README.md), [guion](../../guion/README.md) y plano 03 rigen la madrugada, el seguimiento COLE–Silencio, el ángulo hacia la tercera ventana superior desde la terraza de Solid Pizza, la sala de juegos debajo y el regreso al Hotel Sur. El Hotel Silencio y el Hotel Sur conservan sedes distintas.
+- [Enciclopedia](../../enciclopedia/README.md), [guion](../../guion/README.md) y plano 05 rigen la madrugada, el seguimiento COLE–Silencio, el ángulo hacia la tercera ventana superior desde la terraza de Solid Pizza, la sala de juegos debajo y el regreso al Hotel Sur. El Hotel Silencio y el Hotel Sur conservan sedes distintas.
 - Las nueve láminas de escenarios guían proporciones, paleta y motivos. En Solid Pizza se mantienen los letreros GLB, ochava, toldo azul y luz ámbar. En El Fantasma quedan máscara, toldo rojo y despacho a Garay. En COLE se combinan marquesina azul, letra amarilla, soportes en V y mostrador. Los balcones y el rojo oscuro identifican Silencio.
 - La plaza usa jacarandás, faroles y un puesto cerrado. Belmont toma la entrada en arco, las flores y el rosetón. Hierba Verde usa marcos verdes, plantas y góndolas. El Revachol tiene carpintería, luz cálida y toldo a rayas. La Comisaría 16 conserva las aberturas verticales, el garaje, la bandera y el emblema policial original. Los escudos se leen de las fichas originales por coordenadas de textura.
 

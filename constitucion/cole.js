@@ -4,12 +4,12 @@ import {GLTFLoader} from 'loader'
 import {taller,placa,dibujo} from './solid.js'
 import {biblioteca} from './materiales.js'
 
-// La fachada mira al oeste. En coordenadas del lote +Z apunta al pasaje.
+// El frente mira a Santiago del Estero. +Z local es este y +X local es norte.
 export async function estacion(scene,lote,solids,carpeta){
  const root=new T.Group(),roof=new T.Group(),office=new T.Group()
  scene.add(root);root.add(roof,office)
  root.position.set(lote.x,0,lote.z);root.rotation.y=lote.angle
- const obst=(x,z,w,d)=>solids.push({x:lote.x-z,z:lote.z+x,w:d,d:w})
+ const obst=(x,z,w,d)=>solids.push({x:lote.x+z,z:lote.z-x,w:d,d:w})
  const base=taller(root),top=taller(roof),shop=taller(office)
  const {b}=base,t=top.b,c=shop.b
  const color=color=>new T.MeshBasicMaterial({color})
@@ -120,10 +120,10 @@ export async function estacion(scene,lote,solids,carpeta){
  servicio.fin()
  base.fin();shop.fin();top.fin()
  const hit=new T.Vector3()
- const bounds=(x,z,w,d,y,h)=>new T.Box3(new T.Vector3(lote.x-z-d/2,y,lote.z+x-w/2),new T.Vector3(lote.x-z+d/2,h,lote.z+x+w/2))
+ const bounds=(x,z,w,d,y,h)=>new T.Box3(new T.Vector3(lote.x+z-d/2,y,lote.z-x-w/2),new T.Vector3(lote.x+z+d/2,h,lote.z-x+w/2))
  const canopy=bounds(0,1,14.8,12.6,3.8,5.25),booth=bounds(4.5,.3,5.3,5.4,0,3.6)
  return (room,ray,aim,r)=>{
-  root.visible=!room
+  root.visible=!room&&Math.hypot(aim.x-lote.x,aim.z-lote.z)<72
   const visible=box=>!ray.intersectBox(box,hit)||hit.distanceTo(aim)>r
   roof.visible=visible(canopy);office.visible=visible(booth)
  }

@@ -1,3 +1,4 @@
+import {estero} from './trazado.js'
 import {plaza} from './paseo.js'
 import {luces} from './noche.js'
 import {frente,medianeras} from './frentes.js'
@@ -98,6 +99,16 @@ export function barrioNocturno(combate=false){
   }
   atlas.needsUpdate=true
  }))
+ // Contrafrentes del pasaje. Ladrillo del club y revoque de servicio.
+ for(const id of [60,61])tile(id,()=>{
+  rect(0,0,256,256,'#332937')
+  for(let j=0;j<16;j++)for(let k=-1;k<8;k++){
+   const x=k*32+(j%2)*16
+   rect(x,j*16,31,15,pick(id===60?['#683932','#713937','#593238','#633135']:['#424357','#454456','#404051']))
+   rect(x,j*16,31,1,'#ffffff17')
+   rect(x+rand()*22,j*16,2,rand()*15,'#0d121e32')
+  }
+ })
  let negocio=0
  const pi=Math.PI
  function lote(root){
@@ -129,6 +140,7 @@ export function barrioNocturno(combate=false){
   const pared=pick(['#705452','#665a50','#59474d','#435362','#52515c','#735e49'])
   const tipo=Math.abs(Math.round(g.position.x*3+g.position.z+H))%4
   const farmacia=id===5&&!combate
+  const servicio=cara=>id===7&&cara!==0||id===5&&cara===2||id===4&&cara===1
   if(!lejano){
    if(id&&id!==7&&!farmacia){
     const {foco,fin}=luces(g),color={5:0x4effad,14:0xbc83ff,15:0xc3dfff}[id]||0xffa24b
@@ -139,7 +151,8 @@ export function barrioNocturno(combate=false){
     }
     fin()
    }
-   if(id!==12)medianeras(g,W,D,H,tipo,id?[1,2,3]:[0,1,2,3])
+   const caras=(id?[1,2,3]:[0,1,2,3]).filter(cara=>!servicio(cara))
+   if(id!==12&&caras.length)medianeras(g,W,D,H,tipo,caras)
   }
   const base=id===7?'#733f39':id===14?'#283042':id===9?'#796355':pared
   if(id===12){
@@ -207,6 +220,35 @@ export function barrioNocturno(combate=false){
      }
     }
    }
+   if(servicio(side)){
+    const n=Math.round(w/4),paso=w/n
+    for(let j=0;j<n;j++){
+     const x=(j+.5)*paso-w/2
+     panel(id===7?60:61,x,1.82,.022,paso,3.64)
+     b(tinta,x,.22,.05,paso,.44,.1)
+     b(piedra,x,.47,.065,paso,.054,.13)
+     b(tinta,x,3.53,.12,paso,.2,.28)
+     for(const y of [2.83,2.94])b('#716261',x,y,.095,paso,.064,.076)
+     const u=x-paso*.43
+     b('#485268',u,1.76,.13,.13,3.52,.16)
+     for(const y of [.3,1.45,2.64,3.27])b(tinta,u,y,.14,.18,.078,.22)
+     if(j%3===1){
+      b(tinta,x,1.25,.078,1.52,2.5,.12)
+      b('#374154',x,1.17,.15,1.31,2.34,.055)
+      b(tinta,x,1.83,.19,.91,.53,.042)
+      for(let l=0;l<5;l++)b('#485268',x,1.64+l*.089,.23,.88,.044,.056)
+      b(oro,x+.49,1,.205,.16,.042,.09)
+      b('#ffaf62',x,2.41,.15,.5,.046,.05)
+     }else{
+      b(tinta,x,1.94,.09,1.79,.93,.13)
+      b(j%2?'#93604a':'#204158',x,1.94,.17,1.62,.76,.05)
+      for(let l=-4;l<=4;l++)b(tinta,x+l*.18,1.94,.218,.042,.83,.052)
+      b(tinta,x,1.94,.218,1.7,.047,.052)
+      b(piedra,x,1.46,.146,1.84,.093,.29)
+     }
+    }
+    continue
+   }
    const bays=Math.max(1,Math.round(w/5.6)),u=w/bays
    for(let k=0;k<bays;k++){
     const x=(k+.5)*u-w/2
@@ -232,7 +274,10 @@ export function barrioNocturno(combate=false){
   eje(10,16,-pi/2);b(tinta,0,1.23,0,.13,2.45,.13);b(tinta,0,2,0,3,.83,.15);panel(8,0,2,.09,2.95,.78)
   for(let i=0;i<4;i++){
    const a=i*pi/2
-   eje(-Math.sin(a)*64,-Math.cos(a)*64,a)
+   // La línea de fondo oeste se desplaza una cuadra. Prolongar también
+   // los límites norte y sur evita que queden huecos al mirar desde Estero.
+   const dx=i===1?estero:0
+   eje(dx-Math.sin(a)*64,-Math.cos(a)*64,a)
    // Fin de las perspectivas de las avenidas, más allá del área jugable.
    b('#213048',0,3.77,-27,16,7.54,8)
    for(let j=-4;j<=4;j++){
@@ -245,10 +290,10 @@ export function barrioNocturno(combate=false){
     b('#292d3c',x,h/2,-20,11.6,h,10)
     for(let y=4;y<h-1;y+=3)for(let k=-2;k<=2;k++)b(pick(['#474052','#ba8458','#1c2032']),x+k*2.15,y,-14.9,1.19,1.42,.14)
    }
-   for(let j=-4;j<=4;j++){
+   for(let j=i===0?-9:-4;j<=(i===2?9:4);j++){
     if(!j)continue
     const g=new T.Group();exterior.add(g)
-    g.rotation.y=a;g.position.set(j*15*Math.cos(a)-74*Math.sin(a),0,-j*15*Math.sin(a)-74*Math.cos(a))
+    g.rotation.y=a;g.position.set(dx+j*15*Math.cos(a)-74*Math.sin(a),0,-j*15*Math.sin(a)-74*Math.cos(a))
     edificio(g,0,14.92,11,8+Math.floor(rand()*5)*3,true)
    }
   }

@@ -2,8 +2,8 @@ import {espejo} from './escaparate.js'
 import * as T from 'three'
 import {taller} from './solid.js'
 
-// Coordenadas locales. Frente en z=7,5 y final del pasaje transitable en
-// z=11,5. La calzada prolonga la imagen al ocultarse la manzana opuesta.
+// Coordenadas locales. Frente en z=7,5 y cordón de Garay en
+// z=11,5. El asfalto queda por debajo de la vereda, a la altura del tránsito.
 const asfalto=11.5
 const tinta=color=>new T.MeshBasicMaterial({color})
 function azar(){
@@ -118,7 +118,7 @@ function losas(){
    indices.push(a,a+4,b+4,a,b+4,b)
   }
  }
- rect(-7.5,asfalto,7.5,15.45,.01)
+ rect(-7.5,asfalto,7.5,15.45,-.095)
  const geo=new T.BufferGeometry()
  geo.setAttribute('position',new T.Float32BufferAttribute(vertices,3))
  geo.setIndex(indices)
@@ -174,7 +174,7 @@ function detallesUrbanos(grupo,map){
    p.setY(j,.013*Math.abs(Math.sin(f*6))+.039*Math.pow(Math.abs(f+l),5)+rnd()*.004)
   }
   hoja.computeVertexNormals()
-  const y=z>asfalto?.013:.022
+  const y=z>asfalto?-.093:.022
   pon(new T.PlaneGeometry(w+.009,h+.01).rotateX(-Math.PI/2).rotateY(a),tintaOscura,x+.004,y,z+.003)
   pieza(hoja.rotateY(a),x,y+.002,z,u,v,w>.5?.493:.2,w>.5?.494:.16,.58)
  }
@@ -184,7 +184,7 @@ function detallesUrbanos(grupo,map){
  for(let j=0;j<47;j++){
   const x=rnd()*14.6-7.3,z=j<32?11.53+rnd()**2*.84:7.74+rnd()*3.41
   if((x>2.94&&x<4&&z>9.8&&z<10.86)||(Math.abs(x+.65)<.4&&Math.abs(z-11.91)<.36))continue
-  const alto=z>asfalto?.013:.023,a=6.28*rnd(),l=.07+.118*rnd(),w=l*(.32+.23*rnd())
+  const alto=z>asfalto?-.093:.023,a=6.28*rnd(),l=.07+.118*rnd(),w=l*(.32+.23*rnd())
   const hoja=new T.PlaneGeometry(w,l,2,4).rotateX(-Math.PI/2)
   const p=hoja.attributes.position
   for(let k=0;k<p.count;k++){

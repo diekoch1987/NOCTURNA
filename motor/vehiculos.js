@@ -110,7 +110,10 @@ const plazas=[
 const medidas=[[2.22,1.53,4.08],[2.05,1.53,4.64],[2.08,1.48,4.62],[2.12,2.11,4.36]]
 export async function estacionar(parent,quality,solids,combate){
  const parking=plazas.filter(([,x,z])=>!combate||Math.hypot(x,z)<28)
- if(!combate)parking.push([1,-18,1.17,1])
+ if(!combate)parking.push(
+  [1,-96,-3.62,-1],[0,-116,3.63,1],[2,-72.57,-15.3,0],
+  [3,-65.38,35.5,2],[1,-72.61,50,0],[1,-18,1.17,1]
+ )
  const catalog=await loadFleet(quality,parking)
  parent.updateWorldMatrix(true,false)
  return parking.map(([id,x,z,rot,tint=0],i)=>{
@@ -174,7 +177,7 @@ export function avanzarGaray(fleet,dt,x,z,calle){
  const ceder=calle&&Math.abs(z-q.z)<2.05&&distancia>0&&distancia<7.3
  auto.velocidad=Math.max(0,Math.min(4.8,auto.velocidad+(ceder?-9:1.9)*dt))
  let paso=Math.min(auto.velocidad*dt,ceder?Math.max(0,distancia-q.w/2-.55):Infinity)
- if(q.x>84)paso=-168
+ if(q.x>84)paso=-237
  q.x+=paso
  for(const o of [root,shadow,...pools])o.position.x+=paso
  bounds.min.x+=paso;bounds.max.x+=paso;center.x+=paso

@@ -2,7 +2,7 @@
 const cacheName='nocturna-constitucion-1'
 self.addEventListener('install',event=>event.waitUntil((async()=>{
  const c=await caches.open(cacheName)
- await c.addAll(['./','constitucion/barrio.css','ui/interferencia.css?v=escena1','ui/interferencia.js','ui/transiciones.js','ui/notificaciones.js','motor/memoria.js','motor/intervencion.js','ui/assets/portraits.webp','ui/assets/portraits-npcs.webp','ui/assets/display.woff','ui/assets/inter.woff','ui/assets/inter-bold.woff','constitucion/barrio.js','constitucion/camara.js','constitucion/mapa.js','motor/horizontal.js','motor/inicio.js','constitucion/polybius.js','manifest.webmanifest','icon192.png','icon512.png'])
+ await c.addAll(['./','constitucion/barrio.css','ui/interferencia.css?v=escena1','ui/interferencia.js','ui/transiciones.js','ui/notificaciones.js','motor/memoria.js','motor/intervencion.js','ui/assets/portraits.webp','ui/assets/portraits-npcs.webp','ui/assets/display.woff','ui/assets/inter.woff','ui/assets/inter-bold.woff','constitucion/barrio.js','constitucion/camara.js','constitucion/mapa.js','constitucion/estero.js','constitucion/trazado.js','constitucion/plano.js','motor/horizontal.js','motor/inicio.js','constitucion/polybius.js','manifest.webmanifest','icon192.png','icon512.png'])
  await self.skipWaiting()
 })()))
 self.addEventListener('activate',e=>e.waitUntil((async()=>{

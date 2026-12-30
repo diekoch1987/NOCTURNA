@@ -165,7 +165,7 @@ export function vecinos(scene,places){
   if(i===6){x=p.x+8.55;z=p.z-2.58}
   if(i===8){x=36.18;z=22.68;a=Math.PI+Math.atan2(1.32,.94);y=.09}
   if(i===10){x=p.x;z=p.z+7.27;y=.11;a=0}
-  if(i===13){x=p.x-3.65;z=p.z+3.44}
+  if(i===13){x=p.x+3.65;z=p.z-3.44}
   actor.position.set(x,y,z);actor.rotation.y=a;tag.position.set(x,y+f[3]+(i===8?0:.31),z)
   scene.add(actor,tag)
   return {actor,tag,x,z,a,room,i}

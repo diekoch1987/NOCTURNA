@@ -2,8 +2,8 @@
 
 Ver [inventario](inventario.md) para los IDs. Se conservan los originales sin hornear las láminas sobre edificios.
 
-- [Constitución · Plano provisional del barrio](../Constitucion-04.png) · trazado
-- [Supermercado HAZUKI](../../galeria/arte/escenarios/supermercado-hazuki.png) · fachada sobre Lima
+- [Constitución · Plano provisional del barrio](../Constitucion-05.png) · trazado
+- [Supermercado HAZUKI](../../galeria/arte/escenarios/supermercado-hazuki.png) · fachada sobre Santiago del Estero
 - [Vértice V2 · Frente](../../galeria/arte/autos-v2/01_Frente.png) · flota en calle
 - [Vértice V2 · Perfil izquierdo](../../galeria/arte/autos-v2/02_Izquierdo.png) · flota en calle
 - [Vértice V2 · Trasera](../../galeria/arte/autos-v2/03_Trasera.png) · flota en calle

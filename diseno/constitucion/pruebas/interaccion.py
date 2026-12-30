@@ -46,7 +46,7 @@ with sync_playwright() as p:
     check("document.querySelector('#charla').hidden")
     for x,z in [(15.5,-15.5),(15.5,-34.5),(53.5,-15.5)]:
      click('plan')
-     f.evaluate(f"""()=>{{let m=document.getElementById('map'),r=m.getBoundingClientRect();m.dispatchEvent(new MouseEvent('click',{{clientX:r.left+r.width*(.5+{x}*.0075),clientY:r.top+r.height*(.5+{z}*.0075)}}))}}""")
+     f.evaluate(f"""()=>{{let m=document.getElementById('map'),r=m.getBoundingClientRect();m.dispatchEvent(new MouseEvent('click',{{clientX:r.left+r.width*(.5+({x}+34.5)*6.6/1380),clientY:r.top+r.height*(.5+{z}*6.6/900)}}))}}""")
      check("document.getElementById('use').textContent.includes('ENTRAR')")
      click('use')
      check("document.getElementById('use').textContent.includes('SALIR')")

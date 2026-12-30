@@ -62,21 +62,27 @@ controlQA.probar=()=>{
  }
  // Los dos antiguos lotes centrales de Lima comparten la entrada de Shinra.
  for(const [a,b,i,u,v,giro] of [
-  [15.5,-53.5,18,6.2,-53.5,-pi/2],
-  [-34.5,-34.5,7,-43.8,-34.5,-pi/2-.45],
+  [-84.5,-34.5,18,-75.2,-34.5,pi/2],[-84.5,15.5,13,-75.5,15.5,pi/2],
+  [-34.5,13.75,7,-34.5,7.2,pi-.45],
   [15.5,-34.5,1,6.2,-32.25,-pi/2],
   [-53.5,-15.5,3,-53.5,-6.2,0],[-34.5,-15.5,12,-34.5,-6.2,0],
-  [-34.5,14.25,5,-6.2,14.25,pi/2],
+  [-15.5,14.25,5,-6.2,14.25,pi/2],
   [-34.5,27.75,4,-6.2,34.5,pi/2],[-34.5,41.25,4,-6.2,34.5,pi/2]
  ]){
   $('plan').click()
   const r=map.getBoundingClientRect()
-  map.dispatchEvent(new MouseEvent('click',{clientX:r.x+px(a)*r.width/900,clientY:r.y+px(b)*r.height/900}))
+  map.dispatchEvent(new MouseEvent('click',{clientX:r.x+px(a)*r.width/map.width,clientY:r.y+py(b)*r.height/map.height}))
   test(!panel.open&&Math.hypot(x-u,z-v)<.01&&yaw===giro,'Plano '+i+' desde '+a+','+b)
   panel.close()
  }
- recorrer([-43.8,-42,0,0],[[-43.8,-34.5,0],[-43.8,-27,0]],'Pasaje de Club Polybius')
- test(height(-44.48,-39.77)===null&&height(-42.39,-30.23)===null,'Bicicleta y jardineras de Polybius')
+ recorrer([-44,6.7,0,0],[[-44,20,0],[-25,20,0],[-25,5.55,0],[-44,5.55,0],[-44,6.7,0]],'Vuelta al club por ambos callejones y el fondo')
+ test(height(-46,21)===null&&height(-23,21)===null,'Rejas junto al paso de servicio')
+ test(height(-29.33,6.52)===null&&height(-38.77,8.61)===null,'Bicicleta y jardineras de Polybius')
+ test(height(-76.36,-30.3)===null&&height(-84.2,11)===null,'Exhibidor de Hazuki y tienda de COLE')
+ test(height(-135,0)===null&&height(-133,0)===0,'Límite oeste')
+ recorrer([-34.5,7.2,0,0],[[-34.5,-6.2,0]],'De Polybius a Belmont cruzando Garay')
+ recorrer([-75.2,-34.5,0,0],[[-70,-34.5,0],[-70,15.5,0],[-75.5,15.5,0]],'De Hazuki a COLE por Santiago del Estero')
+ recorrer([-132,1,0,0],[[-94,1,0],[-69,1,0],[-46,1,0]],'Garay al oeste y cruce de Santiago del Estero')
  test(height(-34.5,34.5)===null,'Shinra sin pasillo intermedio')
  test(alAlcance(places[5].terminal,...places[5].spawn),'Terminal en la nueva farmacia')
  const turno=places[5].terminal
@@ -95,7 +101,7 @@ controlQA.probar=()=>{
  test($('zone').textContent==='BALCÓN · 202'&&fondo.visible&&places[1].g.visible,'Balcón de la 202 con vista de Lima')
  x=10.7;frame()
  test($('zone').textContent==='HABITACIÓN 202'&&inside.visible,'Regreso al cuarto sin cambiar de escena')
- recorrer([25.5,-53.5,0,0],[[25.5,-44.8,0],[2,-44.8,0],[2,-15.5,0],[-2.5,-15.5,0]],'COLE a Silencio')
+ recorrer([-75.5,15.5,0,0],[[-70,15.5,0],[-70,-2,0],[-2.5,-2,0],[-2.5,-15.5,0]],'COLE a Silencio')
  recorrer([-2.5,-15.5,0,0],[[-1,-15.5,0],[-1,-26,0],[24.5,-26,0],[24.5,-24,0],[22.6,-24,0]],'Silencio al pasaje')
  recorrer([22.6,-24,0,0],[[24.5,-24,0],[24.5,-26,0],[6.2,-26,0],[6.2,-32.25,0]],'Pasaje al Hotel Sur')
  jump(1);frame()

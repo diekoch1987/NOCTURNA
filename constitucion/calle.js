@@ -1,9 +1,10 @@
+import {ampliarGaray} from './estero.js'
 import * as T from 'three'
 import {lote,tinta,acero} from './modulos.js'
 import {biblioteca} from './materiales.js'
 import {taller} from './solid.js'
 
-export function calzada(scene,solids){
+export function calzada(scene,solids,combate){
  const red=new T.Group();scene.add(red)
  const m=lote(red,'Lima y Garay · demarcación'),{b,eje,tubo,cartel}=m
  const suelo=taller(red),material=biblioteca()
@@ -21,6 +22,7 @@ export function calzada(scene,solids){
  }
  suelo.b(baldosa,-24,0,-6.49,36,.01,3)
  for(const z of [33.25,43.25])suelo.b(baldosa,36,0,z,56,.014,2.5)
+ if(!combate)ampliarGaray(red,suelo,baldosa,adoquin,solids)
  suelo.fin()
  for(let rot=0;rot<4;rot++){
   eje(0,0,rot*Math.PI/2)

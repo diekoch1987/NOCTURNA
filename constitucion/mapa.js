@@ -1,3 +1,5 @@
+import {localLibre} from './estero.js'
+import {columnas,estero,clubGaray} from './trazado.js'
 import {departamentos} from './departamentos.js'
 import {hierbaVerde,jardineras} from './hierba-verde.js'
 import {terminalEnvios} from './envios.js'
@@ -41,18 +43,19 @@ export async function crearConstitucion(escena,quality,combate=false){
  const street=new T.MeshBasicMaterial({color:0x182133}),slab=new T.MeshBasicMaterial({color:0x3b4355})
  // Un solo lote de respaldo. Dibujarlo después de los edificios para que
  // la prueba de profundidad descarte el terreno que queda oculto.
- piso.b(street,0,-.26,0,300,.32,300)
- for(let x of [-34.5,34.5])for(let z of [-34.5,34.5])piso.b(slab,x,-.05,z,59,.1,59)
+ piso.b(street,estero/2,-.26,0,340,.32,300)
+ for(const x of columnas)for(let z of [-34.5,34.5])piso.b(slab,x,-.05,z,59,.1,59)
  piso.fin()
  base.children[0].renderOrder=3
  const cruce=new T.MeshBasicMaterial({color:0xa39d91})
- const red=calzada(scene,solids)
+ const red=calzada(scene,solids,combate)
  let vivienda
- function block(i,x,z,w,d,h,angle=0,residencial=false){
+ function block(i,x,z,w,d,h,angle=0,uso=null){
   const g=new T.Group();scene.add(g);g.position.set(x,0,z);g.rotation.y=angle
-  const W=Math.abs(Math.sin(angle))>.5?d:w,D=W===w?d:w
+  const lateral=Math.abs(Math.sin(angle))>.5,W=lateral?d:w,D=lateral?w:d
   const b={i,x,z,w,d,h,g,angle};buildings.push(b);solids.push(b)
-  if(residencial){
+  if(uso==='reserva'){localLibre(g);return}
+  if(uso==='vivienda'){
    departamentos(g)
    vivienda=b
    b.spawn=[x+w/2+1.96,z]
@@ -68,22 +71,36 @@ export async function crearConstitucion(escena,quality,combate=false){
   places[i]=b
   b.spawn=[x+Math.sin(angle)*(D/2+1.8),z+Math.cos(angle)*(D/2+1.8)]
  }
- // Dos manzanas, cada una con nueve bloques y pasajes de cuatro metros.
- for(let [side,ids] of [[-1,[0,0,0,0,7,0,3,12,6]],[1,[18,13,14,1,0,0,2,10,15]]]){
+ // Los lotes sin destino quedan disponibles y no reciben una marca comercial.
+ function manzana(cx,cz,ids){
   ids.forEach((i,k)=>{
-   const x=side*34.5+19*(k%3-1),z=-53.5+19*Math.floor(k/3)
-   if(i===13){places[i]={i,x,z,w:15,d:15,angle:-pi/2,spawn:[x-9,z]}}
-   else if(i===10){block(i,x-2.5,z,10,15,7.9);block(0,x+5,z,5,15,7)}
-   else if(side===-1&&k===5)block(0,x,z,15,15,12.9,pi/2,true)
-   else if(!i){block(0,x-4,z,7,15,7+k);block(0,x+3.5,z,7.9,15,10+k)}
-   else block(i,x,z,15,15,({2:4.8,3:5,6:10,7:alturaClub,13:5,14:18,12:12})[i]||8,i===6?pi/2:[1,2,7,13,18].includes(i)?-pi/2:0)
+   const x=cx+19*(k%3-1),z=cz+19*(Math.floor(k/3)-1)
+   if(i===13){
+    places[i]={i,x,z,w:15,d:15,angle:pi/2,spawn:[x+9,z]}
+   }else if(i===10){block(i,x-2.5,z,10,15,7.9);block(0,x+5,z,5,15,7)}
+   else if(cx===-34.5&&k===5)block(0,x,z,15,15,12.9,pi/2,'vivienda')
+   else if(!i){
+    if(cx<estero)block(0,x,z,15,15,7+(k*5+(cz<0?2:4))%6,cz<0?0:pi)
+    else{block(0,x-4,z,7,15,7+k);block(0,x+3.5,z,7.9,15,10+k)}
+   }else block(i,x,z,15,15,({2:4.8,3:5,6:10,14:18,12:12})[i]||8,[6,18].includes(i)?pi/2:[1,2].includes(i)?-pi/2:0)
   })
  }
- // Frente a Lima. Shinra reúne los dos lotes centrales y el metro que los separaba.
- block(5,-34.5,14.25,53,12.5,8,pi/2)
+ manzana(-34.5,-34.5,[0,0,0,0,0,0,3,12,6])
+ manzana(34.5,-34.5,[0,0,14,1,0,0,2,10,15])
+ // Garay entre Santiago del Estero y Lima. Los dos callejones desembocan
+ // en un paso de servicio de 3 m entre el contrafrente del club y Shinra.
+ block(0,-53.5,14.25,15,12.5,7,pi,'reserva')
+ const club=clubGaray
+ block(7,club.x,club.z,club.w,club.d,alturaClub,pi)
+ block(5,-15.5,14.25,15,12.5,8,pi/2)
  block(4,-34.5,34.5,53,26,10,pi/2)
  block(11,-34.5,54.75,53,12.5,6,pi/2)
  block(9,34.5,53,53,16,13,pi)
+ // El combate queda en Lima y Garay, fuera del alcance de las manzanas nuevas.
+ if(!combate){
+  manzana(columnas[0],-34.5,[0,0,0,0,0,18,0,0,0])
+  manzana(columnas[0],34.5,[0,0,13,0,0,0,0,0,0])
+ }
  const plaza=taller(red),pavimento=biblioteca()
  const asfaltoBrasil=new T.MeshBasicMaterial({map:pavimento.asfalto.map,color:0x9aa4bc})
  // Asfalto y cordones de Brasil. Sendas libres de las plazas de estacionamiento.
@@ -126,9 +143,9 @@ export async function crearConstitucion(escena,quality,combate=false){
  solids.push({x:22.83,z:-23.13,w:1.76,d:.074})
  solids.push({x:21.94,z:-24.91,w:.15,d:.11})
 
- // Exhibidor de verduras sobre la vereda de Lima.
+ // Exhibidor de verduras sobre Santiago del Estero, a la izquierda del frente.
  const hazuki=places[18]
- solids.push({x:hazuki.x-hazuki.w/2-1.04,z:hazuki.z-hazuki.d*.28,w:1.08,d:4.65})
+ if(hazuki)solids.push({x:hazuki.x+hazuki.w/2+1.04,z:hazuki.z+hazuki.d*.28,w:1.08,d:4.65})
  const farmacia=places[5]
  farmacia.terminal=terminalEnvios(farmacia,combate)
  solids.push(farmacia.terminal)

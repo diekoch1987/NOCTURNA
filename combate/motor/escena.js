@@ -1,6 +1,6 @@
 import * as T from 'three'
 import {GLTFLoader} from 'loader'
-import {crearConstitucion} from '../../constitucion/mapa.js'
+import {crearAnden} from './eco.js'
 import {huella} from '../../motor/suelo.js'
 import {aplicarColores} from '../../motor/colores.js'
 import {movimientos,montarSed,agarreSed} from '../../motor/movimientos.js'
@@ -16,8 +16,8 @@ function resize(){
  R.setSize(innerWidth,innerHeight)
 }
 window.addEventListener('resize',resize);resize()
-const [{fleet},rivals,asset]=await Promise.all([
- crearConstitucion(S,quality,true),
+const [anden,rivals,asset]=await Promise.all([
+ crearAnden(S,R,quality),
  crearRivales(S,quality,huella),
  new GLTFLoader().loadAsync(new URL('../../recursos/personajes/'+quality+'/nocturna-c2.glb',import.meta.url).href)
 ])
@@ -91,4 +91,4 @@ function entintarPersonaje(root,perfil){
 entintarPersonaje(asset.scene,'nocturna')
 aplicarColores(heroMesh)
 for(const rival of rivals)entintarPersonaje(rival.body,'patrulla')
-await iniciarCombate({S,R,p,rivals,asset,sedInHand,sedRoot,sedPose,tex,aura,fleet})
+await iniciarCombate({S,R,p,rivals,asset,sedInHand,sedRoot,sedPose,tex,aura,anden})

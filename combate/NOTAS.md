@@ -3,6 +3,12 @@
 La mirada (01) anuncia Tajo Carmesí antes del trazado. La ficha de los anteojos (02) anuncia el primer turno jugable. Ambas respetan la pausa y la preferencia de movimiento reducido. Se mantienen los submenús, Balacera y la devolución del tercer bloqueo de LAB 09.
 Abrí la ruta /NOCTURNA/combate/ en horizontal. La apertura reproduce los 112 cuadros originales con el PNG original y la eliminación del fondo verde de 2.3.0. El dibujo vectorial queda como respaldo si falla la carga.
 
+## El Eco · Andén de Constitución
+
+El combate carga el andén 3D directamente. Los vagones, las vías invertidas, la bóveda y el reflejo se orientan según el encuadre de selección de acciones. Las posiciones de Nocturna, el Mafioso y el Cobrador siguen en el espacio original del director para conservar los planos guardados.
+
+Las texturas de `eco/` se cargan junto con los personajes. En Liviana el reflejo incluye el entorno. En Completa también incluye a los combatientes. La pausa detiene el tiempo del escenario y la preferencia de movimiento reducido fija el tren y los elementos flotantes.
+
 ## Modo director
 
 Entrá desde el laboratorio para ensayar o desde Pausa para encuadrar el instante detenido. En este último caso, **Ver pausa** recupera la pose de la partida después de un ensayo. Al salir, tocá Continuar para retomar el combate.

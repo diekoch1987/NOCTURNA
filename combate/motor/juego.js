@@ -1,16 +1,14 @@
-import {actualizarAutos} from '../../motor/vehiculos.js'
 import * as T from 'three'
 import {crearViales} from './viales.js'
 import {movimientos} from '../../motor/movimientos.js'
 import {createDirector,menuShots,inspections} from './director.js'
 import {combate} from './legado.js'
 const $=id=>document.getElementById(id)
-export async function iniciarCombate({S,R,p,rivals,asset,sedInHand,sedRoot,sedPose,tex,aura,fleet}){
-S.fog.density=.024
+export async function iniciarCombate({S,R,p,rivals,asset,sedInHand,sedRoot,sedPose,tex,aura,anden}){
 document.body.classList.add('lab')
 window.onkeyup=null
 R.shadowMap.enabled=false
-const lens=new T.PerspectiveCamera(40,innerWidth/innerHeight,.05,49)
+const lens=new T.PerspectiveCamera(40,innerWidth/innerHeight,.05,220)
 const persons=[p.g,...rivals.map(g=>g.body)]
 const streetOffset=new T.Vector3(2.15,0,2.15)
 const origins=[[3.35,5.37],[1.68,2.94],[3.44,1.64]].map(([x,z])=>new T.Vector3(x,.018,z).add(streetOffset))
@@ -378,7 +376,7 @@ combate({
 const rehearsal=[p.mix,...rivals.map(g=>g.mixer)].map(m=>new T.AnimationMixer(m.getRoot()))
 let restoreScene,blurTarget,liveBlur=0
 function renderShot(blur){
- actualizarAutos(fleet,lens,persons)
+ anden.actualizar(subtle.matches?0:visualClock,lens)
  if(blur<.1)return R.render(S,lens)
  const size=R.getDrawingBufferSize(new T.Vector2()).divideScalar(1+blur).floor()
  if(!blurTarget){

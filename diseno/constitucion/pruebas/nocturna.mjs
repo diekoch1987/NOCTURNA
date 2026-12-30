@@ -39,15 +39,16 @@ globalThis.fetch=async (resource,opts)=>{
 const load=async file=>new GLTFLoader().loadAsync(new URL('recursos/personajes/'+file+'.glb',base).href)
 for(const quality of ['hd','lite']){
  document.body.dataset.quality=quality
- const asset=await load(quality+'/nocturna-v5'),root=asset.scene
+ const asset=await load(quality+'/nocturna-c2'),root=asset.scene
  const mesh=root.getObjectByProperty('isSkinnedMesh',true)
  const mat=mesh.material
  assert.equal(mesh.geometry.index.count,99568*3)
  assert.equal(Object.keys(root.userData.retarget).length,65)
- assert.equal(Object.keys(root.userData.footOffsets).length,34)
+ assert.equal(Object.keys(root.userData.footOffsets).length,33)
  assert.equal(mesh.geometry.attributes.position.count,59102)
  assert.equal(mesh.skeleton.bones.length,65)
- assert.equal(asset.animations.length,11)
+ assert.equal(asset.animations.length,12)
+ assert(asset.animations.some(c=>c.name==='f0'))
  assert.equal(mat.map.colorSpace,T.SRGBColorSpace)
  assert(mat.normalMap&&mat.roughnessMap&&mat.metalnessMap&&mat.isMeshStandardMaterial)
  assert.equal(mat.roughnessMap.image,mat.metalnessMap.image)
@@ -55,7 +56,8 @@ for(const quality of ['hd','lite']){
  assert.deepEqual(validar({version:5,entries:[[1,3]]},59102),[[1,3]])
  ink(mat,'nocturna')
  await cargarPosturas(asset)
- for(const k of ['nocturna','cobertura18','impactos-nocturna'])asset.animations.push(...await movimientos(root,k))
+ for(const k of ['nocturna-c2','cobertura18','impactos-nocturna'])asset.animations.push(...await movimientos(root,k))
+ assert.equal(asset.animations.length,45)
  assert.equal(new Set(asset.animations.map(c=>c.name)).size,45)
  const bone=name=>root.getObjectByName('mixamorig'+name)
  const hand=bone('RightHand'),arm=bone('LeftForeArm')
@@ -81,6 +83,11 @@ for(const quality of ['hd','lite']){
    if(['m9','m13','m14','m21'].includes(c.name))grip()
    root.updateMatrixWorld(true)
    for(const b of mesh.skeleton.bones)assert(b.matrixWorld.elements.every(Number.isFinite))
+   if(c.name==='f0'){
+    const left=bone('LeftArm').getWorldPosition(temp).y
+    const right=bone('RightArm').getWorldPosition(temp).y
+    assert(Math.abs(left-right)<.001,'Hombros nivelados en el reposo de C2')
+   }
    assert(blade.getWorldPosition(temp).distanceTo(hand.getWorldPosition(new T.Vector3()))<.09)
    if(c.name==='m21'&&j===10){
     viales.pose(1,false)

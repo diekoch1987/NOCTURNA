@@ -14,7 +14,7 @@ Los códigos de las tablas coinciden con los identificadores de los bancos de mo
 
 | ID | Pack | Archivo | Uso o motivo |
 |---|---|---|---|
-| f0 | Female Locomotion Pack | `idle.fbx` | Reposo en exploración |
+| f0 | Female Locomotion Pack | `idle.fbx` | Reposo neutro de C2 integrado en el GLB |
 | f2 | Female Locomotion Pack | `left strafe walk.fbx` | Paso izquierdo en tercera persona |
 | f3 | Female Locomotion Pack | `left strafe.fbx` | Carrera lateral izquierda en tercera persona |
 | f5 | Female Locomotion Pack | `right strafe walk.fbx` | Paso derecho en tercera persona |
@@ -91,7 +91,7 @@ Al detenerse en cobertura se conserva el primer cuadro del último lado elegido.
 
 ## Recursos del juego
 
-Las versiones HD y Liviana de `nocturna-v5.glb` conservan la malla, la pose de enlace, los pesos y los 65 huesos de `NOCTURNAV3GLB.glb`. El adjunto original llegó sin clips. Se adaptaron 11 animaciones integradas y se calcularon los ajustes para otras 34 pistas de movimiento de `nocturna.bin`, `cobertura18.bin`, `impactos-nocturna.bin` y `cobertura.json`. La escena del GLB incluye la conversión de ejes por hueso (`retarget`), la escala de pelvis (`hipScale`) y las correcciones de apoyo por fotograma (`footOffsets`). Si cambia la pose de enlace o la malla, hay que volver a calcular estos datos. Si se remuestrea una pista, hay que actualizar sus correcciones de apoyo.
+Las versiones HD y Liviana de `nocturna-c2.glb` incorporan los hombros de C2 y la marca luminosa en la cara externa del antebrazo izquierdo. Conservan la topología, la pose de enlace, los pesos y los 65 huesos de `NOCTURNAV3GLB.glb`. El GLB incluye 12 animaciones, entre ellas el reposo neutro `f0`. Las otras 33 se cargan desde `nocturna-c2.bin`, `cobertura18.bin`, `impactos-nocturna.bin` y `cobertura.json`. La escena del GLB incluye la conversión de ejes por hueso (`retarget`), la escala de pelvis (`hipScale`) y las correcciones de apoyo por fotograma (`footOffsets`). Si cambia la pose de enlace o la malla, hay que volver a calcular estos datos. Si se remuestrea una pista, hay que actualizar sus correcciones de apoyo.
 
 Los bancos de `recursos/movimientos` contienen las curvas de los personajes. La altura de pelvis y las rotaciones de 52 huesos se muestrearon a unos 15 cuadros por segundo (30 en `cobertura18.bin`), con interpolación durante la reproducción. El movimiento horizontal queda a cargo del juego. No se incluyen los FBX originales ni los ZIP.
 

@@ -19,7 +19,7 @@ window.addEventListener('resize',resize);resize()
 const [anden,rivals,asset]=await Promise.all([
  crearAnden(S,R,quality),
  crearRivales(S,quality,huella),
- new GLTFLoader().loadAsync(new URL('../../recursos/personajes/'+quality+'/nocturna-c2.glb',import.meta.url).href)
+ new GLTFLoader().loadAsync(new URL('../../recursos/personajes/'+quality+'/nocturna-rostro-v3.glb',import.meta.url).href)
 ])
 asset.animations.push(...await movimientos(asset.scene,'nocturna-c2'))
 const g=new T.Group(),mix=new T.AnimationMixer(asset.scene),actions={}

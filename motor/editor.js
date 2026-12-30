@@ -28,7 +28,7 @@ document.body.innerHTML=`
 const $=id=>document.getElementById(id)
 const say=text=>$('status').textContent=text
 async function init(){
- const {scene:model}=await new GLTFLoader().loadAsync(new URL('../recursos/personajes/hd/nocturna-c2.glb',import.meta.url).href)
+ const {scene:model}=await new GLTFLoader().loadAsync(new URL('../recursos/personajes/hd/nocturna-rostro-v3.glb',import.meta.url).href)
  const mesh=model.getObjectByProperty('isSkinnedMesh',true)
  const picker=new T.Mesh(mesh.geometry,mesh.material) // En reposo, sin recalcular los huesos por cada toque.
  model.updateMatrixWorld(true);picker.matrix.copy(mesh.matrixWorld);picker.matrixAutoUpdate=false;picker.updateMatrixWorld(true)

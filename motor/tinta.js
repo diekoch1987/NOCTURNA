@@ -9,7 +9,7 @@ export function ink(m,perfil='barrio'){
  const nocturna=perfil==='nocturna'
  if(!m?.isMeshStandardMaterial||inked.has(m))return
  inked.add(m)
- m.customProgramCacheKey=()=>nocturna?'tinta-nocturna-v3-materiales':'tinta-'+perfil
+ m.customProgramCacheKey=()=>nocturna?'tinta-nocturna-rostro-v3':'tinta-'+perfil
  m.onBeforeCompile=s=>{
  if(nocturna)prepararAcabado(s)
  s.uniforms.umbral=umbral;s.uniforms.uInk=intensidad;s.uniforms.uRain=lluvia

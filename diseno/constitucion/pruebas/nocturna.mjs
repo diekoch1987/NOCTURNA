@@ -39,7 +39,7 @@ globalThis.fetch=async (resource,opts)=>{
 const load=async file=>new GLTFLoader().loadAsync(new URL('recursos/personajes/'+file+'.glb',base).href)
 for(const quality of ['hd','lite']){
  document.body.dataset.quality=quality
- const asset=await load(quality+'/nocturna-c2'),root=asset.scene
+ const asset=await load(quality+'/nocturna-rostro-v3'),root=asset.scene
  const mesh=root.getObjectByProperty('isSkinnedMesh',true)
  const mat=mesh.material
  assert.equal(mesh.geometry.index.count,99568*3)
@@ -50,6 +50,23 @@ for(const quality of ['hd','lite']){
  assert.equal(asset.animations.length,12)
  assert(asset.animations.some(c=>c.name==='f0'))
  assert.equal(mat.map.colorSpace,T.SRGBColorSpace)
+ assert.equal(mat.map.channel,1)
+ const {_rostro,uv1,skinIndex,skinWeight}=mesh.geometry.attributes
+ assert.equal(_rostro.count,59102)
+ const head=mesh.skeleton.bones.findIndex(b=>b.name==='mixamorigHead')
+ assert(head>=0)
+ // El tercio derecho del mapa de color contiene las dos islas de la cara.
+ let facial=0,masked=0
+ for(let i=0;i<uv1.count;i++){
+  if(uv1.getX(i)<=.667)continue
+  facial++
+  if(_rostro.getX(i)>0)masked++
+  let peso=0
+  for(let k=0;k<4;k++)if(skinIndex.getComponent(i,k)===head)peso+=skinWeight.getComponent(i,k)
+  assert.equal(peso,1,'El rostro debe acompañar a la cabeza')
+ }
+ assert.equal(facial,753)
+ assert(masked>0,'Máscara facial vacía')
  assert(mat.normalMap&&mat.roughnessMap&&mat.metalnessMap&&mat.isMeshStandardMaterial)
  assert.equal(mat.roughnessMap.image,mat.metalnessMap.image)
  assert.throws(()=>validar({version:4,entries:[[1,3]]},59102))

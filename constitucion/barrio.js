@@ -42,7 +42,7 @@ const {solids,places,vivienda,buildings,cole,pizza,fondo,mostrarSur,animarHotel,
  outside,salon,limites,recortar,arriba,fleet,arboles,actualizarLuces}=await crearConstitucion(scene,quality)
 const destinos=places.filter(Boolean)
 const gente=vecinos(scene,places)
-const asset=await new GLTFLoader().loadAsync(new URL(`../recursos/personajes/${quality}/nocturna-c2.glb`,import.meta.url).href)
+const asset=await new GLTFLoader().loadAsync(new URL(`../recursos/personajes/${quality}/nocturna-rostro-v3.glb`,import.meta.url).href)
 const hero=asset.scene,mixer=new T.AnimationMixer(hero),actions={}
 hero.scale.setScalar(1.78*1.13);scene.add(hero)
 hero.traverse(o=>{if(o.isSkinnedMesh){o.frustumCulled=false;ink(o.material,'nocturna');aplicarColores(o)}})

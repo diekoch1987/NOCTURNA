@@ -59,7 +59,6 @@ export async function crearConstitucion(escena,quality,combate=false){
    return
   }
   if(i===1){
-   if(!combate)hoteles(g,true)
    places[i]=b;b.h=alturaSur;b.spawn=[x-9.3,z+puertaSur];return
   }
   if(i===10){places[i]=b;b.spawn=[x,z+9.35];return}
@@ -150,5 +149,5 @@ export async function crearConstitucion(escena,quality,combate=false){
   silencio(places[6],carpeta),kiosco(places[10],solids,carpeta),ciudad.marcas
  ])
  return {solids,places,vivienda,buildings,cole,pizza,fondo,fleet,arboles,...local,
-  arte:hotel?.arte,animarHotel:hotel?.animar,actualizarCole}
+  mostrarSur:hotel?.mostrar,animarHotel:hotel?.animar,actualizarCole}
 }

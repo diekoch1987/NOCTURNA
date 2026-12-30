@@ -64,7 +64,7 @@ controlQA.probar=()=>{
  for(const [a,b,i,u,v,giro] of [
   [15.5,-53.5,18,6.2,-53.5,-pi/2],
   [-34.5,-34.5,7,-43.8,-34.5,-pi/2-.45],
-  [15.5,-34.5,1,6.2,-38.5,-pi/2],
+  [15.5,-34.5,1,6.2,-32.25,-pi/2],
   [-53.5,-15.5,3,-53.5,-6.2,0],[-34.5,-15.5,12,-34.5,-6.2,0],
   [-34.5,14.25,5,-6.2,14.25,pi/2],
   [-34.5,27.75,4,-6.2,34.5,pi/2],[-34.5,41.25,4,-6.2,34.5,pi/2]
@@ -85,17 +85,26 @@ controlQA.probar=()=>{
  test(height(-7.6,16.63)===null&&height(-7.6,11.18)===null&&height(-7.49,18.27)===null,'Limonero y jardineras de Hierba Verde')
  recorrer([-53.5,-6.2,0,0],[[-53.5,-4.6,0],[-34.5,-4.6,0],[-34.5,-6.2,0]],'Mega a Belmont por Garay')
  recorrer([22.6,-24,0,0],[[11,-24,4.8],[11,-21.55,4.8],[21.84,-21.55,8.4],[21.84,-16,8.4],[10,-16,8.4],[21.84,-16,8.4],[21.84,-21.55,8.4],[11,-21.55,4.8],[11,-24,4.8],[22.6,-24,0]],'Escaleras a terraza ida y vuelta')
- recorrer([15.5,-30.14,0,1],[[11.75,-30.14,0],[11.75,-38.75,3.6],[15.5,-38.75,3.6],[15.5,-34,3.6],[15.5,-38.75,3.6],[11.75,-38.75,3.6],[11.75,-30.14,0]],'Hotel Sur a 202 ida y vuelta')
+ const ruta202=[[9.54,-32.25,0],[9.54,-36,0],[21.3,-36,alto],[21.3,-32.25,alto],[12,-32.25,alto],[12,-29.38,alto],[7.02,-29.38,alto]]
+ recorrer([...ruta202[0],1],[...ruta202.slice(1),[7.02,-34.5,alto],...ruta202.toReversed()],'Recepción a balcón 202 ida y vuelta')
+ room=1;y=alto
+ test(height(6.42,-29.38)===null&&height(7.02,-27.26)===null,'Baranda frontal y curva de la 202')
+ test(height(8.4,-29.38)===alto&&height(6.8,-29.38)===alto,'Paso libre desde la ventana al balcón')
+ test(height(8.4,-28.1)===null&&height(8.4,-33.5)===null,'Paños fijos de la 202 y ventana vecina')
+ x=7.02;z=-29.38;yaw=pi/2;pitch=.23;frame()
+ test($('zone').textContent==='BALCÓN · 202'&&fondo.visible&&places[1].g.visible,'Balcón de la 202 con vista de Lima')
+ x=10.7;frame()
+ test($('zone').textContent==='HABITACIÓN 202'&&inside.visible,'Regreso al cuarto sin cambiar de escena')
  recorrer([25.5,-53.5,0,0],[[25.5,-44.8,0],[2,-44.8,0],[2,-15.5,0],[-2.5,-15.5,0]],'COLE a Silencio')
  recorrer([-2.5,-15.5,0,0],[[-1,-15.5,0],[-1,-26,0],[24.5,-26,0],[24.5,-24,0],[22.6,-24,0]],'Silencio al pasaje')
- recorrer([22.6,-24,0,0],[[24.5,-24,0],[24.5,-26,0],[6.2,-26,0],[6.2,-38.5,0]],'Pasaje al Hotel Sur')
+ recorrer([22.6,-24,0,0],[[24.5,-24,0],[24.5,-26,0],[6.2,-26,0],[6.2,-32.25,0]],'Pasaje al Hotel Sur')
  jump(1);frame()
  test($('zone').textContent==='HOTEL SUR'&&!$('use').hidden,'Entrada señalizada bajo la marquesina')
  for(const i of [1,2,15]){
   jump(i);frame();$('use').click()
   test(room===i&&height(x,z)!==null,'Entrada '+i)
   frame();$('use').click()
-  if(i===1)test(Math.hypot(x-6.2,z+38.5)<.01,'Salida por la puerta de Lima')
+  if(i===1)test(Math.hypot(x-6.2,z+32.25)<.01,'Salida por la puerta de Lima')
   test(!room&&height(x,z)!==null,'Salida '+i)
  }
  jump(8);frame();$('use').click();test(!dialogo.hidden,'Vicky');mostrar(null)

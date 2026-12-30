@@ -7,7 +7,7 @@ server=ThreadingHTTPServer(('127.0.0.1',0),Quiet)
 threading.Thread(target=server.serve_forever,daemon=True).start()
 folder=pathlib.Path(__file__).parent
 out=folder/sys.argv[1];out.mkdir(exist_ok=True)
-views={'pizza':2,'plaza':8,'cole':13,'silencio':6,'kiosco':10,'policia':15,'marta':1,'club':17,'azotea':16,'belmont':12,'farmacia':5,'bar':11,'estacion':9,'cancha':3,'galeria':4,'vr':7,'tv':14,'salon':[2,12.5,-15.5,0,-1.57,.22,2],'recepcion':[1,15.5,-30.14,0,0,.23,1],'barrio':[2,1,2,0,-.4,.8],'ruta':[1,2,-29,0,3.08,.23],'brasil':[9,25,37.5,0,3.95,.16]}
+views={'pizza':2,'plaza':8,'cole':13,'silencio':6,'kiosco':10,'policia':15,'marta':1,'club':17,'azotea':16,'belmont':12,'farmacia':5,'bar':11,'estacion':9,'cancha':3,'galeria':4,'vr':7,'tv':14,'salon':[2,12.5,-15.5,0,-1.57,.22,2],'recepcion':[1,9.54,-32.25,0,-1.57,.23,1],'barrio':[2,1,2,0,-.4,.8],'ruta':[1,2,-29,0,3.08,.23],'brasil':[9,25,37.5,0,3.95,.16]}
 if (folder/'vistas.json').exists():views.update(json.loads((folder/'vistas.json').read_text()))
 with sync_playwright() as p:
  b=p.chromium.launch(executable_path='/usr/bin/chromium',headless=True,args=['--enable-unsafe-swiftshader','--disable-dev-shm-usage','--no-sandbox','--enable-precise-memory-info'])

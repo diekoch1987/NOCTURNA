@@ -1,3 +1,4 @@
+import {origen,puertaSur,frente} from './sur-plano.js'
 import {opcionesBreves,responder} from '../ui/respuestas.js'
 import {alAlcance,calle as domicilioCalle} from './envios.js'
 import {crearResonancia} from './resonancia.js'
@@ -37,7 +38,7 @@ window.onresize=resize;resize()
 const names=['','HOTEL SUR','Solid Pizza','Mega Drive-Thru','Galería Shinra','Hierba Verde','Silencio','Polybius','Plaza Constitución','Estación','El Fantasma','El Revachol','Belmont','COLE','Telederecha','Comisaría 16','Terraza','Billar','HAZUKI']
 const provisional=[10,14,15,18],accent=i=>provisional.includes(i)?'#ffcb78':'#66f2e3'
 const quality=new URLSearchParams(location.search).get('calidad')==='hd'?'hd':'lite'
-const {solids,places,vivienda,buildings,cole,pizza,fondo,arte,animarHotel,actualizarCole,
+const {solids,places,vivienda,buildings,cole,pizza,fondo,mostrarSur,animarHotel,actualizarCole,
  outside,salon,limites,recortar,arriba,fleet,arboles,actualizarLuces}=await crearConstitucion(scene,quality)
 const destinos=places.filter(Boolean)
 const gente=vecinos(scene,places)
@@ -111,7 +112,7 @@ function jump(i){
  if(i==='vivienda'){[x,z]=vivienda.spawn;y=0;yaw=vivienda.angle;pitch=.11}
  else if(i===16){x=10;z=-15.5;y=terraza;yaw=pi/2;pitch=.23}
  else if(i===17){x=14.5;z=-10.5;y=piso;yaw=0;pitch=.26}
- else{[x,z]=places[i].spawn;y=0;yaw=places[i].angle;if(i===1)pitch=.015;if(i===2||i===13)pitch=.105;if(i===6||i===10)pitch=.08;if(i===8)yaw=pi;if(![1,2,6,10,13].includes(i))pitch=.12}
+ else{[x,z]=places[i].spawn;y=0;yaw=places[i].angle;if(i===1)pitch=-.115;if(i===2||i===13)pitch=.105;if(i===6||i===10)pitch=.08;if(i===8)yaw=pi;if(![1,2,6,10,13].includes(i))pitch=.12}
  if(i===7&&!director.active&&!control.iso){yaw-=.45;pitch=.04}
  hero.rotation.y=yaw+pi
  if(!retorno)control.centrar()
@@ -194,7 +195,7 @@ function height(a,b){
  return 0
 }
 const guardia=comisaria(scene,places[15])
-const fonda=pension(scene,places[1],arte),inside=fonda.root
+const fonda=pension(scene,places[1]),inside=fonda.root
 const vicky=gente.lista[7],dialogo=$('charla'),opciones=$('respuestas')
 const avisos=crearNotificaciones()
 const nombresMisiones={[misionVicky.id]:misionVicky.nombre,[misionNoe.id]:misionNoe.nombre}
@@ -309,7 +310,7 @@ $('use').onclick=()=>{
  control.centrar()
  if(room){const b=places[room];[x,z]=b.spawn;yaw=b.angle;room=0;y=0}
  else if(door===15){room=15;x=places[15].x;z=places[15].z+4.9;yaw=0;pitch=.23;hero.rotation.y=pi}
- else if(door===1){room=1;x=places[1].x;z=places[1].z+4.36;yaw=0;pitch=.23;hero.rotation.y=pi}
+ else if(door===1){room=1;x=places[1].x-origen-4.36;z=places[1].z+puertaSur;yaw=-pi/2;pitch=.23;hero.rotation.y=pi/2}
  else if(door){room=door;x=places[room].x-3;z=places[room].z;yaw=-pi/2}
  if(control.iso)pitch=.61
 }
@@ -355,18 +356,19 @@ function frame(){
  const envios=cercaFarmacia?editor.mision():null
  cercaEnvios=!!envios?.puedeConsultar
  $('use').hidden=!(room||door||cercaVicky||cercaNoe||cercaEnvios)
- $('use').textContent=cercaEnvios?(envios.domicilio?'VER ENVÍO · E':'RESONANCIA · E'):cercaNoe?'HABLAR CON NOE · E':cercaVicky?'HABLAR · E':room?'SALIR · E':'ENTRAR · E'
+ $('use').textContent=cercaEnvios?(envios.domicilio?'VER ENVÍO · E':'RESONANCIA · E'):cercaNoe?'HABLAR CON NOE · E':cercaVicky?'HABLAR · E':room===1&&y===alto?'SALIR DEL HOTEL · E':room?'SALIR · E':'ENTRAR · E'
  $('hint').hidden=!!(room||door||cercaVicky||cercaNoe||cercaEnvios||meters>5)
- $('zone').textContent=(room===1?(y===0?"Recepción":y<alto?"Escalera":z-places[1].z< -2.5?"Segundo piso":"Habitación 202"):room?names[room]:y>0?y===terraza?'Terraza · Pizza':y===piso?'Sala de juegos':'Escalera':near?names[near.i]:Math.abs(x)<8?'Lima':Math.abs(z)<8?'Juan de Garay':x>8&&z>32&&z<44?'Brasil':x>8&&z>8&&z<32?'Plaza Constitución':x>61?'Gral. Hornos':'Pasaje').toUpperCase()
+ $('zone').textContent=(room===1?(y===0?"Recepción":y<alto?"Escalera":places[1].x-x-origen< -2.5?"Segundo piso":places[1].x-x>frente?"Balcón · 202":"Habitación 202"):room?names[room]:y>0?y===terraza?'Terraza · Pizza':y===piso?'Sala de juegos':'Escalera':near?names[near.i]:Math.abs(x)<8?'Lima':Math.abs(z)<8?'Juan de Garay':x>8&&z>32&&z<44?'Brasil':x>8&&z>8&&z<32?'Plaza Constitución':x>61?'Gral. Hornos':'Pasaje').toUpperCase()
  $('time').textContent=meters.toFixed(1)+' M  /  '+seconds.toFixed(1)+' S'
- fondo.visible=!room;inside.visible=room===1;salon.visible=room===2;outside.visible=!room
+ const en202=room===1&&y===alto,verCalle=!room||en202
+ fondo.visible=outside.visible=verCalle;salon.visible=room===2
 
  const hotel=places[6], foco=room||y?0:1-T.MathUtils.smoothstep(Math.hypot(x-hotel.spawn[0],z-hotel.z),2,8)
  aim.set(x,y+(room?1.63:1.74+foco*2.35),z)
  const cerca=room||y?0:1-T.MathUtils.smoothstep(Math.hypot(x-places[10].spawn[0],z-places[10].spawn[1]),2,5)
  aim.y+=cerca*.86
  const marta=room||y?0:(1-T.MathUtils.smoothstep(Math.abs(z-places[1].z),5,11))*(1-T.MathUtils.smoothstep(Math.abs(x-3),5,10))*Math.max(0,-Math.sin(yaw))
- aim.y+=marta*3.89
+ aim.y+=marta*4.3
  // Centrar el frente sin desplazar la cámara del director.
  const anchoVista=T.MathUtils.smoothstep(perspectiva.aspect,1,1.35)
  if(!director.active)aim.z+=marta*anchoVista*(places[1].z-z)
@@ -392,29 +394,36 @@ function frame(){
   fachada+=frente*2.8
  }
  const ajuste=director.exterior(aim,yaw),angulo=yaw+ajuste.yaw*pi/180
- const radio=(room||y>0&&y<terraza?3.85:7.7+fachada*1.72+.49*club-1.15*cerca+3.7*foco+(5.97+2.8*(1-anchoVista))*marta+vista*2.9)*ajuste.radius
+ const radio=(room||y>0&&y<terraza?3.85:7.7+fachada*1.72+.49*club-1.15*cerca+3.7*foco+(8.2+2.8*(1-anchoVista))*marta+vista*2.9)*ajuste.radius
  const libre=!director.active&&dialogo.hidden&&!mezcla
  const vistaCam=control.encuadrar(perspectiva,aim,hero.position,radio,angulo,room||y>0&&y<terraza,libre)
  cam=vistaCam.cam
  const r=vistaCam.radio
  const tilt=cam.isOrthographicCamera?T.MathUtils.clamp(pitch,.2,1.43):T.MathUtils.clamp((room?Math.max(.18,pitch):pitch)+ajuste.pitch*pi/180,-1.5,1.5)
  cam.position.set(Math.sin(angulo)*Math.cos(tilt),Math.sin(tilt),Math.cos(angulo)*Math.cos(tilt)).multiplyScalar(r).add(aim)
+ // Con inclinación suave, la cámara sigue dentro de la 202 bajo el cielorraso.
+ if(en202&&cam.isPerspectiveCamera&&tilt<.42&&!director.active&&(places[1].x-x<=frente||cam.position.x<x))
+  cam.position.y=Math.min(cam.position.y,alto+2.39)
  cam.lookAt(aim);ray.origin.copy(aim);ray.direction.subVectors(cam.position,aim).normalize()
  for(const b of buildings){
   const distancia=Math.hypot(Math.max(0,Math.abs(cam.position.x-b.x)-b.w/2),Math.max(0,Math.abs(cam.position.z-b.z)-b.d/2))
-  if(room||distancia>73){b.g.visible=false;continue}
+  if(en202&&b===places[1]){b.g.visible=true;continue}
+  if(!verCalle||distancia>73){b.g.visible=false;continue}
   for(const o of b.g.children)if(o.userData.detalle)o.visible=distancia<28
   const margen=Math.abs(x-b.x)<b.w/2+1.2&&Math.abs(z-b.z)<b.d/2+1.2 ? .25 : 1.1
   bounds.min.set(b.x-b.w/2-margen,0,b.z-b.d/2-margen);bounds.max.set(b.x+b.w/2+margen,b.h+.15,b.z+b.d/2+margen)
   // La caja del lote también contiene la vereda frente a la puerta diagonal.
   const enOchava=b===pizza&&Math.max(aim.x-aim.z,cam.position.x-cam.position.z)<18.9
-  b.g.visible=!room&&(enOchava||b===pizza&&y>0||!(ray.intersectBox(bounds,hit)&&hit.distanceTo(aim)<r+.3))
+  b.g.visible=verCalle&&(enOchava||b===pizza&&y>0||!(ray.intersectBox(bounds,hit)&&hit.distanceTo(aim)<r+.3))
  }
  actualizarLuces(x,z)
  arriba.actualizar(cam,y)
  gente.actualizar(x,z,y,room,performance.now()*.001)
  animarHotel(performance.now()*.001)
  actualizarCole(room,ray,aim,r)
+ mostrarSur(en202,cam.position,x)
+ inside.visible=room===1||(!room&&places[1].g.visible&&Math.hypot(x-places[1].x,z-places[1].z)<43)
+ if(!room&&inside.visible)fonda.desdeLima()
  if(room===1)fonda.mostrar(cam,x-places[1].x,y,z-places[1].z)
  guardia.root.visible=room===15
  if(room===15)guardia.mostrar(cam)
@@ -422,8 +431,8 @@ function frame(){
  planoCharla(dt)
  const t=T.MathUtils.smoothstep(mezcla,0,1),enCharla=mezcla>0||!dialogo.hidden
  if(cam.isPerspectiveCamera)director.lens(cam,ajuste,t)
- if(!room)arboles(cam,hero.position)
- actualizarAutos(fleet,cam,[hero],!!room)
+ if(verCalle)arboles(cam,hero.position)
+ actualizarAutos(fleet,cam,[hero],!verCalle)
  renderMapa(scene,cam,hero,conNoe&&enCharla?gente.noe:vicky,director.focus(enCharla),t,enCharla)
 }
 let retorno=null

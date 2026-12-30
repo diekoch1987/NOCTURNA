@@ -4,7 +4,7 @@ Plano 04. Metros, X hacia Hornos, Z hacia la estación, Y vertical. Orientación
 
 ID y nombre | Centro X,Z | Lote / alto | Frente · llegada X,Z | Uso y evento / personaje | Estado inicial → intervención · tránsito | Fuente | Prioridad
 ---|---|---|---|---|---|---|---
-01 HOTEL SUR | 15.5,-34.5 | 15×15 / 11.84 | O 6.2,-38.5 | refugio tras el caso / Marta | entrada a la izquierda → recepción, escalera y pasillo a la 202 accesibles | guion y enciclopedia | P1
+01 HOTEL SUR | 15.5,-34.5 | 15×15 / 12.23 | O 6.2,-32.25 | refugio tras el caso / Marta | entrada bajo marquesina → recepción, escalera, pasillo, 202 y balcón transitable del segundo piso | guion y enciclopedia | P1
 02 Solid Pizza | 15.5,-15.5 | 15×15 / 4.8 | SO 7.8,-7.8 | encuentro y combate en calle / La Rusa | ochava → vitrinas, cocina y mesas, salón accesible | lámina y cartel | P1
 03 Mega Drive-Thru | -53.5,-15.5 | 15×15 / 5 | S -53.5,-6.2 | comercio / Cajita | genérico → retiro, exterior | plano | P2
 04 Galería Shinra | -34.5,34.5 | 53×26 / 10 | E -6.2,34.5 | paseo comercial / La Tana Cid | genérico → pórtico, exterior | plano | P2

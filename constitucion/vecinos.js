@@ -1,3 +1,4 @@
+import {origen,puertaSur} from './sur-plano.js'
 import {lote} from './modulos.js'
 import {ink} from '../motor/tinta.js'
 import * as T from 'three'
@@ -159,7 +160,7 @@ export function vecinos(scene,places){
   // Un costado del acceso para que la llegada desde el plano quede libre.
   x+=1.65*Math.cos(a)-.74*Math.sin(a)
   z-=1.65*Math.sin(a)+.74*Math.cos(a)
-  if(i===1){room=1;x=p.x+1.35;z=p.z-2.92;a=0}
+  if(i===1){room=1;x=p.x-origen+2.92;z=p.z+puertaSur+1.35;a=p.angle}
   if(i===2){room=2;x=p.x+5.64;z=p.z;a=-Math.PI/2}
   if(i===6){x=p.x+8.55;z=p.z-2.58}
   if(i===8){x=36.18;z=22.68;a=Math.PI+Math.atan2(1.32,.94);y=.09}

@@ -116,7 +116,7 @@ La plaza y la estación se enfrentan a ambos lados de Brasil. Lima, Hornos y Jua
 | 04 | Galería Shinra | La Tana Cid | Personaje clave de la galería. |
 | 05 | Farmacia Hierba Verde | Lic. Claire | Atiende la farmacia. |
 | 06 | Hotel Silencio | La Rubia | Hotel alojamiento del seguimiento inicial. |
-| 07 | Club Polybius | Nati Zero | Local de realidad virtual. |
+| 07 | Club Polybius | [Nati Zero](#nati-zero) | Local de realidad virtual donde trabaja Nati. |
 | 08 | Plaza Constitución | [Vicky](#vicky) | Humana de 35 años en situación de calle. Simpática, conspiranoica y observadora. |
 | 09 | Estación Constitución | Cabo Ledesma «Seco» | Ubicación secundaria. Participa en el control de la estación. |
 | 10 | Kiosco El Fantasma | El Flaco Renzo | Vinculado al kiosco. |
@@ -156,6 +156,60 @@ Humana de 38 años, tarotista y figura importante de la Capilla Belmont. Coordin
 ### Teresa
 
 Mujer que frecuenta la parroquia y primera testigo de la investigación de Noe. Solicitó ayuda para tramitar asistencia económica y descubrió que figuraba cobrando una ayuda que nunca recibió. Noe entrega su contacto a Nocturna al aceptar la misión. Edad, especie, apariencia, ubicación exacta y diálogo pendientes.
+
+### Nati Zero
+
+**Humana · 21 años · Empleada del Club Polybius · Jugadora profesional de deportes electrónicos**  
+[Diseño y expresiones oficiales](../galeria/arte/personajes/NATI.png) · [Club Polybius](../galeria/arte/escenarios/club-polybius.png)
+
+Nati vive con su mamá y aporta parte de su sueldo a la casa. Viene de una familia de clase trabajadora. En el circuito competitivo, donde la conocen como **Zero**, tiene seguidores y está entre las mejores jugadoras de la Argentina. Todavía es desconocida fuera del país y lo que gana compitiendo no le alcanza para vivir. Sueña con ser campeona mundial.
+
+#### Personalidad
+
+Extrovertida, canchera y competitiva, tiene un humor ácido y se planta frente a la autoridad. En su terreno puede ser bastante egocéntrica. Es muy expresiva y se le nota enseguida cuando algo le duele, por mucho que intente disimularlo. La política la aburre. Considera que todos los políticos son iguales y suele esquivar las discusiones ideológicas.
+
+Creció rodeada de tecnología, tiene facilidad para entenderla y le fascina lo que permite hacer más allá de los límites del cuerpo humano. Da por sentadas cosas que todavía pueden sorprender a Nocturna.
+
+**Nati necesita sentirse extraordinaria.** Le cuesta conciliar el reconocimiento que recibe como Zero con su vida cotidiana detrás del mostrador. Su autoestima depende demasiado de cómo juega. Su mayor defecto es la intolerancia al fracaso. Puede hacer un chiste, buscar una excusa o fingir indiferencia después de perder. Lo que más miedo le da es descubrir que, aun dando todo de sí, quizá no tenga el talento necesario para cumplir su sueño.
+
+#### Zero en competencia
+
+Compite en un *shooter* en primera persona por equipos, en realidad virtual. La referencia de diseño es un Call of Duty contemporáneo. Al bajarse el visor, la piba que hasta hace un segundo hablaba por los codos se vuelve fría, calculadora, metódica y silenciosa.
+
+Su hermano mayor le enseñó a jugar. **Él la apodó Zero porque terminaba las partidas con cero bajas.** Nati hizo suyo el apodo. Su formación competitiva fue autodidacta y construyó su reputación desde casa, con un equipo obsoleto frente al de buena parte de sus rivales.
+
+#### Su rival
+
+Vampira de 21 años, de familia adinerada y con acceso a tecnología de última generación. Es educada, disciplinada y genuinamente talentosa. Están prácticamente empatadas en el historial general, pero la rival siempre se impone en los encuentros decisivos.
+
+Respeta profundamente a Nati y la considera una amiga. Desconoce cuánto le cuesta a Nati separar la amistad de la competencia. Nati la admira, envidia las oportunidades que tuvo y se siente insegura cuando se compara con ella.
+
+#### Vínculo con Nocturna
+
+Se conocen cuando Nocturna entra por primera vez al Club Polybius. El brazo biónico le llama enseguida la atención a Nati. Lo que más la fascina de la detective es que vive en la calle aventuras como las que ella experimenta con el visor puesto.
+
+Nati hace preguntas indiscretas, busca impresionar a Nocturna y, a medida que gana confianza, la carga por su edad y por las tendencias que se le escapan. Es de las personas que consiguen hacerle perder la seriedad. La relación puede llegar a parecerse a la de dos hermanas, con Nocturna en el lugar de la mayor. Ese vínculo se construye según las decisiones del jugador.
+
+| Etapa orientativa | Cómo se manifiesta |
+|---|---|
+| Primer encuentro | Curiosidad tecnológica, fascinación y cierta insolencia. |
+| Confianza baja | Nati busca demostrar lo que sabe y ganar su aprobación. |
+| Confianza media | Cargadas, complicidad y primeras confidencias. |
+| Confianza alta | Puede admitir cuánto le pesan las derrotas y compartir sus inseguridades. |
+| Confianza máxima | Posible vínculo de hermanas. Ambas se preocupan por cuidar a la otra. |
+
+<details>
+<summary>Historia familiar y conflicto de Nati · Spoilers</summary>
+
+El padre abandonó a la familia cuando Nati era muy chica. Su madre, hoy de **49 años**, trabaja como empleada de limpieza en un establecimiento público. Se lleva bien con su hija, aunque no termina de entender sus aspiraciones profesionales.
+
+Su hermano tiene **28 años**. Durante las largas jornadas laborales de su madre, él se ocupaba de Nati y prácticamente la crio. De esas horas juntos vienen su pasión por los videojuegos y el apodo que hoy usa para competir.
+
+Es cariñoso y protector, de buen corazón, y muchas veces incumple lo que promete. Desde hace años tiene problemas de consumo de drogas. Reconoce el problema y ha intentado recuperarse varias veces, con recaídas. No tiene domicilio fijo. Alterna entre casas de conocidos y la de su madre.
+
+A veces su mamá termina dándole a él parte de la plata que Nati aporta para los gastos de la casa. Es motivo de discusiones recurrentes. Nati quiere profundamente a su hermano y está agotada de que cada nuevo problema vuelva a recaer sobre ellas. Le cuesta reconocerse en el papel de cuidar a quien durante tantos años la cuidó.
+
+</details>
 
 ### Música y vehículos
 
@@ -209,6 +263,21 @@ Misión secundaria de investigación entregada por Noe en Capilla Belmont. Se de
 Noe perdió a su pareja por la inseguridad en un contexto de pobreza. La identidad de la pareja, las circunstancias concretas y el tiempo transcurrido quedan pendientes; no se revela durante el primer encuentro.
 
 La primera investigación combina Los pobres que no existen y El enemigo de adentro: eventualmente se descubre una red de corrupción con funcionarios, intermediarios y alguien cercano a la parroquia. Culpables, pruebas, consecuencias y resolución pendientes. Se aprueban además los conceptos futuros La caridad robada (desvío de recursos) y El precio de la ayuda (asistencia como instrumento de control). Orden y desarrollo posteriores abiertos.
+
+</details>
+
+### Nati y el campeonato
+
+El campeonato internacional es una de las líneas previstas para [Nati Zero](#nati-zero). Pone en juego su orgullo, la desigualdad de oportunidades y el peso que le da a cada derrota. Su historia familiar tiene un conflicto propio que puede cruzarse con la competencia.
+
+<details>
+<summary>La deuda del hermano · Spoilers de la misión familiar</summary>
+
+**Desencadenante confirmado.** El hermano de Nati debe dinero a un prestamista clandestino. Cuando unos desconocidos vinculados al cobro empiezan a intimidar a su madre, Nati recurre a Nocturna. El pedido nace de la preocupación por su mamá. Quedan por definir la investigación y sus posibles desenlaces.
+
+**Ideas en evaluación, fuera del canon.** Nati podría clasificarse para competir en el exterior y tener dificultades para pagar el viaje. Su rival podría ofrecerse a cubrir los gastos y Nati rechazar la ayuda por orgullo. Otra posibilidad es que una nueva deuda familiar ponga en riesgo sus ahorros. También se planteó que, tras otra derrota, contemple un implante experimental para mejorar su rendimiento.
+
+Una posibilidad de cierre es que completar las misiones no garantice el título. Nati podría perder la final, felicitar sinceramente a su rival y volver a entrenar al día siguiente.
 
 </details>
 
@@ -362,6 +431,9 @@ Las fichas del Cobrador y los dos Mafiosos documentan sus diseños. Sus historia
 
 *Fuera del canon confirmado.*
 
+- **Nati Zero.** Falta confirmar los nombres completos de la familia. La opción B propuesta es Natalia Medina, Ezequiel «Eze» Medina y Silvia Romero. También quedan abiertos el nombre de su rival, el del videojuego, el establecimiento donde trabaja la madre y la identidad del prestamista.
+- **Desarrollo de Nati.** Definir los encuentros, los diálogos, los cambios de confianza y cómo se cruzan ambas historias. Quedan como ideas su rechazo a que le tengan lástima, el juego como refugio frente a los conflictos en casa y que conserve el equipo viejo que podría haber pertenecido a su hermano.
+
 - Noe: identidad de la pareja, circunstancias de la pérdida y tiempo transcurrido; umbrales de confianza, rama profesional alternativa, tarot y balance de donaciones.
 - Teresa: edad, especie, apariencia, ubicación y diálogos. Respuestas pendientes sobre sospechosos, datos de afectados y denuncias; continuación y resolución de la investigación.
 
@@ -495,3 +567,5 @@ Solo se incorporan al canon decisiones confirmadas. Las propuestas y los diálog
 **18 · 28/12/2026 — HOTEL SUR.** Se confirma el nombre del hotel donde trabaja Doña Marta y se aloja Nocturna. El Hotel Silencio conserva su nombre y su papel en la investigación inicial.
 
 **19 · 29/12/2026 — Memoria de la sangre y combate.** Se confirma que Nocturna posee el don biológico ancestral. Las inmersiones son el escenario principal del combate por turnos. Se revisa la mención anterior al consumo de sangre y se reservan el método de acceso y las demás decisiones abiertas en el [punto 6](#memoria-de-la-sangre--pendientes-de-desarrollo) del archivo de guion.
+
+**20 · 29/12/2026 — [Nati Zero](#nati-zero).** Se incorporan su ficha, el origen del alias, la rivalidad competitiva, el vínculo con Nocturna y el conflicto familiar. Se distingue el pedido de ayuda confirmado de las posibles ramificaciones del campeonato.

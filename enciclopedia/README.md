@@ -4,7 +4,7 @@
 
 Entre la medianoche y la madrugada, una detective espera frente a la Estación de Energía COLE. Su clienta quiere saber con quién se ve su marido.
 
-[El mundo](#el-mundo) · [Biología vampírica](#biología-vampírica) · [El Eco ⚠️ Spoilers](#la-memoria-de-la-sangre-y-el-eco) · [Archivo de guion ⚠️ Spoilers](#archivo-de-guion) · [Nocturna](#nocturna) · [El barrio](#el-barrio) · [Los casos](#los-casos) · [Mecánicas narrativas](#mecánicas-narrativas) · [Voz narrativa](#voz-narrativa) · [Minijuego de truco](#minijuego-de-truco) · [Archivo visual](#archivo-visual) · [Preguntas abiertas](#preguntas-abiertas)
+[El mundo](#el-mundo) · [Biología vampírica](#biología-vampírica) · [El Eco ⚠️ Spoilers](#la-memoria-de-la-sangre-y-el-eco) · [Resonantes y combate ⚠️ Spoilers](#resonantes-y-combate) · [Archivo de guion ⚠️ Spoilers](#archivo-de-guion) · [Nocturna](#nocturna) · [El barrio](#el-barrio) · [Los casos](#los-casos) · [Mecánicas narrativas](#mecánicas-narrativas) · [Voz narrativa](#voz-narrativa) · [Minijuego de truco](#minijuego-de-truco) · [Archivo visual](#archivo-visual) · [Preguntas abiertas](#preguntas-abiertas)
 
 [Guion y escaletas de trabajo](../guion/README.md)
 
@@ -497,6 +497,19 @@ Nocturna probó sangre humana auténtica alguna vez. Su brazo biónico izquierdo
 
 **Referencia conceptual.** La conexión de Eren mediante el Titán de Ataque con memorias de portadores anteriores, sin importar automáticamente las reglas de esa obra.
 
+#### Resonantes y combate
+
+**Canon confirmado · 31/12/2026.** Los Resonantes son entidades independientes de El Eco que pueden establecer un vínculo con Nocturna y acompañarla en combate. El nombre sustituye a «Huérfanos». No son extensiones de su manifestación.
+
+- Se incorporan mediante diferentes métodos según la entidad. Nocturna puede coleccionarlos y conservarlos entre incursiones.
+- Puede equipar varios, con uno solo activo. No se manifiestan durante la exploración.
+- El Resonante activo aparece al comenzar el combate, permanece visible durante todo el enfrentamiento y desaparece al finalizar.
+- Nocturna y el Resonante tienen turnos independientes. Cada Resonante posee habilidades particulares y un sistema propio de niveles.
+
+**Clases de ataque: dirección de diseño confirmada.** Se busca un sistema único de clases originales, con ventajas generales entre clases y debilidades y resistencias particulares de cada enemigo, tomando Persona como referencia. Los Resonantes amplían la variedad de ataques disponibles. Ninguna clase concreta está aprobada.
+
+**Registro experimental (no canon).** Se exploraron fenómenos de El Eco (Fractura, Distorsión, Pulso, Entropía, Vacío, Génesis), emociones (Ira, Miedo, Melancolía, Euforia, Apatía, Voluntad) y propiedades de la memoria (Olvido, Repetición, Contradicción, Fijación, Resonancia, Proyección). Ira, Miedo, Melancolía, Voluntad, Olvido y Contradicción despertaron mayor interés, pero tampoco son definitivas. Los dos triángulos de afinidades, sus relaciones, colores y especialidades son propuestas experimentales.
+
 #### Progresión sensorial
 
 Nocturna comienza con mayor sensibilidad y puede desarrollarla más que el promedio. La progresión jugable abarca tanto percibir señales como aprender a interpretarlas. Por ejemplo, podría pasar de oír un pulso a reconocer ante qué pregunta se altera. El ejemplo ilustra la dirección de diseño. Los niveles y desbloqueos quedan por diseñar.
@@ -521,10 +534,10 @@ Nocturna comienza con mayor sensibilidad y puede desarrollarla más que el prome
 
 - Método concreto de acceso, necesidad o no de consumir sangre, salida voluntaria, costos y límites biológicos.
 - Presentación del recuerdo resuelto, cantidad de acontecimientos por incursión y factores de dificultad.
-- Primera anomalía: observador, recuerdo imposible, Huérfano o recuerdo irresoluble; ninguna opción elegida. Momento exacto en el guion pendiente.
-- Los Huérfanos: nombre provisional para posibles acompañantes autónomos. Conciencia, origen, personalidad y funciones pendientes.
-- Posible voluntad propia de El Eco; clasificación provisional de manifestaciones (Residuos, Custodios, Pesadillas, Resonantes, Núcleos, Anomalías y Huérfanos).
-- Propiedades de combate propuestas: Intensidad, Coherencia, Resonancia e Identidad. Tipos de daño, triángulo de armas, acompañantes, forma superior, ataques combinados y estados alterados pendientes.
+- Primera anomalía: observador, recuerdo imposible, Resonante o recuerdo irresoluble; ninguna opción elegida. Momento exacto en el guion pendiente.
+- Resonantes: origen y conciencia, personalidades e historias, dirección artística, métodos específicos de obtención, límite de equipamiento, intercambio en combate, recursos, salud, derrota, distribución de experiencia y árboles de habilidades pendientes.
+- Posible voluntad propia de El Eco; clasificación provisional de manifestaciones (Residuos, Custodios, Pesadillas, Núcleos y Anomalías; taxonomía pendiente de revisión para distinguirla de los Resonantes confirmados).
+- Propiedades de combate propuestas: Intensidad, Coherencia, Resonancia e Identidad. Clases de ataque definitivas, triángulo de ventajas, relación entre ataques físicos y sobrenaturales, efectos de explotar debilidades, ataques combinados, ejecuciones especiales, balance, estadísticas y multiplicadores pendientes. Estados alterados reservados para una etapa posterior.
 - Ciclo propuesto: investigación, acceso, exploración, combate, resolución, revelación y regreso. Identidad audiovisual, transiciones y diseño de manifestaciones pendientes.
 - Motivaciones presidenciales específicas, alcance de sus conocimientos, otros portadores y posible relación con la memoria colectiva.
 - Reglas de manipulación de memorias y del futuro (aplazadas); progresión argumental de descubrimiento, herencia y conspiración como opción no confirmada.
@@ -577,3 +590,5 @@ Solo se incorporan al canon decisiones confirmadas. Las propuestas y los diálog
 **20 · 29/12/2026 — [Nati Zero](#nati-zero).** Se incorporan su ficha, el origen del alias, la rivalidad competitiva, el vínculo con Nocturna y el conflicto familiar. Se distingue el pedido de ayuda confirmado de las posibles ramificaciones del campeonato.
 
 **21 · 31/12/2026 — El Eco.** Se consolida el canon de naturaleza, estratos, temporalidad, linaje, presidente, experiencia limitada de Nocturna, recuerdos, manifestaciones y reglas generales de combate. Se actualiza el punto 6, separando las decisiones confirmadas de las propuestas y pendientes. No implica implementación en el motor.
+
+**22 · 31/12/2026 — Resonantes y clases de ataque.** Se confirma el nombre, la condición de acompañantes independientes, obtención variable, colección, equipamiento con uno activo, presencia exclusiva y permanente en combate, turnos independientes, niveles y habilidades propias. Se registra la dirección del sistema de afinidades sin aprobar clases concretas. Se actualizan las referencias y pendientes. No implica implementación en el motor.

@@ -23,7 +23,9 @@ test('Vicky conserva la frase original, la entrega y la confianza una sola vez',
  while(p.opciones.length===1)p=elegir(g,p,'Continuar')
  p=elegir(g,p,'Darle dinero')
  assert.equal(p.texto,'Sí, tomá.')
- assert.match(p.acotacion,/entrega dinero/)
+ p=elegir(g,p,'Continuar')
+ assert.equal(p.voz,'ACOTACION')
+ assert.match(p.texto,/entrega dinero/)
  assert.equal(elegir(g,p,'Continuar').voz,'VICKY')
  assert.equal(m.confianza,1)
  assert.equal(m.exportar().filter(e=>e.tipo==='entrega').length,1)
@@ -59,12 +61,14 @@ test('Noe reanuda en su reacción y no repite la tirada ni la aceptación',()=>{
  assert.equal(g.diario().entradas.length,3)
  assert.equal(m.confianza,2)
 })
-test('El gesto que abre una rama se superpone a la respuesta elegida',()=>{
+test('El gesto que abre una rama se lee después de la respuesta elegida',()=>{
  const g=conversacion(original,memoria('vicky'),'roberto')
  let p=g.pagina
  while(p.opciones[0].texto==='Continuar')p=elegir(g,p,'Continuar')
  p=elegir(g,p,'Cuestionar sus motivos')
  assert.equal(p.voz,'NOCTURNA')
- assert.match(p.acotacion,/frunce/)
+ p=elegir(g,p,'Continuar')
+ assert.equal(p.voz,'ACOTACION')
+ assert.match(p.texto,/frunce/)
  assert.equal(elegir(g,p,'Continuar').voz,'VICKY')
 })

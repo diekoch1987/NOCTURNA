@@ -169,8 +169,8 @@ test('06 · donaciones sin stock, cancelación, doble confirmación y confianza'
 test('07 · interrupción durante la presentación, tirada, relato y aceptación',()=>{
  const j=partida()
  j.elegir('Nada');assert.equal(j.volver().nodo,'NOE_001')
- for(const opcion of ['Lo único','Continuar','Continuar','Continuar','Continuar','¿Necesitan',
-  'Continuar','Continuar','Continuar','¿Qué pasó','Soy detective','Continuar','Continuar']){
+ for(const opcion of ['Lo único','Continuar','Continuar','Continuar','Continuar','Continuar','Continuar','¿Necesitan',
+  'Continuar','Continuar','Continuar','Continuar','Continuar','¿Qué pasó','Soy detective','Continuar','Continuar']){
   const p=j.elegir(opcion)
   const reanudada=j.volver()
   assert.equal(reanudada.nodo,p.nodo)
@@ -257,14 +257,25 @@ test('El gesto y la impresión de amistad se separan, la sospecha exige éxito',
   const j=partida(dado)
   j.avanzar('Lo único')
   const frase=j.elegir('¿Necesitan')
-  assert.match(frase.acotacion,/empujoncito/)
+  assert.equal(frase.voz,'NOE')
+  assert.match(j.elegir('Continuar').texto,/empujoncito/)
   const idea=j.elegir('Continuar')
   assert.equal(idea.voz,'PENSAMIENTO')
   assert.match(idea.texto,/amigas/)
-  assert.match(j.elegir('Continuar').acotacion,/seria/)
+  assert.match(j.elegir('Continuar').texto,/jornada/)
+  assert.match(j.elegir('Continuar').texto,/seria/)
   const resultado=j.elegir('Continuar')
   assert.equal(resultado.texto.includes('Hay algo más'),dado===6)
   assert.equal(j.volver().texto,resultado.texto)
   assert.equal(j.tiradas,1)
+ }
+})
+
+test('Guardados anteriores de NOE_004 conservan la frase al insertar gestos',()=>{
+ for(const [linea,actual] of [0,2,3,5].entries()){
+  const j=partida()
+  j.memoria.registrar({tipo:'posicion',nodo:'NOE_004',linea})
+  assert.equal(j.volver().linea,actual)
+  assert.equal(j.volver().linea,actual)
  }
 })

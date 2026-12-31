@@ -1,7 +1,7 @@
 globalThis.matchMedia=()=>({matches:true})
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {modoDe,expresionDe,crearInterferencia} from '../../ui/interferencia.js'
+import {fragmentoVisible,modoDe,expresionDe,crearInterferencia} from '../../ui/interferencia.js'
 const pagina=(voz,texto,opciones=[{texto:'Continuar'}],extra={})=>({voz,texto,opciones,...extra})
 test('Voces y pensamientos son estados distintos, nunca inferidos del texto',()=>{
  assert.equal(modoDe(pagina('NOCTURNA','Pienso que...')),'habla')
@@ -81,17 +81,29 @@ test('El fondo sólo avanza un Continuar activo y respeta botones y arrastres',(
  tocar()
  assert.equal(avances,6)
 })
-test('El gesto comparte panel y retrato, y se limpia al pasar al pensamiento',()=>{
+test('Voz y gesto se presentan por separado sin rótulo de narrador',()=>{
  const {render,mapa,root}=entorno()
- render(pagina('VICKY','Años, eh.',undefined,{acotacion:'Vicky acomoda la guitarra.'}))
+ render(pagina('VICKY','Años, eh.'))
  assert.equal(mapa.get('#linea').textContent,'Años, eh.')
- assert.equal(mapa.get('.if-acotacion').textContent,'Vicky acomoda la guitarra.')
- assert.equal(mapa.get('.if-retrato').dataset.persona,'vicky')
- render(pagina('PENSAMIENTO','¿Qué más sabrá?'))
- assert.equal(root.dataset.modo,'pensamiento')
- assert.equal(mapa.get('.if-acotacion').hidden,true)
- assert.equal(mapa.get('#voz').textContent,'NOCTURNA')
- render(pagina('ACOTACION','Silencio.'))
+ render(pagina('ACOTACION','Vicky acomoda la guitarra.'))
+ assert.equal(root.dataset.modo,'acotacion')
  assert.equal(mapa.get('#voz').textContent,'')
+ assert.equal(mapa.get('#linea').textContent,'Vicky acomoda la guitarra.')
  assert.equal(mapa.get('.if-retrato').hidden,true)
+ render(pagina('PENSAMIENTO','¿Qué más sabrá?'))
+ assert.equal(mapa.get('#linea').textContent,'¿Qué más sabrá?')
+ assert.equal(mapa.get('#voz').textContent,'NOCTURNA')
+})
+test('Las páginas respetan palabras y mantienen todo el contenido',()=>{
+ const original='Esta es una frase larga. Otra frase con una palabra extraordinariamente larga.'
+ let resto=original
+ const paginas=[]
+ while(resto){
+  const fragmento=fragmentoVisible(resto,t=>Array.from(t).length<=22)
+  assert.ok(fragmento.length>0&&fragmento.length<=22)
+  paginas.push(fragmento)
+  resto=resto.slice(fragmento.length).trimStart()
+ }
+ assert.equal(paginas.join(' '),original)
+ assert.equal(fragmentoVisible('Árbol',t=>t.length<=3),'Árb')
 })

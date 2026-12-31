@@ -122,11 +122,11 @@ export function conversacion(g,m,desde){
    return null
   }
   const [lineas,...rutas]=g[nodo]
-  const {inicio,siguiente,voz,texto,acotacion}=intervencion(lineas,linea)
+  const {inicio,siguiente,voz,texto}=intervencion(lineas,linea)
   linea=inicio
   const dato=lineas[linea][2]
   if(!linea||!pagina)eventos.push({tipo:'nodo',id:nodo})
-  eventos.push({tipo:'linea',nodo,linea,voz,texto,acotacion},{tipo:'posicion',nodo,linea})
+  eventos.push({tipo:'linea',nodo,linea,voz,texto},{tipo:'posicion',nodo,linea})
   if(voz==='VICKY'&&texto.includes('¿'))eventos.push({tipo:'pregunta',autor:voz,texto})
   if(dato)eventos.push({tipo:'informacion',id:dato,texto})
   if(dato==='hierba_verde'&&m.recuerda('decision','ayuda')){
@@ -142,7 +142,7 @@ export function conversacion(g,m,desde){
    })
    if(!opciones.length)opciones.push({texto:'Finalizar',destino:''})
   }
-  return {nodo,linea,voz,texto,acotacion,opciones}
+  return {nodo,linea,voz,texto,opciones}
  }
  const inicio=desde?{nodo:desde,linea:0}:regreso(g,m)
  pagina=mostrar(inicio.nodo,inicio.linea,[{tipo:'encuentro',numero:m.encuentros+1}])

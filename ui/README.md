@@ -1,15 +1,15 @@
 # INTERFERENCIA · UI de NOCTURNA
 
-Una entrada ACOTACION tras un parlamento se agrupa con él mediante motor/intervencion.js. La propiedad acotacion se muestra sobre la frase tras 320 ms. El panel completo sale en 150 ms al avanzar. Con movimiento reducido se omiten las animaciones. Una acción inicial funciona sola, sin rótulo ni retrato. El editor convierte los borradores anteriores al importarlos.
+Cada ACOTACION ocupa un turno independiente y conserva su lugar en el guion. Se avanza con un toque o con el teclado. El texto se mide al cambiar el tamaño y al cargar la fuente. Si el cuadro no alcanza, se divide por palabras y se muestran las respuestas al final, sin avanzar la memoria entre fragmentos. El botón Guitarra de la prueba visual demuestra la secuencia de Vicky.
 
 Sistema predeterminado para conversaciones sobre el escenario 3D. No controla estados narrativos.
 
 - Identidad: rojo #D01832, negro #101012, blanco #E5E8EC, Display condensada inclinada, Inter para lectura.
 - Composición adaptativa de pantalla completa, sin barras ni relación de aspecto fija. La altura y el ancho útil (con márgenes de seguridad del dispositivo) limitan una unidad de escala común; 16:9 conserva las proporciones de la demo, mientras que el ancho adicional en pantallas 19.5:9, 20:9 y 21:9 se reparte entre el diálogo, las opciones y el aire entre ambos. La composición se apila en vertical o en pantallas estrechas y respeta la preferencia de movimiento reducido.
-- Intervenciones habladas: retrato izquierdo del interlocutor activo, inclusive Nocturna. Sin retrato secundario de reposo. Las acotaciones de apertura y los avisos del sistema carecen de retrato.
+- Intervenciones habladas: retrato izquierdo del interlocutor activo, inclusive Nocturna. Sin retrato secundario de reposo. Las acotaciones y los avisos del sistema carecen de retrato.
 - Pensamientos: `modo:'pensamiento'` (o voz PENSAMIENTO), plano de ojos a derecha y globo oscuro. El guion asigna cada pensamiento de forma explícita.
 - Opciones sin marcos, barra roja para selección. Continuar único se presenta dentro de la intervención. No se modifican rutas, texto ni memoria.
-- `crearInterferencia(root)` presenta una página `{voz,texto,opciones,nodo,expresion?,modo?,acotacion?}`. Expresiones disponibles por personaje: normal, alegre, seria, sorpresa (Nocturna: normal/seria). Los gestos expresivos actualizan el retrato del personaje. También se puede asignar expresión explícita en una futura página.
+- `crearInterferencia(root)` presenta una página `{voz,texto,opciones,nodo,expresion?,modo?}`. Expresiones disponibles por personaje: normal, alegre, seria, sorpresa (Nocturna: normal/seria). Los gestos expresivos actualizan el retrato del personaje. También se puede asignar expresión explícita en una futura página.
 - `crearNotificaciones()` monta un controlador global de avisos transitorios superiores derechos. Pruebas de habilidad conservan su lógica y bloqueo de respuestas original.
 - Montaje actual: `index.html`, `constitucion/barrio.js` (Vicky y Noe). Mantener mismo controlador al agregar nuevos diálogos. Los retratos de Vicky y Noe son un atlas dedicado RGBA de seis bustos dibujados a partir de sus fichas oficiales; el atlas de Nocturna proviene de la demo aprobada. Una sola ranura izquierda de 29,5 unidades de escala (no del ancho total de pantallas ultrapanorámicas), misma línea de base. El nuevo atlas compensa el 9% de diferencia en altura del dibujo para igualar la escala. Sin clip-path en retratos hablados. El close-up de pensamiento mantiene su encuadre especial.
 

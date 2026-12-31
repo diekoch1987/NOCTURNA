@@ -60,6 +60,12 @@ try:
             d=page.evaluate(RECTS)
             assert d["portrait"]["x"]>w*.4 and within(d["portrait"],w,h), ("pensamiento: posición",w,h,d)
             assert d["next"]["x"]>=d["bubble"]["x"] and d["next"]["right"]<=d["bubble"]["right"]+1, ("Continuar interno desanclado",w,h,d)
+            page.locator("#pv-secuencia").click()
+            for modo, fragmento in [('habla','su mujer, Ana'),('acotacion','acomoda la guitarra'),('habla','Ana falleció')]:
+                assert page.locator('#charla').get_attribute('data-modo') == modo
+                assert fragmento in page.inner_text('#linea')
+                assert page.locator('#linea').evaluate("(el)=>el.scrollWidth<=el.clientWidth && el.scrollHeight<=el.clientHeight"), (w,h,modo)
+                page.locator('#respuestas button').first.click()
             print(f"OK {w} × {h}: viewport completo, retratos uniformes, paneles separados y Continuar anclado")
         # Prueba de animaciones reales en horizontal, además de las
         # comprobaciones geométricas anteriores con movimiento reducido.

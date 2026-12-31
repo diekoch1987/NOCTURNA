@@ -191,15 +191,29 @@ test('la terminal está al alcance desde la llegada a la farmacia y fuera de alc
  assert.ok(!alAlcance(t,-8,15.81))
  assert.ok(!alAlcance(t,0,15.81))
 })
-test('Una partida guardada en el gesto recupera la frase y avanza sin repetirla',()=>{
+test('Una partida guardada en el gesto reanuda en la acción sin repetir el diálogo',()=>{
  const m=crearMemoria('vicky',{almacen:null})
  m.registrar({tipo:'posicion',nodo:'preocupacion',linea:4})
  const c=conversacion(original,m)
- assert.equal(c.pagina.voz,'VICKY')
- assert.match(c.pagina.texto,/su mujer, Ana/)
- assert.match(c.pagina.acotacion,/entre las piernas/)
+ assert.equal(c.pagina.voz,'ACOTACION')
+ assert.match(c.pagina.texto,/entre las piernas/)
  assert.match(c.avanzar(0).texto,/falleció/)
  const legado=structuredClone(original)
  legado.inicio[0][0][0]='NARRADOR'
  assert.equal(validar(legado).inicio[0][0][0],'ACOTACION')
+})
+
+test('Vicky acomoda la guitarra entre dos frases y puede actuar al despedirse',()=>{
+ const m=crearMemoria('vicky',{almacen:null})
+ const c=conversacion(original,m,'preocupacion')
+ const pasos=[c.pagina]
+ while(pasos.at(-1).opciones[0].texto==='Continuar')pasos.push(c.avanzar(0))
+ assert.deepEqual(pasos.slice(-3).map(p=>p.voz),['VICKY','ACOTACION','VICKY'])
+ assert.match(pasos.at(-3).texto,/su mujer, Ana/)
+ assert.match(pasos.at(-2).texto,/guitarra/)
+ assert.match(pasos.at(-1).texto,/falleció/)
+ const fin=conversacion(original,m,'negativa')
+ assert.equal(fin.pagina.voz,'VICKY')
+ assert.equal(fin.avanzar(0).voz,'ACOTACION')
+ assert.equal(fin.avanzar(0),null)
 })

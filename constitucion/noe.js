@@ -25,7 +25,7 @@ const oferta='Soy detective privada. Quizás pueda averiguar algo.'
 const ayuda='¿Necesitan ayuda con algo?'
 const aceptar='Voy a ver qué puedo hacer.'
 const despedida='Nada, pasaba a saludarte.'
-const n=(texto,gesto)=>['NOE',texto,gesto],a=texto=>['ACOTACION',texto],p=texto=>['NOCTURNA',texto]
+const n=texto=>['NOE',texto],a=texto=>['ACOTACION',texto],p=texto=>['NOCTURNA',texto]
 const pensar=texto=>['PENSAMIENTO',texto]
 const lineas={
  NOE_001:[n('¡Buenas! ¿Venís por las donaciones, por el tarot o porque necesitás un milagro? Te aviso que para lo último tenemos bastante demora.')],
@@ -33,9 +33,9 @@ const lineas={
  NOE_002_B:[n('Una jornada solidaria. Juntamos ropa, alimentos, medicamentos... Lo que venga. Cada vez tenemos más gente que necesita ayuda y menos gente que puede darla.'),n('Soy Noe, por cierto. ¿Vos?')],
  NOE_002_C:[n('Y sí. Dios nunca me dijo que no podía tirar las cartas. El cura, en cambio, tiene sus opiniones.'),a('Noe sonríe.'),n('Soy Noe. ¿Cómo te llamás?')],
  NOE_003:[p('Nocturna.'),n('¿Nocturna? ¡Qué nombre te mandaste! Yo también lo soy, eh, pero no por gusto.'),a('Noe se ríe a carcajadas de su propio chiste.'),n('¿Qué te trae por acá?')],
- NOE_004:[n('¡Ay, qué amor! Mirá que acá siempre necesitamos una mano. No te voy a dejar ir más, eh.','Noe le da un empujoncito a Nocturna.'),
+ NOE_004:[n('¡Ay, qué amor! Mirá que acá siempre necesitamos una mano. No te voy a dejar ir más, eh.'),a('Noe le da un empujoncito a Nocturna.'),
   pensar('Hace treinta segundos que la conozco y ya somos amigas.'),
-  n('Estamos organizando una jornada solidaria para las familias del barrio. Cualquier cosa que tengas viene bien. Ropa, comida, qué sé yo.','Noe se pone seria.'),
+  n('Estamos organizando una jornada solidaria para las familias del barrio. Cualquier cosa que tengas viene bien. Ropa, comida, qué sé yo.'),a('Noe se pone seria.'),
   pensar('Mmm… Hay algo más.')],
  NOE_005_SUCCESS:[n('El problema es que hay gente que figura como beneficiaria de una ayuda que nunca recibió. Y cuando intentamos averiguar qué pasó, nadie nos da una respuesta.')],
  NOE_005_FAILURE:[pensar('Ropa, comida… Algo voy a encontrar.')],
@@ -124,7 +124,6 @@ export function crearNoe({memoria:m=crearMemoria('noe'),prueba=intuicion,azar,do
   const turno=intervencion(lineas[nodo],linea)
   linea=turno.inicio
   const {voz,texto,siguiente}=turno,ultima=siguiente===lineas[nodo].length
-  const acotacion=turno.acotacion||lineas[nodo][linea][2]
   if(!linea)eventos.push({tipo:'nodo',id:nodo,unico:'nodo:'+nodo})
   if(nodo==='NOE_005_SUCCESS')eventos.push(mision('AVAILABLE'))
   if(nodo==='NOE_007_A'&&ultima){
@@ -144,11 +143,11 @@ export function crearNoe({memoria:m=crearMemoria('noe'),prueba=intuicion,azar,do
     nodo='NOE_005_FAILURE';linea=0
     eventos.push({tipo:'nodo',id:nodo,unico:'nodo:'+nodo})
    }
-   m.registrar(...eventos,{tipo:'posicion',nodo,linea})
+   m.registrar(...eventos,{tipo:'posicion',nodo,linea,turnosSeparados:true})
    return pagina={nodo,linea,voz,texto:lineas[nodo][linea][1],tirada,animar,opciones:tirada.exito?[ruta(cambio,'NOE_005_SUCCESS')]:opciones(nodo)}
   }
-  m.registrar(...eventos,{tipo:'posicion',nodo,linea})
-  pagina={nodo,linea,voz,texto,acotacion}
+  m.registrar(...eventos,{tipo:'posicion',nodo,linea,turnosSeparados:true})
+  pagina={nodo,linea,voz,texto}
   if(!ultima)pagina.opciones=[{...continuar(nodo),linea:siguiente}]
   else pagina.opciones=opciones(nodo)
   if(nodo==='NOE_005_FAILURE')pagina.tirada=m.ultimo('tirada',prueba.id)
@@ -165,7 +164,11 @@ export function crearNoe({memoria:m=crearMemoria('noe'),prueba=intuicion,azar,do
   inicio(){
    const pos=m.ultimo('posicion')
    const nodo=pos?.nodo||(m.recuerda('nodo','NOE_003')?retorno():'NOE_001')
-   return mostrar(nodo,pos?.linea||0,[{tipo:'encuentro',numero:m.encuentros+1}])
+   // NOE_004 pasó de cuatro a seis líneas al separar sus dos gestos.
+   // Las partidas previas conservan el parlamento o pensamiento de origen.
+   let linea=pos?.linea||0
+   if(nodo==='NOE_004'&&!pos?.turnosSeparados)linea=[0,2,3,5][linea]??0
+   return mostrar(nodo,linea,[{tipo:'encuentro',numero:m.encuentros+1}])
   },
   avanzar(i){
    const op=pagina?.opciones[i]

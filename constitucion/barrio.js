@@ -1,3 +1,4 @@
+import {montarAnteojos} from '../motor/anteojos.js'
 import {oeste,este,limiteZ,estero,enCalzada,pasajes} from './trazado.js'
 import {dibujarPlano,px,py,coordenadas} from './plano.js'
 import {origen,puertaSur,frente} from './sur-plano.js'
@@ -47,6 +48,7 @@ const gente=vecinos(scene,places)
 const asset=await new GLTFLoader().loadAsync(new URL(`../recursos/personajes/${quality}/nocturna-rostro-v3.glb`,import.meta.url).href)
 const hero=asset.scene,mixer=new T.AnimationMixer(hero),actions={}
 hero.scale.setScalar(1.78*1.13);scene.add(hero)
+await montarAnteojos(hero)
 hero.traverse(o=>{if(o.isSkinnedMesh){o.frustumCulled=false;ink(o.material,'nocturna');aplicarColores(o)}})
 for(const clip of [...asset.animations,...await movimientos(hero,'nocturna-c2')]){
  if(!['f0','f8','f9','run_upstairs'].includes(clip.name))continue

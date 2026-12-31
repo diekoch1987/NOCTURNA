@@ -1,0 +1,94 @@
+<!DOCTYPE html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Nocturna · Anteojos</title>
+<link rel="icon" href="../icon192.png">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#191319;font:14px system-ui;color:#fff5ee}
+main{position:relative;height:100dvh;overflow:hidden;background:radial-gradient(ellipse at 50% 45%,#ffeee1,#e5caca 70%,#b78b91)}
+canvas{display:block;touch-action:none}
+header,footer{position:absolute;left:3%;right:3%;display:flex;align-items:center;justify-content:space-between;gap:8px;pointer-events:none}
+header{top:4%}footer{bottom:4%;flex-wrap:wrap;justify-content:center}
+nav{pointer-events:auto;display:flex;background:#231a22f2;padding:4px;border-radius:9px;gap:3px;box-shadow:0 3px 12px #2b061a28}
+button{padding:10px 14px;background:transparent;color:#fff6f0;cursor:pointer;border:none;border-radius:6px;font:600 13px system-ui}
+button:hover{background:#613b47}button[aria-pressed=true]{background:#b41c3f}
+strong{color:#32141e;font-weight:1000;letter-spacing:-1px;font-style:italic;font-size:clamp(18px,3vw,36px);display:block;line-height:1}small{display:block;margin-top:6px;color:#63142a;font-weight:800;letter-spacing:2px;font-size:10px}
+#estado{position:absolute;top:45%;width:100%;text-align:center;color:#53101e}
+[hidden]{display:none}
+@media(max-height:550px),(max-width:850px){button{padding:7px 9px;font-size:11px}footer{bottom:2%}header{top:2%}small{font-size:8px}}
+</style>
+<main><header><div><strong>NOCTURNA</strong><small>ANTEOJOS　/　V3</small></div><nav><button id="cara" aria-pressed="true">Rostro</button><button id="objeto">Anteojos</button></nav></header>
+<p id="estado">Cargando modelo…</p>
+<footer><nav id="angles"><button data-a="0">Frente</button><button data-a="-38">¾</button><button data-a="-90">Derecha</button><button data-a="90">Izquierda</button><button id="giro">Girar</button></nav>
+<nav id="toggles"><button id="quitar">Quitar</button><button id="animar">Caminar</button></nav></footer></main>
+<script type="importmap">{"imports":{"three":"../vendor/three.module.min.js","loader":"../vendor/loaders/GLTFLoader.js","orbit":"../vendor/controls/OrbitControls.js"}}</script>
+<script type="module">
+import * as T from 'three'
+import {OrbitControls} from 'orbit'
+import {GLTFLoader} from 'loader'
+import {ink} from '../motor/tinta.js'
+import {montarAnteojos} from '../motor/anteojos.js'
+const $=id=>document.getElementById(id),root=document.querySelector('main')
+window.addEventListener('unhandledrejection',()=>{$('estado').textContent='No se pudo cargar el visor. Volvé a intentar.'})
+const sc=new T.Scene(),cam=new T.PerspectiveCamera(24,1,.001,6)
+const renderer=new T.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:false})
+root.append(renderer.domElement)
+const orbit=new OrbitControls(cam,renderer.domElement)
+orbit.enablePan=false;orbit.enableDamping=false;orbit.minDistance=.085;orbit.maxDistance=1.6;orbit.autoRotateSpeed=1.45
+function size(){
+ cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()
+ renderer.setPixelRatio(Math.min(2,devicePixelRatio));renderer.setSize(innerWidth,innerHeight)
+}
+size();addEventListener('resize',size)
+const key=(x,y,z,color,intensity)=>{const l=new T.DirectionalLight(color,intensity);l.position.set(x,y,z);sc.add(l)}
+sc.add(new T.HemisphereLight(0xffebe0,0xeccad8,1.52))
+key(-4,6,5,0xfff2e1,2.12);key(3,1,4,0xffdae4,.74);key(-4,2,-3,0xff9969,2.74);key(2,4,-4,0xcee3ff,2.42)
+const asset=await new GLTFLoader().loadAsync('../recursos/personajes/lite/nocturna-rostro-v3.glb')
+const actor=asset.scene
+sc.add(actor);actor.traverse(o=>{if(o.isSkinnedMesh){o.frustumCulled=false;ink(o.material,'nocturna')}})
+const lentes=await montarAnteojos(actor)
+const solo=lentes.clone();sc.add(solo);solo.position.set(0,0,0);solo.scale.setScalar(1);solo.quaternion.identity()
+const mixer=new T.AnimationMixer(actor),walk=mixer.clipAction(T.AnimationClip.findByName(asset.animations,'walk'))
+const pivot=new T.Vector3(),offset=new T.Vector3()
+let object=false,play=false,then=0
+function press(id,val){$(id).setAttribute('aria-pressed',val)}
+function center(){
+ if(object)return pivot.set(0,-.003,-.033)
+ actor.updateMatrixWorld(true);lentes.getWorldPosition(pivot)
+ pivot.y+=.0105;pivot.z-=.031
+ return pivot
+}
+function rotate(b){orbit.autoRotate=b;press('giro',b)}
+function angle(a=0){
+ rotate(false);const r=(object ? .505 : .448)*Math.max(1,.95/cam.aspect)
+ orbit.target.copy(center())
+ cam.position.set(Math.sin(a*Math.PI/180)*r,object ? .111 : .001,Math.cos(a*Math.PI/180)*r).add(pivot)
+ orbit.update()
+}
+function mode(b){
+ object=b;actor.visible=!b;solo.visible=b;$('toggles').hidden=b;press('cara',!b);press('objeto',b)
+ angle(b?-32:0)
+}
+$('cara').onclick=()=>mode(false);$('objeto').onclick=()=>mode(true)
+$('quitar').onclick=()=>{lentes.visible=!lentes.visible;$('quitar').textContent=lentes.visible?'Quitar':'Colocar'}
+$('giro').onclick=()=>rotate(!orbit.autoRotate)
+$('animar').onclick=()=>{play=!play;press('animar',play);$('animar').textContent=play?'Detener':'Caminar';if(play)walk.reset().play();else{
+ walk.stop();mixer.update(0);offset.subVectors(center(),orbit.target);cam.position.add(offset);orbit.target.copy(pivot)
+}}
+document.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>angle(+b.dataset.a))
+orbit.addEventListener('start',()=>rotate(false))
+mode(false);$('estado').hidden=true
+function render(t){
+ const dt=Math.min(.07,(t-then)*.001);then=t
+ if(play&&!object){
+ mixer.update(dt);offset.subVectors(center(),orbit.target)
+ cam.position.add(offset);orbit.target.copy(pivot)
+ }
+ orbit.update(dt);renderer.render(sc,cam)
+ if((play&&!object)||orbit.autoRotate)update()
+}
+let queued=false
+function tick(t){queued=false;render(t)}
+function update(){if(!queued){queued=true;requestAnimationFrame(tick)}}
+orbit.addEventListener('change',update)
+window.addEventListener('resize',update)
+document.addEventListener('click',update)
+render(0)
+</script></html>

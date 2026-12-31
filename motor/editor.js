@@ -1,3 +1,4 @@
+import {montarAnteojos} from './anteojos.js'
 import * as T from 'three'
 import {GLTFLoader} from 'loader'
 import {ink} from './tinta.js'
@@ -30,6 +31,7 @@ const say=text=>$('status').textContent=text
 async function init(){
  const {scene:model}=await new GLTFLoader().loadAsync(new URL('../recursos/personajes/hd/nocturna-rostro-v3.glb',import.meta.url).href)
  const mesh=model.getObjectByProperty('isSkinnedMesh',true)
+ await montarAnteojos(model)
  const picker=new T.Mesh(mesh.geometry,mesh.material) // En reposo, sin recalcular los huesos por cada toque.
  model.updateMatrixWorld(true);picker.matrix.copy(mesh.matrixWorld);picker.matrixAutoUpdate=false;picker.updateMatrixWorld(true)
  const {position:pos,skinIndex,skinWeight}=mesh.geometry.attributes

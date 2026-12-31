@@ -1,3 +1,4 @@
+import {montarAnteojos} from '../../motor/anteojos.js'
 import * as T from 'three'
 import {GLTFLoader} from 'loader'
 import {crearAnden} from './eco.js'
@@ -89,6 +90,7 @@ function entintarPersonaje(root,perfil){
  }
 }
 entintarPersonaje(asset.scene,'nocturna')
+await montarAnteojos(asset.scene)
 aplicarColores(heroMesh)
 for(const rival of rivals)entintarPersonaje(rival.body,'patrulla')
 await iniciarCombate({S,R,p,rivals,asset,sedInHand,sedRoot,sedPose,tex,aura,anden})

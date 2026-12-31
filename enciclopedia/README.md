@@ -4,7 +4,7 @@
 
 Entre la medianoche y la madrugada, una detective espera frente a la Estación de Energía COLE. Su clienta quiere saber con quién se ve su marido.
 
-[El mundo](#el-mundo) · [Biología vampírica](#biología-vampírica) · [Archivo de guion ⚠️ Spoilers](#archivo-de-guion) · [Nocturna](#nocturna) · [El barrio](#el-barrio) · [Los casos](#los-casos) · [Mecánicas narrativas](#mecánicas-narrativas) · [Voz narrativa](#voz-narrativa) · [Minijuego de truco](#minijuego-de-truco) · [Archivo visual](#archivo-visual) · [Preguntas abiertas](#preguntas-abiertas)
+[El mundo](#el-mundo) · [Biología vampírica](#biología-vampírica) · [El Eco ⚠️ Spoilers](#la-memoria-de-la-sangre-y-el-eco) · [Archivo de guion ⚠️ Spoilers](#archivo-de-guion) · [Nocturna](#nocturna) · [El barrio](#el-barrio) · [Los casos](#los-casos) · [Mecánicas narrativas](#mecánicas-narrativas) · [Voz narrativa](#voz-narrativa) · [Minijuego de truco](#minijuego-de-truco) · [Archivo visual](#archivo-visual) · [Preguntas abiertas](#preguntas-abiertas)
 
 [Guion y escaletas de trabajo](../guion/README.md)
 
@@ -475,17 +475,27 @@ Nocturna probó sangre humana auténtica alguna vez. Su brazo biónico izquierdo
 
 ### Dones ancestrales y progresión
 
-#### La memoria de la sangre
+#### La memoria de la sangre y El Eco
 
-**Canon confirmado.** La sangre conserva huellas de los recuerdos, las emociones y las experiencias de la persona de la que proviene. Nocturna posee la capacidad innata de sumergirse mentalmente en esas huellas. Es un don biológico ancestral que se fue perdiendo con la dilución de la sangre vampírica. Hoy lo conservan muy pocos vampiros. La inmersión se produce sin intervención tecnológica.
+**Canon confirmado · 31/12/2026.** La memoria sanguínea es un don biológico ancestral, sin intervención tecnológica. La sangre es el vehículo de acceso; El Eco es el plano preexistente que conecta las memorias exclusivamente vampíricas. Su origen es desconocido. Los primeros vampiros poseían una conciencia más interconectada; el mestizaje debilitó el acceso. Hoy es una leyenda vampírica y muy pocos conservan el don.
 
-**Los dos planos jugables.** En Constitución, Nocturna investiga, reúne pruebas y construye vínculos. El jugador administra su tiempo, desarrolla la confianza con los personajes y participa en actividades del barrio. El combate físico queda reservado para situaciones que lo justifiquen dentro de la historia.
+**Estructura.** Tres estratos superpuestos, sin fronteras claras: individual (experiencias personales), colectivo (memoria compartida, a la que se integran los recuerdos de los fallecidos) y ancestral (herencia generacional). No hay lugares permanentes: los escenarios dependen del recuerdo. Cada incursión es independiente; no se puede pasar libremente de una memoria ajena a otra.
 
-Durante la inmersión, los recuerdos y las emociones dan forma a espacios que admiten una estética surrealista. Allí se concentra el combate por turnos. Nocturna explora mazmorras, se enfrenta a enemigos y jefes, utiliza habilidades especiales y progresa. Los fragmentos de memoria que recupera pueden aportar pistas a la investigación. Los adversarios son manifestaciones mentales. Derrotarlos no implica matar a personas en el mundo real.
+**Leyes.** El visitante entra en trance. El tiempo de la incursión transcurre al mismo ritmo que en la realidad, pero las memorias no tienen temporalidad lineal: excepcionalmente pueden proceder del futuro. Nocturna ignora esta posibilidad. Es posible alterar memorias, aunque ella desconoce cómo. Los cambios de una incursión persisten al regresar. Es posible coincidir con otro visitante, algo que nunca le ha sucedido.
 
-**Sed.** La katana de plata reforjada que heredó de su madre existe físicamente. Durante la inmersión puede materializarse como una representación mental del arma. Nocturna puede usarla allí sin tener que llevarla por el barrio.
+**Nocturna.** Descubrió accidentalmente el don en la adolescencia. Ha ingresado pocas veces, siente incomodidad aunque conoce la sensación y solo recurre a él cuando las circunstancias lo requieren. No es experta y desconoce casi todos sus secretos. Aprenderá durante la historia a acceder a sus propias memorias y a ingresar de forma autónoma. Heredó el don por ambas ramas familiares y desciende de uno de los primeros linajes. Su madre conocía la habilidad pero no podía acceder. Su asesinato, veinte años antes del inicio, tuvo motivos exclusivamente políticos, ajenos a El Eco.
 
-**Posible interés presidencial.** El don podría interesarle al presidente del PVN por su deseo de recuperar facultades vampíricas perdidas. Queda abierto qué sabe de Nocturna y cómo actuaría.
+**Presidente.** Posee sangre ancestral y conoce El Eco, pero su capacidad biológica de acceso es inferior: no puede manipularlo ni permanecer allí por períodos prolongados. Descubrirá el linaje de Nocturna durante el juego. Existen otros portadores en número extremadamente reducido; sus identidades quedan abiertas.
+
+**Recuerdos y manifestaciones.** Inicialmente el recuerdo está condicionado por la percepción de su propietario; sus emociones determinan la apariencia de las manifestaciones. Una vez resuelto, el acontecimiento se muestra tal cual ocurrió. Las manifestaciones pueden reaccionar ante una intrusión, reproducir emociones o proteger secretos. No reconocen a Nocturna entre incursiones. Su conciencia es un misterio incluso para ella. Excepcionalmente pueden sobrevivir independientemente del recuerdo original.
+
+**Dos planos jugables.** En Constitución se investiga, se reúnen pruebas y se construyen vínculos; el combate físico queda reservado a situaciones justificadas por la historia. El Eco concentra el combate por turnos y la exploración de memorias. Los encuentros de combate no tienen resolución pacífica alternativa. El resultado de derrotar una manifestación depende de su naturaleza; no equivale a matar a una persona real. La salud representa la estabilidad de la manifestación de Nocturna y su conexión con la realidad. Su derrota la expulsa de El Eco. La progresión se obtiene mediante práctica y experiencia.
+
+**Equipamiento.** Se manifiesta a partir de objetos reales, aspectos de la personalidad y recuerdos significativos. Sed, legado materno, y el brazo biónico pueden aparecer sin trasladarse físicamente.
+
+**Primera incursión jugable.** Una investigación presenta una anomalía inesperada; su naturaleza y ubicación en el guion quedan pendientes.
+
+**Referencia conceptual.** La conexión de Eren mediante el Titán de Ataque con memorias de portadores anteriores, sin importar automáticamente las reglas de esa obra.
 
 #### Progresión sensorial
 
@@ -500,28 +510,24 @@ Nocturna comienza con mayor sensibilidad y puede desarrollarla más que el prome
 
 - ¿Cómo se distribuyen los rasgos entre hermanos? ¿Cuánta sangre se necesita y cómo se organiza el racionamiento junto a la venta cotidiana? ¿Qué diferencias de sabor, saciedad y recuperación hay entre sangre humana y sintética?
 - ¿Sobreviven vampiros ancestrales? ¿Funciona el animalismo? ¿Lo practica el presidente? ¿Quién comparte su agenda y existen investigaciones clandestinas?
-- ¿Quién es el padre, dónde está y qué papel cumple? ¿Qué sabía la madre y qué decidió contarle? ¿Conoce el presidente ese linaje?
+- ¿Quién es el padre, dónde está y qué papel cumple? ¿Qué más sabía la madre y qué decidió contarle? ¿Cómo descubrirá el presidente ese linaje?
 - ¿Cómo perdió Nocturna el brazo? ¿En qué circunstancias probó sangre humana y qué postura tiene al respecto?
 - ¿Su linaje aumenta la sensibilidad al sol o a la plata y la necesidad de sangre? ¿Qué restricciones legales tiene la plata?
 - Los demás poderes ancestrales quedan para otra etapa.
 
 ### Memoria de la sangre · Pendientes de desarrollo
 
-**Punto 6 · 29/12/2026.** Estas preguntas quedan fuera del canon confirmado. «Memoria de la sangre» es una descripción de trabajo.
+**Actualización del punto 6 · 31/12/2026.** Fuera del canon confirmado:
 
-1. ¿Cuál será el nombre oficial de la habilidad?
-2. ¿Cómo se llamará el espacio mental? *El Eco* es una propuesta.
-3. ¿Cómo accede Nocturna a los recuerdos? Queda abierto si necesita consumir la sangre.
-4. ¿Qué límites biológicos tiene el don y hasta dónde permite acceder a la memoria?
-5. ¿Qué costos físicos y psicológicos tiene una inmersión?
-6. ¿Qué riesgos corre Nocturna y qué ocurre si muere durante la inmersión?
-7. ¿Hasta qué punto son fiables los recuerdos recuperados?
-8. ¿Cómo funcionan las mazmorras?
-9. ¿Qué representan concretamente los enemigos y cómo se originan?
-10. ¿Qué relación tiene el don con la madre de Nocturna?
-11. ¿Qué sabe el presidente sobre Nocturna y su capacidad?
-12. ¿Qué consecuencias argumentales y políticas tendrá el don?
-13. ¿Con qué frecuencia tendrán lugar las inmersiones?
+- Método concreto de acceso, necesidad o no de consumir sangre, salida voluntaria, costos y límites biológicos.
+- Presentación del recuerdo resuelto, cantidad de acontecimientos por incursión y factores de dificultad.
+- Primera anomalía: observador, recuerdo imposible, Huérfano o recuerdo irresoluble; ninguna opción elegida. Momento exacto en el guion pendiente.
+- Los Huérfanos: nombre provisional para posibles acompañantes autónomos. Conciencia, origen, personalidad y funciones pendientes.
+- Posible voluntad propia de El Eco; clasificación provisional de manifestaciones (Residuos, Custodios, Pesadillas, Resonantes, Núcleos, Anomalías y Huérfanos).
+- Propiedades de combate propuestas: Intensidad, Coherencia, Resonancia e Identidad. Tipos de daño, triángulo de armas, acompañantes, forma superior, ataques combinados y estados alterados pendientes.
+- Ciclo propuesto: investigación, acceso, exploración, combate, resolución, revelación y regreso. Identidad audiovisual, transiciones y diseño de manifestaciones pendientes.
+- Motivaciones presidenciales específicas, alcance de sus conocimientos, otros portadores y posible relación con la memoria colectiva.
+- Reglas de manipulación de memorias y del futuro (aplazadas); progresión argumental de descubrimiento, herencia y conspiración como opción no confirmada.
 
 </details>
 
@@ -569,3 +575,5 @@ Solo se incorporan al canon decisiones confirmadas. Las propuestas y los diálog
 **19 · 29/12/2026 — Memoria de la sangre y combate.** Se confirma que Nocturna posee el don biológico ancestral. Las inmersiones son el escenario principal del combate por turnos. Se revisa la mención anterior al consumo de sangre y se reservan el método de acceso y las demás decisiones abiertas en el [punto 6](#memoria-de-la-sangre--pendientes-de-desarrollo) del archivo de guion.
 
 **20 · 29/12/2026 — [Nati Zero](#nati-zero).** Se incorporan su ficha, el origen del alias, la rivalidad competitiva, el vínculo con Nocturna y el conflicto familiar. Se distingue el pedido de ayuda confirmado de las posibles ramificaciones del campeonato.
+
+**21 · 31/12/2026 — El Eco.** Se consolida el canon de naturaleza, estratos, temporalidad, linaje, presidente, experiencia limitada de Nocturna, recuerdos, manifestaciones y reglas generales de combate. Se actualiza el punto 6, separando las decisiones confirmadas de las propuestas y pendientes. No implica implementación en el motor.

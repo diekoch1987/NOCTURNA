@@ -40,6 +40,12 @@ const load=async file=>new GLTFLoader().loadAsync(new URL('recursos/personajes/'
 for(const quality of ['hd','lite']){
  document.body.dataset.quality=quality
  const asset=await load(quality+'/nocturna-rostro-v3'),root=asset.scene
+ const {montarAnteojos}=await import('../../../motor/anteojos.js')
+ const [gafas,segundo]=await Promise.all([montarAnteojos(root),montarAnteojos(root)])
+ assert.equal(gafas,segundo)
+ assert.equal(gafas.parent.name,'mixamorigHead')
+ assert.equal(gafas.children.length,4)
+ assert.equal(gafas.children.filter(o=>o.material.transparent).length,1)
  const mesh=root.getObjectByProperty('isSkinnedMesh',true)
  const mat=mesh.material
  assert.equal(mesh.geometry.index.count,99568*3)
@@ -99,6 +105,10 @@ for(const quality of ['hd','lite']){
    ac.time=c.duration*j/10;mix.update(0)
    if(['m9','m13','m14','m21'].includes(c.name))grip()
    root.updateMatrixWorld(true)
+   const anclaje=new T.Vector3(.00022,.88045,.05255)
+   const indice=mesh.skeleton.bones.indexOf(bone('Head'))
+   anclaje.applyMatrix4(mesh.skeleton.boneInverses[indice]).applyMatrix4(bone('Head').matrixWorld)
+   assert(gafas.getWorldPosition(new T.Vector3()).distanceTo(anclaje)<1e-6,'Desplazamiento en '+c.name)
    for(const b of mesh.skeleton.bones)assert(b.matrixWorld.elements.every(Number.isFinite))
    if(c.name==='f0'){
     const left=bone('LeftArm').getWorldPosition(temp).y

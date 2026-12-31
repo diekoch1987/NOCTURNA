@@ -274,7 +274,7 @@ export function createDirector({lens,persons,origins,streetOffset,preview,finish
    const frame=JSON.stringify([frozen,index,n,time,side,draft,innerWidth,innerHeight])
    if(frame===previousFrame)return
    previousFrame=frame
-   preview(frozen?-1:index,Math.min(1,time/(index===menuShots.items?draft.duration:lengths[index])),n)
+   preview(frozen?-1:index,Math.min(1,time/(index===menuShots.items?draft.duration:lengths[index])),n,time)
    lens.aspect=innerWidth/innerHeight
    render(apply(draft,side==='A'?0:side==='B'?draft.duration:time,n,index===menuShots.items))
   }

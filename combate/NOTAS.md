@@ -9,6 +9,12 @@ El combate carga el andén 3D directamente. Los vagones, las vías invertidas, l
 
 Las texturas de `eco/` se cargan junto con los personajes. En Liviana el reflejo incluye el entorno. En Completa también incluye a los combatientes. La pausa detiene el tiempo del escenario y la preferencia de movimiento reducido fija el tren y los elementos flotantes.
 
+## Sed Brasa
+
+Cada calidad carga un único archivo `recursos/personajes/{hd,lite}/sed-brasa.glb`. La vaina queda sujeta a la pelvis. La hoja envainada y la que acompaña a la mano derecha comparten geometría y materiales. Solo se muestra una de las dos en cada momento.
+
+En Modo director, usá **Inicio** para revisar la vaina, **Desenfundado** para comprobar el cambio a la mano y **Menú · Ataque** para ver el agarre. El fuego usa el reloj visual de la pelea y el tiempo del plano durante el ensayo. Con movimiento reducido conserva una forma fija.
+
 ## Modo director
 
 Entrá desde el laboratorio para ensayar o desde Pausa para encuadrar el instante detenido. En este último caso, **Ver pausa** recupera la pose de la partida después de un ensayo. Al salir, tocá Continuar para retomar el combate.

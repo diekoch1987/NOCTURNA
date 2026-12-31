@@ -1,6 +1,7 @@
 import {montarAnteojos} from '../../motor/anteojos.js'
 import * as T from 'three'
 import {GLTFLoader} from 'loader'
+import {crearBrasa} from './brasa.js'
 import {crearAnden} from './eco.js'
 import {huella} from '../../motor/suelo.js'
 import {aplicarColores} from '../../motor/colores.js'
@@ -17,10 +18,11 @@ function resize(){
  R.setSize(innerWidth,innerHeight)
 }
 window.addEventListener('resize',resize);resize()
-const [anden,rivals,asset]=await Promise.all([
+const [anden,rivals,asset,{scene:equipoSed}]=await Promise.all([
  crearAnden(S,R,quality),
  crearRivales(S,quality,huella),
- new GLTFLoader().loadAsync(new URL('../../recursos/personajes/'+quality+'/nocturna-rostro-v3.glb',import.meta.url).href)
+ new GLTFLoader().loadAsync(new URL('../../recursos/personajes/'+quality+'/nocturna-rostro-v3.glb',import.meta.url).href),
+ new GLTFLoader().loadAsync(new URL('../../recursos/personajes/'+quality+'/sed-brasa.glb',import.meta.url).href)
 ])
 asset.animations.push(...await movimientos(asset.scene,'nocturna-c2'))
 const g=new T.Group(),mix=new T.AnimationMixer(asset.scene),actions={}
@@ -36,30 +38,23 @@ function tex(fn,w=512,h=w){let a=document.createElement('canvas');a.width=w;a.he
 const pelvis=asset.scene.getObjectByName('mixamorigHips')
 const sedRoot=new T.Group()
 asset.scene.add(sedRoot)
-const sedModels=await Promise.all(['sedenfundanda','sed-v2','funda'].map(async name=>{
- const {scene}=await new GLTFLoader().loadAsync(new URL('../../recursos/personajes/'+(name==='funda'?'':quality+'/')+name+'.glb',import.meta.url).href)
- scene.traverse(mesh=>{
-  if(!mesh.isMesh)return
-  mesh.castShadow=true
-  // Los GLB traen tangentes nulas. Three.js las deriva de las UV.
-  mesh.geometry.deleteAttribute("tangent")
-  mesh.material.normalScale.setScalar(.48)
-  mesh.material.metalness=.18;mesh.material.roughness=.72
-  mesh.material.emissiveMap=mesh.material.map;mesh.material.emissive.setScalar(.42)
- })
- scene.position.set(-.184,-.056,0)
- sedRoot.add(scene)
- return scene
-}))
+// La vaina permanece en la cadera. Las dos instancias de la hoja
+// comparten geometría y materiales y se alternan en el fotograma de agarre.
+const hojaCintura=equipoSed.getObjectByName('Sed_Brasa')
+equipoSed.traverse(o=>{if(o.isMesh)o.castShadow=true})
+equipoSed.position.set(-.184,-.056,0)
+sedRoot.add(equipoSed)
 sedRoot.scale.setScalar(.575)
-const sedInHand=montarSed(asset.scene,sedModels[1])
+const sedInHand=montarSed(asset.scene,hojaCintura)
+const fuego=crearBrasa(T,sedInHand.getObjectByName('Sed_Brasa'))
 const cerrarMano=agarreSed(asset.scene,asset.animations.find(c=>c.name==='m21'))
 const hipAxis=new T.Vector3()
-function sedPose(){
- sedModels[0].visible=!sedInHand.visible
- sedModels[1].visible=false
- if(sedInHand.visible)cerrarMano()
- sedModels[2].visible=sedInHand.visible
+function sedPose(segundos=0){
+ hojaCintura.visible=!sedInHand.visible
+ if(sedInHand.visible){
+  cerrarMano()
+  fuego.actualizar(segundos)
+ }
  hipAxis.set(1,0,0).applyQuaternion(pelvis.quaternion)
  const yaw=Math.atan2(hipAxis.x,hipAxis.z)
  sedRoot.position.copy(pelvis.position)

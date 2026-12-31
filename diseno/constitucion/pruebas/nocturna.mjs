@@ -21,6 +21,7 @@ async function cargarPosturas(asset){
  }
 }
 
+const {crearBrasa}=await import('../../../combate/motor/brasa.js')
 const {crearViales}=await import('../../../combate/motor/viales.js')
 const {validar}=await import('../../../motor/colores.js')
 const {ink}=await import('../../../motor/tinta.js')
@@ -84,7 +85,21 @@ for(const quality of ['hd','lite']){
  assert.equal(new Set(asset.animations.map(c=>c.name)).size,45)
  const bone=name=>root.getObjectByName('mixamorig'+name)
  const hand=bone('RightHand'),arm=bone('LeftForeArm')
- const blade=montarSed(root,(await load(quality+'/sed-v2')).scene)
+ const equipo=(await load(quality+'/sed-brasa')).scene
+ const hoja=equipo.getObjectByName('Sed_Brasa')
+ assert(hoja&&equipo.getObjectByName('Vaina_Brasa'))
+ const blade=montarSed(root,hoja)
+ const enMano=blade.getObjectByName('Sed_Brasa')
+ assert(enMano&&!blade.getObjectByName('Vaina_Brasa'))
+ const fuego=crearBrasa(T,enMano)
+ const llama=fuego.grupo.children[0].geometry.attributes.position
+ const inicio=llama.array.slice()
+ fuego.actualizar(.75)
+ assert(llama.array.every(Number.isFinite))
+ assert.notDeepEqual(llama.array,inicio)
+ fuego.actualizar(0)
+ assert.deepEqual(llama.array,inicio)
+ assert(!equipo.getObjectByName('Fuego_Brasa'))
  const grip=agarreSed(root,asset.animations.find(c=>c.name==='m21'))
  const viales=await crearViales(root,arm)
  const panel=arm.children.find(c=>c.isGroup)

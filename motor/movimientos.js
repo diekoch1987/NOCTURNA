@@ -46,7 +46,7 @@ export function montarSed(root,model){
  const middle=root.getObjectByName('mixamorigRightHandMiddle1')
  const mount=new T.Group()
  const sed=model.clone()
- // El centro del mango de Sed v2 está a 0,35 del centro del modelo.
+ // El centro del mango de Sed Brasa está a 0,35 del centro del modelo.
  // Desplazar su eje al hueco entre las falanges y la palma.
  sed.position.set(-.35,-.063,.018)
  mount.scale.setScalar(.575)

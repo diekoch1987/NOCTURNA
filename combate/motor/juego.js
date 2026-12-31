@@ -166,7 +166,7 @@ function combatPose(dt){
  gaze=T.MathUtils.damp(gaze,looking,10,dt)
  followTarget(gaze*(1-motionWeight[0]))
  sedInHand.visible=armed
- sedPose()
+ sedPose(subtle.matches?0:visualClock)
 }
 
 const edgeLight=new T.PointLight(0xff2e57,8,7)
@@ -397,7 +397,7 @@ function renderShot(blur){
   persons.forEach((o,i)=>o.visible=visible[i])
  }
 }
-function preview(id,t,n){
+function preview(id,t,n,segundos=0){
  if(!restoreScene){
   const objects=[...persons,...bases,halo,labRing,sedInHand,sedRoot,lens,bionic]
   const snapshot=objects.map(o=>[o,o.position.clone(),o.quaternion.clone(),o.visible])
@@ -405,7 +405,7 @@ function preview(id,t,n){
   restoreScene=(paint=true)=>{
    rehearsal.forEach(m=>m.stopAllAction())
    for(const [o,pos,q,v] of snapshot){o.position.copy(pos);o.quaternion.copy(q);o.visible=v}
-   lens.fov=fov;lens.updateProjectionMatrix();sedPose();viales.pose(itemsProgress(),false,false)
+   lens.fov=fov;lens.updateProjectionMatrix();sedPose(subtle.matches?0:visualClock);viales.pose(itemsProgress(),false,false)
    if(paint)renderShot(liveBlur)
   }
  }
@@ -447,7 +447,7 @@ function preview(id,t,n){
  if([2,3,...inspections,...Object.values(menuShots)].includes(id)){chest.rotateX(.012*Math.sin(t*6.28));bionic.rotateZ(.024*Math.sin(t*6.28+.7))}
  sedInHand.visible=(id!==menuShots.defend||t*2<.53*.65)&&id!==0&&id!==9&&(id!==1||t>=.32)
  viales.pose(id===menuShots.items?t:0,false)
- sedPose()
+ sedPose(subtle.matches?0:segundos)
 }
 function currentShot(){
  const rival=attack?.from||target

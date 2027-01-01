@@ -281,8 +281,9 @@ body:has(#charla:not([hidden]) #prueba:not([hidden])) #if-notificacion{
  & #respuestas button:focus-visible::before{inset:3px 4px 3px 7px}
 }
 @media(orientation:landscape) and (min-width:601px),(orientation:landscape) and (min-aspect-ratio:3/2){
+ #charla:not([data-continuar],[data-modo=pensamiento]) .if-stage{--if-panel-left:calc(var(--if-safe-l) + 15 * var(--if-u));--if-panel-width:calc(var(--if-w) * .455 - 15 * var(--if-u))}
  #charla:not([data-continuar],[data-cerrando],[data-modo=pensamiento]):has(.if-stage>#respuestas:not(.esperando)>button){
-  & .if-stage{--if-panel-left:calc(var(--if-safe-l) + 15 * var(--if-u));--if-panel-width:calc(var(--if-w) * .455 - 15 * var(--if-u))}
+
   & .if-stage::before,& .if-stage::after{opacity:1;transform:none;transition:transform .3s cubic-bezier(.16,.9,.22,1),opacity .12s}
   & .if-stage::after{transition-delay:35ms}
   & #respuestas button{font-size:max(12px,calc(1.62 * var(--if-u)));padding-block:max(6px,.5em);min-height:36px}

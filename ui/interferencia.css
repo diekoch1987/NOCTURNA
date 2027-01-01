@@ -240,18 +240,21 @@ body:has(#charla:not([hidden]) #prueba:not([hidden])) #if-notificacion{
 }
 
 /* INTERFERENCIA — decisión. Continuar vive dentro del globo. */
-#charla .if-stage{--corte:polygon(7% 0,100% 0,100% 88%,91% 88%,90% 96%,0 100%,3% 54%,5% 54%,5% 47%,3.5% 47%)}
+/* La lámina mide 724 × 941. Centro de los ojos del primer cuadro: 216,218.
+   A 275cqh de alto, el ojo queda a 63cqh del origen horizontal. */
 #charla .if-stage::before,#charla .if-stage::after{
- content:"";position:absolute;pointer-events:none;opacity:0;transform:translateX(18%);
- transition:opacity .14s,transform .22s cubic-bezier(.2,.8,.2,1);
- clip-path:var(--corte);right:0;top:calc(var(--if-safe-t) + 4%);width:47%;height:28%;z-index:3;
+ content:"";position:absolute;pointer-events:none;z-index:3;inset:0 0 0 auto;
+ width:min(40cqw,83cqh);opacity:0;transform:translate(20%,-45%);
+ clip-path:polygon(43% 0,100% 0,100% 100%,0 100%,20% 53.5%,23% 53.5%,25% 49%,22% 49%);
+ transition:transform .21s cubic-bezier(.4,0,.7,1),opacity .16s;
 }
-#charla .if-stage::before{background:linear-gradient(105deg,#e5e8ec 9%,#101012 9% 10%,var(--if-rojo) 10%)}
+#charla .if-stage::before{
+ background:linear-gradient(109deg,var(--if-blanco) 0 18%,var(--if-rojo) 18% 75%,#101012 75%);
+}
 #charla .if-stage::after{
- width:45.6%;height:26%;top:calc(var(--if-safe-t) + 5%);
- background:linear-gradient(105deg,#101012 4%,transparent 36%,transparent 84%,#10101299),
- url(assets/portraits.webp) 57% 74.5% / 600% auto no-repeat,
- repeating-linear-gradient(115deg,#101012 0 7px,#241419 7px 9px);
+ right:calc(-1.05 * var(--if-u));
+ background:linear-gradient(180deg,#10101233,transparent 18% 48%,#10101266 70%,#101012ed),
+ url(assets/nocturna-decision.png) calc(min(26cqw,54cqh) - 63cqh - var(--if-safe-r) * .35) -29cqh / auto 275cqh no-repeat #101012;
 }
 #charla .if-sombra{transition:background-color .18s,backdrop-filter .18s}
 #charla :is(#texto,.if-retrato,.if-lugar){transition:filter .18s}
@@ -279,7 +282,15 @@ body:has(#charla:not([hidden]) #prueba:not([hidden])) #if-notificacion{
 }
 @media(orientation:landscape) and (min-width:601px),(orientation:landscape) and (min-aspect-ratio:3/2){
  #charla:not([data-continuar],[data-cerrando],[data-modo=pensamiento]):has(.if-stage>#respuestas:not(.esperando)>button){
-  & .if-stage::before,& .if-stage::after{opacity:1;transform:none}
-  & #respuestas{right:calc(var(--if-safe-r) + 1.5%);width:calc(var(--if-w) * .385);bottom:calc(var(--if-safe-b) + 7%);max-height:calc(var(--if-h) * .59);gap:max(4px,.85cqh)}
+  & .if-stage{--if-panel-left:calc(var(--if-safe-l) + 15 * var(--if-u));--if-panel-width:calc(var(--if-w) * .455 - 15 * var(--if-u))}
+  & .if-stage::before,& .if-stage::after{opacity:1;transform:none;transition:transform .3s cubic-bezier(.16,.9,.22,1),opacity .12s}
+  & .if-stage::after{transition-delay:35ms}
+  & #respuestas button{font-size:max(12px,calc(1.62 * var(--if-u)));padding-block:max(6px,.5em);min-height:36px}
+  & #respuestas button:nth-child(odd){margin-left:3%}
+  & #respuestas button:nth-child(even){margin-left:1%}
+  & #respuestas button{width:97%}
+  & #respuestas button.activa{margin-left:0}
+ 
+  & #respuestas{right:calc(var(--if-safe-r) + var(--if-w) * .16);width:calc(var(--if-w) * .375);bottom:calc(var(--if-safe-b) + 8%);max-height:calc(var(--if-h) * .56);gap:max(4px,.85cqh)}
  }
 }

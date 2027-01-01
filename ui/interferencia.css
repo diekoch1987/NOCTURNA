@@ -314,6 +314,8 @@ body:has(#charla:not([hidden]) #prueba:not([hidden])) #if-notificacion{
 #charla .if-retrato[data-modo=habla]:is([data-persona=vicky],[data-persona=noe])::before{top:9%;bottom:0}
 #charla:not([data-continuar]):has(.if-stage>#respuestas:not(.esperando)>button) .if-retrato[data-modo=habla]{
  --busto:calc(29.5 * var(--if-u));
+ --reducir:350ms cubic-bezier(.22,.8,.25,1);
+ transition:width var(--reducir),left var(--reducir),filter .18s;
  left:calc(var(--if-safe-l) - 2.8 * var(--if-u));
 }
 @media (orientation:landscape) and (min-width:601px),(orientation:landscape) and (min-aspect-ratio:3/2){

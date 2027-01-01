@@ -1,0 +1,25 @@
+<!doctype html><html lang="es-AR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Nocturna · Oreja 07</title>
+<style>*{box-sizing:border-box}body{margin:0;background:#15121c;color:white;font:16px system-ui}main{max-width:700px;padding:18px;margin:auto}h1{font-size:clamp(22px,6vw,38px);font-style:italic;border-left:6px solid #ff1650;padding-left:12px}button{font:inherit;font-weight:700;background:#322c40;color:white;border:none;border-radius:6px;padding:14px;margin:4px 0;cursor:pointer}button:first-child{background:#c40940}button:disabled{opacity:.6}nav{display:flex;gap:6px;flex-wrap:wrap}nav button{flex:auto}img{width:100%;border-radius:8px}p{color:#d4cadf}iframe{width:100%;height:100dvh;border:0;display:block}iframe[hidden]{display:none}</style>
+<main><h1>NOCTURNA / OREJA 07</h1><nav><button id="open">Abrir comparador 3D</button><button id="zip">Descargar modelos · 29 MB</button><button id="html">Guardar visor · 30 MB</button></nav>
+<p role="status">El ZIP incluye los modelos HD y Liviana. El visor permite comparar las versiones 06 y 07.</p>
+<img src="Nocturna-Oreja-07.jpg" alt="Perfil y tres cuartos de las versiones 06 y 07"></main><iframe hidden title="Comparador de Nocturna"></iframe>
+<script>
+const specs={modelo:[10,"50278fe541ca161a3f0b30d93802465c9c6f0c045f46b8917ff12ddce0142587","application/zip","Nocturna-Oreja-07.zip"],visor:[11,"6b543e78b528fa439fa77f4f18a7f4ebcdefff5f0cea81e7d1a9521412ca905e","text/html;charset=utf-8","Nocturna-Oreja-07-Comparador.html"]};
+const note=document.querySelector('p'),buttons=document.querySelectorAll('button'),frame=document.querySelector('iframe'),main=document.querySelector('main');
+const cache={};
+async function assemble(key){
+if(cache[key])return cache[key];
+const [count,hash,mime]=specs[key],parts=[];let next=0,done=0;
+async function worker(){while(next<count){const i=next++,url=key+'.'+String(i).padStart(2,'0');const res=await fetch(url);if(!res.ok)throw Error(url);parts[i]=await res.arrayBuffer();note.textContent='Cargando… '+Math.round(++done/count*100)+' %'}}
+await Promise.all([worker(),worker(),worker()]);
+const blob=new Blob(parts,{type:mime});
+const digest=await crypto.subtle.digest('SHA-256',await blob.arrayBuffer());
+if(Array.from(new Uint8Array(digest),v=>v.toString(16).padStart(2,'0')).join('')!==hash)throw Error('Archivo incompleto');
+return cache[key]=URL.createObjectURL(blob)}
+buttons.forEach(btn=>btn.onclick=async()=>{buttons.forEach(b=>b.disabled=true);const key=btn.id==='zip'?'modelo':'visor';note.textContent='Cargando…';
+try{const url=await assemble(key);note.textContent='Archivo verificado.';if(btn.id==='open'){frame.src=url;frame.hidden=false;main.hidden=true;history.pushState({},'','#visor');window.scrollTo(0,0)}
+else{const a=document.createElement('a');a.href=url;a.download=specs[key][3];document.body.append(a);a.click();a.remove()}}
+catch(e){note.textContent='No se pudo cargar el archivo. Revisá la conexión y volvé a intentar.'}
+finally{buttons.forEach(b=>b.disabled=false)}});
+window.onpopstate=()=>{frame.hidden=true;main.hidden=false};
+</script></html>

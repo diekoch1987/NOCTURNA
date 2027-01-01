@@ -1,5 +1,5 @@
 // Solo un banco de pruebas de presentación: no modifica la partida ni la memoria.
-import {crearInterferencia,pintarRespuestas} from './interferencia.js'
+import {crearInterferencia,pintarRespuestas} from './interferencia.js?v=ui13'
 import {crearNotificaciones,avisosDeEventos} from './notificaciones.js'
 const avisos=crearNotificaciones()
 const root=document.querySelector('#charla'), ui=crearInterferencia(root,{avisos}), opciones=document.querySelector('#respuestas')
@@ -48,5 +48,5 @@ document.querySelector('#pv-aviso').onclick=()=>{
   {tipo:'objetivo',texto:'Hablar con Teresa.'}
  ]}))
 }
-window.addEventListener('keydown',e=>{if(e.target.closest('#control-visual')||root.hidden||ui.cerrando)return;if(e.code==='Escape'){e.preventDefault();ui.cerrar();return}if(e.code==='ArrowDown'||e.code==='ArrowUp'){e.preventDefault();seleccionar(sel+(e.code==='ArrowDown'?1:-1))}else if(e.code==='Enter'||e.code==='Space'){e.preventDefault();opciones.children[sel]?.click()}})
+window.addEventListener('keydown',e=>{if(e.repeat||e.target.closest('#control-visual')||root.hidden||ui.cerrando)return;if(e.code==='Escape'){e.preventDefault();ui.cerrar();return}if(e.code==='ArrowDown'||e.code==='ArrowUp'){e.preventDefault();seleccionar(sel+(e.code==='ArrowDown'?1:-1))}else if(e.code==='Enter'||e.code==='Space'){e.preventDefault();opciones.children[sel]?.click()}})
 render('VICKY')

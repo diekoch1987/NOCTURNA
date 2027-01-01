@@ -37,7 +37,7 @@ export function crearInterferencia(root,{avisos}={}){
  const expresiones=new Map(),retratos=crearTransicionesRetrato(retrato),cierre=crearCierreInterfaz(root)
  const respuestas=q('#respuestas'),globo=q('.if-globo')
  const linea=q('#linea')
- let restante='',permiteContinuar=false,ayudaOriginal='',repintar
+ let restante='',lecturaPrevia=false,permiteContinuar=false,ayudaOriginal='',repintar
  function colocar(continuar){
   root.toggleAttribute('data-continuar',continuar)
   retrato.toggleAttribute('data-continuar',continuar)
@@ -60,8 +60,14 @@ export function crearInterferencia(root,{avisos}={}){
   let intermedia=false
   function presentar(forzar=false){
    if(root.hidden||cierre.cerrando)return
+   // La última página debe caber también junto a las respuestas.
+   let cabeAlElegir=true
+   if(lecturaPrevia){
+    colocar(false)
+    cabeAlElegir=ajustar()
+   }
    colocar(permiteContinuar)
-   const completa=ajustar()
+   const completa=ajustar()&&cabeAlElegir
    if(!completa&&!permiteContinuar){
     colocar(true)
     ajustar()
@@ -69,13 +75,23 @@ export function crearInterferencia(root,{avisos}={}){
    linea.scrollTop=0
    if(completa){
     q('.if-ayuda').textContent=ayudaOriginal
-    if(forzar||intermedia)dibujar(respuestas,rutas,acciones)
+    if(forzar||intermedia){
+     if(lecturaPrevia){
+      // Revelar las opciones es un cambio visual, sin avanzar el guion.
+      dibujar(respuestas,[{texto:'Continuar'}],{seleccionar:acciones.seleccionar,activar(){
+       if(!lecturaPrevia||repintar!==recalcularPagina||root.hidden||cierre.cerrando)return
+       lecturaPrevia=false
+       permiteContinuar=false
+       presentar(true)
+      }})
+     }else dibujar(respuestas,rutas,acciones)
+    }
     intermedia=false
     return
    }
    // Con opciones, la flecha puede disponer de un globo más ancho.
    // Si ahora cabe, equilibrar los fragmentos para evitar una última palabra aislada.
-   const limite=!permiteContinuar&&linea.scrollHeight<=linea.clientHeight?Math.ceil(restante.length*.6):Infinity
+   const limite=(!permiteContinuar||!cabeAlElegir)&&linea.scrollHeight<=linea.clientHeight?Math.ceil(restante.length*.6):Infinity
    const parte=fragmentoVisible(restante,t=>{
     linea.textContent=t
     return t.length<=limite&&linea.scrollHeight<=linea.clientHeight&&linea.scrollWidth<=linea.clientWidth
@@ -88,7 +104,8 @@ export function crearInterferencia(root,{avisos}={}){
     presentar(true)
    }})
   }
-  repintar=()=>presentar()
+  const recalcularPagina=()=>presentar()
+  repintar=recalcularPagina
   presentar(true)
  })
  const recalcular=()=>repintar?.()
@@ -150,10 +167,12 @@ export function crearInterferencia(root,{avisos}={}){
   const persona=modo==='pensamiento'?'NOCTURNA':modo==='habla'?voz:null
   const expresion=pagina.expresion??expresiones.get(persona)??'normal'
   const continuar=pagina.opciones.length===1&&sinTildes(pagina.opciones[0].texto)==='CONTINUAR'
-  retratos.actualizar(persona?{persona,modo,expresion,continuar}:null)
+  lecturaPrevia=modo==='habla'&&!continuar&&pagina.opciones.length>0
+  permiteContinuar=continuar||lecturaPrevia
+  retratos.actualizar(persona?{persona,modo,expresion,continuar:permiteContinuar}:null)
   root.dataset.modo=modo
   root.dataset.voz=pagina.voz
-  colocar(continuar)
+  colocar(permiteContinuar)
   q('#if-lugar').textContent=lugar+(errorGuardado?' · No se pudo guardar':'')
   q('.if-ayuda').textContent=root.hasAttribute('data-continuar')?'Espacio / tocá en cualquier lugar':'↑ ↓ / tocar para elegir'
   const panel=q('#texto'),firma=modo+':'+voz
@@ -165,7 +184,6 @@ export function crearInterferencia(root,{avisos}={}){
   linea.textContent=pagina.texto
   linea.scrollTop=0
   restante=pagina.texto
-  permiteContinuar=continuar
   ayudaOriginal=q('.if-ayuda').textContent
   if(!avisos&&voz==='NUEVA MISION SECUNDARIA'&&anterior!==pagina.nodo)notificar('Nueva misión secundaria',pagina.texto.split('\n')[0])
   anterior=pagina.nodo
@@ -183,7 +201,7 @@ function dibujar(contenedor,rutas,{seleccionar,activar}){
  contenedor.replaceChildren()
  rutas.forEach(({texto,pendiente},i)=>{
   const boton=document.createElement('button'),etiqueta=document.createElement('span')
-  if(i<26)boton.setAttribute('aria-keyshortcuts',String.fromCharCode(65+i))
+  if(i<26&&texto!=='Continuar')boton.setAttribute('aria-keyshortcuts',String.fromCharCode(65+i))
   boton.style.animationDelay=(i*40)+'ms'
   etiqueta.textContent=texto
   if(pendiente)etiqueta.appendChild(document.createElement('small')).textContent='Continuación pendiente'

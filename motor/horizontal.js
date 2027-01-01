@@ -3,7 +3,7 @@ if(window.frameElement?.id==='nocturna-horizontal'){
  if(new URL(location.href).searchParams.has('editor'))await import('./editor.js')
  else{
   if(!document.getElementById('full'))await import('./pantalla.js')
-  await import(new URL('./motor/inicio.js?v=ui11',document.baseURI).href)
+  await import(new URL('./motor/inicio.js?v=ui13',document.baseURI).href)
  }
 }else{
  const frame=document.createElement('iframe')

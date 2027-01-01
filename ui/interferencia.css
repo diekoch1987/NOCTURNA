@@ -318,6 +318,16 @@ body:has(#charla:not([hidden]) #prueba:not([hidden])) #if-notificacion{
 }
 @media (orientation:landscape) and (min-width:601px),(orientation:landscape) and (min-aspect-ratio:3/2){
  #charla[data-modo=habla] #linea{max-height:30cqh}
+ /* Dejar el rostro despejado en ambos tamaños de retrato. */
+ #charla[data-modo=habla][data-continuar] .if-stage{
+  --if-panel-left:calc(var(--if-safe-l) + 31 * var(--if-u));
+  --if-panel-width:min(calc(60 * var(--if-u)),calc(51 * var(--if-u) + .36 * var(--if-extra)));
+ }
+ #charla[data-modo=habla]:not([data-continuar]) .if-stage{
+  --if-panel-left:calc(var(--if-safe-l) + 21 * var(--if-u));
+  --if-panel-width:calc(var(--if-w) * .52 - 21 * var(--if-u));
+ }
+ #charla[data-modo=habla]:not([data-continuar]) #linea{max-height:39cqh}
 }
 @media (orientation:portrait),(orientation:landscape) and (max-width:600px) and (max-aspect-ratio:3/2){
  #charla .if-retrato[data-modo=habla]{

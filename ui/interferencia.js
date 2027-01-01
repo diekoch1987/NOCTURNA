@@ -155,7 +155,7 @@ export function crearInterferencia(root,{avisos}={}){
   root.dataset.voz=pagina.voz
   colocar(continuar)
   q('#if-lugar').textContent=lugar+(errorGuardado?' · No se pudo guardar':'')
-  q('.if-ayuda').textContent=root.hasAttribute('data-continuar')?'Espacio / tocá en cualquier lugar':'↑ ↓ / A–'+String.fromCharCode(64+pagina.opciones.length)+' / tocar para elegir'
+  q('.if-ayuda').textContent=root.hasAttribute('data-continuar')?'Espacio / tocá en cualquier lugar':'↑ ↓ / tocar para elegir'
   const panel=q('#texto'),firma=modo+':'+voz
   if(firma!==ultimoPanel||modo==='acotacion'){
    panel.style.animation='none';void panel.offsetWidth;panel.style.animation=''
@@ -183,7 +183,7 @@ function dibujar(contenedor,rutas,{seleccionar,activar}){
  contenedor.replaceChildren()
  rutas.forEach(({texto,pendiente},i)=>{
   const boton=document.createElement('button'),etiqueta=document.createElement('span')
-  boton.dataset.letra=String.fromCharCode(65+i)
+  if(i<26)boton.setAttribute('aria-keyshortcuts',String.fromCharCode(65+i))
   boton.style.animationDelay=(i*40)+'ms'
   etiqueta.textContent=texto
   if(pendiente)etiqueta.appendChild(document.createElement('small')).textContent='Continuación pendiente'

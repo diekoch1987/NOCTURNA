@@ -295,3 +295,22 @@ body:has(#charla:not([hidden]) #prueba:not([hidden])) #if-notificacion{
   & #respuestas{right:calc(var(--if-safe-r) + var(--if-w) * .16);width:calc(var(--if-w) * .375);bottom:calc(var(--if-safe-b) + 8%);max-height:calc(var(--if-h) * .56);gap:max(4px,.85cqh)}
  }
 }
+
+/* Retrato hablado a 2×. El modo viaja con el retrato durante la salida.
+   Reservar transform para las animaciones de entrada y expresión. */
+#charla .if-retrato[data-modo=habla]{
+ --busto:calc(59 * var(--if-u));
+ width:var(--busto);
+ left:calc(var(--if-safe-l) - 9 * var(--if-u));
+ bottom:calc(var(--if-safe-b) + min(2.8cqh,var(--if-h) - var(--busto) + 2cqh));
+}
+@media (orientation:landscape) and (min-width:601px),(orientation:landscape) and (min-aspect-ratio:3/2){
+ #charla[data-modo=habla] #linea{max-height:30cqh}
+}
+@media (orientation:portrait),(orientation:landscape) and (max-width:600px) and (max-aspect-ratio:3/2){
+ #charla .if-retrato[data-modo=habla]{
+  --busto:min(calc(108 * var(--if-u)),84cqh);
+  left:calc(var(--if-safe-l) + (var(--if-w) - var(--busto)) / 2);
+  bottom:auto;top:calc(var(--if-safe-t) + 5cqh);
+ }
+}

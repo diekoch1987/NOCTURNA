@@ -266,7 +266,7 @@ body:has(#charla:not([hidden]) #prueba:not([hidden])) #if-notificacion{
 /* Desfase a media altura sólo en la placa. La letra y el texto quedan alineados. */
 #charla:not([data-continuar]) .if-stage>#respuestas{
  --sombra:max(3px,.48cqh);
- --punta:clamp(6px,1.32cqh,15px);
+ --punta:clamp(12px,2.75cqh,30px);
  --separacion:calc(var(--punta) + var(--sombra) + 2px);
  padding-top:calc(var(--punta) + 2px);
  gap:var(--separacion);
@@ -274,16 +274,16 @@ body:has(#charla:not([hidden]) #prueba:not([hidden])) #if-notificacion{
  &::before{content:none}
  & button{
   --placa:var(--if-rojo);
-  background:transparent;color:white;width:100%;margin:0;
-  padding:max(8px,.72em) 9% max(8px,.72em) max(13%,2.65em);
+  background:transparent;color:white;width:100%;margin:0;overflow:visible;
+  padding:max(8px,.72em) 11% max(8px,.72em) max(13%,2.65em);
   font-weight:400;min-height:40px;
   filter:drop-shadow(0 var(--sombra) 0 #000) drop-shadow(0 1px 2px #0009);
  }
  & button::before{
   inset:calc(-1 * var(--punta)) 0 0;opacity:1;transform:none;background:var(--placa);
   --mitad:calc(50% + var(--punta) / 2);
-  clip-path:polygon(6% var(--punta),91% var(--punta),100% 0,97.5% var(--punta),
-   96% var(--mitad),93% var(--mitad),91.5% 100%,0 100%,1.5% var(--mitad),4.5% var(--mitad));
+  clip-path:polygon(6% var(--punta),86% var(--punta),100% 0,95% var(--punta),
+   93.5% var(--mitad),90.5% var(--mitad),89% 100%,0 100%,1.5% var(--mitad),4.5% var(--mitad));
   transition:translate .12s ease-out;
  }
  & button::after{color:inherit;left:6%;top:50%;transform:translateY(-50%);font-size:1.08em}

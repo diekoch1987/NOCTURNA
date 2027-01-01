@@ -262,23 +262,32 @@ body:has(#charla:not([hidden]) #prueba:not([hidden])) #if-notificacion{
  & .if-sombra{background-color:rgba(6,5,10,.48);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
  & #texto{filter:brightness(.67)}
  & :is(.if-retrato,.if-lugar){filter:brightness(.49)}
- & #respuestas::before{content:none}
- & #respuestas button{
-  --tinta:#101012;--borde:#e5e8ec;
-  width:98%;background:var(--borde);clip-path:polygon(4% 0,100% 0,97% 45%,100% 45%,99% 55%,96% 55%,93% 100%,0 100%);
-  padding:max(8px,.72em) 8% max(8px,.72em) max(11%,2.2em);
-  font-weight:400;min-height:40px;transition:background .12s,margin .12s;
+}
+/* Desfase a media altura sólo en la placa. La letra y el texto quedan alineados. */
+#charla:not([data-continuar]) .if-stage>#respuestas{
+ --sombra:max(3px,.48cqh);
+ padding-bottom:calc(var(--sombra) + 2px);
+ &::before{content:none}
+ & button{
+  --placa:var(--if-rojo);
+  background:transparent;color:white;width:100%;margin:0;
+  padding:max(8px,.72em) 7% max(8px,.72em) max(13%,2.65em);
+  font-weight:400;min-height:40px;
+  filter:drop-shadow(0 var(--sombra) 0 #000) drop-shadow(0 1px 2px #0009);
  }
- & #respuestas button::before{
-  inset:1px 2px 1px max(4px,.32em);background:var(--tinta);opacity:1;
-  clip-path:inherit;transform:none;transition:background .12s;
+ & button::before{
+  inset:0;opacity:1;transform:none;background:var(--placa);
+  clip-path:polygon(6% 0,100% 0,98.5% 50%,95.5% 50%,94% 100%,0 100%,1.5% 50%,4.5% 50%);
+  transition:translate .12s ease-out;
  }
- & #respuestas button::after{left:5%;top:50%;transform:translateY(-50%);font-size:1.08em}
- & #respuestas button span{min-width:0;overflow-wrap:anywhere}
- & #respuestas button:nth-child(even){margin-left:2%}
- & #respuestas button.activa{--tinta:var(--if-rojo);--borde:white;margin-left:0}
- & #respuestas button:focus-visible{outline:none;--borde:white}
- & #respuestas button:focus-visible::before{inset:3px 4px 3px 7px}
+ & button::after{color:inherit;left:6%;top:50%;transform:translateY(-50%);font-size:1.08em}
+ & button span{min-width:0;overflow-wrap:anywhere}
+ & button small,& button.activa small{color:inherit}
+ & button.activa{--placa:white;color:var(--if-negro)}
+ & button.activa::before{translate:0 -1px}
+ & button:focus-visible{outline:none}
+ & button:focus-visible span{text-decoration:underline;text-underline-offset:.16em}
+
 }
 @media(orientation:landscape) and (min-width:601px),(orientation:landscape) and (min-aspect-ratio:3/2){
  #charla:not([data-continuar],[data-modo=pensamiento]) .if-stage{--if-panel-left:calc(var(--if-safe-l) + 15 * var(--if-u));--if-panel-width:calc(var(--if-w) * .455 - 15 * var(--if-u))}
@@ -287,12 +296,9 @@ body:has(#charla:not([hidden]) #prueba:not([hidden])) #if-notificacion{
   & .if-stage::before,& .if-stage::after{opacity:1;transform:none;transition:transform .3s cubic-bezier(.16,.9,.22,1),opacity .12s}
   & .if-stage::after{transition-delay:35ms}
   & #respuestas button{font-size:max(12px,calc(1.62 * var(--if-u)));padding-block:max(6px,.5em);min-height:36px}
-  & #respuestas button:nth-child(odd){margin-left:3%}
-  & #respuestas button:nth-child(even){margin-left:1%}
-  & #respuestas button{width:97%}
-  & #respuestas button.activa{margin-left:0}
+
  
-  & #respuestas{right:calc(var(--if-safe-r) + var(--if-w) * .16);width:calc(var(--if-w) * .375);bottom:calc(var(--if-safe-b) + 8%);max-height:calc(var(--if-h) * .56);gap:max(4px,.85cqh)}
+  & #respuestas{right:calc(var(--if-safe-r) + var(--if-w) * .16);width:calc(var(--if-w) * .375);bottom:calc(var(--if-safe-b) + 8%);max-height:calc(var(--if-h) * .56);gap:max(6px,1.1cqh)}
  }
 }
 

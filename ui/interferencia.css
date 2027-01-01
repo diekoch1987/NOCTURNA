@@ -296,12 +296,12 @@ body:has(#charla:not([hidden]) #prueba:not([hidden])) #if-notificacion{
  }
 }
 
-/* Retrato hablado a 2×. El modo viaja con el retrato durante la salida.
+/* Retrato hablado al 150 %. El modo viaja con el retrato durante la salida.
    Reservar transform para las animaciones de entrada y expresión. */
 #charla .if-retrato[data-modo=habla]{
- --busto:calc(59 * var(--if-u));
+ --busto:calc(44.25 * var(--if-u));
  width:var(--busto);
- left:calc(var(--if-safe-l) - 9 * var(--if-u));
+ left:calc(var(--if-safe-l) - 5.9 * var(--if-u));
  bottom:calc(var(--if-safe-b) + min(2.8cqh,var(--if-h) - var(--busto) + 2cqh));
 }
 @media (orientation:landscape) and (min-width:601px),(orientation:landscape) and (min-aspect-ratio:3/2){
@@ -309,7 +309,7 @@ body:has(#charla:not([hidden]) #prueba:not([hidden])) #if-notificacion{
 }
 @media (orientation:portrait),(orientation:landscape) and (max-width:600px) and (max-aspect-ratio:3/2){
  #charla .if-retrato[data-modo=habla]{
-  --busto:min(calc(108 * var(--if-u)),84cqh);
+  --busto:min(calc(81 * var(--if-u)),63cqh);
   left:calc(var(--if-safe-l) + (var(--if-w) - var(--busto)) / 2);
   bottom:auto;top:calc(var(--if-safe-t) + 5cqh);
  }

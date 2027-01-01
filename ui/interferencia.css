@@ -238,3 +238,48 @@ body:has(#charla:not([hidden]) #prueba:not([hidden])) #if-notificacion{
 @media(orientation:portrait),(orientation:landscape) and (max-width:600px) and (max-aspect-ratio:3/2){
  #charla[data-modo=acotacion] #linea{font-size:clamp(12px,3.2vw,20px)}
 }
+
+/* INTERFERENCIA — decisión. Continuar vive dentro del globo. */
+#charla .if-stage{--corte:polygon(7% 0,100% 0,100% 88%,91% 88%,90% 96%,0 100%,3% 54%,5% 54%,5% 47%,3.5% 47%)}
+#charla .if-stage::before,#charla .if-stage::after{
+ content:"";position:absolute;pointer-events:none;opacity:0;transform:translateX(18%);
+ transition:opacity .14s,transform .22s cubic-bezier(.2,.8,.2,1);
+ clip-path:var(--corte);right:0;top:calc(var(--if-safe-t) + 4%);width:47%;height:28%;z-index:3;
+}
+#charla .if-stage::before{background:linear-gradient(105deg,#e5e8ec 9%,#101012 9% 10%,var(--if-rojo) 10%)}
+#charla .if-stage::after{
+ width:45.6%;height:26%;top:calc(var(--if-safe-t) + 5%);
+ background:linear-gradient(105deg,#101012 4%,transparent 36%,transparent 84%,#10101299),
+ url(assets/portraits.webp) 57% 74.5% / 600% auto no-repeat,
+ repeating-linear-gradient(115deg,#101012 0 7px,#241419 7px 9px);
+}
+#charla .if-sombra{transition:background-color .18s,backdrop-filter .18s}
+#charla :is(#texto,.if-retrato,.if-lugar){transition:filter .18s}
+#charla:not([data-continuar],[data-cerrando]):has(.if-stage>#respuestas:not(.esperando)>button){
+ & .if-sombra{background-color:rgba(6,5,10,.48);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+ & #texto{filter:brightness(.67)}
+ & :is(.if-retrato,.if-lugar){filter:brightness(.49)}
+ & #respuestas::before{content:none}
+ & #respuestas button{
+  --tinta:#101012;--borde:#e5e8ec;
+  width:98%;background:var(--borde);clip-path:polygon(4% 0,100% 0,97% 45%,100% 45%,99% 55%,96% 55%,93% 100%,0 100%);
+  padding:max(8px,.72em) 8% max(8px,.72em) max(11%,2.2em);
+  font-weight:400;min-height:40px;transition:background .12s,margin .12s;
+ }
+ & #respuestas button::before{
+  inset:1px 2px 1px max(4px,.32em);background:var(--tinta);opacity:1;
+  clip-path:inherit;transform:none;transition:background .12s;
+ }
+ & #respuestas button::after{left:5%;top:50%;transform:translateY(-50%);font-size:1.08em}
+ & #respuestas button span{min-width:0;overflow-wrap:anywhere}
+ & #respuestas button:nth-child(even){margin-left:2%}
+ & #respuestas button.activa{--tinta:var(--if-rojo);--borde:white;margin-left:0}
+ & #respuestas button:focus-visible{outline:none;--borde:white}
+ & #respuestas button:focus-visible::before{inset:3px 4px 3px 7px}
+}
+@media(orientation:landscape) and (min-width:601px),(orientation:landscape) and (min-aspect-ratio:3/2){
+ #charla:not([data-continuar],[data-cerrando],[data-modo=pensamiento]):has(.if-stage>#respuestas:not(.esperando)>button){
+  & .if-stage::before,& .if-stage::after{opacity:1;transform:none}
+  & #respuestas{right:calc(var(--if-safe-r) + 1.5%);width:calc(var(--if-w) * .385);bottom:calc(var(--if-safe-b) + 7%);max-height:calc(var(--if-h) * .59);gap:max(4px,.85cqh)}
+ }
+}

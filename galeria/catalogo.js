@@ -18,6 +18,18 @@ const catalogo = [
     "miniatura": "mini/nocturna/oficial-29dic/nn3.webp"
   },
   {
+    "titulo": "Nocturna · Perfil",
+    "categoria": "personajes",
+    "original": "arte/nocturna/perfil-noc.png",
+    "miniatura": "mini/nocturna/perfil-noc.webp"
+  },
+  {
+    "titulo": "Diega · Revachol",
+    "categoria": "personajes",
+    "original": "arte/personajes/diega-revachol.png",
+    "miniatura": "mini/personajes/diega-revachol.webp"
+  },
+  {
     "titulo": "Nocturna · Expresiones 1",
     "categoria": "personajes",
     "original": "arte/nocturna/oficial-29dic/expresiones-1.png",
@@ -366,16 +378,22 @@ const catalogo = [
     "miniatura": "mini/autos/pampa (4).webp"
   },
   {
-    "titulo": "Sed · Desenvainada",
+    "titulo": "Sed · Vistas de la guarda",
     "categoria": "objetos",
-    "original": "arte/objetos/SED2.png",
-    "miniatura": "mini/objetos/SED2.webp"
+    "original": "arte/objetos/sed-guarda.png",
+    "miniatura": "mini/objetos/sed-guarda.webp"
   },
   {
-    "titulo": "Sed · Envainada",
+    "titulo": "Sed · Detalles de la empuñadura y la vaina",
     "categoria": "objetos",
-    "original": "arte/objetos/SED.png",
-    "miniatura": "mini/objetos/SED.webp"
+    "original": "arte/objetos/sed-detalles.png",
+    "miniatura": "mini/objetos/sed-detalles.webp"
+  },
+  {
+    "titulo": "Sed · Hoja y vaina",
+    "categoria": "objetos",
+    "original": "arte/objetos/sed-hoja.png",
+    "miniatura": "mini/objetos/sed-hoja.webp"
   },
   {
     "titulo": "Vértice V2 · Frente",
@@ -468,10 +486,10 @@ const catalogo = [
     "miniatura": "mini/referencias/d80cff51e24717a07db752d2b709a364.webp"
   },
   {
-    "titulo": "Hotel Sur",
+    "titulo": "Hotel Sur · Fachada",
     "categoria": "escenarios",
-    "original": "arte/escenarios/hotel-sur.png",
-    "miniatura": "mini/escenarios/hotel-sur.webp"
+    "original": "arte/escenarios/hotel-sur-fachada.png",
+    "miniatura": "mini/escenarios/hotel-sur-fachada.webp"
   },
   {
     "titulo": "Mega Drive-Thru",

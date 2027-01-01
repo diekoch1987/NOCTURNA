@@ -5,7 +5,7 @@
 > [!WARNING]
 > Esta página contiene spoilers y decisiones de desarrollo.
 
-#### Resonantes y combate
+## Resonantes
 
 **Canon confirmado · 31/12/2026.** Los Resonantes son entidades independientes de El Eco que pueden establecer un vínculo con Nocturna y acompañarla en combate. El nombre sustituye a «Huérfanos». No son extensiones de su manifestación.
 
@@ -14,9 +14,11 @@
 - El Resonante activo aparece al comenzar el combate, permanece visible durante todo el enfrentamiento y desaparece al finalizar.
 - Nocturna y el Resonante tienen turnos independientes. Cada Resonante posee habilidades particulares y un sistema propio de niveles.
 
-**Clases de ataque: dirección de diseño confirmada.** Se busca un sistema único de clases originales, con ventajas generales entre clases y debilidades y resistencias particulares de cada enemigo, tomando Persona como referencia. Los Resonantes amplían la variedad de ataques disponibles. Ninguna clase concreta está aprobada.
+## Afinidades y ataques · 01/01/2027
 
-**Registro experimental (no canon).** Se exploraron fenómenos de El Eco (Fractura, Distorsión, Pulso, Entropía, Vacío, Génesis), emociones (Ira, Miedo, Melancolía, Euforia, Apatía, Voluntad) y propiedades de la memoria (Olvido, Repetición, Contradicción, Fijación, Resonancia, Proyección). Ira, Miedo, Melancolía, Voluntad, Olvido y Contradicción despertaron mayor interés, pero tampoco son definitivas. Los dos triángulos de afinidades, sus relaciones, colores y especialidades son propuestas experimentales.
+Las [siete clases de ataque y sus asociaciones](combate.md) se aplican a Nocturna, los Resonantes y sus enemigos. Cada Resonante aporta habilidades propias. Queda en estudio si cambiar el Resonante activo también modifica las afinidades de Nocturna.
+
+Las propuestas de Fractura, Distorsión, Pulso, Entropía, Vacío y Génesis, así como las clases directas de emoción o memoria, se conservan como antecedentes experimentales.
 
 ---
 

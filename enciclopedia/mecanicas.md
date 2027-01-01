@@ -22,6 +22,10 @@ Interacciones permanentes, independientes de aceptar la misión. Donaciones volu
 
 Registrar información descubierta sin duplicados, distinguir testimonios de hechos verificados. Preguntas opcionales: retirar las respondidas del menú, conservar las restantes para visitas posteriores. Aceptar la misión sin agotar preguntas es válido.
 
+## Combate en El Eco · Spoilers
+
+Nocturna comienza con Físico, Sangre y Fuego. El acceso a Fuego está ligado a Sed. La [progresión y las afinidades](combate.md) permiten ampliar sus opciones junto a los [Resonantes](resonantes.md).
+
 ---
 
 [Inicio de la enciclopedia](README.md) · [Registro editorial](historial.md) · [Galería oficial](https://diekoch1987.github.io/NOCTURNA/galeria/)

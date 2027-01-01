@@ -27,6 +27,12 @@
 
 **Referencia conceptual.** La conexión de Eren mediante el Titán de Ataque con memorias de portadores anteriores, sin importar automáticamente las reglas de esa obra.
 
+## Escenarios, enemigos y combate
+
+[Clases de ataque y afinidades](combate.md) · [Bestiario](bestiario.md) · [El Pasajero](pasajero.md) · [Andén de Constitución](escenarios-eco.md) · [Producción 3D](produccion-eco.md)
+
+Los [Resonantes](resonantes.md) acompañan a Nocturna durante el combate y disponen de turnos independientes.
+
 ---
 
 [Inicio de la enciclopedia](README.md) · [Registro editorial](historial.md) · [Galería oficial](https://diekoch1987.github.io/NOCTURNA/galeria/)

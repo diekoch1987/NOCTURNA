@@ -34,6 +34,10 @@ Conoce Constitución por trabajos anteriores, sin vínculo emocional previo con 
 
 [Ver las láminas de Nocturna](https://diekoch1987.github.io/NOCTURNA/galeria/#nocturna) · [Ver Sed y su vaina](https://diekoch1987.github.io/NOCTURNA/galeria/#objetos)
 
+## Combate en El Eco · Spoilers
+
+Nocturna comienza con Físico, Sangre y Fuego. El acceso a Fuego está ligado a Sed. La [progresión y las afinidades](combate.md) permiten ampliar sus opciones junto a los [Resonantes](resonantes.md).
+
 ---
 
 [Inicio de la enciclopedia](README.md) · [Registro editorial](historial.md) · [Galería oficial](https://diekoch1987.github.io/NOCTURNA/galeria/)

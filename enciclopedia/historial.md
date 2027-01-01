@@ -53,7 +53,11 @@ Solo se incorporan al canon decisiones confirmadas. Las propuestas y los diálog
 
 **23 · 31/12/2026 — Reorganización de la enciclopedia.** Se divide el contenido en páginas temáticas con navegación directa, sin cambios de canon.
 
+**24 · 01/01/2027 — Combate y manifestaciones.** Se actualiza el punto 22 con las siete clases, sus asociaciones, las seis afinidades y la progresión inicial. Se abren el bestiario y el registro de escenarios. Se formaliza la [dirección artística](arte.md) y se documenta la integración del Pasajero V3 por separado de las reglas futuras.
+
 ### Acceso a las actualizaciones recientes
+
+- 24 · [Clases de ataque y afinidades](combate.md) · [Bestiario](bestiario.md) · [El Pasajero](pasajero.md) · [Andén de Constitución](escenarios-eco.md) · [Producción 3D](produccion-eco.md)
 
 - 22: [Resonantes y combate](resonantes.md).
 - 21: [El Eco](eco.md) y [pendientes](eco-pendientes.md).

@@ -23,6 +23,10 @@ Nocturna comienza con mayor sensibilidad y puede desarrollarla más que el prome
 - ¿Su linaje aumenta la sensibilidad al sol o a la plata y la necesidad de sangre? ¿Qué restricciones legales tiene la plata?
 - Los demás poderes ancestrales quedan para otra etapa.
 
+## Combate en El Eco · Spoilers
+
+Nocturna comienza con Físico, Sangre y Fuego. El acceso a Fuego está ligado a Sed. La [progresión y las afinidades](combate.md) permiten ampliar sus opciones junto a los [Resonantes](resonantes.md).
+
 ---
 
 [Inicio de la enciclopedia](README.md) · [Registro editorial](historial.md) · [Galería oficial](https://diekoch1987.github.io/NOCTURNA/galeria/)

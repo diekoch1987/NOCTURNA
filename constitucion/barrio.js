@@ -23,9 +23,8 @@ import {actualizarAutos,avanzarGaray} from '../motor/vehiculos.js'
 import {pension,alto} from './pension.js'
 import {piso,terraza} from './club.js'
 import * as T from 'three'
-import {GLTFLoader} from 'loader'
+import {cargarNocturna} from '../motor/modelo-nocturna.js'
 import {movimientos} from '../motor/movimientos.js'
-import {ink} from '../motor/tinta.js'
 const $=id=>document.getElementById(id), pi=Math.PI
 const scene=new T.Scene(), perspectiva=new T.PerspectiveCamera(48,1,.05,260)
 let cam=perspectiva
@@ -45,11 +44,11 @@ const {solids,places,vivienda,buildings,cole,pizza,fondo,mostrarSur,animarHotel,
  outside,salon,limites,recortar,arriba,fleet,arboles,actualizarLuces}=await crearConstitucion(scene,quality)
 const destinos=places.filter(Boolean)
 const gente=vecinos(scene,places)
-const asset=await new GLTFLoader().loadAsync(new URL(`../recursos/personajes/${quality}/nocturna-rostro-v3.glb`,import.meta.url).href)
+const asset=await cargarNocturna(quality)
 const hero=asset.scene,mixer=new T.AnimationMixer(hero),actions={}
 hero.scale.setScalar(1.78*1.13);scene.add(hero)
 await montarAnteojos(hero)
-hero.traverse(o=>{if(o.isSkinnedMesh){o.frustumCulled=false;ink(o.material,'nocturna');aplicarColores(o)}})
+aplicarColores(asset.cuerpo)
 for(const clip of [...asset.animations,...await movimientos(hero,'nocturna-c2')]){
  if(!['f0','f8','f9','run_upstairs'].includes(clip.name))continue
  actions[clip.name]=mixer.clipAction(clip)

@@ -6,7 +6,7 @@
 
 - [Explorar el barrio](https://diekoch1987.github.io/NOCTURNA/) · [Texturas HD](https://diekoch1987.github.io/NOCTURNA/?calidad=hd)
 - [Combate en El Eco](https://diekoch1987.github.io/NOCTURNA/combate/)
-- [Visor de anteojos de Nocturna](https://diekoch1987.github.io/NOCTURNA/anteojos/) · [Modelo GLB](recursos/personajes/anteojos.glb)
+- [Visor de anteojos de Nocturna](https://diekoch1987.github.io/NOCTURNA/anteojos/) · [Modelo GLB](recursos/personajes/anteojos-07.glb)
 - [Director](https://diekoch1987.github.io/NOCTURNA/?director=vicky) · [Diálogos de Vicky](https://diekoch1987.github.io/NOCTURNA/?dialogos) · [Editor de color](https://diekoch1987.github.io/NOCTURNA/?editor=1)
 
 La exploración empieza en la plaza. Usá la palanca táctil, las flechas o WASD para moverte. Para correr, usá **Correr** o mantené Shift. Con **E** o el botón contextual podés hablar con Vicky, entrar a Solid Pizza y visitar el HOTEL SUR.
@@ -26,6 +26,7 @@ El sitio se publica desde la raíz de la rama main. Para probarlo localmente, se
 - `motor/` contiene las animaciones, el sombreado, el editor de color y la distribución de los vehículos en `vehiculos.js`.
 - `motor/acabado-nocturna.js` usa la máscara `_ROSTRO` y la orientación de la cabeza para sombrear la cara y la transición al cuello. Los demás materiales siguen usando la posición en reposo y el color original antes del tinte.
 - Los anteojos se montan sobre `mixamorigHead` con `motor/anteojos.js` en exploración, combate y el editor de color. El visor permite quitarlos, ver el accesorio por separado y probar la caminata.
-- Exploración, combate y el editor de color usan `recursos/personajes/{hd,lite}/nocturna-rostro-v3.glb`. En HD, el archivo `nocturna-rostro-v3-color.png` debe quedar junto al GLB. El mapa de color usa el segundo canal UV y mide 3072 × 2048 en HD y 1536 × 1024 en Liviana. Se conservan los índices de los 59.102 vértices y los colores guardados en la versión 5 del editor.
+- Exploración, combate, el editor de color y el visor cargan **Nocturna Oreja 07** con `motor/modelo-nocturna.js`. Los archivos `recursos/personajes/{hd,lite}/nocturna-oreja-07.glb` incluyen sus texturas. La malla principal conserva los índices originales de los 59.102 vértices de V3 y suma 2.961. El editor sigue leyendo los colores guardados de la versión 5. Las 16 mallas adicionales mantienen sus propios materiales y colores de vértice.
+- El visor de anteojos usa la versión Liviana por defecto. Para revisar la versión HD, abrí [el visor en HD](anteojos/?calidad=hd). La patilla derecha de `anteojos-07.glb` se ajustó para dejar libres los aros.
 - `vendor/` contiene Three.js y sus complementos bajo la licencia MIT incluida.
 - `sw.js` conserva los recursos descargados en el navegador. Al cambiar un modelo o una dependencia, actualizá la URL correspondiente o la versión de caché.

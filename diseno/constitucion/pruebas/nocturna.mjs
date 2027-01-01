@@ -24,7 +24,6 @@ async function cargarPosturas(asset){
 const {crearBrasa}=await import('../../../combate/motor/brasa.js')
 const {crearViales}=await import('../../../combate/motor/viales.js')
 const {validar}=await import('../../../motor/colores.js')
-const {ink}=await import('../../../motor/tinta.js')
 // GLTFLoader consume los recursos locales sin red ni contexto de renderizado.
 globalThis.self=globalThis
 globalThis.ProgressEvent=class extends Event{}
@@ -40,28 +39,39 @@ globalThis.fetch=async (resource,opts)=>{
 const load=async file=>new GLTFLoader().loadAsync(new URL('recursos/personajes/'+file+'.glb',base).href)
 for(const quality of ['hd','lite']){
  document.body.dataset.quality=quality
- const asset=await load(quality+'/nocturna-rostro-v3'),root=asset.scene
+ const {cargarNocturna}=await import('../../../motor/modelo-nocturna.js')
+ const asset=await cargarNocturna(quality),root=asset.scene
  const {montarAnteojos}=await import('../../../motor/anteojos.js')
  const [gafas,segundo]=await Promise.all([montarAnteojos(root),montarAnteojos(root)])
  assert.equal(gafas,segundo)
  assert.equal(gafas.parent.name,'mixamorigHead')
  assert.equal(gafas.children.length,4)
  assert.equal(gafas.children.filter(o=>o.material.transparent).length,1)
- const mesh=root.getObjectByProperty('isSkinnedMesh',true)
+ const mesh=asset.cuerpo
+ const detalles=root.getObjectsByProperty('isSkinnedMesh',true).filter(o=>o!==mesh)
+ assert.equal(detalles.length,16)
+ for(const o of detalles){
+  assert(o.material.vertexColors&&o.geometry.hasAttribute('color'),o.name)
+  assert.equal(o.skeleton.bones.length,65)
+  assert(!o.frustumCulled&&!o.geometry.hasAttribute('tinte'))
+ }
+ assert.equal(detalles.filter(o=>o.name.startsWith('Cierre')).length,5)
+ assert(detalles.some(o=>o.name==='Cruz'))
  const mat=mesh.material
- assert.equal(mesh.geometry.index.count,99568*3)
+ assert.equal(mesh.geometry.index.count,105490*3)
  assert.equal(Object.keys(root.userData.retarget).length,65)
  assert.equal(Object.keys(root.userData.footOffsets).length,33)
- assert.equal(mesh.geometry.attributes.position.count,59102)
+ assert.equal(mesh.geometry.attributes.position.count,62063)
  assert.equal(mesh.skeleton.bones.length,65)
  assert.equal(asset.animations.length,12)
  assert(asset.animations.some(c=>c.name==='f0'))
  assert.equal(mat.map.colorSpace,T.SRGBColorSpace)
  assert.equal(mat.map.channel,1)
  const {_rostro,uv1,skinIndex,skinWeight}=mesh.geometry.attributes
- assert.equal(_rostro.count,59102)
+ assert.equal(_rostro.count,62063)
  const head=mesh.skeleton.bones.findIndex(b=>b.name==='mixamorigHead')
  assert(head>=0)
+ for(const o of detalles)assert.equal(o.skeleton.bones[head],gafas.parent,o.name)
  // El tercio derecho del mapa de color contiene las dos islas de la cara.
  let facial=0,masked=0
  for(let i=0;i<uv1.count;i++){
@@ -77,8 +87,7 @@ for(const quality of ['hd','lite']){
  assert(mat.normalMap&&mat.roughnessMap&&mat.metalnessMap&&mat.isMeshStandardMaterial)
  assert.equal(mat.roughnessMap.image,mat.metalnessMap.image)
  assert.throws(()=>validar({version:4,entries:[[1,3]]},59102))
- assert.deepEqual(validar({version:5,entries:[[1,3]]},59102),[[1,3]])
- ink(mat,'nocturna')
+ assert.deepEqual(validar({version:5,entries:[[59101,3]]},mesh.geometry.attributes.position.count),[[59101,3]])
  await cargarPosturas(asset)
  for(const k of ['nocturna-c2','cobertura18','impactos-nocturna'])asset.animations.push(...await movimientos(root,k))
  assert.equal(asset.animations.length,45)
@@ -105,7 +114,7 @@ for(const quality of ['hd','lite']){
  const panel=arm.children.find(c=>c.isGroup)
  assert.equal(blade.parent,hand);assert(panel)
  const mix=new T.AnimationMixer(root),temp=new T.Vector3()
- const foot=Array.from({length:59102},(_,i)=>i).filter(i=>mesh.geometry.attributes.position.getY(i)<.095)
+ const foot=Array.from({length:mesh.geometry.attributes.position.count},(_,i)=>i).filter(i=>mesh.geometry.attributes.position.getY(i)<.095)
  let poses=0
  for(const c of asset.animations){
   assert(c.validate(),c.name)
@@ -121,8 +130,11 @@ for(const quality of ['hd','lite']){
    if(['m9','m13','m14','m21'].includes(c.name))grip()
    root.updateMatrixWorld(true)
    const anclaje=new T.Vector3(.00022,.88045,.05255)
-   const indice=mesh.skeleton.bones.indexOf(bone('Head'))
-   anclaje.applyMatrix4(mesh.skeleton.boneInverses[indice]).applyMatrix4(bone('Head').matrixWorld)
+   for(const o of detalles){
+    o.getVertexPosition(0,temp).applyMatrix4(o.matrixWorld)
+    assert(temp.toArray().every(Number.isFinite),o.name+' · '+c.name)
+   }
+   anclaje.applyMatrix4(mesh.skeleton.boneInverses[head]).applyMatrix4(bone('Head').matrixWorld)
    assert(gafas.getWorldPosition(new T.Vector3()).distanceTo(anclaje)<1e-6,'Desplazamiento en '+c.name)
    for(const b of mesh.skeleton.bones)assert(b.matrixWorld.elements.every(Number.isFinite))
    if(c.name==='f0'){

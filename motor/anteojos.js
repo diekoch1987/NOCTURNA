@@ -7,12 +7,12 @@ export async function montarAnteojos(root){
  const nombre='Anteojos_Nocturna'
  const previos=root.getObjectByName(nombre)
  if(previos)return previos
- fuente??=new GLTFLoader().loadAsync(new URL('../recursos/personajes/anteojos.glb',import.meta.url).href)
+ fuente??=new GLTFLoader().loadAsync(new URL('../recursos/personajes/anteojos-07.glb',import.meta.url).href)
   .catch(error=>{fuente=null;throw error})
  const original=(await fuente).scene.getObjectByName(nombre)
  const {hueso,montaje}=original.userData
  const cabeza=root.getObjectByName(hueso)
- if(!cabeza?.isBone)throw Error('Falta el hueso de la cabeza de Nocturna V3')
+ if(!cabeza?.isBone)throw Error('Falta el hueso de la cabeza de Nocturna Oreja 07')
  const existentes=cabeza.getObjectByName(nombre)
  if(existentes)return existentes
  const pieza=original.clone()

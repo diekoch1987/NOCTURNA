@@ -14,7 +14,7 @@ strong{color:#32141e;font-weight:1000;letter-spacing:-1px;font-style:italic;font
 [hidden]{display:none}
 @media(max-height:550px),(max-width:850px){button{padding:7px 9px;font-size:11px}footer{bottom:2%}header{top:2%}small{font-size:8px}}
 </style>
-<main><header><div><strong>NOCTURNA</strong><small>ANTEOJOS　/　V3</small></div><nav><button id="cara" aria-pressed="true">Rostro</button><button id="objeto">Anteojos</button></nav></header>
+<main><header><div><strong>NOCTURNA</strong><small>ANTEOJOS　/　OREJA 07</small></div><nav><button id="cara" aria-pressed="true">Rostro</button><button id="objeto">Anteojos</button></nav></header>
 <p id="estado">Cargando modelo…</p>
 <footer><nav id="angles"><button data-a="0">Frente</button><button data-a="-38">¾</button><button data-a="-90">Derecha</button><button data-a="90">Izquierda</button><button id="giro">Girar</button></nav>
 <nav id="toggles"><button id="quitar">Quitar</button><button id="animar">Caminar</button></nav></footer></main>
@@ -22,8 +22,7 @@ strong{color:#32141e;font-weight:1000;letter-spacing:-1px;font-style:italic;font
 <script type="module">
 import * as T from 'three'
 import {OrbitControls} from 'orbit'
-import {GLTFLoader} from 'loader'
-import {ink} from '../motor/tinta.js'
+import {cargarNocturna} from '../motor/modelo-nocturna.js'
 import {montarAnteojos} from '../motor/anteojos.js'
 const $=id=>document.getElementById(id),root=document.querySelector('main')
 window.addEventListener('unhandledrejection',()=>{$('estado').textContent='No se pudo cargar el visor. Volvé a intentar.'})
@@ -40,9 +39,9 @@ size();addEventListener('resize',size)
 const key=(x,y,z,color,intensity)=>{const l=new T.DirectionalLight(color,intensity);l.position.set(x,y,z);sc.add(l)}
 sc.add(new T.HemisphereLight(0xffebe0,0xeccad8,1.52))
 key(-4,6,5,0xfff2e1,2.12);key(3,1,4,0xffdae4,.74);key(-4,2,-3,0xff9969,2.74);key(2,4,-4,0xcee3ff,2.42)
-const asset=await new GLTFLoader().loadAsync('../recursos/personajes/lite/nocturna-rostro-v3.glb')
+const asset=await cargarNocturna(new URLSearchParams(location.search).get('calidad')==='hd'?'hd':'lite')
 const actor=asset.scene
-sc.add(actor);actor.traverse(o=>{if(o.isSkinnedMesh){o.frustumCulled=false;ink(o.material,'nocturna')}})
+sc.add(actor)
 const lentes=await montarAnteojos(actor)
 const solo=lentes.clone();sc.add(solo);solo.position.set(0,0,0);solo.scale.setScalar(1);solo.quaternion.identity()
 const mixer=new T.AnimationMixer(actor),walk=mixer.clipAction(T.AnimationClip.findByName(asset.animations,'walk'))

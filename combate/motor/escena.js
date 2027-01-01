@@ -1,3 +1,4 @@
+import {cargarNocturna} from '../../motor/modelo-nocturna.js'
 import {montarAnteojos} from '../../motor/anteojos.js'
 import * as T from 'three'
 import {GLTFLoader} from 'loader'
@@ -21,7 +22,7 @@ window.addEventListener('resize',resize);resize()
 const [anden,rivals,asset,{scene:equipoSed}]=await Promise.all([
  crearAnden(S,R,quality),
  crearRivales(S,quality,huella),
- new GLTFLoader().loadAsync(new URL('../../recursos/personajes/'+quality+'/nocturna-rostro-v3.glb',import.meta.url).href),
+ cargarNocturna(quality),
  new GLTFLoader().loadAsync(new URL('../../recursos/personajes/'+quality+'/sed-brasa.glb',import.meta.url).href)
 ])
 asset.animations.push(...await movimientos(asset.scene,'nocturna-c2'))
@@ -29,8 +30,7 @@ const g=new T.Group(),mix=new T.AnimationMixer(asset.scene),actions={}
 S.add(g);g.add(asset.scene);asset.scene.scale.setScalar(1.78*1.13)
 for(const clip of asset.animations)actions[clip.name]=mix.clipAction(clip)
 const p={g,mix,actions,shadow:huella(S,0,0,0,1.47,1.23)}
-const heroMesh=asset.scene.getObjectByProperty('isSkinnedMesh',true)
-heroMesh.frustumCulled=false
+const heroMesh=asset.cuerpo
 const aura=new T.PointLight(0xe8d4ff,3.1,3.4);S.add(aura)
 function tex(fn,w=512,h=w){let a=document.createElement('canvas');a.width=w;a.height=h;fn(a.getContext('2d'),w,h);let t=new T.CanvasTexture(a);t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;return t}
 // Accesorio rígido en el espacio del personaje. La pelvis guía la posición
@@ -77,6 +77,8 @@ function entintarPersonaje(root,perfil){
  const meshes=[]
  root.traverse(o=>{if(o.isSkinnedMesh)meshes.push(o)})
  for(const mesh of meshes){
+  // Evitar contornos duplicados en la oreja, las joyas y los mechones.
+  if(perfil==='nocturna'&&mesh!==heroMesh)continue
   ink(mesh.material,perfil)
   const contour=new T.SkinnedMesh(mesh.geometry,coatInk)
   contour.bind(mesh.skeleton,mesh.bindMatrix)

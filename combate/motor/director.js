@@ -1,9 +1,9 @@
 import * as T from 'three'
 
-const shots=['Inicio','Desenfundado','Selección de acciones','Objetivo','Inspección Mafioso','Inspección Nocturna','Carrera','Katana','Tajo carmesí','Mordida','Ataque rival','Menú · Defensa','Daño','Regreso','Victoria','Derrota','Menú · Ataque','Menú · Sangre','Menú · Objetos','Inspección Cobrador']
-const lengths=[2,1.25,3,3,2,2,.6,1.72,2.92,1.72,1.72,2,1.53,.6,1.25,1.6,3,3,3,2]
+const shots=['Inicio','Desenfundado','Selección de acciones','Objetivo','Inspección del Pasajero','Inspección Nocturna','Carrera','Katana','Tajo carmesí','Mordida','Ataque rival','Menú · Defensa','Daño','Regreso','Victoria','Derrota','Menú · Ataque','Menú · Sangre','Menú · Objetos']
+const lengths=[2,1.25,3,3,2,2,.6,1.72,2.92,1.72,1.72,2,1.53,.6,1.25,1.6,3,3,3]
 export const menuShots={attack:16,blood:17,items:18,defend:11}
-export const inspections=[5,4,19]
+export const inspections=[5,4]
 // Desenfundado exportado desde Director. Su punto B fija el plano de juego.
 const opening={
  A:{"center":[2.61,0.92,3.13],"yaw":47,"pitch":12,"radius":5.36,"roll":0,"fov":44,"blur":0},
@@ -37,7 +37,7 @@ const limits={yaw:[-180,180,1,'Órbita'],pitch:[-80,80,1,'Altura'],radius:[.4,14
 const curves={Suave:t=>t*t*(3-2*t),Acelerada:t=>t*t,Desacelerada:t=>1-(1-t)**2,Corte:t=>+(t>=1)}
 const clamp=T.MathUtils.clamp,rad=Math.PI/180
 function validate(data){
- if(data?.version!==1||!Array.isArray(data.shots)||![16,shots.length].includes(data.shots.length))throw Error()
+ if(data?.version!==1||!Array.isArray(data.shots)||![16,20,shots.length].includes(data.shots.length))throw Error()
  for(const s of data.shots){
   if(s===null)continue
   if(!Object.hasOwn(curves,s.ease)||![0,1,2].includes(s.follow)||!Number.isFinite(s.duration)||s.duration<.1||s.duration>8)throw Error()
@@ -48,8 +48,8 @@ function validate(data){
  }
  // Las primeras 16 posiciones conservan el orden de los archivos originales.
  const list=Array(shots.length).fill(null)
- data.shots.forEach((shot,i)=>list[i]=shot)
- if(data.shots.length===16)list[19]=structuredClone(list[4])
+ // En los archivos de 20 planos, el último correspondía al segundo rival.
+ data.shots.slice(0,shots.length).forEach((shot,i)=>list[i]=shot)
  // El archivo anterior conservaba el inicio de Defensa de la versión previa.
  const defense=list[menuShots.defend]
  if(defense?.A.yaw===-102&&defense.A.radius===2.6&&defense.A.pitch===6)
@@ -74,7 +74,7 @@ export function createDirector({lens,persons,origins,streetOffset,preview,finish
  <label>Duración <output id="seconds"></output><input id="duration" type="range" min=".1" max="8" step=".05"></label>
  <label>Curva<select id="ease">${Object.keys(curves).map(k=>'<option>'+k+'</option>').join('')}</select></label>
  <label>Seguir<select id="follow">${options(['Punto fijo','Nocturna','Rival'])}</select></label>
- <label>Rival<select id="actor">${options(['Mafioso','Cobrador'])}</select></label>
+ <label>Rival<strong>El Pasajero</strong></label>
  <div class="row"><button id="export">Exportar</button><button id="import">Importar</button></div><input hidden id="file" type="file" accept=".json">
  <div class="note">Se exportan los planos guardados. Doble toque para recuperar la interfaz.</div></div>
  <div class="transport"><button id="prev" aria-label="Cuadro anterior">‹ 1</button><button id="play" class="primary">▷</button><button id="next" aria-label="Cuadro siguiente">1 ›</button><button id="loop" class="on" aria-label="Repetir">↻</button>
@@ -100,7 +100,6 @@ export function createDirector({lens,persons,origins,streetOffset,preview,finish
   const rival=inspections.indexOf(i)>0
   if(rival||i===5){
    const n=inspections.indexOf(i)
-   // El seguimiento de rival usa el origen de Mafioso como referencia común.
    a.center=origins[rival?1:0].clone().sub(streetOffset).add(new T.Vector3(0,1.19,0)).toArray()
    const d=origins[n?0:1].clone().sub(origins[n])
    a.yaw=Math.atan2(d.x,d.z)/rad;a.radius=2.55;a.pitch=6
@@ -129,8 +128,7 @@ export function createDirector({lens,persons,origins,streetOffset,preview,finish
   frozen=value
   el('still').classList.toggle('on',value)
   el('still').textContent=value?'En pausa':'Ver pausa'
-  el('actor').disabled=value
-  if(value){pause();el('actor').value=current().target-1}
+  if(value)pause()
  }
  click('still',()=>freeze(!frozen))
  function seek(t){freeze(false);pause();side=null;time=clamp(t,0,length());sync()}
@@ -146,13 +144,11 @@ export function createDirector({lens,persons,origins,streetOffset,preview,finish
  }
  function load(i){
   freeze(false)
-  if(inspections.indexOf(i)>0)el('actor').value=inspections.indexOf(i)-1
   el('still').hidden=i!==pausedShot;index=i;el('shot').value=i;draft=structuredClone(saved[i]||original(i));dirty=false;select('A')}
  function discard(){return !dirty||confirm('¿Descartar los ajustes sin guardar?')}
  function open(){
   el('clean').before(document.querySelector('nocturna-pantalla'))
   const state=current()
-  el('actor').value=state.target-1
   previousFrame='';active=true;ui.hidden=false;document.body.classList.add('directing')
   pausedShot=document.getElementById('paused').hidden?-1:state.id
   load(Math.max(0,state.id))
@@ -167,13 +163,6 @@ export function createDirector({lens,persons,origins,streetOffset,preview,finish
  click('leave',exit);click('tools',()=>tools.hidden=!tools.hidden)
  click('clean',()=>{say('Doble toque para volver');ui.classList.add('clean')})
  el('shot').onchange=e=>discard()?load(+e.target.value):el('shot').value=index
- el('actor').onchange=()=>{
-  const actor=inspections.indexOf(index)
-  if(actor>0){
-   if(discard())load(inspections[Number(el('actor').value)+1])
-   else el('actor').value=actor-1
-  }
- }
  click('A',()=>select('A'));click('B',()=>select('B'))
  click('copy',()=>{draft.B=structuredClone(draft.A);dirty=true;select('B')})
  click('save',()=>{const list=saved.slice();list[index]=structuredClone(draft);if(persist(list))say('Guardado · '+shots[index])})
@@ -270,7 +259,7 @@ export function createDirector({lens,persons,origins,streetOffset,preview,finish
     }
    }
    el('line').value=time;el('clock').value=time.toFixed(2)+' s'
-   const n=Number(el('actor').value)+1
+   const n=1
    const frame=JSON.stringify([frozen,index,n,time,side,draft,innerWidth,innerHeight])
    if(frame===previousFrame)return
    previousFrame=frame

@@ -30,7 +30,8 @@ body:not(.lab) #battle,[hidden]{display:none!important}
 #battle h2{font:italic 1000 clamp(29px,6vw,84px)/1 system-ui;letter-spacing:-.07em;margin:1.5vh 0 2vh;color:var(--paper)}
 #battle p{font-weight:500;line-height:1.4;margin:2vh 0}
 .options{display:grid;grid-template-columns:1fr 1fr;gap:1.4vh 1vw}
-.options label{display:block;color:#ff8293;font-size:.88em;margin:0}
+.oponente strong{display:block;color:var(--paper);margin-top:.35em;padding:.7em .32em;background:#292438}
+.options label,.oponente{display:block;color:#ff8293;font-size:.88em;margin:0}
 #battle select{display:block;width:100%;background:#292438;padding:.7em .32em;margin-top:.35em}
 #battle #start{font-size:1.3em;width:100%}
 #heroStats,#targets button{min-width:17vw;background:#0d0a18ed;text-align:left;padding:.6em .9em;border-bottom:2px solid #ca2742;font:700 .85em monospace}
@@ -362,7 +363,7 @@ body.lab>nocturna-pantalla{left:calc(2% + 70px);top:max(2%,env(safe-area-inset-t
 .turn-face>span{position:absolute;inset:2px;background:#191426;overflow:hidden;clip-path:inherit}
 .turn-face img{position:absolute;width:250%;max-width:none;left:-75%;top:-15%;filter:saturate(.45) brightness(.8)}
 .turn-face[data-slot="-1"] img{width:205%;left:-63%;top:-55%}
-.turn-face[data-slot="0"] img{width:250%;left:-72%;top:-37%}
+.turn-face[data-slot="0"] img{width:100%;height:100%;object-fit:cover;left:0;top:0}
 .turn-face.current{transform:translateX(0);background:var(--blood);z-index:1}
 .turn-face.current>span{inset:3px;background:linear-gradient(140deg,#f22149,#320c20)}
 .turn-face.current img{filter:contrast(1.12) brightness(1.15)}

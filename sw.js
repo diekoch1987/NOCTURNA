@@ -7,6 +7,13 @@ self.addEventListener('install',event=>event.waitUntil((async()=>{
 })()))
 self.addEventListener('activate',e=>e.waitUntil((async()=>{
  await caches.delete('nocturna-06')
+ // Retirar solo las copias locales de los dos modelos anteriores del combate.
+ const cache=await caches.open(cacheName)
+ for(const quality of ['lite','hd']){
+  for(const file of ['BAD1.glb','BAD2.glb']){
+   await cache.delete(new URL('recursos/personajes/'+quality+'/'+file,self.registration.scope).href)
+  }
+ }
  await self.clients.claim()
 })()))
 self.addEventListener('fetch',e=>{

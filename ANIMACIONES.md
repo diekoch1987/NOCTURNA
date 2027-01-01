@@ -8,7 +8,7 @@ En [Exploración](https://diekoch1987.github.io/NOCTURNA/) podés probar el repo
 
 En [Combate](https://diekoch1987.github.io/NOCTURNA/combate/) elegí ventaja de Nocturna para probar Katana o Defensa. La guardia combina animación y ajustes del brazo. Los ataques conservan sus ventanas de entrada y daño.
 
-Los códigos de las tablas coinciden con los identificadores de los bancos de movimiento. Female Locomotion se usa en Nocturna y Action Adventure en ambos rivales. Del pack adicional, m0, m4 y m8 están disponibles en los tres personajes, m5 en los rivales y el resto de clips integrados en Nocturna.
+Los códigos de las tablas coinciden con los identificadores de los bancos de movimiento. Female Locomotion se usa en Nocturna. El Pasajero combina su propia animación de reposo con e18, m0, m5 y las cuatro reacciones de impacto adaptadas a su esqueleto.
 
 ## En juego y en Retrato (28)
 
@@ -22,7 +22,7 @@ Los códigos de las tablas coinciden con los identificadores de los bancos de mo
 | f8 | Female Locomotion Pack | `running.fbx` | Carrera libre |
 | f9 | Female Locomotion Pack | `walking.fbx` | Marcha libre |
 | e7 | Action Adventure Pack | `idle (2).fbx` | Pausa de patrulla |
-| e8 | Action Adventure Pack | `idle (3).fbx` | Alerta en pausa y guardia del Mafioso en combate |
+| e8 | Action Adventure Pack | `idle (3).fbx` | Alerta en pausa del banco anterior |
 | e11 | Action Adventure Pack | `idle.fbx` | Vigilancia en pausa |
 | e17 | Action Adventure Pack | `run to stop.fbx` | Frenada al final de la ruta en alerta |
 | e18 | Action Adventure Pack | `running.fbx` | Carrera en alerta |
@@ -30,8 +30,8 @@ Los códigos de las tablas coinciden con los identificadores de los bancos de mo
 | m0 | animaciones | `Action Idle To Fight Idle.fbx` | Avance sin SED y guardia rival |
 | m2 | animaciones | `Crouched Sneaking Left.fbx` | Cobertura baja hacia la izquierda |
 | m3 | animaciones | `Crouched Sneaking Right.fbx` | Cobertura baja hacia la derecha |
-| m4 | animaciones | `Dying.fbx` | Derrota de Nocturna y caída del Cobrador |
-| m5 | animaciones | `Falling Back Death.fbx` | Caída del Mafioso |
+| m4 | animaciones | `Dying.fbx` | Derrota de Nocturna |
+| m5 | animaciones | `Falling Back Death.fbx` | Caída de El Pasajero |
 | m6 | animaciones | `Female Crouch Pose.fbx` | Reposo en sigilo |
 | m13 | animaciones | `Stable Sword Inward Slash.fbx` | Katana, secuencia de dos aciertos |
 | m14 | animaciones | `Stable Sword Outward Slash.fbx` | Katana, un acierto |
@@ -87,7 +87,7 @@ Al detenerse en cobertura se conserva el primer cuadro del último lado elegido.
 |---|---|---|---|
 | m1 | animaciones | `Brutal Assassination.fbx` | Escena sin pareja compatible en los packs. No corresponde a las acciones actuales. |
 | m7 | animaciones | `Rifle Turn.fbx` | El equipo que presupone este giro no forma parte del diseño actual de los rivales. |
-| m20 | animaciones | `Walk With Rifle.fbx` | La marcha presupone equipo que ninguno de los dos rivales lleva en la patrulla. |
+| m20 | animaciones | `Walk With Rifle.fbx` | La marcha presupone un arma larga. |
 
 ## Recursos del juego
 

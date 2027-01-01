@@ -580,8 +580,7 @@ function bars(a,full=false){
 function inspectActor(a){
  const profile=[
   ['Independiente','Alterna entre técnicas de sangre y ataques con SED.'],
-  ['Banda de la Corona','Patrulla las calles de Constitución. Se reconoce por sus gafas ámbar.'],
-  ['Banda de la Corona','Se ocupa de los cobros del barrio. Lleva la corona bordada en el pasamontañas.']
+  ['Desconocida','Lleva un maletín en la mano derecha. Su cabeza gira en sentido horario incluso cuando se queda quieto.']
  ][a.slot+1]
  const status=[a.stunnedTurns&&'Aturdimiento',a.hemorrhageTurns&&'Marca hemática',a.hackDebuffTurns&&'Vulnerable',a.defending&&'En guardia'].filter(Boolean).join(' · ')||'En pie'
  $('details').innerHTML='<h2>'+a.name+'</h2><small>AFILIACIÓN / '+profile[0]+'</small>'+bars(a,true)+
@@ -614,7 +613,7 @@ function renderTurns(){
    node=document.createElement('span')
    node.className='turn-face'
    node.dataset.slot=actor.slot
-   const face=actor===player?panel.querySelectorAll('img')[1]:$('guard'+actor.slot)
+   const face=actor===player?panel.querySelectorAll('img')[1]:$('pasajeroTurno')
    const img=face.cloneNode(false)
    img.removeAttribute('id');img.removeAttribute('style');img.hidden=false;img.alt=''
    const frame=document.createElement('span')
@@ -719,7 +718,7 @@ function start(){
  $('config').hidden=true;$('pause').hidden=false;$('pause').textContent='Ⅱ';$('challenge').hidden=true;$('floats').replaceChildren();$('feedback').textContent='';$('timing-container').className=''
  const level=$('difficulty').value,advantage=$('entry').value
  practice=$('practice').value
- const enemies=CombatLabConfig.encounter({difficulty:level,enemies:+$('countLab').value}).enemies.map((e,i)=>({...e,name:i?'COBRADOR':'MAFIOSO',slot:i,maxHp:e.hp,stun:30,maxStun:30,blood:40,maxBlood:100,bloodVials:2,hemorrhageTurns:0,stunnedTurns:0,combatX:i?594:371,combatY:291}))
+ const enemies=CombatLabConfig.encounter({difficulty:level}).enemies.map(e=>({...e,slot:0,maxHp:e.hp,stun:30,maxStun:30,blood:40,maxBlood:100,bloodVials:2,hemorrhageTurns:0,stunnedTurns:0,combatX:371,combatY:291}))
  player={name:'NOCTURNA',slot:-1,hp:100,maxHp:100,stun:30,maxStun:30,def:9,spd:15,blood:40,maxBlood:100,items:{hp:2,blood:2},defending:false,stunnedTurns:0,hackDebuffTurns:0,hackCooldown:0}
  combatSession.begin(player,enemies,advantage,enemies[0],rollRange)
  skipped=null;portraits.clear();turnStrip.replaceChildren()
@@ -1239,7 +1238,7 @@ function executeEnemyBloodVial(enemyActor) {
 }
 
 function executeEnemyHack(enemyActor) {
-  // Ambos rivales esperan los mismos tres turnos de Nocturna.
+  // El rival espera los mismos tres turnos de Nocturna.
   player.hackCooldown = 3;
   if (enemyActor) {
     enemyActor.blood = Math.max(0, (enemyActor.blood || 0) - 40);

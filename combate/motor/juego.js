@@ -11,11 +11,11 @@ R.shadowMap.enabled=false
 const lens=new T.PerspectiveCamera(40,innerWidth/innerHeight,.05,220)
 const persons=[p.g,...rivals.map(g=>g.body)]
 const streetOffset=new T.Vector3(2.15,0,2.15)
-const origins=[[3.35,5.37],[1.68,2.94],[3.44,1.64]].map(([x,z])=>new T.Vector3(x,.018,z).add(streetOffset))
+const origins=[[3.35,5.37],[1.68,2.94]].map(([x,z])=>new T.Vector3(x,.018,z).add(streetOffset))
 const bases=[p.shadow,...rivals.map(g=>g.shade)]
 let menuStarted=false,reversing=false,afterReturn=null,pendingMenu=null
 let menuTime=0,menuShot=null,target=1,hitFade=0,attack=null,visualClock=0,advance,previous=performance.now(),lastRender=0
-const flinches=[-10,-10,-10]
+const flinches=persons.map(()=>-10)
 const labRing=new T.Mesh(new T.RingGeometry(.49,.54,64),new T.MeshBasicMaterial({color:0xff103c,side:T.DoubleSide}))
 labRing.rotation.x=-Math.PI/2;S.add(labRing)
 let marked=null,markedAt=0,inspectedSlot=null,subject=0,inspectZoom=0
@@ -88,11 +88,10 @@ function frameCast(dt){
   bar.style.left=Math.max(6,Math.min(innerWidth-bw-6,edge))-x+w/2+'px'
  }
 }
-rivals.forEach((guard,i)=>{
- const look=i?guard.actions.look_around:guard.actions.e8
- look.reset().setLoop(T.LoopRepeat,Infinity).setEffectiveWeight(1).setEffectiveTimeScale(i ? .92 : 1.12).play()
- look.time=look.getClip().duration*(i ? .53 : .12)
-})
+for(const {actions} of rivals){
+ actions.reposo.play()
+ actions.detalle.play()
+}
 // La pose armada es el último fotograma de Desenfundar SED.
 const chest=asset.scene.getObjectByName('mixamorigSpine2')
 const bionic=asset.scene.getObjectByName('mixamorigLeftForeArm')
@@ -176,12 +175,11 @@ p.actions.wait.stop()
 
 const castActions=[p.actions,...rivals.map(g=>g.actions)]
 const hitKeys=['hitSide','hitHead','hitBody','hitHead2']
-const hitCount=[0,0,0]
-await Promise.all([p.mix,...rivals.map(g=>g.mixer)].map(async(mixer,i)=>{
- const clips=await movimientos(mixer.getRoot(),'impactos-'+(i?'BAD'+i:'nocturna'))
- for(const clip of clips)castActions[i][clip.name]=mixer.clipAction(clip)
-}))
-const motionWeight=[0,0,0],motions=[null,null,null]
+const hitCount=persons.map(()=>0)
+for(const clip of await movimientos(p.mix.getRoot(),'impactos-nocturna')){
+ p.actions[clip.name]=p.mix.clipAction(clip)
+}
+const motionWeight=persons.map(()=>0),motions=persons.map(()=>null)
 function perform(i,key,duration,final=false){
  if(motions[i]?.final)return
  motions[i]?.action.stop()
@@ -191,7 +189,6 @@ function perform(i,key,duration,final=false){
 }
 function blendCast(){
  castActions.forEach((actions,i)=>{
-  const base=i===2?actions.look_around:actions.e8
   const m=motions[i]
   let w=0
   if(m){
@@ -208,7 +205,7 @@ function blendCast(){
    w=sampleAttack(attack,attack.elapsed,(key,phase,weight)=>poseAt(actions[key],phase,weight))
   }
   if(i===0)guardPose(1-w)
-  else base.setEffectiveWeight(1-w)
+  else actions.reposo.setEffectiveWeight(1-w)
   motionWeight[i]=w
  })
 }
@@ -265,7 +262,7 @@ const portraits=[]
 function portrait(slot){
  if(portraits[slot])return portraits[slot]
  const actor=persons[slot+1],focus=actor.position.clone()
- focus.y+=slot?1.58:1.5
+ focus.y+=1.46
  const cam=new T.OrthographicCamera(-.99,.99,.56,-.56,.05,6)
  cam.layers.set(29)
  cam.position.copy(focus).add(new T.Vector3(Math.sin(actor.rotation.y)*2,0,Math.cos(actor.rotation.y)*2))
@@ -344,7 +341,7 @@ combate({
   if(hero.hp<=0)perform(0,'m4',1.6,true)
   rivals.forEach((g,k)=>{
    if(!enemies[k])g.body.visible=g.shade.visible=false
-   else if(enemies[k].hp<=0)perform(k+1,k?'m4':'m5',1.25,true)
+   else if(enemies[k].hp<=0)perform(k+1,'m5',1.25,true)
   })
  },
  flash(){hitFade=1},
@@ -417,7 +414,7 @@ function preview(id,t,n,segundos=0){
  const jump=plan?displacement(plan,seconds):0
  halo.visible=labRing.visible=false
  persons.forEach((o,i)=>{
-  o.visible=bases[i].visible=i===0||i===n||($('countLab').value==='2'&&id!==14)
+  o.visible=bases[i].visible=i===0||i===n
   o.position.copy(origins[i])
   if(from===i)o.position.lerp(origins[to],jump)
   const shock=id===12&&!i?Math.sin(t*.42*13)*Math.exp(-t*.42*7)*.4:0
@@ -433,7 +430,11 @@ function preview(id,t,n,segundos=0){
   const dead=id===15&&!i||id===14&&i===n
   const w=dead?Math.min(1,t*6):melee&&i===from?sampleAttack(plan,seconds,sample):0
   if(dead)sample(i===1?'m5':'m4',t,w)
-  if(i)sample(i===2?'look_around':'e8',t,1-w)
+  if(i){
+   const phase=(segundos/castActions[i].reposo.getClip().duration)%1
+   sample('reposo',phase,1-w)
+   sample('detalle',phase)
+  }
   else if(id===menuShots.defend){
    const seconds=t*2
    if(seconds<.53)sample('m11',seconds/.53,1)

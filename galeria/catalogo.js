@@ -30,6 +30,24 @@ const catalogo = [
     "miniatura": "mini/personajes/diega-revachol.webp"
   },
   {
+    "titulo": "El Orly",
+    "categoria": "personajes",
+    "original": "arte/personajes/el-orly.png",
+    "miniatura": "mini/personajes/el-orly.webp"
+  },
+  {
+    "titulo": "El Seco",
+    "categoria": "personajes",
+    "original": "arte/personajes/el-seco.png",
+    "miniatura": "mini/personajes/el-seco.webp"
+  },
+  {
+    "titulo": "Policía vampiro 1",
+    "categoria": "personajes",
+    "original": "arte/personajes/policia-vampiro-1.png",
+    "miniatura": "mini/personajes/policia-vampiro-1.webp"
+  },
+  {
     "titulo": "Nocturna · Expresiones 1",
     "categoria": "personajes",
     "original": "arte/nocturna/oficial-29dic/expresiones-1.png",

@@ -55,7 +55,11 @@ Solo se incorporan al canon decisiones confirmadas. Las propuestas y los diálog
 
 **24 · 01/01/2027 — Combate y manifestaciones.** Se actualiza el punto 22 con las siete clases, sus asociaciones, las seis afinidades y la progresión inicial. Se abren el bestiario y el registro de escenarios. Se formaliza la [dirección artística](arte.md) y se documenta la integración del Pasajero V3 por separado de las reglas futuras.
 
+**25 · 02/01/2027 — Afinidades individuales y Clímax.** Se revisa el punto 24. Se mantienen las siete clases y se retiran las ventajas universales. Se confirman los multiplicadores, la especialización física, el registro permanente de descubrimientos y las reglas de Clímax. La carga reemplaza el seguimiento automático. Las ganancias quedan sujetas a balance. Esta revisión documenta el diseño y no modifica el motor.
+
 ### Acceso a las actualizaciones recientes
+
+- 25 · [Clímax](climax.md) · [Afinidades individuales](combate.md) · [Bestiario permanente](bestiario.md) · [Resonantes](resonantes.md)
 
 - 24 · [Clases de ataque y afinidades](combate.md) · [Bestiario](bestiario.md) · [El Pasajero](pasajero.md) · [Andén de Constitución](escenarios-eco.md) · [Producción 3D](produccion-eco.md)
 

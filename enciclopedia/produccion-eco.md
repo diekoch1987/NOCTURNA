@@ -16,7 +16,7 @@ El [banco de movimientos](../recursos/movimientos/pasajero-v3.bin) adapta carrer
 
 Se retiraron los modelos 3D del Mafioso y del Cobrador en ambas calidades. Se conservan los sheets de Balacera y Shuriken, los ataques y las dificultades. Estas decisiones de producción dejan abiertas las historias de ambos personajes.
 
-El [sistema de siete clases](combate.md) está aprobado como diseño. Las acciones disponibles en el laboratorio aún corresponden a la versión anterior.
+El [sistema de siete clases y afinidades individuales](combate.md), el [bestiario permanente](bestiario.md) y [Clímax](climax.md) están aprobados como diseño y pendientes de implementación. Las acciones disponibles en el laboratorio aún corresponden a la versión anterior.
 
 [Registro de integración](https://github.com/diekoch1987/NOCTURNA/commit/05030830b89d578c05c1b2bca01c31bacb0d0049) · [Animaciones](../ANIMACIONES.md)
 

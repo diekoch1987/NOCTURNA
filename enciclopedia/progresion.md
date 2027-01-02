@@ -27,6 +27,10 @@ Nocturna comienza con mayor sensibilidad y puede desarrollarla más que el prome
 
 Nocturna comienza con Físico, Sangre y Fuego. El acceso a Fuego está ligado a Sed. La [progresión y las afinidades](combate.md) permiten ampliar sus opciones junto a los [Resonantes](resonantes.md).
 
+## Técnicas y conocimiento de El Eco
+
+Nocturna conserva sus técnicas individuales al desbloquear combinaciones. El nivel de cada Resonante determina sus técnicas exclusivas. Las afinidades descubiertas permanecen en el [bestiario](bestiario.md). La [carga de Clímax](climax.md) solo puede conservarse parcialmente entre victorias de una misma incursión.
+
 ---
 
 [Inicio de la enciclopedia](README.md) · [Registro editorial](historial.md) · [Galería oficial](https://diekoch1987.github.io/NOCTURNA/galeria/)

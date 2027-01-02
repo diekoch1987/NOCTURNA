@@ -20,6 +20,10 @@ Las [siete clases de ataque y sus asociaciones](combate.md) se aplican a Nocturn
 
 Las propuestas de Fractura, Distorsión, Pulso, Entropía, Vacío y Génesis, así como las clases directas de emoción o memoria, se conservan como antecedentes experimentales.
 
+## Clímax compartido
+
+Nocturna y el Resonante activo aportan a una [barra común de Clímax](climax.md). Cambiar de compañero conserva la carga completa. Cada Resonante desbloquea varias técnicas combinadas exclusivas al subir de nivel. Solo gasta el turno quien inicia la técnica. El posible cambio de afinidades de Nocturna al cambiar de Resonante sigue en estudio.
+
 ---
 
 [Inicio de la enciclopedia](README.md) · [Registro editorial](historial.md) · [Galería oficial](https://diekoch1987.github.io/NOCTURNA/galeria/)

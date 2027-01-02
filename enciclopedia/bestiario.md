@@ -12,6 +12,12 @@ La categoría describe su función en el combate. La clasificación por origen s
 
 [Reglas de El Eco](eco.md) · [Clases de ataque](combate.md) · [Dirección artística](arte.md)
 
+## Conocimiento permanente
+
+Cada afinidad descubierta se guarda en la ficha del enemigo, tanto si se obtuvo mediante experimentación como por análisis o investigación narrativa. La información persiste al finalizar el combate, sufrir una derrota o abandonar El Eco. Las afinidades de [El Pasajero](pasajero.md) siguen pendientes de diseño.
+
+[Consultar las seis afinidades](combate.md#afinidades) · [Clímax](climax.md)
+
 ---
 
 [Inicio de la enciclopedia](README.md) · [Registro editorial](historial.md) · [Galería oficial](https://diekoch1987.github.io/NOCTURNA/galeria/)

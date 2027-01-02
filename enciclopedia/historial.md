@@ -57,8 +57,11 @@ Solo se incorporan al canon decisiones confirmadas. Las propuestas y los diálog
 
 **25 · 02/01/2027 — Afinidades individuales y Clímax.** Se revisa el punto 24. Se mantienen las siete clases y se retiran las ventajas universales. Se confirman los multiplicadores, la especialización física, el registro permanente de descubrimientos y las reglas de Clímax. La carga reemplaza el seguimiento automático. Las ganancias quedan sujetas a balance. Esta revisión documenta el diseño y no modifica el motor.
 
+**26 · 02/01/2027 — El Pasajero y balance.** Se confirman su repertorio, afinidades, invocación y recompensas. Se adopta la escala ×10 con tiradas propias y sin límite de daño. Las cifras se ajustarán durante las pruebas.
+
 ### Acceso a las actualizaciones recientes
 
+- 26 · [El Pasajero y Hora pico](pasajero.md) · [Tiradas y escala de combate](combate.md) · [Clímax](climax.md)
 - 25 · [Clímax](climax.md) · [Afinidades individuales](combate.md) · [Bestiario permanente](bestiario.md) · [Resonantes](resonantes.md)
 
 - 24 · [Clases de ataque y afinidades](combate.md) · [Bestiario](bestiario.md) · [El Pasajero](pasajero.md) · [Andén de Constitución](escenarios-eco.md) · [Producción 3D](produccion-eco.md)

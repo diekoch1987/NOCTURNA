@@ -8,6 +8,7 @@ Bienvenido al archivo de referencia del proyecto. Cada tema tiene su propia pág
 
 | Fecha | Contenido completo |
 |---|---|
+| 02/01/2027 | [El Pasajero y Hora pico](pasajero.md) · [Tiradas y escala de combate](combate.md) · [Clímax](climax.md) |
 | 02/01/2027 | [Clímax](climax.md) · [Afinidades individuales](combate.md) · [Bestiario permanente](bestiario.md) · [Resonantes](resonantes.md) |
 | 01/01/2027 | [Clases de ataque y afinidades](combate.md) · [Bestiario](bestiario.md) · [El Pasajero](pasajero.md) · [Andén de Constitución](escenarios-eco.md) · [Producción 3D](produccion-eco.md) |
 | 31/12/2026 | [Resonantes y combate](resonantes.md) |

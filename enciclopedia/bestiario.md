@@ -6,7 +6,7 @@ Las manifestaciones hostiles pueden reaccionar ante una intrusión, reproducir u
 
 | Manifestación | Categoría de combate | Escenario asociado | Afinidades |
 |---|---|---|---|
-| [El Pasajero](pasajero.md) | Enemigo común | [Andén de Constitución](escenarios-eco.md) | Sin definir |
+| [El Pasajero](pasajero.md) | Enemigo común | [Andén de Constitución](escenarios-eco.md) | Débil a Sangre y Fuego. Resiste Oscuridad e Hielo |
 
 La categoría describe su función en el combate. La clasificación por origen sigue abierta. Los [Resonantes](resonantes.md) tienen un registro propio.
 
@@ -14,7 +14,7 @@ La categoría describe su función en el combate. La clasificación por origen s
 
 ## Conocimiento permanente
 
-Cada afinidad descubierta se guarda en la ficha del enemigo, tanto si se obtuvo mediante experimentación como por análisis o investigación narrativa. La información persiste al finalizar el combate, sufrir una derrota o abandonar El Eco. Las afinidades de [El Pasajero](pasajero.md) siguen pendientes de diseño.
+Cada afinidad descubierta se guarda en la ficha del enemigo, tanto si se obtuvo mediante experimentación como por análisis o investigación narrativa. La información persiste al finalizar el combate, sufrir una derrota o abandonar El Eco.
 
 [Consultar las seis afinidades](combate.md#afinidades) · [Clímax](climax.md)
 

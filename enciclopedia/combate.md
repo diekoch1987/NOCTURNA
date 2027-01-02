@@ -47,6 +47,20 @@ Las afinidades pueden descubrirse al probar ataques, usar habilidades de anális
 
 [Nocturna](nocturna.md) comienza con **Físico** por sus capacidades y armamento, **Sangre** por su naturaleza vampírica y la memoria sanguínea, y **Fuego** por su vínculo con Sed. Después podrá acceder a otras clases. Los Resonantes amplían las opciones de ataque y actúan en su propio turno.
 
+## Encuentros y balance
+
+El límite habitual es de **tres enemigos simultáneos**. Se admiten excepciones por encuentro. Los refuerzos de [Hora pico](pasajero.md#hora-pico) cuentan para ese límite.
+
+Las mecánicas aprobadas son canónicas. Los valores de balance son provisionales y se ajustan con simulaciones y pruebas de juego. La escala ×10 abarca salud, postura, daño, Sangre, Clímax, costes y recuperaciones. Las probabilidades y los multiplicadores conservan su valor.
+
+| Nocturna | Referencia inicial | Máximo |
+|---|---:|---:|
+| Salud | 1.000 | 1.000 |
+| Postura | 300 | 300 |
+| Sangre | 400 | 1.000 |
+
+Cada ataque puede tener tiradas independientes de daño a salud y postura, con rangos propios. Las tiradas aportan la variación sin añadir un porcentaje aleatorio adicional. No hay tope artificial de daño por impacto.
+
 ## Técnicas y progresión
 
 [Clímax](climax.md) permite ejecutar técnicas individuales y combinadas. Las ejecuciones, los nuevos estados alterados y los detalles de balance figuran en [pendientes](eco-pendientes.md). Consultá [producción 3D](produccion-eco.md) para distinguir estas reglas del combate disponible.
